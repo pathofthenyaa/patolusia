@@ -80,7 +80,6 @@
     const detailIcon=root.querySelector('[data-detail-service-icon]');
     detailIcon.className=rowIcon.className+' np-service-icon--large';
     detailIcon.innerHTML=rowIcon.innerHTML;
-    root.querySelector('[data-related-count]').textContent=String(count);
     root.querySelectorAll('[data-related-type]').forEach(group=>{
       const type=group.dataset.relatedType;
       group.hidden=!types.has(type);
