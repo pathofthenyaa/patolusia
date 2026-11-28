@@ -33,7 +33,7 @@
     <header class="np-lab__header">
       <div>
         <p class="np-kicker">Neko UI Kit · NekoPass</p>
-        <h1>Start + Dashboard <span class="np-version">HEAD 5af85d</span></h1>
+        <h1>Start + Dashboard <span class="np-version" data-mockup-head>HEAD …</span></h1>
         <p>Interaktywna makieta robocza. To jest kanoniczny kierunek UI, nie implementacja Android.</p>
       </div>
       <div class="np-lab__controls">
@@ -55,10 +55,13 @@
             <div class="np-buildline">0.0.0-bootstrap (5af85d)</div>
           </div>
 
-          <button class="np-start__core" type="button" data-open-dashboard aria-label="Odblokuj NekoPass">
-            <span class="np-start__core-ring"><svg><use href="#np-shield"/></svg></span>
-          </button>
-          <div class="np-start__unlock-label">Odblokuj</div>
+          <div class="np-unlock-zone" data-unlock-zone>
+            <div class="np-unlock-arrow" aria-hidden="true">⌃</div>
+            <button class="np-start__core" type="button" data-unlock-handle aria-label="Przeciągnij w górę, aby odblokować NekoPass">
+              <span class="np-start__core-ring"><svg><use href="#np-shield"/></svg></span>
+            </button>
+            <div class="np-start__unlock-label">Odblokuj</div>
+          </div>
 
           <div class="np-quick" data-quick>
             <button type="button" data-shortcut="otp"><span><svg><use href="#np-otp"/></svg></span><strong>OTP</strong></button>
