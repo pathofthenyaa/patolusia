@@ -63,7 +63,8 @@ body{margin:0}
 .np-tile{position:relative;min-height:104px;padding:13px;border:1px solid var(--line);border-radius:18px;background:var(--surface-solid);box-shadow:0 3px 10px rgba(22,35,60,.035);display:flex;flex-direction:column;justify-content:space-between;gap:10px;user-select:none;-webkit-user-select:none;transition:transform .14s ease,box-shadow .14s ease,border-color .14s ease,opacity .14s ease}
 .np-tile:hover{border-color:color-mix(in srgb,var(--primary) 22%,var(--line))}
 .np-tile.is-dragging{opacity:.72;transform:scale(.97);box-shadow:0 14px 30px rgba(22,35,60,.18);border-color:var(--primary);z-index:15}
-.np-tile.is-drop-target{box-shadow:0 0 0 2px var(--primary-soft),0 10px 22px rgba(22,135,248,.12);border-color:var(--primary)}
+.np-tile.is-drop-target{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 24%,transparent),0 10px 22px rgba(22,135,248,.12)}
+.np-tile.is-drop-target:after{content:"";position:absolute;inset:5px;border:2px dashed var(--primary);border-radius:13px;pointer-events:none;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 .np-tile-grid.is-editing .np-tile{cursor:grab;touch-action:none}
 .np-tile-grid.is-editing .np-tile:active{cursor:grabbing}
 .np-tile-grid.is-editing .np-tile:before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,transparent 0 84%,color-mix(in srgb,var(--primary) 9%,transparent) 84% 100%);pointer-events:none}
