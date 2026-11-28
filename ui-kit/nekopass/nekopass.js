@@ -42,6 +42,18 @@
   const accountSearch=root.querySelector('[data-account-search]');
   const accountRows=[...root.querySelectorAll('[data-open-account]')];
   const accountEmpty=root.querySelector('[data-account-empty]');
+  const accountLabelToggle=root.querySelector('[data-show-account-label]');
+  let activeAccountRow=null;
+  function renderAccountIdentity(row){
+    const identity=root.querySelector('[data-detail-account-login]');
+    const login=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
+    const label=accountLabelToggle?.checked?(row.dataset.accountLabel||'').trim():'';
+    identity.textContent=label||login;
+    identity.classList.toggle('np-account-label',!!label);
+  }
+  if(accountLabelToggle)accountLabelToggle.addEventListener('change',()=>{
+    if(activeAccountRow)renderAccountIdentity(activeAccountRow);
+  });
   const attachDialog=root.querySelector('[data-attach-dialog]');
   const deleteDialog=root.querySelector('[data-delete-dialog]');
   const deleteConfirm=root.querySelector('[data-delete-confirm]');
@@ -59,8 +71,9 @@
     const login=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
     const count=Number(row.dataset.accountCount||0);
     const types=new Set((row.dataset.accountTypes||'').split(' ').filter(Boolean));
+    activeAccountRow=row;
     root.querySelector('[data-detail-account-name]').textContent=title;
-    root.querySelector('[data-detail-account-login]').textContent=login||'';
+    renderAccountIdentity(row);
     const rowIcon=row.querySelector('.np-service-icon');
     const detailIcon=root.querySelector('[data-detail-service-icon]');
     detailIcon.className=rowIcon.className+' np-service-icon--large';
