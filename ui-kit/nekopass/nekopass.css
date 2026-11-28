@@ -270,3 +270,13 @@ body{margin:0}
   .np-service-icon--large{width:48px;height:48px;flex-basis:48px}
   .np-account-hero{gap:9px;padding:12px 10px}
 }
+
+
+/* Keep the expanded mockup screen selector usable on narrow workbenches. */
+.np-segment{flex-wrap:wrap}
+.np-segment button{padding-left:9px;padding-right:9px;font-size:11px}
+.np-tile[data-open-accounts]{cursor:pointer}
+@media(max-width:680px){
+  .np-lab__controls{align-items:flex-start}
+  .np-segment{max-width:100%}
+}
