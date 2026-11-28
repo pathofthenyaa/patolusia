@@ -37,6 +37,87 @@
     if(name!=='dashboard')setEditing(false);
   }
   screenButtons.forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+
+  // Accounts list and detail navigation (mockup only).
+  const accountSearch=root.querySelector('[data-account-search]');
+  const accountRows=[...root.querySelectorAll('[data-open-account]')];
+  const accountEmpty=root.querySelector('[data-account-empty]');
+  const attachDialog=root.querySelector('[data-attach-dialog]');
+  const deleteDialog=root.querySelector('[data-delete-dialog]');
+  const deleteConfirm=root.querySelector('[data-delete-confirm]');
+  const relatedMenu=root.querySelector('[data-related-menu]');
+  let deleteChoice='preserve';
+
+  grid.addEventListener('click',e=>{
+    const tile=e.target.closest('[data-open-accounts]');
+    if(tile&&!editing&&!e.target.closest('[data-add]'))showScreen('accounts');
+  });
+  root.querySelectorAll('[data-back-dashboard]').forEach(b=>b.addEventListener('click',()=>showScreen('dashboard')));
+  root.querySelectorAll('[data-back-accounts]').forEach(b=>b.addEventListener('click',()=>showScreen('accounts')));
+  accountRows.forEach(row=>row.addEventListener('click',()=>{
+    const title=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'Konto';
+    const login=row.querySelector('.np-account-copy small')?.textContent?.split(' · ')[0]||'';
+    root.querySelector('[data-detail-account-name]').textContent=title;
+    root.querySelector('[data-detail-account-login]').textContent=login;
+    showScreen('account-detail');
+  }));
+  if(accountSearch)accountSearch.addEventListener('input',()=>{
+    const query=accountSearch.value.trim().toLocaleLowerCase('pl');
+    let visible=0;
+    accountRows.forEach(row=>{
+      const match=(row.dataset.accountSearchText||row.textContent).toLocaleLowerCase('pl').includes(query);
+      row.hidden=!match;if(match)visible++;
+    });
+    accountEmpty.hidden=visible!==0;
+  });
+  root.querySelector('[data-add-account]').addEventListener('click',()=>showToast('Makieta: otwórz formularz nowego konta'));
+  root.querySelector('[data-edit-account]').addEventListener('click',()=>showToast('Makieta: edycja danych konta'));
+  root.querySelectorAll('[data-related-toast]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: szczegóły — '+b.dataset.relatedToast)));
+  root.querySelectorAll('[data-add-related]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: dodaj '+b.dataset.addRelated+' do konta')));
+  root.querySelector('[data-add-related-menu]').addEventListener('click',()=>{relatedMenu.hidden=!relatedMenu.hidden});
+  root.querySelectorAll('[data-new-related]').forEach(b=>b.addEventListener('click',()=>{
+    relatedMenu.hidden=true;showToast('Makieta: dodaj '+b.dataset.newRelated+' do konta');
+  }));
+  root.querySelector('[data-attach-existing]').addEventListener('click',()=>{relatedMenu.hidden=true;attachDialog.hidden=false});
+  root.querySelector('[data-close-attach]').addEventListener('click',()=>attachDialog.hidden=true);
+  attachDialog.addEventListener('click',e=>{if(e.target===attachDialog)attachDialog.hidden=true});
+  root.querySelectorAll('[data-attach-item]').forEach(b=>b.addEventListener('click',()=>{
+    attachDialog.hidden=true;showToast('Makieta: wpis przypięty do konta');
+  }));
+
+  function openDeleteDialog(){
+    deleteChoice='preserve';
+    root.querySelectorAll('[data-delete-choice]').forEach(option=>{
+      const selected=option.dataset.deleteChoice==='preserve';
+      option.classList.toggle('is-selected',selected);
+      option.setAttribute('aria-pressed',String(selected));
+    });
+    root.querySelector('[data-confirm-delete]').textContent='Usuń konto';
+    deleteDialog.hidden=false;
+  }
+  root.querySelectorAll('[data-delete-account]').forEach(b=>b.addEventListener('click',openDeleteDialog));
+  root.querySelectorAll('[data-close-delete]').forEach(b=>b.addEventListener('click',()=>deleteDialog.hidden=true));
+  deleteDialog.addEventListener('click',e=>{if(e.target===deleteDialog)deleteDialog.hidden=true});
+  root.querySelectorAll('[data-delete-choice]').forEach(option=>option.addEventListener('click',()=>{
+    deleteChoice=option.dataset.deleteChoice;
+    root.querySelectorAll('[data-delete-choice]').forEach(other=>{
+      const selected=other===option;
+      other.classList.toggle('is-selected',selected);
+      other.setAttribute('aria-pressed',String(selected));
+    });
+    root.querySelector('[data-confirm-delete]').textContent=deleteChoice==='all'?'Dalej':'Usuń konto';
+  }));
+  root.querySelector('[data-confirm-delete]').addEventListener('click',()=>{
+    if(deleteChoice==='all'){deleteDialog.hidden=true;deleteConfirm.hidden=false;return}
+    deleteDialog.hidden=true;showScreen('accounts');showToast('Makieta: konto usunięte, powiązane dane zachowane');
+  });
+  root.querySelector('[data-cancel-delete-all]').addEventListener('click',()=>{
+    deleteConfirm.hidden=true;deleteDialog.hidden=false;
+  });
+  root.querySelector('[data-confirm-delete-all]').addEventListener('click',()=>{
+    deleteConfirm.hidden=true;showScreen('accounts');showToast('Makieta: konto i powiązane dane przeniesione do Kosza');
+  });
+
   root.querySelectorAll('[data-shortcut]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: auth → '+b.textContent.trim())));
   quickToggle.addEventListener('change',()=>{quick.hidden=!quickToggle.checked});
   quick.hidden=!quickToggle.checked;
