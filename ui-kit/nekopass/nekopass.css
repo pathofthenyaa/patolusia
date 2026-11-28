@@ -71,7 +71,7 @@ body{margin:0}
 .np-dashboard__header{position:relative;z-index:12;height:58px;min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 16px;border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent);background:color-mix(in srgb,var(--surface-solid) 88%,transparent);backdrop-filter:blur(16px)}
 .np-dashboard__header>strong{font-size:18px;letter-spacing:-.02em}
 .np-header-actions{display:flex;align-items:center;gap:2px}
-.np-header-actions button{position:relative;width:42px;height:42px;border:0;border-radius:13px;background:transparent;color:var(--text-soft);display:grid;place-items:center}
+.np-header-actions button{position:relative;width:42px;height:42px;border:0;border-radius:13px;background:transparent;color:var(--primary);display:grid;place-items:center}
 .np-header-actions button:hover,.np-header-actions button:active,.np-header-actions button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary)}
 .np-header-actions i{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--primary);border:2px solid var(--surface-solid)}
 .np-dashboard__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:12px 12px 90px}
