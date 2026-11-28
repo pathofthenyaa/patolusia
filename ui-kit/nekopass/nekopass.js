@@ -113,7 +113,6 @@
   root.querySelector('[data-edit-account]').addEventListener('click',()=>showToast('Makieta: edycja danych konta'));
   root.querySelectorAll('[data-related-toast]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: szczegóły — '+b.dataset.relatedToast)));
   root.querySelectorAll('[data-unlink-related]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: odłączono '+b.dataset.unlinkRelated+'; wpis pozostaje na swojej liście')));
-  root.querySelectorAll('[data-add-related]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: dodaj '+b.dataset.addRelated+' do konta')));
   root.querySelector('[data-add-related-menu]').addEventListener('click',()=>{relatedMenu.hidden=!relatedMenu.hidden});
   root.querySelectorAll('[data-new-related]').forEach(b=>b.addEventListener('click',()=>{
     relatedMenu.hidden=true;showToast('Makieta: dodaj '+b.dataset.newRelated+' do konta');
