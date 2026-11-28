@@ -280,3 +280,6 @@ body{margin:0}
   .np-lab__controls{align-items:flex-start}
   .np-segment{max-width:100%}
 }
+
+.np-unlink-action{display:block;margin:0 0 3px auto;padding:4px 2px;border:0;background:transparent;color:var(--text-faint);font-size:9px;font-weight:650}
+.np-unlink-action:hover{color:#c94e55}
