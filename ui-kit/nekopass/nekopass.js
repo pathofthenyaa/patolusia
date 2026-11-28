@@ -56,9 +56,36 @@
   root.querySelectorAll('[data-back-accounts]').forEach(b=>b.addEventListener('click',()=>showScreen('accounts')));
   accountRows.forEach(row=>row.addEventListener('click',()=>{
     const title=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'Konto';
-    const login=row.querySelector('.np-account-copy small')?.textContent?.split(' · ')[0]||'';
+    const summary=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
+    const [login,label]=summary.split(' · ');
+    const count=Number(row.dataset.accountCount||0);
+    const types=new Set((row.dataset.accountTypes||'').split(' ').filter(Boolean));
     root.querySelector('[data-detail-account-name]').textContent=title;
-    root.querySelector('[data-detail-account-login]').textContent=login;
+    root.querySelector('[data-detail-account-login]').textContent=login||'';
+    const labelNode=root.querySelector('[data-detail-account-label]');
+    labelNode.textContent=label||'';
+    labelNode.hidden=!label;
+    const rowIcon=row.querySelector('.np-service-icon');
+    const detailIcon=root.querySelector('[data-detail-service-icon]');
+    detailIcon.className=rowIcon.className+' np-service-icon--large';
+    detailIcon.innerHTML=rowIcon.innerHTML;
+    root.querySelector('[data-related-count]').textContent=String(count);
+    root.querySelectorAll('[data-related-type]').forEach(group=>{
+      const type=group.dataset.relatedType;
+      group.hidden=!types.has(type);
+      const row=group.querySelector('.np-related-row');
+      const titleNode=row?.querySelector('strong');
+      const detailNode=row?.querySelector('small');
+      const labels={password:title+' — konto główne',otp:title+' Authenticator',passkey:'Ten telefon',note:'Kody odzyskiwania'};
+      if(titleNode)titleNode.textContent=labels[type]||title;
+      if(detailNode&&type==='password')detailNode.textContent=login||'';
+      if(row)row.dataset.relatedToast=labels[type]||title;
+      const unlink=group.querySelector('[data-unlink-related]');
+      if(unlink)unlink.dataset.unlinkRelated=labels[type]||title;
+    });
+    root.querySelector('[data-delete-title]').textContent='Usunąć konto '+title+'?';
+    root.querySelector('[data-delete-count]').textContent=String(count);
+    root.querySelector('[data-delete-confirm-title]').textContent='Usunąć również '+count+' wpis'+(count===1?'?':count>=2&&count<=4?'y?':'ów?');
     showScreen('account-detail');
   }));
   if(accountSearch)accountSearch.addEventListener('input',()=>{
@@ -93,7 +120,7 @@
       option.classList.toggle('is-selected',selected);
       option.setAttribute('aria-pressed',String(selected));
     });
-    root.querySelector('[data-confirm-delete]').textContent='Usuń konto';
+    root.querySelector('[data-confirm-delete]').textContent='Usuń konto i zachowaj dane';
     deleteDialog.hidden=false;
   }
   root.querySelectorAll('[data-delete-account]').forEach(b=>b.addEventListener('click',openDeleteDialog));
@@ -106,7 +133,7 @@
       other.classList.toggle('is-selected',selected);
       other.setAttribute('aria-pressed',String(selected));
     });
-    root.querySelector('[data-confirm-delete]').textContent=deleteChoice==='all'?'Dalej':'Usuń konto';
+    root.querySelector('[data-confirm-delete]').textContent=deleteChoice==='all'?'Dalej':'Usuń konto i zachowaj dane';
   }));
   root.querySelector('[data-confirm-delete]').addEventListener('click',()=>{
     if(deleteChoice==='all'){deleteDialog.hidden=true;deleteConfirm.hidden=false;return}
