@@ -34,7 +34,7 @@ body{margin:0}
     var(--surface-solid) 100%)}
 .np-start:after{content:"";position:absolute;inset:auto -16% -16% -16%;height:42%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%);pointer-events:none}
 .np-start__brand{position:relative;z-index:2;margin-top:118px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.np-brandmark{width:62px;height:62px;border-radius:21px;display:grid;place-items:center;background:color-mix(in srgb,var(--surface-solid) 76%,transparent);border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line));backdrop-filter:blur(16px);box-shadow:0 12px 30px rgba(22,135,248,.14);color:var(--primary)}
+.np-brandmark{width:118px;height:118px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary)}
 .np-brandmark svg{width:34px;height:34px}
 .np-wordmark{font-size:32px;font-weight:800;letter-spacing:-.035em}
 .np-start__core{position:relative;z-index:2;margin-top:170px;width:104px;height:104px;border:0;border-radius:50%;background:transparent;padding:0;color:var(--primary)}
@@ -125,9 +125,9 @@ body{margin:0}
 
 .np-buildline{margin-top:-7px;font-size:10px;font-weight:600;color:var(--text-faint);letter-spacing:.025em}
 .np-dashboard__brand{display:flex;align-items:center;gap:8px;min-width:0}
-.np-dashboard__brandmark{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--primary-soft);color:var(--primary);flex:0 0 28px}
+.np-dashboard__brandmark{width:34px;height:34px;display:grid;place-items:center;background:transparent;color:var(--primary);flex:0 0 34px}
 .np-dashboard__brandmark svg{width:17px;height:17px}
 .np-dashboard__brand strong{font-size:18px;letter-spacing:-.02em;white-space:nowrap}
 
-.np-brandmark img{display:block;width:46px;height:46px}
-.np-dashboard__brandmark img{display:block;width:22px;height:22px}
+.np-brandmark img{display:block;width:112px;height:112px;object-fit:contain}
+.np-dashboard__brandmark img{display:block;width:32px;height:32px;object-fit:contain}
