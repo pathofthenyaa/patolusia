@@ -169,17 +169,17 @@
             <div class="np-module-scroll">
               <label class="np-account-search"><svg><use href="#np-search"/></svg><input type="search" placeholder="Szukaj kont" data-account-search aria-label="Szukaj kont"></label>
               <div class="np-account-list" data-account-list>
-                <button type="button" class="np-account-row" data-open-account data-account-count="4" data-account-types="password otp passkey note" data-account-search-text="google gmail user@gmail.com główne" data-account-label="Główne">
-                  <span class="np-service-icon np-service-icon--google">G</span><span class="np-account-copy"><strong>Google</strong><small>user@gmail.com</small></span><span class="np-account-meta"><strong>4</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
+                <button type="button" class="np-account-row" data-open-account data-account-count="4" data-account-types="password otp passkey note" data-account-search-text="google" data-password-login="user@gmail.com" data-password-label="Konto główne">
+                  <span class="np-service-icon np-service-icon--google">G</span><span class="np-account-copy"><strong>Google</strong></span><span class="np-account-meta"><strong>4</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-count="3" data-account-types="password otp passkey" data-account-search-text="microsoft outlook user@outlook.com">
-                  <span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span><span class="np-account-copy"><strong>Microsoft</strong><small>user@outlook.com</small></span><span class="np-account-meta"><strong>3</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
+                <button type="button" class="np-account-row" data-open-account data-account-count="3" data-account-types="password otp passkey" data-account-search-text="microsoft outlook" data-password-login="user@outlook.com">
+                  <span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span><span class="np-account-copy"><strong>Microsoft</strong></span><span class="np-account-meta"><strong>3</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-count="2" data-account-types="password passkey" data-account-search-text="github dev@example.com">
-                  <span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span><span class="np-account-copy"><strong>GitHub</strong><small>dev@example.com</small></span><span class="np-account-meta"><strong>2</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
+                <button type="button" class="np-account-row" data-open-account data-account-count="2" data-account-types="password passkey" data-account-search-text="github" data-password-login="dev@example.com">
+                  <span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span><span class="np-account-copy"><strong>GitHub</strong></span><span class="np-account-meta"><strong>2</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-count="1" data-account-types="password" data-account-search-text="allegro zakupy zakupy@example.com">
-                  <span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span><span class="np-account-copy"><strong>Allegro</strong><small>zakupy@example.com</small></span><span class="np-account-meta"><strong>1</strong><small>element</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
+                <button type="button" class="np-account-row" data-open-account data-account-count="1" data-account-types="password" data-account-search-text="allegro" data-password-login="zakupy@example.com">
+                  <span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span><span class="np-account-copy"><strong>Allegro</strong></span><span class="np-account-meta"><strong>1</strong><small>element</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
                 <div class="np-account-empty" data-account-empty hidden>Nie znaleziono kont.</div>
               </div>
@@ -199,13 +199,13 @@
             <div class="np-module-scroll np-account-detail-scroll">
               <section class="np-account-hero">
                 <span class="np-service-icon np-service-icon--google np-service-icon--large" data-detail-service-icon>G</span>
-                <div class="np-account-hero__copy"><h2 data-detail-account-name>Google</h2><p data-detail-account-login>Główne</p></div>
+                <div class="np-account-hero__copy"><h2 data-detail-account-name>Google</h2></div>
               </section>
               <section class="np-account-section">
                 <div class="np-section-heading"><strong>Powiązane elementy</strong><span data-related-count>4</span></div>
                 <div class="np-related-group" data-related-type="password">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" class="np-unlink-icon" data-unlink-related="Hasło Google" aria-label="Odłącz Hasło Google od konta" title="Odłącz od konta"><span class="np-material-icon" aria-hidden="true">link_off</span></button><button type="button" data-add-related="password">+</button></div>
-                  <button type="button" class="np-related-row" data-related-toast="Hasło Google"><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>Google — konto główne</strong><small>user@gmail.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+                  <button type="button" class="np-related-row" data-related-toast="Hasło Google"><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>user@gmail.com</strong><small hidden></small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   
                 </div>
                 <div class="np-related-group" data-related-type="otp">
