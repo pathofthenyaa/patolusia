@@ -33,7 +33,7 @@ body{margin:0}
     color-mix(in srgb,var(--primary) 4%,var(--surface-solid)) 70%,
     var(--surface-solid) 100%)}
 .np-start:after{content:"";position:absolute;inset:auto -16% -16% -16%;height:42%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%);pointer-events:none}
-.np-start__brand{position:relative;z-index:2;margin-top:88px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.np-start__brand{position:relative;z-index:2;margin-top:108px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .np-brandmark{width:164px;height:132px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary);overflow:visible}
 .np-brandmark svg{width:34px;height:34px}
 .np-wordmark{font-size:32px;font-weight:800;letter-spacing:-.035em;position:relative;z-index:2}
