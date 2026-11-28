@@ -33,14 +33,14 @@ body{margin:0}
     color-mix(in srgb,var(--primary) 4%,var(--surface-solid)) 70%,
     var(--surface-solid) 100%)}
 .np-start:after{content:"";position:absolute;inset:auto -16% -16% -16%;height:42%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%);pointer-events:none}
-.np-start__brand{position:relative;z-index:2;margin-top:118px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.np-brandmark{width:142px;height:142px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary);margin-bottom:-4px}
+.np-start__brand{position:relative;z-index:2;margin-top:104px;display:flex;flex-direction:column;align-items:center;gap:0}
+.np-brandmark{width:164px;height:134px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary);margin-bottom:-18px;overflow:visible}
 .np-brandmark svg{width:34px;height:34px}
-.np-wordmark{font-size:32px;font-weight:800;letter-spacing:-.035em}
-.np-start__core{position:relative;z-index:2;margin-top:170px;width:104px;height:104px;border:0;border-radius:50%;background:transparent;padding:0;color:var(--primary)}
-.np-start__core-ring{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--primary) 36%,var(--line));background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(22,135,248,.13),inset 0 0 0 8px color-mix(in srgb,var(--primary) 5%,transparent);transition:.17s ease}
+.np-wordmark{font-size:32px;font-weight:800;letter-spacing:-.035em;position:relative;z-index:2}
+.np-start__core{position:relative;z-index:2;width:112px;height:112px;border:0;border-radius:50%;background:transparent;padding:0;color:var(--primary);touch-action:none;will-change:transform}
+.np-start__core-ring{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--primary) 36%,var(--line));background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(22,135,248,.13),inset 0 0 0 8px color-mix(in srgb,var(--primary) 5%,transparent);transition:.17s ease}
 .np-start__core:hover .np-start__core-ring,.np-start__core:active .np-start__core-ring{transform:scale(.97);background:color-mix(in srgb,var(--primary) 10%,var(--surface-solid))}
-.np-start__core svg{width:40px;height:40px}
+.np-start__core svg{width:42px;height:42px}
 .np-quick{position:absolute;z-index:3;left:24px;right:24px;bottom:34px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .np-quick[hidden]{display:none!important}
 .np-quick button{min-height:72px;border:1px solid color-mix(in srgb,var(--primary) 20%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--surface-solid) 78%,transparent);backdrop-filter:blur(18px);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm);transition:.15s ease}
@@ -129,5 +129,12 @@ body{margin:0}
 .np-dashboard__brandmark svg{width:17px;height:17px}
 .np-dashboard__brand strong{font-size:18px;letter-spacing:-.02em;white-space:nowrap}
 
-.np-brandmark img{display:block;width:136px;height:136px;object-fit:contain}
+.np-brandmark img{display:block;width:158px;height:158px;object-fit:contain}
 .np-dashboard__brandmark img{display:block;width:32px;height:32px;object-fit:contain}
+
+.np-unlock-zone{position:relative;z-index:2;margin-top:156px;display:flex;flex-direction:column;align-items:center;min-height:158px}
+.np-unlock-arrow{height:22px;margin-bottom:2px;color:var(--primary);font-size:24px;font-weight:800;line-height:1;opacity:.45;transition:opacity .15s ease,transform .15s ease}
+.np-unlock-zone.is-dragging .np-unlock-arrow{opacity:.9;transform:translateY(-3px)}
+.np-start__core.is-ready .np-start__core-ring{box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 16%,transparent),0 10px 35px rgba(22,135,248,.18),inset 0 0 0 8px color-mix(in srgb,var(--primary) 5%,transparent)}
+.np-start__unlock-label{position:relative;z-index:2;margin-top:8px;font-size:12px;font-weight:700;color:var(--text-soft);letter-spacing:.01em;transition:opacity .15s ease}
+.np-unlock-zone.is-dragging .np-start__unlock-label{opacity:.55}
