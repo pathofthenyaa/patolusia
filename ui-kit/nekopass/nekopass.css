@@ -43,8 +43,9 @@ body{margin:0}
 .np-start__core svg{width:42px;height:42px}
 .np-quick{position:absolute;z-index:3;left:28px;right:28px;bottom:30px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .np-quick[hidden]{display:none!important}
-.np-quick button{min-height:72px;border:1px solid color-mix(in srgb,var(--primary) 20%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--surface-solid) 78%,transparent);backdrop-filter:blur(18px);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm);transition:.15s ease}
-.np-quick button:hover,.np-quick button:active{background:color-mix(in srgb,var(--primary) 8%,var(--surface-solid));border-color:color-mix(in srgb,var(--primary) 34%,var(--line))}
+.np-quick button{min-height:68px;border:1px solid color-mix(in srgb,var(--primary) 18%,transparent);border-radius:24px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 30%,#ffffff),color-mix(in srgb,#c8aef2 42%,#ffffff));backdrop-filter:blur(18px);color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 28px rgba(93,83,168,.14);transition:.15s ease;overflow:hidden;position:relative}
+.np-quick button:hover{filter:saturate(1.05) brightness(1.02);border-color:color-mix(in srgb,var(--primary) 30%,transparent);transform:translateY(-1px);box-shadow:0 14px 30px rgba(93,83,168,.18)}
+.np-quick button:active{filter:saturate(1.02) brightness(.99);transform:scale(.985)}
 .np-quick button span{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary)}
 .np-quick button strong{font-size:14px}
 
