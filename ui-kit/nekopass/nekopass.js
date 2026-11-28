@@ -96,12 +96,12 @@
   }
   function commitDrop(){
     if(!dragging||!dropTarget||dragging===dropTarget)return;
-    const items=[...grid.children];
-    const sourceIndex=items.indexOf(dragging);
-    const targetIndex=items.indexOf(dropTarget);
-    if(sourceIndex<0||targetIndex<0)return;
-    if(sourceIndex<targetIndex)grid.insertBefore(dragging,dropTarget.nextSibling);
-    else grid.insertBefore(dragging,dropTarget);
+    if(dragging.parentElement!==grid||dropTarget.parentElement!==grid)return;
+    // Swap exactly two positions without shifting intermediate tiles.
+    const marker=document.createComment('np-swap');
+    grid.replaceChild(marker,dragging);
+    grid.replaceChild(dragging,dropTarget);
+    grid.replaceChild(dropTarget,marker);
   }
   function edgeScroll(clientY){
     cancelAnimationFrame(autoScrollRaf);
