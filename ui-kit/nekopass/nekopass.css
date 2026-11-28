@@ -33,8 +33,8 @@ body{margin:0}
     color-mix(in srgb,var(--primary) 4%,var(--surface-solid)) 70%,
     var(--surface-solid) 100%)}
 .np-start:after{content:"";position:absolute;inset:auto -16% -16% -16%;height:42%;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--primary) 15%,transparent),transparent 68%);pointer-events:none}
-.np-start__brand{position:relative;z-index:2;margin-top:118px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.np-brandmark{width:118px;height:118px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary)}
+.np-start__brand{position:relative;z-index:2;margin-top:118px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.np-brandmark{width:142px;height:142px;display:grid;place-items:center;background:transparent;border:0;box-shadow:none;color:var(--primary);margin-bottom:-4px}
 .np-brandmark svg{width:34px;height:34px}
 .np-wordmark{font-size:32px;font-weight:800;letter-spacing:-.035em}
 .np-start__core{position:relative;z-index:2;margin-top:170px;width:104px;height:104px;border:0;border-radius:50%;background:transparent;padding:0;color:var(--primary)}
@@ -129,5 +129,5 @@ body{margin:0}
 .np-dashboard__brandmark svg{width:17px;height:17px}
 .np-dashboard__brand strong{font-size:18px;letter-spacing:-.02em;white-space:nowrap}
 
-.np-brandmark img{display:block;width:112px;height:112px;object-fit:contain}
+.np-brandmark img{display:block;width:136px;height:136px;object-fit:contain}
 .np-dashboard__brandmark img{display:block;width:32px;height:32px;object-fit:contain}
