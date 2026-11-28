@@ -180,7 +180,7 @@
   // Unlock gesture: drag the control upward. A tap intentionally does nothing.
   if(unlockHandle&&unlockZone){
     let unlockDrag=null;
-    const MAX=96, THRESHOLD=70;
+    const MAX=132, THRESHOLD=96;
     const setUnlockOffset=(offset)=>{
       const y=Math.max(-MAX,Math.min(0,offset));
       unlockHandle.style.transform='translateY('+y+'px)';
@@ -205,7 +205,7 @@
       unlockZone.classList.remove('is-dragging');
       if(success){
         unlockHandle.style.transition='transform .12s ease';
-        unlockHandle.style.transform='translateY(-112px)';
+        unlockHandle.style.transform='translateY(-148px)';
         setTimeout(()=>{
           unlockHandle.style.transition='';
           unlockHandle.style.transform='';
