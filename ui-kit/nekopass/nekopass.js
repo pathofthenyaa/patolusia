@@ -237,5 +237,6 @@
     unlockHandle.addEventListener('click',e=>e.preventDefault());
   }
 
-  showScreen('start');
+  // Preview opens on the tile dashboard; this does not alter Android app startup.
+  showScreen('dashboard');
 })();
