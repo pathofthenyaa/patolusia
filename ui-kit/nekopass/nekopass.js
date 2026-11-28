@@ -5,7 +5,9 @@
   const views=[...root.querySelectorAll('[data-view]')];
   const quickToggle=root.querySelector('[data-quick-access]');
   const quick=root.querySelector('[data-quick]');
-  const openDashboard=root.querySelector('[data-open-dashboard]');
+  const unlockZone=root.querySelector('[data-unlock-zone]');
+  const unlockHandle=root.querySelector('[data-unlock-handle]');
+  const mockupHead=root.querySelector('[data-mockup-head]');
   const dashboardScroll=root.querySelector('[data-dashboard-scroll]');
   const grid=root.querySelector('[data-tile-grid]');
   const editButton=root.querySelector('[data-edit-tiles]');
@@ -35,7 +37,6 @@
     if(name!=='dashboard')setEditing(false);
   }
   screenButtons.forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
-  openDashboard.addEventListener('click',()=>showScreen('dashboard'));
   root.querySelectorAll('[data-shortcut]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: auth → '+b.textContent.trim())));
   quickToggle.addEventListener('change',()=>{quick.hidden=!quickToggle.checked});
   quick.hidden=!quickToggle.checked;
@@ -168,6 +169,60 @@
     grid.insertBefore(tile,grid.firstElementChild);
     showToast(tileName(tile)+' przeniesiono na początek');
   });
+
+
+  // Mockup revision: always show the current patolusia/main HEAD instead of a stale app commit.
+  fetch('https://api.github.com/repos/pathofthenyaa/patolusia/commits/main',{headers:{Accept:'application/vnd.github+json'}})
+    .then(r=>r.ok?r.json():Promise.reject())
+    .then(data=>{if(mockupHead&&data?.sha)mockupHead.textContent='HEAD '+data.sha.slice(0,6)})
+    .catch(()=>{if(mockupHead)mockupHead.textContent='HEAD ?'});
+
+  // Unlock gesture: drag the control upward. A tap intentionally does nothing.
+  if(unlockHandle&&unlockZone){
+    let unlockDrag=null;
+    const MAX=96, THRESHOLD=70;
+    const setUnlockOffset=(offset)=>{
+      const y=Math.max(-MAX,Math.min(0,offset));
+      unlockHandle.style.transform='translateY('+y+'px)';
+      unlockHandle.classList.toggle('is-ready',Math.abs(y)>=THRESHOLD);
+      return y;
+    };
+    unlockHandle.addEventListener('pointerdown',e=>{
+      unlockDrag={id:e.pointerId,startY:e.clientY,y:0};
+      unlockHandle.setPointerCapture?.(e.pointerId);
+      unlockZone.classList.add('is-dragging');
+      e.preventDefault();
+    });
+    unlockHandle.addEventListener('pointermove',e=>{
+      if(!unlockDrag||unlockDrag.id!==e.pointerId)return;
+      unlockDrag.y=setUnlockOffset(e.clientY-unlockDrag.startY);
+      e.preventDefault();
+    },{passive:false});
+    const endUnlock=e=>{
+      if(!unlockDrag||unlockDrag.id!==e.pointerId)return;
+      const success=Math.abs(unlockDrag.y)>=THRESHOLD;
+      unlockDrag=null;
+      unlockZone.classList.remove('is-dragging');
+      if(success){
+        unlockHandle.style.transition='transform .12s ease';
+        unlockHandle.style.transform='translateY(-112px)';
+        setTimeout(()=>{
+          unlockHandle.style.transition='';
+          unlockHandle.style.transform='';
+          unlockHandle.classList.remove('is-ready');
+          showScreen('dashboard');
+        },120);
+      }else{
+        unlockHandle.style.transition='transform .18s cubic-bezier(.2,.8,.2,1)';
+        unlockHandle.style.transform='';
+        unlockHandle.classList.remove('is-ready');
+        setTimeout(()=>unlockHandle.style.transition='',190);
+      }
+    };
+    unlockHandle.addEventListener('pointerup',endUnlock);
+    unlockHandle.addEventListener('pointercancel',endUnlock);
+    unlockHandle.addEventListener('click',e=>e.preventDefault());
+  }
 
   showScreen('start');
 })();
