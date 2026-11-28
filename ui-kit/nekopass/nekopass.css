@@ -175,7 +175,10 @@ body{margin:0}
 .np-icon-action{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--text-soft)}
 .np-icon-action svg{width:20px;height:20px}
 .np-icon-action:hover{background:var(--primary-soft);color:var(--primary)}
-.np-icon-action--primary{font-size:27px;font-weight:450;color:var(--primary)}
+.np-icon-action--primary{color:var(--primary)}
+.np-icon-action--primary svg{width:23px;height:23px;stroke-width:1.9}
+.np-module-header [data-delete-account]{color:var(--primary)}
+.np-module-header [data-delete-account] svg{width:20px;height:20px}
 .np-module-scroll{flex:1;min-height:0;overflow:auto;padding:18px 14px 28px;scrollbar-width:none}
 .np-module-scroll::-webkit-scrollbar{display:none}
 .np-module-intro{display:flex;flex-direction:column;gap:4px;margin:0 2px 16px}
