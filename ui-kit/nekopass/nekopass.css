@@ -172,6 +172,7 @@ body{margin:0}
 .np-module-view[hidden]{display:none!important}
 .np-module-header{height:58px;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface-solid) 94%,transparent)}
 .np-module-header>strong{flex:1;min-width:0;font-size:16px;font-weight:750;letter-spacing:-.02em}
+.np-module-header-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
 .np-icon-action{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--text-soft)}
 .np-icon-action svg{width:20px;height:20px}
 .np-icon-action:hover{background:var(--primary-soft);color:var(--primary)}
@@ -206,11 +207,11 @@ body{margin:0}
 .np-account-meta small{font-size:9px}
 .np-chevron{width:16px;height:16px;flex:0 0 16px;transform:rotate(180deg);color:var(--text-faint)}
 .np-account-empty{padding:22px;text-align:center;color:var(--text-soft);font-size:12px}
-.np-account-hero{display:flex;align-items:center;gap:12px;padding:15px 13px;margin-bottom:20px;border:1px solid var(--line);border-radius:17px;background:var(--surface-soft)}
-.np-service-icon--large{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:26px}
+.np-account-hero{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface-soft)}
+.np-service-icon--large{width:42px;height:42px;flex-basis:42px;border-radius:13px;font-size:21px}
 .np-account-hero__copy{flex:1;min-width:0}
-.np-account-hero__copy h2{margin:0 0 4px;font-size:19px;line-height:1.15;letter-spacing:-.03em}
-.np-account-hero__copy p{margin:0 0 7px;font-size:11px;color:var(--text-soft)}
+.np-account-hero__copy h2{margin:0 0 3px;font-size:16px;line-height:1.15;letter-spacing:-.03em}
+.np-account-hero__copy p{margin:0;font-size:10px;color:var(--text-soft)}
 .np-account-label{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:9px;font-weight:750}
 .np-text-action{border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:750;padding:8px 3px}
 .np-account-section{margin-bottom:18px}
@@ -235,10 +236,11 @@ body{margin:0}
 .np-primary-action{border:1px solid var(--primary);background:var(--primary);color:white}
 .np-secondary-action{border:1px solid var(--line-strong);background:var(--surface-soft);color:var(--text)}
 .np-danger-text{display:block;margin:0 auto 16px;padding:10px;border:0;background:transparent;color:#c94e55;font-size:11px;font-weight:700}
-.np-action-menu{position:absolute;z-index:35;right:14px;bottom:92px;width:190px;padding:6px;border:1px solid var(--line-strong);border-radius:15px;background:var(--surface-solid);box-shadow:var(--shadow-lg)}
+.np-action-menu{position:absolute;z-index:35;right:12px;top:64px;bottom:auto;width:190px;padding:6px;border:1px solid var(--line-strong);border-radius:15px;background:var(--surface-solid);box-shadow:var(--shadow-lg)}
 .np-action-menu[hidden]{display:none!important}
 .np-action-menu button{width:100%;height:42px;display:flex;align-items:center;gap:10px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;font-size:11px;font-weight:650}
 .np-action-menu button:hover{background:var(--primary-soft);color:var(--primary)}
+.np-action-menu__divider{height:1px;margin:5px 8px;background:var(--line)}
 .np-action-menu svg{width:18px;height:18px;color:var(--primary)}
 .np-dialog-layer{position:absolute;z-index:60;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(16,25,44,.30);backdrop-filter:blur(3px)}
 .np-dialog-layer[hidden]{display:none!important}
@@ -270,7 +272,7 @@ body{margin:0}
   .np-module-scroll{padding:14px 11px 24px}
   .np-account-row{gap:8px;padding-left:9px;padding-right:9px}
   .np-service-icon{width:38px;height:38px;flex-basis:38px}
-  .np-service-icon--large{width:48px;height:48px;flex-basis:48px}
+  .np-service-icon--large{width:40px;height:40px;flex-basis:40px}
   .np-account-hero{gap:9px;padding:12px 10px}
 }
 
