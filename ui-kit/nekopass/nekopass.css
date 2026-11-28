@@ -158,5 +158,5 @@ body{margin:0}
 .np-unlock-zone.is-dragging .np-unlock-arrows{opacity:.9;transform:translateY(-3px)}
 .np-start__core.is-ready .np-start__core-ring{box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 16%,transparent),0 10px 35px rgba(22,135,248,.18),inset 0 0 0 8px color-mix(in srgb,var(--primary) 5%,transparent)}
 .np-start__unlock-label{position:relative;z-index:2;margin-top:8px;font-size:12px;font-weight:700;color:var(--text-soft);letter-spacing:.01em;transition:opacity .15s ease}
-.np-unlock-zone.is-dragging .np-start__unlock-label{opacity:.55}
+.np-unlock-zone.is-dragging .np-start__unlock-label{opacity:0}
 
