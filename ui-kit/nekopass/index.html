@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
   <link rel="stylesheet" href="./nekopass.css">
 </head>
@@ -28,7 +29,6 @@
     <symbol id="np-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="np-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="np-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-    <symbol id="np-unlink" viewBox="0 0 24 24"><path d="M10.7 5.3 8.8 4.6a5.1 5.1 0 0 0-6.5 3.1l-1 3a5.1 5.1 0 0 0 3.1 6.5 5.1 5.1 0 0 0 6.5-3.1l1-3"/><path d="m13.3 18.7 1.9.7a5.1 5.1 0 0 0 6.5-3.1l1-3a5.1 5.1 0 0 0-3.1-6.5 5.1 5.1 0 0 0-6.5 3.1l-1 3"/><path d="m10.7 5.3 2.1-1.8m-4.9-1.1.5 1.8m-3.2-.2 1.4 1.2"/></symbol>
     <symbol id="np-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></symbol>
     <symbol id="np-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
     <symbol id="np-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
@@ -199,7 +199,7 @@
               <section class="np-account-section">
                 <div class="np-section-heading"><strong>Powiązane elementy</strong><span data-related-count>4</span></div>
                 <div class="np-related-group" data-related-type="password">
-                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" class="np-unlink-icon" data-unlink-related="Hasło Google" aria-label="Odłącz Hasło Google od konta" title="Odłącz od konta"><svg><use href="#np-unlink"/></svg></button><button type="button" data-add-related="password">+</button></div>
+                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" class="np-unlink-icon" data-unlink-related="Hasło Google" aria-label="Odłącz Hasło Google od konta" title="Odłącz od konta"><span class="np-material-icon" aria-hidden="true">link_off</span></button><button type="button" data-add-related="password">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Hasło Google"><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>Google — konto główne</strong><small>user@gmail.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   
                 </div>
