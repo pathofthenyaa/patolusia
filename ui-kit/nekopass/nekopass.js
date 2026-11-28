@@ -49,7 +49,7 @@
     editbar.hidden=!editing;
     editButton.setAttribute('aria-pressed',String(editing));
     [...grid.children].forEach(tile=>tile.setAttribute('draggable',String(editing)));
-    if(!editing){sheet.hidden=true;clearDragState()}
+    if(!editing){sheet.hidden=true;cancelPendingHold();clearDragState()}
   }
   editButton.addEventListener('click',()=>setEditing(!editing));
   finishEdit.addEventListener('click',()=>setEditing(false));
@@ -82,16 +82,13 @@
     [...grid.children].forEach(t=>t.classList.remove('is-dragging','is-drop-target'));
     dragging=null;dropTarget=null;pointerDrag=null;
   }
-  function nearestTile(x,y,exclude){
-    const tiles=[...grid.children].filter(t=>t!==exclude && !t.hidden);
-    let best=null,score=Infinity;
-    for(const tile of tiles){
-      const r=tile.getBoundingClientRect();
-      const cx=r.left+r.width/2,cy=r.top+r.height/2;
-      const s=Math.hypot(x-cx,y-cy);
-      if(s<score){score=s;best=tile}
-    }
-    return best;
+  // A drop candidate is valid only when the pointer is actually inside that tile.
+  // Never auto-select the nearest neighbour while the pointer remains on the source.
+  function tileUnderPointer(x,y){
+    const element=document.elementFromPoint(x,y);
+    const tile=element?.closest('.np-tile');
+    if(!tile||tile.parentElement!==grid||tile.hidden||tile===dragging)return null;
+    return tile;
   }
   function markDropTarget(target){
     dropTarget=target||null;
@@ -126,50 +123,60 @@
   });
   grid.addEventListener('dragover',e=>{
     if(!editing||!dragging)return;e.preventDefault();
-    const target=nearestTile(e.clientX,e.clientY,dragging);
+    const target=tileUnderPointer(e.clientX,e.clientY);
     markDropTarget(target);
     edgeScroll(e.clientY);
   });
-  grid.addEventListener('drop',e=>{e.preventDefault();commitDrop();clearDragState()});
+  grid.addEventListener('drop',e=>{
+    e.preventDefault();
+    markDropTarget(tileUnderPointer(e.clientX,e.clientY));
+    commitDrop();clearDragState();
+  });
   grid.addEventListener('dragend',clearDragState);
 
-  // Pointer fallback for touch/mobile preview.
+  // Touch: hold to pick up. Remaining on the source or releasing outside
+  // another tile must never reorder anything. Pointercancel always aborts.
+  let pendingHold=null;
+  function cancelPendingHold(){
+    if(pendingHold)clearTimeout(pendingHold.timer);
+    pendingHold=null;
+  }
   grid.addEventListener('pointerdown',e=>{
-    const tile=e.target.closest('.np-tile'); if(!editing||!tile||e.pointerType==='mouse')return;
-    const timer=setTimeout(()=>{
-      pointerDrag={tile,id:e.pointerId};
-      dragging=tile;tile.classList.add('is-dragging');
-      tile.setPointerCapture?.(e.pointerId);
+    const tile=e.target.closest('.np-tile');
+    if(!editing||!tile||tile.hidden||e.pointerType==='mouse')return;
+    cancelPendingHold();
+    const pending={tile,id:e.pointerId,startX:e.clientX,startY:e.clientY,timer:0};
+    pending.timer=setTimeout(()=>{
+      if(pendingHold!==pending)return;
+      pointerDrag={tile,id:pending.id,startX:pending.startX,startY:pending.startY,moved:false};
+      dragging=tile;
+      tile.classList.add('is-dragging');
+      tile.setPointerCapture?.(pending.id);
+      pendingHold=null;
     },240);
-    tile._npHoldTimer=timer;
+    pendingHold=pending;
   });
   grid.addEventListener('pointermove',e=>{
-    const tile=e.target.closest('.np-tile');
-    if(tile?._npHoldTimer && (!pointerDrag||pointerDrag.id!==e.pointerId)){
-      if(Math.abs(e.movementX||0)+Math.abs(e.movementY||0)>9){clearTimeout(tile._npHoldTimer);tile._npHoldTimer=0}
+    if(pendingHold&&pendingHold.id===e.pointerId){
+      if(Math.hypot(e.clientX-pendingHold.startX,e.clientY-pendingHold.startY)>9)cancelPendingHold();
     }
     if(!pointerDrag||pointerDrag.id!==e.pointerId)return;
     e.preventDefault();
-    const target=nearestTile(e.clientX,e.clientY,pointerDrag.tile);
-    markDropTarget(target);
-    edgeScroll(e.clientY);
+    if(Math.hypot(e.clientX-pointerDrag.startX,e.clientY-pointerDrag.startY)>12)pointerDrag.moved=true;
+    markDropTarget(pointerDrag.moved?tileUnderPointer(e.clientX,e.clientY):null);
+    if(pointerDrag.moved)edgeScroll(e.clientY);
   },{passive:false});
-  function endPointer(e){
-    const tile=e.target.closest('.np-tile');
-    if(tile?._npHoldTimer){clearTimeout(tile._npHoldTimer);tile._npHoldTimer=0}
-    if(pointerDrag&&pointerDrag.id===e.pointerId){commitDrop();clearDragState();}
-  }
-  grid.addEventListener('pointerup',endPointer);
-  grid.addEventListener('pointercancel',endPointer);
-
-  // Double click while editing gives a quick visible proof that the tile itself is the reorder surface.
-  grid.addEventListener('dblclick',e=>{
-    if(!editing)return;
-    const tile=e.target.closest('.np-tile');if(!tile)return;
-    grid.insertBefore(tile,grid.firstElementChild);
-    showToast(tileName(tile)+' przeniesiono na początek');
+  grid.addEventListener('pointerup',e=>{
+    if(pendingHold&&pendingHold.id===e.pointerId)cancelPendingHold();
+    if(!pointerDrag||pointerDrag.id!==e.pointerId)return;
+    markDropTarget(pointerDrag.moved?tileUnderPointer(e.clientX,e.clientY):null);
+    if(pointerDrag.moved)commitDrop();
+    clearDragState();
   });
-
+  grid.addEventListener('pointercancel',e=>{
+    if(pendingHold&&pendingHold.id===e.pointerId)cancelPendingHold();
+    if(pointerDrag&&pointerDrag.id===e.pointerId)clearDragState();
+  });
 
   // Mockup revision: always show the current patolusia/main HEAD instead of a stale app commit.
   fetch('https://api.github.com/repos/pathofthenyaa/patolusia/commits/main',{headers:{Accept:'application/vnd.github+json'}})
