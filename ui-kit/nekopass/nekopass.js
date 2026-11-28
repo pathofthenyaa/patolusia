@@ -41,6 +41,12 @@
   quickToggle.addEventListener('change',()=>{quick.hidden=!quickToggle.checked});
   quick.hidden=!quickToggle.checked;
 
+  grid.addEventListener('click',e=>{
+    const add=e.target.closest('[data-add]');
+    if(!add||!grid.contains(add)||editing)return;
+    e.stopPropagation();
+    showToast('Makieta: Dodaj — '+tileName(add.closest('.np-tile')));
+  });
   root.querySelectorAll('[data-toast]').forEach(b=>b.addEventListener('click',()=>showToast(b.dataset.toast)));
 
   function setEditing(next){
