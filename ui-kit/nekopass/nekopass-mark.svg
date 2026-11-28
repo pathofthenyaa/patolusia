@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="NekoPass">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#aebcff"/>
+      <stop offset="0.52" stop-color="#c8aef2"/>
+      <stop offset="1" stop-color="#b99ee8"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8299e9"/>
+      <stop offset="1" stop-color="#8d86da"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5efff"/>
+      <stop offset="0.55" stop-color="#eadfff"/>
+      <stop offset="1" stop-color="#e4d6fb"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fde7e5"/>
+      <stop offset="1" stop-color="#f6cfe3"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#shackle)" stroke-width="24" stroke-linecap="round"
+        d="M76 99V71c0-35 24-58 52-58s52 23 52 58v26"/>
+  <path fill="url(#body)" d="M42 103c0-9 7-16 16-16h31l10-35c2-8 11-10 17-5l24 20 25-18c7-5 16-1 17 7l5 31h11c9 0 16 7 16 16v83c0 21-17 38-38 38H80c-21 0-38-17-38-38z"/>
+  <path fill="url(#wave)" d="M50 151c30-31 62-38 91-16 21 16 41 26 69 10-10 39-35 62-75 73H80c-17 0-30-13-30-30z"/>
+  <path fill="url(#tail)" d="M70 213c27-3 53-12 78-29 22-15 41-20 57-10-11 25-31 41-59 48H88c-7 0-13-3-18-9z"/>
+  <circle cx="128" cy="160" r="10" fill="#7565a8"/>
+  <path fill="#7565a8" d="M122 168h12l5 21h-22z"/>
+</svg>
