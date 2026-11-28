@@ -122,3 +122,9 @@ body{margin:0}
   .np-quick{left:18px;right:18px;bottom:24px}
 }
 .np-start__unlock-label{position:relative;z-index:2;margin-top:10px;font-size:12px;font-weight:700;color:var(--text-soft);letter-spacing:.01em}
+
+.np-buildline{margin-top:-7px;font-size:10px;font-weight:600;color:var(--text-faint);letter-spacing:.025em}
+.np-dashboard__brand{display:flex;align-items:center;gap:8px;min-width:0}
+.np-dashboard__brandmark{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--primary-soft);color:var(--primary);flex:0 0 28px}
+.np-dashboard__brandmark svg{width:17px;height:17px}
+.np-dashboard__brand strong{font-size:18px;letter-spacing:-.02em;white-space:nowrap}
