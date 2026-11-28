@@ -16,7 +16,7 @@
   const closeSheet=root.querySelector('[data-close-sheet]');
   const visibilityList=root.querySelector('[data-visibility-list]');
   const toastBox=root.querySelector('[data-toast-box]');
-  let editing=false,toastTimer=0,dragging=null,pointerDrag=null,autoScrollRaf=0;
+  let editing=false,toastTimer=0,dragging=null,dropTarget=null,pointerDrag=null,autoScrollRaf=0;
   const originalOrder=[...grid.children];
 
   const iconUse=node=>node.querySelector('use')?.getAttribute('href')||'#np-grid';
@@ -79,7 +79,7 @@
   function clearDragState(){
     cancelAnimationFrame(autoScrollRaf); autoScrollRaf=0;
     [...grid.children].forEach(t=>t.classList.remove('is-dragging','is-drop-target'));
-    dragging=null;pointerDrag=null;
+    dragging=null;dropTarget=null;pointerDrag=null;
   }
   function nearestTile(x,y,exclude){
     const tiles=[...grid.children].filter(t=>t!==exclude && !t.hidden);
@@ -92,11 +92,18 @@
     }
     return best;
   }
-  function placeRelative(drag,target,x,y){
-    if(!drag||!target)return;
-    const r=target.getBoundingClientRect();
-    const before=(y<r.top+r.height/2) || (Math.abs(y-(r.top+r.height/2))<r.height*.18 && x<r.left+r.width/2);
-    grid.insertBefore(drag,before?target:target.nextSibling);
+  function markDropTarget(target){
+    dropTarget=target||null;
+    [...grid.children].forEach(t=>t.classList.toggle('is-drop-target',t===dropTarget));
+  }
+  function commitDrop(){
+    if(!dragging||!dropTarget||dragging===dropTarget)return;
+    const items=[...grid.children];
+    const sourceIndex=items.indexOf(dragging);
+    const targetIndex=items.indexOf(dropTarget);
+    if(sourceIndex<0||targetIndex<0)return;
+    if(sourceIndex<targetIndex)grid.insertBefore(dragging,dropTarget.nextSibling);
+    else grid.insertBefore(dragging,dropTarget);
   }
   function edgeScroll(clientY){
     cancelAnimationFrame(autoScrollRaf);
@@ -119,11 +126,10 @@
   grid.addEventListener('dragover',e=>{
     if(!editing||!dragging)return;e.preventDefault();
     const target=nearestTile(e.clientX,e.clientY,dragging);
-    [...grid.children].forEach(t=>t.classList.toggle('is-drop-target',t===target));
-    if(target)placeRelative(dragging,target,e.clientX,e.clientY);
+    markDropTarget(target);
     edgeScroll(e.clientY);
   });
-  grid.addEventListener('drop',e=>{e.preventDefault();clearDragState()});
+  grid.addEventListener('drop',e=>{e.preventDefault();commitDrop();clearDragState()});
   grid.addEventListener('dragend',clearDragState);
 
   // Pointer fallback for touch/mobile preview.
@@ -144,14 +150,13 @@
     if(!pointerDrag||pointerDrag.id!==e.pointerId)return;
     e.preventDefault();
     const target=nearestTile(e.clientX,e.clientY,pointerDrag.tile);
-    [...grid.children].forEach(t=>t.classList.toggle('is-drop-target',t===target));
-    if(target)placeRelative(pointerDrag.tile,target,e.clientX,e.clientY);
+    markDropTarget(target);
     edgeScroll(e.clientY);
   },{passive:false});
   function endPointer(e){
     const tile=e.target.closest('.np-tile');
     if(tile?._npHoldTimer){clearTimeout(tile._npHoldTimer);tile._npHoldTimer=0}
-    if(pointerDrag&&pointerDrag.id===e.pointerId)clearDragState();
+    if(pointerDrag&&pointerDrag.id===e.pointerId){commitDrop();clearDragState();}
   }
   grid.addEventListener('pointerup',endPointer);
   grid.addEventListener('pointercancel',endPointer);
