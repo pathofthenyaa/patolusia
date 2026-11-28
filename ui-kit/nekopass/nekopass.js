@@ -56,15 +56,11 @@
   root.querySelectorAll('[data-back-accounts]').forEach(b=>b.addEventListener('click',()=>showScreen('accounts')));
   accountRows.forEach(row=>row.addEventListener('click',()=>{
     const title=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'Konto';
-    const summary=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
-    const [login,label]=summary.split(' · ');
+    const login=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
     const count=Number(row.dataset.accountCount||0);
     const types=new Set((row.dataset.accountTypes||'').split(' ').filter(Boolean));
     root.querySelector('[data-detail-account-name]').textContent=title;
     root.querySelector('[data-detail-account-login]').textContent=login||'';
-    const labelNode=root.querySelector('[data-detail-account-label]');
-    labelNode.textContent=label||'';
-    labelNode.hidden=!label;
     const rowIcon=row.querySelector('.np-service-icon');
     const detailIcon=root.querySelector('[data-detail-service-icon]');
     detailIcon.className=rowIcon.className+' np-service-icon--large';
