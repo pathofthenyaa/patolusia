@@ -173,6 +173,9 @@ body{margin:0}
 .np-module-header{height:58px;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface-solid) 94%,transparent)}
 .np-module-header>strong{flex:1;min-width:0;font-size:16px;font-weight:750;letter-spacing:-.02em}
 .np-module-header-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.np-module-header .np-icon-action{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
+.np-module-header .np-icon-action svg{width:18px;height:18px}
+.np-module-header .np-icon-action--primary svg{width:19px;height:19px}
 .np-icon-action{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--text-soft)}
 .np-icon-action svg{width:20px;height:20px}
 .np-icon-action:hover{background:var(--primary-soft);color:var(--primary)}
