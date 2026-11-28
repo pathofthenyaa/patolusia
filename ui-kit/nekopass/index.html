@@ -166,16 +166,16 @@
               <div class="np-module-intro"><strong>Twoje konta</strong><span>Serwisy i powiązane dane w jednym miejscu</span></div>
               <label class="np-account-search"><svg><use href="#np-search"/></svg><input type="search" placeholder="Szukaj kont" data-account-search aria-label="Szukaj kont"></label>
               <div class="np-account-list" data-account-list>
-                <button type="button" class="np-account-row" data-open-account data-account-search-text="google gmail prywatne user@gmail.com">
+                <button type="button" class="np-account-row" data-open-account data-account-count="4" data-account-types="password otp passkey note" data-account-search-text="google gmail prywatne user@gmail.com">
                   <span class="np-service-icon np-service-icon--google">G</span><span class="np-account-copy"><strong>Google</strong><small>user@gmail.com · Prywatne</small></span><span class="np-account-meta"><strong>4</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-search-text="microsoft outlook praca user@outlook.com">
+                <button type="button" class="np-account-row" data-open-account data-account-count="3" data-account-types="password otp passkey" data-account-search-text="microsoft outlook praca user@outlook.com">
                   <span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span><span class="np-account-copy"><strong>Microsoft</strong><small>user@outlook.com · Praca</small></span><span class="np-account-meta"><strong>3</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-search-text="github developer dev@example.com">
+                <button type="button" class="np-account-row" data-open-account data-account-count="2" data-account-types="password passkey" data-account-search-text="github developer dev@example.com">
                   <span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span><span class="np-account-copy"><strong>GitHub</strong><small>dev@example.com · Developer</small></span><span class="np-account-meta"><strong>2</strong><small>elementy</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
-                <button type="button" class="np-account-row" data-open-account data-account-search-text="allegro zakupy zakupy@example.com">
+                <button type="button" class="np-account-row" data-open-account data-account-count="1" data-account-types="password" data-account-search-text="allegro zakupy zakupy@example.com">
                   <span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span><span class="np-account-copy"><strong>Allegro</strong><small>zakupy@example.com</small></span><span class="np-account-meta"><strong>1</strong><small>element</small></span><svg class="np-chevron"><use href="#np-back"/></svg>
                 </button>
                 <div class="np-account-empty" data-account-empty hidden>Nie znaleziono kont.</div>
@@ -191,28 +191,28 @@
             </header>
             <div class="np-module-scroll np-account-detail-scroll">
               <section class="np-account-hero">
-                <span class="np-service-icon np-service-icon--google np-service-icon--large">G</span>
-                <div class="np-account-hero__copy"><h2 data-detail-account-name>Google</h2><p data-detail-account-login>user@gmail.com</p><span class="np-account-label">Prywatne</span></div>
+                <span class="np-service-icon np-service-icon--google np-service-icon--large" data-detail-service-icon>G</span>
+                <div class="np-account-hero__copy"><h2 data-detail-account-name>Google</h2><p data-detail-account-login>user@gmail.com</p><span class="np-account-label" data-detail-account-label>Prywatne</span></div>
                 <button type="button" class="np-text-action" data-edit-account>Edytuj</button>
               </section>
               <section class="np-account-section">
-                <div class="np-section-heading"><strong>Powiązane elementy</strong><span>4</span></div>
-                <div class="np-related-group">
+                <div class="np-section-heading"><strong>Powiązane elementy</strong><span data-related-count>4</span></div>
+                <div class="np-related-group" data-related-type="password">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" data-add-related="password">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Hasło Google"><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>Google — konto główne</strong><small>user@gmail.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   <button type="button" class="np-unlink-action" data-unlink-related="Hasło Google">Odłącz od konta</button>
                 </div>
-                <div class="np-related-group">
+                <div class="np-related-group" data-related-type="otp">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-otp"/></svg>OTP</span><button type="button" data-add-related="otp">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="OTP Google"><span class="np-related-icon"><svg><use href="#np-otp"/></svg></span><span><strong>Google Authenticator</strong><small>Dodano 12.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   <button type="button" class="np-unlink-action" data-unlink-related="OTP Google">Odłącz od konta</button>
                 </div>
-                <div class="np-related-group">
+                <div class="np-related-group" data-related-type="passkey">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-passkey"/></svg>Klucze dostępu</span><button type="button" data-add-related="passkey">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Klucz dostępu Google"><span class="np-related-icon"><svg><use href="#np-passkey"/></svg></span><span><strong>Ten telefon</strong><small>Utworzono 18.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   <button type="button" class="np-unlink-action" data-unlink-related="Klucz dostępu Google">Odłącz od konta</button>
                 </div>
-                <div class="np-related-group">
+                <div class="np-related-group" data-related-type="note">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-note"/></svg>Notatki</span><button type="button" data-add-related="note">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Kody odzyskiwania"><span class="np-related-icon"><svg><use href="#np-note"/></svg></span><span><strong>Kody odzyskiwania</strong><small>Notatka</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   <button type="button" class="np-unlink-action" data-unlink-related="Kody odzyskiwania">Odłącz od konta</button>
@@ -246,8 +246,8 @@
 
           <div class="np-dialog-layer" data-delete-dialog hidden>
             <section class="np-dialog" role="dialog" aria-modal="true" aria-label="Usuń konto">
-              <header><strong>Usunąć konto Google?</strong><button type="button" data-close-delete aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
-              <p>Konto ma 4 powiązane elementy. Co zrobić z powiązanymi danymi?</p>
+              <header><strong data-delete-title>Usunąć konto?</strong><button type="button" data-close-delete aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
+              <p>Konto ma <strong data-delete-count>4</strong> powiązane elementy. Co zrobić z powiązanymi danymi?</p>
               <button type="button" class="np-choice is-selected" data-delete-choice="preserve" aria-pressed="true"><span class="np-choice__radio"></span><span><strong>Zachowaj powiązane dane</strong><small>Konto zostanie usunięte, a wpisy staną się samodzielne.</small></span></button>
               <button type="button" class="np-choice" data-delete-choice="all" aria-pressed="false"><span class="np-choice__radio"></span><span><strong>Usuń konto i powiązane dane</strong><small>Konto oraz wpisy zostaną przeniesione do Kosza.</small></span></button>
               <div class="np-dialog-actions"><button type="button" data-close-delete>Anuluj</button><button type="button" class="np-dialog-primary" data-confirm-delete>Usuń konto</button></div>
@@ -256,8 +256,8 @@
 
           <div class="np-dialog-layer" data-delete-confirm hidden>
             <section class="np-dialog np-dialog--danger" role="alertdialog" aria-modal="true" aria-label="Potwierdź usunięcie danych">
-              <header><strong>Usunąć również 4 wpisy?</strong></header>
-              <p>To usunie powiązane hasło, OTP, klucz dostępu i notatkę. Operacja przeniesie je do Kosza.</p>
+              <header><strong data-delete-confirm-title>Usunąć również 4 wpisy?</strong></header>
+              <p>Powiązane wpisy zostaną przeniesione do Kosza. Operacja nie będzie odwracalna poza standardowym przywróceniem z Kosza.</p>
               <div class="np-dialog-actions"><button type="button" data-cancel-delete-all>Wróć</button><button type="button" class="np-dialog-primary" data-confirm-delete-all>Usuń konto i dane</button></div>
             </section>
           </div>
