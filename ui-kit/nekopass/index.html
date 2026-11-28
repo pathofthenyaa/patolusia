@@ -27,6 +27,7 @@
     <symbol id="np-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></symbol>
     <symbol id="np-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="np-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="np-unlink" viewBox="0 0 24 24"><path d="M9.9 14.1 8.5 15.5a4 4 0 0 1-5.7-5.7l3-3a4 4 0 0 1 5.7 0M14.1 9.9l1.4-1.4a4 4 0 0 1 5.7 5.7l-3 3a4 4 0 0 1-5.7 0"/><path d="m3 3 18 18"/></symbol>
     <symbol id="np-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h12"/></symbol>
     <symbol id="np-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
     <symbol id="np-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
@@ -198,24 +199,24 @@
               <section class="np-account-section">
                 <div class="np-section-heading"><strong>Powiązane elementy</strong><span data-related-count>4</span></div>
                 <div class="np-related-group" data-related-type="password">
-                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" data-add-related="password">+</button></div>
+                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-key"/></svg>Hasła</span><button type="button" class="np-unlink-icon" data-unlink-related="Hasło Google" aria-label="Odłącz Hasło Google od konta" title="Odłącz od konta"><svg><use href="#np-unlink"/></svg></button><button type="button" data-add-related="password">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Hasło Google"><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>Google — konto główne</strong><small>user@gmail.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
-                  <button type="button" class="np-unlink-action" data-unlink-related="Hasło Google">Odłącz od konta</button>
+                  
                 </div>
                 <div class="np-related-group" data-related-type="otp">
-                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-otp"/></svg>OTP</span><button type="button" data-add-related="otp">+</button></div>
+                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-otp"/></svg>OTP</span><button type="button" class="np-unlink-icon" data-unlink-related="OTP Google" aria-label="Odłącz OTP Google od konta" title="Odłącz od konta"><svg><use href="#np-unlink"/></svg></button><button type="button" data-add-related="otp">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="OTP Google"><span class="np-related-icon"><svg><use href="#np-otp"/></svg></span><span><strong>Google Authenticator</strong><small>Dodano 12.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
-                  <button type="button" class="np-unlink-action" data-unlink-related="OTP Google">Odłącz od konta</button>
+                  
                 </div>
                 <div class="np-related-group" data-related-type="passkey">
-                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-passkey"/></svg>Klucze dostępu</span><button type="button" data-add-related="passkey">+</button></div>
+                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-passkey"/></svg>Klucze dostępu</span><button type="button" class="np-unlink-icon" data-unlink-related="Klucz dostępu Google" aria-label="Odłącz Klucz dostępu Google od konta" title="Odłącz od konta"><svg><use href="#np-unlink"/></svg></button><button type="button" data-add-related="passkey">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Klucz dostępu Google"><span class="np-related-icon"><svg><use href="#np-passkey"/></svg></span><span><strong>Ten telefon</strong><small>Utworzono 18.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
-                  <button type="button" class="np-unlink-action" data-unlink-related="Klucz dostępu Google">Odłącz od konta</button>
+                  
                 </div>
                 <div class="np-related-group" data-related-type="note">
-                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-note"/></svg>Notatki</span><button type="button" data-add-related="note">+</button></div>
+                  <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-note"/></svg>Notatki</span><button type="button" class="np-unlink-icon" data-unlink-related="Kody odzyskiwania" aria-label="Odłącz Kody odzyskiwania od konta" title="Odłącz od konta"><svg><use href="#np-unlink"/></svg></button><button type="button" data-add-related="note">+</button></div>
                   <button type="button" class="np-related-row" data-related-toast="Kody odzyskiwania"><span class="np-related-icon"><svg><use href="#np-note"/></svg></span><span><strong>Kody odzyskiwania</strong><small>Notatka</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
-                  <button type="button" class="np-unlink-action" data-unlink-related="Kody odzyskiwania">Odłącz od konta</button>
+                  
                 </div>
               </section>
               <section class="np-account-actions">
