@@ -44,15 +44,19 @@
   const accountEmpty=root.querySelector('[data-account-empty]');
   const accountLabelToggle=root.querySelector('[data-show-account-label]');
   let activeAccountRow=null;
-  function renderAccountIdentity(row){
-    const identity=root.querySelector('[data-detail-account-login]');
-    const login=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
-    const label=accountLabelToggle?.checked?(row.dataset.accountLabel||'').trim():'';
-    identity.textContent=label||login;
-    identity.classList.toggle('np-account-label',!!label);
+  function renderPasswordIdentity(accountRow){
+    const passwordGroup=root.querySelector('[data-related-type="password"]');
+    const passwordRow=passwordGroup?.querySelector('.np-related-row');
+    const titleNode=passwordRow?.querySelector('strong');
+    const detailNode=passwordRow?.querySelector('small');
+    if(!titleNode)return;
+    const label=accountLabelToggle?.checked?(accountRow.dataset.passwordLabel||'').trim():'';
+    const login=(accountRow.dataset.passwordLogin||'').trim();
+    titleNode.textContent=label||login||'Hasło';
+    if(detailNode)detailNode.hidden=true;
   }
   if(accountLabelToggle)accountLabelToggle.addEventListener('change',()=>{
-    if(activeAccountRow)renderAccountIdentity(activeAccountRow);
+    if(activeAccountRow)renderPasswordIdentity(activeAccountRow);
   });
   const attachDialog=root.querySelector('[data-attach-dialog]');
   const deleteDialog=root.querySelector('[data-delete-dialog]');
@@ -68,12 +72,10 @@
   root.querySelectorAll('[data-back-accounts]').forEach(b=>b.addEventListener('click',()=>showScreen('accounts')));
   accountRows.forEach(row=>row.addEventListener('click',()=>{
     const title=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'Konto';
-    const login=row.querySelector('.np-account-copy small')?.textContent?.trim()||'';
     const count=Number(row.dataset.accountCount||0);
     const types=new Set((row.dataset.accountTypes||'').split(' ').filter(Boolean));
     activeAccountRow=row;
     root.querySelector('[data-detail-account-name]').textContent=title;
-    renderAccountIdentity(row);
     const rowIcon=row.querySelector('.np-service-icon');
     const detailIcon=root.querySelector('[data-detail-service-icon]');
     detailIcon.className=rowIcon.className+' np-service-icon--large';
@@ -82,15 +84,17 @@
     root.querySelectorAll('[data-related-type]').forEach(group=>{
       const type=group.dataset.relatedType;
       group.hidden=!types.has(type);
-      const row=group.querySelector('.np-related-row');
-      const titleNode=row?.querySelector('strong');
-      const detailNode=row?.querySelector('small');
-      const labels={password:title+' — konto główne',otp:title+' Authenticator',passkey:'Ten telefon',note:'Kody odzyskiwania'};
-      if(titleNode)titleNode.textContent=labels[type]||title;
-      if(detailNode&&type==='password')detailNode.textContent=login||'';
-      if(row)row.dataset.relatedToast=labels[type]||title;
+      const relatedRow=group.querySelector('.np-related-row');
+      const titleNode=relatedRow?.querySelector('strong');
+      const labels={otp:title+' Authenticator',passkey:'Ten telefon',note:'Kody odzyskiwania'};
+      if(type==='password'){
+        renderPasswordIdentity(row);
+      }else if(titleNode){
+        titleNode.textContent=labels[type]||title;
+      }
+      if(relatedRow)relatedRow.dataset.relatedToast=type==='password'?(row.dataset.passwordLogin||'Hasło'):labels[type]||title;
       const unlink=group.querySelector('[data-unlink-related]');
-      if(unlink)unlink.dataset.unlinkRelated=labels[type]||title;
+      if(unlink)unlink.dataset.unlinkRelated=type==='password'?(row.dataset.passwordLogin||'Hasło'):labels[type]||title;
     });
     root.querySelector('[data-delete-title]').textContent='Usunąć konto '+title+'?';
     root.querySelector('[data-delete-count]').textContent=String(count);
