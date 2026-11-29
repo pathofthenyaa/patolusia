@@ -110,6 +110,11 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 /* Dashboard execution overview: one active run and two queued operations */
 #screen-dashboard .dashboard-work{margin:0 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
 #screen-dashboard .dashboard-work + .sectionhead{margin-top:8px}
+#screen-dashboard .dashboard-history{margin:0 10px 10px;border-top:1px solid var(--line);padding-top:10px}
+#screen-dashboard .dashboard-history-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px}
+#screen-dashboard .dashboard-history-heading strong{font-size:12px;font-weight:750}
+#screen-dashboard .dashboard-history-entries .feed-line{padding:10px 5px}
+#screen-dashboard .dashboard-history-entries .feed-line:last-child{border-bottom:0}
 #screen-dashboard .dashboard-work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 15px 12px}
 #screen-dashboard .dashboard-work-head strong{font-size:15px;font-weight:800}
 #screen-dashboard .dashboard-work-count{font-size:10px;color:var(--text-soft);text-align:right}
@@ -137,8 +142,9 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-dashboard .dashboard-wait-label{font-size:10px;color:var(--text-soft)}
 
 /* Dashboard storage previews: illustrative values, not device or cloud readings */
+#screen-dashboard .storage-section{padding:10px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm)}
 #screen-dashboard .storage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#screen-dashboard .storage-tile{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow-sm);padding:12px}
+#screen-dashboard .storage-tile{min-width:0;background:var(--surface-soft);border-radius:14px;padding:12px}
 #screen-dashboard .storage-title{display:flex;align-items:center;gap:7px;min-width:0}
 #screen-dashboard .storage-title strong{font-size:11px;line-height:1.35}
 #screen-dashboard .storage-icon{font-size:18px;color:var(--primary);line-height:1}
@@ -204,9 +210,10 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="dashboard-waiting-title">Najbliższe</div>
 <div class="dashboard-waiting-row"><span class="dashboard-work-icon backup" aria-hidden="true">▣</span><span class="dashboard-wait-copy"><strong>Backup: Dokumenty</strong><small>Oczekuje na zwolnienie silnika</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
 <div class="dashboard-waiting-row"><span class="dashboard-work-icon" aria-hidden="true">↻</span><span class="dashboard-wait-copy"><strong>Sync: Projekty</strong><small>W kolejności wykonywania</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
+<div class="dashboard-history"><div class="dashboard-history-heading"><strong>Historia</strong><button class="textbutton" data-screen="history">Zobacz wszystko</button></div><div class="dashboard-history-entries"><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Sync: Dokumenty</strong><small>12:31 · Zakończono</small></span></div><div class="feed-line"><span class="feed-icon ongoing">↻</span><span><strong>Sync: Zdjęcia</strong><small>12:28 · W toku</small></span></div><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Backup: Projekty</strong><small>11:47 · Zakończono</small></span></div></div></div>
 </section>
 <div class="sectionhead"><strong>Pamięć</strong></div>
-<div class="storage-grid" aria-label="Przykładowe wykorzystanie pamięci">
+<section class="storage-section" aria-label="Wykorzystanie pamięci"><div class="storage-grid">
   <article class="storage-tile">
     <div class="storage-title"><span class="storage-icon" aria-hidden="true">▣</span><strong>Pamięć telefonu</strong></div>
     <div class="storage-number">68% <small>zajęte</small></div>
@@ -219,10 +226,9 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
     <div class="storage-track" role="progressbar" aria-label="Google Drive, 42 procent zajęte" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><span class="storage-fill" style="width:42%"></span></div>
     <div class="storage-meta">6,3 GB z 15 GB</div>
   </article>
-</div>
+</div></section>
 
-<div class="sectionhead"><strong>Historia</strong><button class="textbutton" data-screen="history">Zobacz wszystko</button></div>
-<div class="feed-card"><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Sync: Dokumenty</strong><small>12:31 · Zakończono</small></span></div><div class="feed-line"><span class="feed-icon ongoing">↻</span><span><strong>Sync: Zdjęcia</strong><small>12:28 · W toku</small></span></div><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Backup: Projekty</strong><small>11:47 · Zakończono</small></span></div></div>
+
 </section>
 <section class="screen" id="screen-sync">
 <div class="ns-top"><div><h1>Synchronizacja</h1><p>3 zadania <span aria-hidden="true">·</span> 1 wymaga uwagi</p></div><button type="button" class="ns-add" data-action="new-sync" aria-label="Nowe zadanie">+</button></div>
