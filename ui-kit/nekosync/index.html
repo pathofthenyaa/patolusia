@@ -107,11 +107,11 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-sync .mock-feature:first-of-type{margin-top:0}
 
 /* Dashboard execution overview: one active run and two queued operations */
-#screen-dashboard .dashboard-work{margin:15px 0 22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
+#screen-dashboard .dashboard-work{margin:0 0 22px;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
 #screen-dashboard .dashboard-work-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px 15px 12px}
 #screen-dashboard .dashboard-work-head strong{font-size:15px;font-weight:800}
 #screen-dashboard .dashboard-work-count{font-size:10px;color:var(--text-soft);text-align:right}
-#screen-dashboard .dashboard-current{padding:13px 14px 14px;margin:0 10px 8px;background:var(--primary-soft);border-radius:15px}
+#screen-dashboard .dashboard-current{padding:13px 14px 14px;margin:10px 10px 8px;background:var(--primary-soft);border-radius:15px}
 #screen-dashboard .dashboard-task-heading{display:flex;align-items:center;gap:10px}
 #screen-dashboard .dashboard-work-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);border-radius:11px;font-size:23px}
 #screen-dashboard .dashboard-current .dashboard-work-icon{background:var(--surface);color:var(--primary)}
@@ -189,9 +189,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="dashboard-waiting-row"><span class="dashboard-work-icon backup" aria-hidden="true">▣</span><span class="dashboard-wait-copy"><strong>Backup: Dokumenty</strong><small>Oczekuje na zwolnienie silnika</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
 <div class="dashboard-waiting-row"><span class="dashboard-work-icon" aria-hidden="true">↻</span><span class="dashboard-wait-copy"><strong>Sync: Projekty</strong><small>W kolejności wykonywania</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
 </section>
-<div class="sectionhead"><strong>Szybkie akcje</strong></div>
-<div class="quick-stack"><button class="quick-row" data-screen="sync"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/></svg></span><span>Synchronizuj teraz</span><b>›</b></button><button class="quick-row" data-screen="backup"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16M12 12v4m-3-3 3-3 3 3"/></svg></span><span>Utwórz kopię zapasową</span><b>›</b></button><button class="quick-row" data-screen="schedule"><span class="quick-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h1M4 12h1M4 18h1"/></svg></span><span>Otwórz harmonogram</span><b>›</b></button></div>
-<div class="sectionhead"><strong>Aktywność</strong><button class="textbutton" data-screen="history">Zobacz wszystko</button></div>
+<div class="sectionhead"><strong>Historia</strong><button class="textbutton" data-screen="history">Zobacz wszystko</button></div>
 <div class="feed-card"><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Sync: Dokumenty</strong><small>12:31 · Zakończono</small></span></div><div class="feed-line"><span class="feed-icon ongoing">↻</span><span><strong>Sync: Zdjęcia</strong><small>12:28 · W toku</small></span></div><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Backup: Projekty</strong><small>11:47 · Zakończono</small></span></div></div>
 </section>
 <section class="screen" id="screen-sync">
