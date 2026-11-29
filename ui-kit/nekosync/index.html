@@ -167,6 +167,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-schedule .schedule-editor .btn.block{margin-top:18px}
 #screen-schedule .mock-field input[type="time"]{border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--text);font-size:12px;width:100%}
 #screen-schedule [hidden]{display:none!important}
+.settings-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -174,7 +175,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="build-info"><a id="head-link" href="https://github.com/pathofthenyaa/patolusia/commits/main" title="Aktualny commit makiety">HEAD <span id="head-short">26b76a</span></a></div>
 
  <div class="phone">
- <header class="apphead"><div class="brand"><div class="brandmark">▱</div><div class="brandname">NekoSync</div></div><div class="headbuttons"><button class="iconbtn menu-dots" type="button" data-action="header-menu" aria-label="Otwórz menu" aria-expanded="false" aria-controls="header-menu">⋮</button><div class="header-menu" id="header-menu" hidden><button type="button" data-screen="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15 20.5 17 18.5 19 16.6 17.9M14 21h-4l-.6-2.4M4.6 15 3.5 17l2 2 1.9-1.1M4.6 9 3.5 7l2-2 1.9 1.1M14 3h-4l-.6 2.4M19.4 9 20.5 7l-2-2-1.9 1.1"/></svg><span>Ustawienia</span></button></div></div></header>
+ <header class="apphead"><div class="brand"><div class="brandmark">▱</div><div class="brandname">NekoSync</div></div><div class="headbuttons"><button class="iconbtn settings-btn" type="button" data-screen="settings" aria-label="Ustawienia" title="Ustawienia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.2 4l2.4-.5 1.5 2 2.4.8v2.5l1.5 1.9-1.5 1.9v2.5l-2.4.8-1.5 2-2.4-.5-2.2 1.2-2.2-1.2-2.4.5-1.5-2-2.4-.8v-2.5L2 10.7l1.5-1.9V6.3l2.4-.8 1.5-2 2.4.5z" transform="translate(0 1.2)"/><circle cx="12" cy="12" r="3.1"/></svg></button></div></header>
 
  <main class="screens" id="screens">
  <section class="screen active" id="screen-dashboard">
@@ -268,7 +269,7 @@ import { DEFAULT_ACCENT, normalizeHex, hslToHex, buildAccentPalette } from "../a
 const $=(s)=>document.querySelector(s), $$=(s)=>Array.from(document.querySelectorAll(s));
 let timer=null, count=0, paused=false, toastTimer=null;
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
-function closeHeaderMenu(){const menu=$("#header-menu");menu.hidden=true;const trigger=$("[data-action=\"header-menu\"]");trigger.setAttribute("aria-expanded","false")}
+function closeHeaderMenu(){}
 function screen(name){if(name==="more")name="settings";if(name==="queue")name="dashboard";closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));$$(".navbtn").forEach(el=>el.classList.toggle("active",el.dataset.screen===name));$("#screens").scrollTop=0;location.hash=name;}
 function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
 
@@ -330,7 +331,6 @@ switch(el.dataset.action){
 case "schedule-edit":openSchedule(el.dataset.id);break;
 case "schedule-close":$("#schedule-editor").hidden=true;scheduleEditing=null;break;
 case "schedule-save":saveSchedule();break;
-case "header-menu":{const menu=$("#header-menu");const opening=menu.hidden;menu.hidden=!opening;el.setAttribute("aria-expanded",String(opening));break}
 case "close-backup-config":$("#backup-config").hidden=true;break;
 case "mock-save-backup":toast("Podgląd zapisany tylko w makiecie");$("#backup-config").hidden=true;break;
 case "choose-source":modal("Wybór źródła — makieta","Docelowo: wybór pliku lub folderu przez Android SAF; dostępny lokalny folder, nośnik USB/OTG lub wspierany adapter.");break;
