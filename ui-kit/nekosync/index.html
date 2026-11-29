@@ -39,7 +39,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 </head>
 <body>
 <div class="lab">
- <div class="labbar"><div><h1>NekoSync · UI-MOCK-001</h1><p>Interaktywna makieta robocza · Neko UI Kit / NekoPass · dane demonstracyjne</p></div><div class="labtools"><select id="theme" aria-label="Motyw"><option value="light">Jasny</option><option value="dark">Ciemny</option></select><select id="accent" aria-label="Kolor akcentu"><option value="blue">Niebieski</option><option value="violet">Fioletowy</option><option value="green">Zielony</option><option value="orange">Pomarańczowy</option></select></div></div>
+ <div class="labbar"><div><h1>NekoSync · UI-MOCK-001 <a id="head-link" href="https://github.com/pathofthenyaa/patolusia/commits/main" title="Aktualny HEAD main" style="font:700 11px/1 ui-monospace,monospace;text-decoration:none;color:var(--primary);white-space:nowrap">HEAD <span id="head-short">d7082c</span></a></h1><p>Interaktywna makieta robocza · Neko UI Kit / NekoPass · dane demonstracyjne</p></div><div class="labtools"><select id="theme" aria-label="Motyw"><option value="light">Jasny</option><option value="dark">Ciemny</option></select><select id="accent" aria-label="Kolor akcentu"><option value="blue">Niebieski</option><option value="violet">Fioletowy</option><option value="green">Zielony</option><option value="orange">Pomarańczowy</option></select></div></div>
  <div class="phone">
  <header class="apphead"><div class="brand"><div class="brandmark">↻</div><div class="brandname">NekoSync</div></div><div class="headbuttons"><button class="iconbtn" data-action="notifications" aria-label="Powiadomienia">♧<i class="notifydot"></i></button><button class="iconbtn" data-screen="debug" aria-label="Debug Room" title="Debug Room">⌘</button><button class="iconbtn" data-screen="settings" aria-label="Ustawienia" title="Ustawienia">⚙</button></div></header>
  <div class="notice">MAKIETA · przykładowe dane, bez dostępu do plików i chmur</div>
@@ -109,7 +109,8 @@ case "close-modal":$("#modalshade").classList.remove("show");break;
 }});
 $("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")e.currentTarget.classList.remove("show")});
 $("#theme").addEventListener("change",e=>{setTheme(e.target.value);setAccent($("#accent").value)});$("#theme-inside").addEventListener("change",e=>{setTheme(e.target.value);setAccent($("#accent").value)});$("#accent").addEventListener("change",e=>setAccent(e.target.value));$("#accent-inside").addEventListener("change",e=>setAccent(e.target.value));
-setTheme("light");setAccent("blue");updateQueue();const initial=location.hash.slice(1);if(["dashboard","sync","backup","queue","history","settings","debug"].includes(initial))screen(initial);
+async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
+updateHead();setTheme("light");setAccent("blue");updateQueue();const initial=location.hash.slice(1);if(["dashboard","sync","backup","queue","history","settings","debug"].includes(initial))screen(initial);
 })();
 </script>
 </body></html>
