@@ -153,7 +153,7 @@ import { DEFAULT_ACCENT, normalizeHex, hslToHex, buildAccentPalette } from "../a
 const $=(s)=>document.querySelector(s), $$=(s)=>Array.from(document.querySelectorAll(s));
 let timer=null, count=0, paused=false, toastTimer=null;
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
-function screen(name){$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));const active=["dashboard","sync","queue"].includes(name)?name:"more";$(".navbtn").forEach(el=>el.classList.toggle("active",el.dataset.screen===active));$("#screens").scrollTop=0;location.hash=name;}
+function screen(name){$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));const active=["dashboard","sync","queue"].includes(name)?name:"more";$$(".navbtn").forEach(el=>el.classList.toggle("active",el.dataset.screen===active));$("#screens").scrollTop=0;location.hash=name;}
 function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
 
 let activeTheme='light',activeAccent=DEFAULT_ACCENT;
@@ -200,10 +200,10 @@ case "theme-cycle":setTheme(activeTheme==="light"?"dark":"light");break;
 case "accent-picker":$("#accent-sheet-shade").classList.add("open");$("#accent-hue").focus();break;
 case "accent-close":closeAccent();break;
 case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
-case "sync-select":{const card=el.closest("[data-sync-task]");const shown=el.getAttribute("aria-expanded")==="true";$("#screen-sync .ns-task-detail").forEach(d=>d.hidden=true);$("#screen-sync .ns-task-select").forEach(b=>b.setAttribute("aria-expanded","false"));card.querySelector(".ns-task-detail").hidden=shown;el.setAttribute("aria-expanded",String(!shown));break}
+case "sync-select":{const card=el.closest("[data-sync-task]");const shown=el.getAttribute("aria-expanded")==="true";$$("#screen-sync .ns-task-detail").forEach(d=>d.hidden=true);$$("#screen-sync .ns-task-select").forEach(b=>b.setAttribute("aria-expanded","false"));card.querySelector(".ns-task-detail").hidden=shown;el.setAttribute("aria-expanded",String(!shown));break}
 case "new-sync":modal("Nowe zadanie Sync","Wybierz źródło i lokalizację docelową, aby utworzyć nowe zadanie.");break;
 case "sync-detail":{const card=el.closest("[data-sync-task]");const key=card?.dataset.syncTask||"docs";const data=[{"id":"docs","name":"Dokumenty","source":"Telefon / Dokumenty","destination":"Archiwum / Dokumenty","policy":"Bez nadpisywania"},{"id":"photos","name":"Zdjęcia","source":"Telefon / DCIM","destination":"Kopie / Zdjęcia","policy":"Pytaj"},{"id":"project","name":"Projekty","source":"Telefon / Projekty","destination":"Archiwum / Projekty","policy":"Zachowaj obie"}];
-const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break}
+const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break}
 case "sync-to-queue":screen("queue");break;
 case "close-config":$("#sync-config").hidden=true;break;
 case "save-policy":toast("Ustawienia zapisane");break;
@@ -222,7 +222,7 @@ $("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")e.cu
 $("#accent-hue").addEventListener("input",e=>setAccent(hslToHex(Number(e.target.value),72,50)));
 $("#accent-hex").addEventListener("input",e=>{const hex=normalizeHex(e.target.value);if(hex)setAccent(hex)});
 $("#accent-hex").addEventListener("blur",()=>{$("#accent-hex").value=activeAccent.slice(1)});
-$("[data-accent-preset]").forEach(b=>b.addEventListener("click",()=>setAccent(b.dataset.accentPreset)));
+$$("[data-accent-preset]").forEach(b=>b.addEventListener("click",()=>setAccent(b.dataset.accentPreset)));
 $("#accent-sheet-shade").addEventListener("click",e=>{if(e.target.id==="accent-sheet-shade")closeAccent()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAccent()});
 async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
