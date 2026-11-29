@@ -7,10 +7,10 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font-family:Inter,Roboto,Arial,sans-serif}
 button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
-.lab{display:flex;flex-direction:column;align-items:center;min-height:100dvh;padding:0}
+.lab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:24px 12px}
 .labbar h1{font-size:20px;margin:0}.labbar p{font-size:12px;color:var(--text-soft);margin:3px 0 0}.labtools{display:flex;gap:8px;align-items:center}
 .labtools select,.labtools button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:8px;font-size:12px}
-.phone{width:min(412px,100%);height:100dvh;min-height:520px;border:1px solid var(--line-strong);background:var(--surface-solid);box-shadow:0 12px 44px rgba(13,33,66,.14);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.phone{width:412px;height:892px;flex-shrink:0;border:1px solid var(--line-strong);background:var(--surface-solid);box-shadow:0 12px 44px rgba(13,33,66,.14);display:flex;flex-direction:column;overflow:hidden;position:relative}
 .apphead{height:56px;flex:0 0 56px;display:flex;align-items:center;padding:0 12px 0 16px;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);background:var(--surface-solid)}
 .brand{display:flex;gap:10px;align-items:center;min-width:0}.brandmark{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-size:22px;font-weight:800}.brandname{font-size:18px;font-weight:800;letter-spacing:-.4px}
 .headbuttons{display:flex;gap:2px}.iconbtn{position:relative;border:0;background:transparent;color:var(--primary);width:40px;height:40px;border-radius:12px;font-size:20px}.iconbtn:active{background:var(--primary-soft)}.notifydot{position:absolute;background:var(--danger);width:6px;height:6px;border-radius:50%;right:9px;top:7px}
@@ -34,7 +34,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 .toast{position:absolute;bottom:79px;left:17px;right:17px;background:var(--text);color:var(--surface-solid);box-shadow:var(--shadow-md);padding:12px;border-radius:12px;font-size:12px;z-index:20;display:none}.toast.show{display:block}
 .modalshade{position:absolute;inset:0;background:rgba(12,21,34,.45);z-index:30;display:none;align-items:center;justify-content:center;padding:18px}.modalshade.show{display:flex}.modal{width:100%;background:var(--surface-solid);border-radius:20px;padding:18px;box-shadow:var(--shadow-md)}.modal h3{margin:0 0 7px;font-size:17px}.modal p{font-size:12px;color:var(--text-soft);line-height:1.55}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
 .footnote{font-size:11px;color:var(--text-soft);max-width:680px;text-align:center;line-height:1.6}
-@media(max-width:480px){.phone{width:100%;height:100dvh;min-height:520px;border:0;box-shadow:none}}
+@media(max-width:480px){.lab{min-height:100dvh;padding:0}.phone{width:100%;max-width:none;height:100dvh;min-height:0;border:0;box-shadow:none}}
 </style>
 </head>
 <body>
