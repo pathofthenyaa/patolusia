@@ -95,7 +95,7 @@ if(el.dataset.screen){screen(el.dataset.screen);return}
 if(el.dataset.qfilter){$$("[data-qfilter]").forEach(b=>b.classList.toggle("active",b===el));const matches=el.dataset.qfilter==="all"||el.dataset.qfilter==="waiting"&&(!timer&&count<4)||el.dataset.qfilter==="active"&&(!!timer||paused);$(".qentry").style.display=matches?"block":"none";return}
 if(el.dataset.debug){$$("[data-debug]").forEach(b=>b.classList.toggle("active",b===el));$$(".debugpanel").forEach(p=>p.classList.toggle("active",p.id==="debug-"+el.dataset.debug));return}
 switch(el.dataset.action){
-case "notifications":modal("Powiadomienia","Przykładowo: jedna operacja oczekuje w kolejce. System powiadomień nie jest podłączony.");break;
+case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
 case "new-sync":case "sync-detail":$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break;
 case "close-config":$("#sync-config").hidden=true;break;
 case "save-policy":toast("Ustawienia zapisane");break;
@@ -106,7 +106,7 @@ case "restore-details":modal("Przywracanie","Wybierz pliki lub foldery do przywr
 case "run-demo":executeDemo();break;
 case "pause-demo":if(!paused){stopQueue();paused=true}else{executeDemo()}updateQueue();break;
 case "cancel-demo":stopQueue();count=0;paused=false;updateQueue();toast("Operacja anulowana");break;
-case "clear-logs":$("#debug-log").textContent="(wyczyszczono podgląd makiety)";break;
+case "clear-logs":$("#debug-log").textContent="Brak wpisów.";break;
 case "export-demo":{const content="NekoSync / raport diagnostyczny\nBrak tokenów, sekretów i prywatnych URI.\nProvider: com.android.externalstorage.documents\nQueue: QUEUED 1\n";const link=document.createElement("a");const blob=new Blob([content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);link.href=url;link.download="nekosync-diagnostics.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast("Raport wyeksportowany");break}
 case "close-modal":$("#modalshade").classList.remove("show");break;
 }});
