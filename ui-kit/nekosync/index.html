@@ -166,7 +166,7 @@ const $=(s)=>document.querySelector(s), $$=(s)=>Array.from(document.querySelecto
 let timer=null, count=0, paused=false, toastTimer=null;
 function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
 function closeHeaderMenu(){const menu=$("#header-menu");menu.hidden=true;const trigger=$("[data-action=\"header-menu\"]");trigger.setAttribute("aria-expanded","false")}
-function screen(name){if(name==="more")name="settings";closeHeaderMenu();$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));$(".navbtn").forEach(el=>el.classList.toggle("active",el.dataset.screen===name));$("#screens").scrollTop=0;location.hash=name;}
+function screen(name){if(name==="more")name="settings";closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));$$(".navbtn").forEach(el=>el.classList.toggle("active",el.dataset.screen===name));$("#screens").scrollTop=0;location.hash=name;}
 function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
 
 let activeTheme='light',activeAccent=DEFAULT_ACCENT;
