@@ -13,7 +13,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 .phone{width:412px;height:892px;flex-shrink:0;border:1px solid var(--line-strong);background:var(--surface-solid);box-shadow:0 12px 44px rgba(13,33,66,.14);display:flex;flex-direction:column;overflow:hidden;position:relative}
 .apphead{height:56px;flex:0 0 56px;display:flex;align-items:center;padding:0 12px 0 16px;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);background:var(--surface-solid)}
 .brand{display:flex;gap:10px;align-items:center;min-width:0}.brandmark{width:35px;height:35px;display:grid;place-items:center;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-size:22px;font-weight:800}.brandname{font-size:18px;font-weight:800;letter-spacing:-.4px}
-.headbuttons{display:flex;gap:2px}.iconbtn{position:relative;border:0;background:transparent;color:var(--primary);width:40px;height:40px;border-radius:12px;font-size:20px}.iconbtn:active{background:var(--primary-soft)}.notifydot{position:absolute;background:var(--danger);width:6px;height:6px;border-radius:50%;right:9px;top:7px}
+.brandcaption{display:flex;flex-direction:column;gap:1px;justify-content:center}.brandcaption .brandname{line-height:1.05}.brandhead{font:700 10px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text-faint);letter-spacing:.03em}.headbuttons{display:flex;gap:2px}.iconbtn{position:relative;border:0;background:transparent;color:var(--primary);width:40px;height:40px;border-radius:12px;font-size:20px}.iconbtn:active{background:var(--primary-soft)}.notifydot{position:absolute;background:var(--danger);width:6px;height:6px;border-radius:50%;right:9px;top:7px}
 .notice{background:var(--surface-soft);border-bottom:1px solid var(--line);padding:6px 12px;font-size:10px;color:var(--text-soft);flex-shrink:0;text-align:center}
 .screens{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding:16px 13px 22px}.screen{display:none}.screen.active{display:block}
 .eyebrow{font-size:10px;letter-spacing:.1em;color:var(--text-faint);font-weight:800;text-transform:uppercase}.heading{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:3px 0 5px}.intro{font-size:12px;line-height:1.55;color:var(--text-soft);margin:0 0 16px}
@@ -41,7 +41,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="lab">
 
  <div class="phone">
- <header class="apphead"><div class="brand"><div class="brandmark">↻</div><div class="brandname">NekoSync</div></div><div class="headbuttons"><button class="iconbtn" data-action="notifications" aria-label="Powiadomienia">♧<i class="notifydot"></i></button><button class="iconbtn" data-screen="debug" aria-label="Debug Room" title="Debug Room">⌘</button><button class="iconbtn" data-screen="settings" aria-label="Ustawienia" title="Ustawienia">⚙</button></div></header>
+ <header class="apphead"><div class="brand"><div class="brandmark">↻</div><div class="brandcaption"><div class="brandname">NekoSync</div><span class="brandhead">HEAD <span id="head-short-top">ad4436</span></span></div></div><div class="headbuttons"><button class="iconbtn" data-action="notifications" aria-label="Powiadomienia">♧<i class="notifydot"></i></button><button class="iconbtn" data-screen="debug" aria-label="Debug Room" title="Debug Room">⌘</button><button class="iconbtn" data-screen="settings" aria-label="Ustawienia" title="Ustawienia">⚙</button></div></header>
 
  <main class="screens" id="screens">
  <section class="screen active" id="screen-dashboard"><div class="eyebrow">Przegląd</div><h2 class="heading">Dashboard</h2><p class="intro">Twoje zadania, kolejka i ostatnie wyniki w jednym miejscu.</p>
@@ -112,7 +112,7 @@ case "close-modal":$("#modalshade").classList.remove("show");break;
 }});
 $("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")e.currentTarget.classList.remove("show")});
 $("#theme-inside").addEventListener("change",e=>{setTheme(e.target.value);setAccent($("#accent-inside").value)});$("#accent-inside").addEventListener("change",e=>setAccent(e.target.value));
-async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
+async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-short-top").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
 updateHead();setTheme("light");setAccent("blue");updateQueue();const initial=location.hash.slice(1);if(["dashboard","sync","backup","queue","history","settings","debug"].includes(initial))screen(initial);
 })();
 </script>
