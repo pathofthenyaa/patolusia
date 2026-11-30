@@ -447,10 +447,33 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-module-header .np-icon-action svg,.np-module-header .np-icon-action--primary svg,.np-module-header [data-delete-account] svg,.np-module-header .np-password-view-toggle svg,.np-dashboard__header .np-header-actions button svg{width:20px;height:20px;stroke-width:1.8}
 
 
-/* Account icon selection follows the existing form and service-icon tokens. */
-.np-account-form-icons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.np-account-form-icon{display:grid;place-items:center;width:52px;height:52px;padding:4px;border:1px solid var(--line);border-radius:13px;background:var(--surface-solid);color:var(--text);cursor:pointer}
-.np-account-form-icon .np-service-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;font-size:18px}
-.np-account-form-icon .np-service-icon svg{width:19px;height:19px}
-.np-account-form-icon.is-selected{border-color:var(--primary);background:var(--primary-soft)}
-.np-account-form-icon:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* Reusable service icon editor: same surface and controls as existing dialogs. */
+.np-account-form-icon-line{display:flex;align-items:center;gap:10px;min-height:54px}
+.np-account-form-icon-line>.np-service-icon{width:42px;height:42px;flex:0 0 42px;border-radius:12px}
+.np-account-form-icon-label{min-width:0;flex:1;font-size:12px;font-weight:650;color:var(--text-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-account-form-icon-change{min-height:36px;padding:0 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--primary);font-size:12px;font-weight:750}
+.np-icon-dialog-layer{z-index:75}
+.np-icon-dialog{display:flex;flex-direction:column;gap:11px;max-width:380px;padding:15px}
+.np-icon-dialog header{flex:0 0 36px}
+.np-icon-dialog-preview{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 11px;background:var(--surface-soft);border-radius:13px}
+.np-icon-dialog-preview>.np-service-icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px}
+.np-icon-dialog-preview strong{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-icon-dialog-options{display:flex;flex-direction:column;gap:6px}
+.np-icon-dialog-option{width:100%;display:flex;align-items:center;gap:11px;text-align:left;min-height:58px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-solid);color:var(--text)}
+.np-icon-dialog-option[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.np-icon-dialog-option>svg:first-child{width:19px;height:19px;flex:0 0 19px;color:var(--primary)}
+.np-icon-dialog-option>span{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.np-icon-dialog-option strong{font-size:12px;font-weight:750}
+.np-icon-dialog-option small{font-size:10px;color:var(--text-soft)}
+.np-icon-dialog-option-check{width:17px;height:17px;flex:0 0 17px;color:var(--primary);opacity:0}
+.np-icon-dialog-option[aria-pressed="true"] .np-icon-dialog-option-check{opacity:1}
+.np-icon-dialog-domain{padding:3px 4px 7px;display:flex;flex-direction:column;gap:7px}
+.np-icon-dialog-domain[hidden]{display:none!important}
+.np-icon-dialog-domain label{font-size:11px;color:var(--text-soft);font-weight:700}
+.np-icon-dialog-domain-row{display:flex;align-items:center;gap:6px}
+.np-icon-dialog-domain-row input{min-width:0;flex:1;height:38px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);padding:0 10px;color:var(--text);font:inherit;font-size:12px}
+.np-icon-dialog-domain-row button{height:38px;flex:0 0 auto;padding:0 10px;border:1px solid var(--primary);border-radius:10px;background:var(--primary);color:white;font-size:11px;font-weight:700}
+.np-icon-dialog-domain>small{font-size:10px;color:var(--text-soft)}
+.np-icon-dialog .np-dialog-actions{margin-top:0}
+.np-icon-dialog .np-service-icon img,.np-account-form-icon-line .np-service-icon img,.np-account-row .np-service-icon img,.np-account-hero .np-service-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+
