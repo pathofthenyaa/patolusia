@@ -477,3 +477,26 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog .np-dialog-actions{margin-top:0}
 .np-icon-dialog .np-service-icon img,.np-account-form-icon-line .np-service-icon img,.np-account-row .np-service-icon img,.np-account-hero .np-service-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
+/* Compact inline icon shortcuts and expanded symbol/service catalog. */
+.np-account-form-quick-icons{display:flex;align-items:center;gap:7px;min-width:0}
+.np-account-form-quick{width:43px;height:43px;flex:0 0 43px;padding:3px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface-solid);cursor:pointer}
+.np-account-form-quick .np-service-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px}
+.np-account-form-quick .np-service-icon svg{width:19px;height:19px}
+.np-account-form-quick.is-selected{border-color:var(--primary);background:var(--primary-soft)}
+.np-account-form-quick:focus-visible,.np-account-form-icon-change:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.np-account-form-quick-icons .np-account-form-icon-change{margin-left:auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 9px}
+.np-account-form-icon-change svg{height:14px;width:14px}
+.np-account-form-chosen{display:flex;align-items:center;gap:9px;margin-top:8px;min-height:36px}
+.np-account-form-chosen[hidden]{display:none!important}
+.np-account-form-chosen>.np-service-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
+.np-icon-dialog-catalog{display:flex;flex-direction:column;gap:7px;padding:6px 2px}
+.np-icon-dialog-catalog[hidden]{display:none!important}
+.np-icon-dialog-catalog label{font-size:11px;font-weight:700;color:var(--text-soft)}
+.np-icon-dialog-catalog>input{width:100%;height:38px;padding:0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:12px}
+.np-icon-dialog-catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:215px;overflow-y:auto;overscroll-behavior:contain}
+.np-icon-catalog-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:70px;padding:6px 3px;border:1px solid var(--line);border-radius:11px;background:var(--surface-solid);color:var(--text)}
+.np-icon-catalog-entry[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
+.np-icon-catalog-entry>.np-service-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.np-icon-catalog-entry>.np-service-icon svg{width:17px;height:17px}
+.np-icon-catalog-entry>span:last-child{font-size:9px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.np-account-form-quick-icons{gap:5px}.np-account-form-quick{width:38px;height:40px;flex-basis:38px}.np-account-form-quick .np-service-icon{width:31px;height:31px}.np-account-form-quick-icons .np-account-form-icon-change{padding:0 7px;font-size:11px}}
