@@ -6,7 +6,7 @@
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
-  <link rel="stylesheet" href="./nekopass.css?v=8b3fbeb">
+  <link rel="stylesheet" href="./nekopass.css?v=caef598">
 </head>
 <body>
   <svg class="np-symbols" aria-hidden="true">
@@ -31,6 +31,8 @@
     <symbol id="np-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></symbol>
     <symbol id="np-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
     <symbol id="np-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="np-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="np-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="np-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="np-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="np-edit" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3Z"/><path d="m15.5 6 3 3M4 21h16"/></symbol>
@@ -57,6 +59,7 @@
           <button type="button" data-screen="accounts">Lista kont</button>
           <button type="button" data-screen="passwords">Lista haseł</button>
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
+          <button type="button" data-screen="password-form">Formularz hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
         </div>
         <label class="np-toggle"><input type="checkbox" data-quick-access checked><span></span>Quick Access</label>
@@ -253,6 +256,61 @@
             </div>
           </div>
 
+          <div class="np-module-view" data-view="password-form" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-password-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong data-password-form-title>Dodaj hasło</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-password-form-save-header aria-label="Zapisz hasło" title="Zapisz"><svg><use href="#np-check"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <form class="np-password-form" data-password-form autocomplete="off">
+                <div class="np-password-form__field">
+                  <label for="np-password-form-name">Nazwa serwisu *</label>
+                  <input id="np-password-form-name" data-password-form-name required maxlength="80" placeholder="np. Google">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-password-form-label">Etykieta</label>
+                  <input id="np-password-form-label" data-password-form-label maxlength="80" placeholder="np. Konto główne">
+                  <small>Jeśli wpis ma etykietę, może zastępować login na liście.</small>
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-password-form-login">Login</label>
+                  <input id="np-password-form-login" data-password-form-login maxlength="120" placeholder="Adres e-mail lub nazwa użytkownika" autocomplete="off">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-password-form-value">Hasło *</label>
+                  <div class="np-password-form__input-actions">
+                    <input id="np-password-form-value" data-password-form-value type="password" required placeholder="Wprowadź hasło" autocomplete="new-password">
+                    <button type="button" class="np-password-form__action" data-password-form-visibility aria-label="Pokaż hasło" title="Pokaż hasło"><svg><use href="#np-eye"/></svg></button>
+                    <button type="button" class="np-password-form__action" data-password-form-generate aria-label="Generuj hasło" title="Generuj hasło"><svg><use href="#np-generator"/></svg></button>
+                  </div>
+                  <small>Generator demonstracyjny. Właściwa polityka haseł będzie egzekwowana w aplikacji.</small>
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-password-form-url">Adres URL</label>
+                  <input id="np-password-form-url" data-password-form-url type="url" inputmode="url" placeholder="https://example.com">
+                </div>
+                <div class="np-password-form__field">
+                  <label>Powiązane konto</label>
+                  <div class="np-password-form__account" data-password-form-account>
+                    <button type="button" class="np-password-form__account-trigger" data-password-form-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="np-password-account-menu"><span data-password-form-account-label>Brak (wpis samodzielny)</span><svg><use href="#np-chevron-down"/></svg></button>
+                    <div class="context-menu neko-app-dropdown np-password-form__account-menu" id="np-password-account-menu" data-password-form-account-menu role="menu" aria-label="Powiązane konto" hidden>
+                      <button type="button" role="menuitemradio" aria-checked="true" data-password-form-account-value=""><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Brak (wpis samodzielny)</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-form-account-value="Google"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Google</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-form-account-value="Microsoft"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Microsoft</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-form-account-value="GitHub"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>GitHub</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-form-account-value="Allegro"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Allegro</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="np-password-form__message" data-password-form-message hidden></div>
+                <button type="submit" class="np-password-form__save">Zapisz hasło</button>
+              </form>
+            </div>
+          </div>
+
           <div class="np-module-view" data-view="accounts" hidden>
             <header class="np-module-header">
               <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz"><svg><use href="#np-back"/></svg></button>
@@ -369,6 +427,6 @@
       <span>Konta: centralna lista serwisów i szczegóły z powiązanymi wpisami.</span>
     </footer>
   </main>
-  <script src="./nekopass.js?v=1b6f729"></script>
+  <script src="./nekopass.js?v=pwform1"></script>
 </body>
 </html>
