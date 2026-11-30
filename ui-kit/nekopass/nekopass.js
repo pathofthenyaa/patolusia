@@ -706,7 +706,7 @@
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
-    if(mode==='list'){renderIconCatalog();root.querySelector('[data-icon-dialog-close]').focus();}
+    if(mode==='list'){renderIconCatalog();iconCatalogItems.querySelector('button')?.focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
