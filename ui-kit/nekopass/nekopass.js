@@ -570,6 +570,25 @@
   const iconFile=root.querySelector('[data-icon-file]');
   const iconChoiceButtons=[...root.querySelectorAll('[data-icon-choice]')];
   const iconPreview=root.querySelector('[data-account-icon-preview]');
+  const iconChosen=root.querySelector('[data-account-icon-chosen]');
+  const iconQuickButtons=[...root.querySelectorAll('[data-quick-icon]')];
+  const iconCatalog=root.querySelector('[data-icon-catalog]');
+  const iconCatalogSearch=root.querySelector('[data-icon-catalog-search]');
+  const iconCatalogItems=root.querySelector('[data-icon-catalog-items]');
+  const serviceCatalog=[
+    ['google','Google','G'],['github','GitHub','GH'],['microsoft','Microsoft','M'],
+    ['apple','Apple','A'],['amazon','Amazon','a'],['facebook','Facebook','f'],
+    ['instagram','Instagram','I'],['youtube','YouTube','Y'],['netflix','Netflix','N'],
+    ['spotify','Spotify','S'],['discord','Discord','D'],['reddit','Reddit','R'],
+    ['linkedin','LinkedIn','in'],['tiktok','TikTok','T'],['x','X','X'],
+    ['steam','Steam','St'],['paypal','PayPal','P'],['allegro','Allegro','A'],
+    ['dropbox','Dropbox','Db'],['cloudflare','Cloudflare','Cf']
+  ];
+  const symbolCatalog=[
+    ['default','Domyślna','globe'],['mail','Poczta','mail'],['key','Klucz','key'],
+    ['shop','Zakupy','shop'],['cloud','Chmura','cloud'],['code','Kod','code'],
+    ['users','Grupa','users'],['note','Notatka','note']
+  ];
   const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
   const iconDialogPreview=root.querySelector('[data-icon-dialog-preview]');
   const iconDialogPreviewLabel=root.querySelector('[data-icon-dialog-preview-label]');
@@ -600,23 +619,39 @@
       target.innerHTML='<svg><use href="#np-image"/></svg>';
     }else if(styles[key]){
       target.innerHTML=styles[key][1];
+    }else if(key.startsWith('symbol:')){
+      const token=key.slice(7);
+      const symbol=symbolCatalog.find(item=>item[0]===token);
+      target.innerHTML='<svg><use href="#np-'+(symbol?symbol[2]:'globe')+'"/></svg>';
+    }else if(serviceCatalog.some(item=>item[0]===key)){
+      const item=serviceCatalog.find(item=>item[0]===key);
+      target.textContent=item[2];
     }else{
       target.innerHTML='<svg><use href="#np-globe"/></svg>';
     }
   }
   function iconDescription(key){
-    return key==='custom'?'Własna grafika':
-      key==='default'?'Ikona domyślna':'Ikona '+({google:'Google',microsoft:'Microsoft',github:'GitHub',allegro:'Allegro'}[key]||'serwisu');
+    if(key==='custom')return 'Własna grafika';
+    if(key==='default')return 'Ikona domyślna';
+    if(key.startsWith('symbol:'))return symbolCatalog.find(item=>item[0]===key.slice(7))?.[1]||'Symbol';
+    return serviceCatalog.find(item=>item[0]===key)?.[1]||'Ikona serwisu';
   }
   function refreshFormIcon(){
     iconVisual(iconPreview,accountFormIcon,accountFormImage);
     iconPreviewLabel.textContent=iconDescription(accountFormIcon);
+    iconQuickButtons.forEach(button=>{
+      const selected=button.dataset.quickIcon===accountFormIcon;
+      button.classList.toggle('is-selected',selected);
+      button.setAttribute('aria-pressed',String(selected));
+    });
+    iconChosen.hidden=iconQuickButtons.some(button=>button.dataset.quickIcon===accountFormIcon);
   }
   function refreshDraftIcon(){
     iconVisual(iconDialogPreview,draftIcon,draftImage);
     iconDialogPreviewLabel.textContent=iconDescription(draftIcon);
     iconChoiceButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.iconChoice===draftChoice)));
     iconDomainPanel.hidden=draftChoice!=='automatic';
+    iconCatalog.hidden=draftChoice!=='list';
   }
   function chooseAccountIcon(value,image='',domain=''){
     accountFormIcon=value;accountFormImage=image;accountFormDomain=domain;
@@ -649,14 +684,40 @@
   }
   function openIconDialog(){
     draftIcon=accountFormIcon;draftImage=accountFormImage;draftDomain=accountFormDomain;
-    draftChoice=draftIcon==='custom'?'custom':draftIcon==='default'?'default':'automatic';
+    draftChoice=draftIcon==='custom'?'custom':'list';
     iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
     iconDomainResult.hidden=true;
     iconDialog.hidden=false;
+    iconCatalogSearch.value='';
     refreshDraftIcon();
+    renderIconCatalog();
     root.querySelector('[data-icon-dialog-close]').focus();
   }
   root.querySelector('[data-open-icon-dialog]').addEventListener('click',openIconDialog);
+  iconQuickButtons.forEach(button=>button.addEventListener('click',()=>chooseAccountIcon(button.dataset.quickIcon)));
+  function renderIconCatalog(){
+    const filter=iconCatalogSearch.value.trim().toLocaleLowerCase('pl');
+    iconCatalogItems.replaceChildren();
+    const entries=[...symbolCatalog.map(([id,label])=>({id:id==='default'?'default':'symbol:'+id,label,group:'Symbol'})),
+      ...serviceCatalog.map(([id,label])=>({id,label,group:'Serwis'}))];
+    for(const entry of entries){
+      if(!entry.label.toLocaleLowerCase('pl').includes(filter)&&!entry.group.toLocaleLowerCase('pl').includes(filter))continue;
+      const button=document.createElement('button');
+      button.type='button';button.className='np-icon-catalog-entry';
+      button.setAttribute('aria-label',entry.label);
+      button.setAttribute('aria-pressed',String(draftIcon===entry.id));
+      const image=document.createElement('span');
+      iconVisual(image,entry.id,'');
+      const name=document.createElement('span');name.textContent=entry.label;
+      button.append(image,name);
+      button.addEventListener('click',()=>{
+        draftIcon=entry.id;draftImage='';draftDomain='';draftChoice='list';
+        refreshDraftIcon();renderIconCatalog();
+      });
+      iconCatalogItems.append(button);
+    }
+  }
+  iconCatalogSearch.addEventListener('input',renderIconCatalog);
   root.querySelector('[data-icon-dialog-close]').addEventListener('click',closeIconDialog);
   root.querySelector('[data-icon-dialog-cancel]').addEventListener('click',closeIconDialog);
   iconDialog.addEventListener('click',event=>{if(event.target===iconDialog)closeIconDialog()});
@@ -667,10 +728,10 @@
     const choice=button.dataset.iconChoice;
     if(choice==='custom'){iconFile.click();return;}
     draftChoice=choice;
-    if(choice==='default'){draftIcon='default';draftImage='';}
-    else if(choice==='automatic'){draftIcon='default';draftImage='';iconDomainResult.hidden=true;}
+    if(choice==='automatic'){draftIcon='default';draftImage='';iconDomainResult.hidden=true;}
     refreshDraftIcon();
     if(choice==='automatic')iconDomain.focus();
+    if(choice==='list'){renderIconCatalog();iconCatalogSearch.focus();}
   }));
   root.querySelector('[data-icon-resolve]').addEventListener('click',resolveIconDomain);
   iconDomain.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();resolveIconDomain()}});
