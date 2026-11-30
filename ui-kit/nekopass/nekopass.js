@@ -614,7 +614,7 @@
     ['pentagon','Pięciokąt','geo-pentagon'],['octagon','Ośmiokąt','geo-octagon'],
     ['oval','Owal','geo-oval'],['cross','Krzyż','geo-cross']
   ];
-  const letterCatalog='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter=>({id:'letter:'+letter,label:letter}));
+  const letterCatalog='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter=>({id:'letter:'+letter,label:letter}));
   const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
   const accountIconImages=new WeakMap();
   const knownDomains={
@@ -643,7 +643,7 @@
       target.innerHTML='<svg><use href="#np-image"/></svg>';
     }else if(styles[key]){
       target.innerHTML=styles[key][1];
-    }else if(/^letter:[A-Z]$/.test(key)){
+    }else if(/^letter:[0-9A-Z]$/.test(key)){
       target.textContent=key.slice(7);
       target.classList.add('np-service-icon--letter');
     }else if(key.startsWith('symbol:')){
@@ -660,7 +660,7 @@
   function iconDescription(key){
     if(key==='custom')return 'Własna grafika';
     if(key==='default')return 'Ikona domyślna';
-    if(/^letter:[A-Z]$/.test(key))return 'Litera '+key.slice(7);
+    if(/^letter:[0-9A-Z]$/.test(key))return (/^[0-9]$/.test(key.slice(7))?'Cyfra ':'Litera ')+key.slice(7);
     if(key.startsWith('symbol:'))return symbolCatalog.find(item=>item[0]===key.slice(7))?.[1]||'Symbol';
     return serviceCatalog.find(item=>item[0]===key)?.[1]||'Ikona serwisu';
   }
@@ -761,7 +761,7 @@
       const button=document.createElement('button');
       button.type='button';
       button.className='np-icon-catalog-entry';
-      button.setAttribute('aria-label',entry.id.startsWith('letter:')?'Litera '+entry.label:entry.label);
+      button.setAttribute('aria-label',entry.id.startsWith('letter:')?(/^[0-9]$/.test(entry.label)?'Cyfra ':'Litera ')+entry.label:entry.label);
       const image=document.createElement('span');
       iconVisual(image,entry.id,'');
       const name=document.createElement('span');name.textContent=entry.label;
