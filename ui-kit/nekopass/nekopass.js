@@ -583,6 +583,9 @@
   const iconCatalogItems=root.querySelector('[data-icon-catalog-items]');
   const iconCatalogTabs=[...root.querySelectorAll('[data-icon-catalog-tab]')];
   let iconCatalogTab='services';
+  let iconPickerOwner='account';
+  const entryIconState={password:'default',otp:'default'};
+  const entryIconImage={password:'',otp:''};
   const serviceCatalog=[
     ['google','Google','G'],['github','GitHub','GH'],['microsoft','Microsoft','M'],
     ['apple','Apple','A'],['amazon','Amazon','a'],['facebook','Facebook','f'],
@@ -664,6 +667,47 @@
     if(key.startsWith('symbol:'))return symbolCatalog.find(item=>item[0]===key.slice(7))?.[1]||'Symbol';
     return serviceCatalog.find(item=>item[0]===key)?.[1]||'Ikona serwisu';
   }
+  function findLinkedAccount(name){
+    return accountRows.find(row=>row.querySelector('.np-account-copy strong')?.textContent?.trim()===name);
+  }
+  function linkedIcon(name){
+    const row=findLinkedAccount(name);
+    if(!row)return 'default';
+    return row.dataset.accountIcon||(['Google','GitHub','Microsoft','Allegro'].includes(name)?name.toLowerCase():'default');
+  }
+  function refreshLinkedEntryIcons(name){
+    for(const row of passwordRows){
+      const linked=row.dataset.passwordAccount!==undefined?row.dataset.passwordAccount:(row.dataset.passwordName==='Forum Neko'?'':row.dataset.passwordName);
+      if(linked===name)iconVisual(row.querySelector('.np-service-icon'),linkedIcon(name),'');
+    }
+    for(const row of otpRows){
+      const linked=row.dataset.otpAccount!==undefined?row.dataset.otpAccount:(row.dataset.otpName==='Forum Neko'?'':row.dataset.otpName);
+      if(linked===name)iconVisual(row.querySelector('.np-service-icon'),linkedIcon(name),'');
+    }
+  }
+  function entryIconRefresh(type){
+    const account=type==='password'?formAccount:otpFormAccount;
+    const field=root.querySelector('[data-entry-icon-field="'+type+'"]');
+    const trigger=root.querySelector('[data-entry-icon-trigger="'+type+'"]');
+    const value=account?linkedIcon(account):entryIconState[type];
+    iconVisual(root.querySelector('[data-entry-icon-preview="'+type+'"]'),value,account?'':entryIconImage[type]);
+    root.querySelector('[data-entry-icon-label="'+type+'"]').textContent=account?'Ikona konta: '+account:iconDescription(value);
+    trigger.disabled=!!account;
+    field.classList.toggle('is-inherited',!!account);
+  }
+  function choosePickerIcon(value,image='',domain=''){
+    if(iconPickerOwner==='account'){chooseAccountIcon(value,image,domain);return;}
+    entryIconState[iconPickerOwner]=value;
+    entryIconImage[iconPickerOwner]=image;
+    entryIconRefresh(iconPickerOwner);
+  }
+  function savedEntryIcon(type,account){
+    return account?linkedIcon(account):entryIconState[type];
+  }
+  function entryIconForRow(type,row){
+    const name=type==='password'?row.dataset.passwordAccount:row.dataset.otpAccount;
+    return name?linkedIcon(name):(type==='password'?row.dataset.passwordIcon:row.dataset.otpIcon)||'default';
+  }
   function refreshFormIcon(){
     iconVisual(iconPreview,accountFormIcon,accountFormImage);
     iconVisual(iconTriggerPreview,accountFormIcon,accountFormImage);
@@ -696,7 +740,7 @@
     iconMenu.hidden=!open;
     iconMenuButton.setAttribute('aria-expanded',String(open));
   }
-  iconMenuButton.addEventListener('click',()=>setIconMenu(iconMenu.hidden));
+  iconMenuButton.addEventListener('click',()=>{iconPickerOwner='account';setIconMenu(iconMenu.hidden)});
   document.addEventListener('pointerdown',event=>{
     if(!event.target.closest('[data-icon-menu-wrap]'))setIconMenu(false);
   });
@@ -712,14 +756,18 @@
     iconDialog.hidden=true;
     iconFile.value='';
     setIconMenu(false);
-    iconMenuButton.focus();
+    if(iconPickerOwner==='account')iconMenuButton.focus();
+    else root.querySelector('[data-entry-icon-trigger="'+iconPickerOwner+'"]')?.focus();
   }
   function openIconDialog(mode){
     dialogMode=mode;
-    draftIcon=accountFormIcon;draftImage=accountFormImage;draftDomain=accountFormDomain;
+    draftIcon=iconPickerOwner==='account'?accountFormIcon:entryIconState[iconPickerOwner];
+    draftImage=iconPickerOwner==='account'?accountFormImage:entryIconImage[iconPickerOwner];
+    draftDomain=iconPickerOwner==='account'?accountFormDomain:'';
     fileSelectionReady=false;
     iconFileName.textContent='Wybierz plik grafiki';
-    iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
+    const pickerName=iconPickerOwner==='password'?formName.value:iconPickerOwner==='otp'?otpFormName.value:accountFormName.value;
+    iconDomain.value=draftDomain||inferAccountDomain(pickerName);
     iconDomainResult.hidden=true;
     iconCatalog.hidden=mode!=='list';
     iconUpload.hidden=mode!=='custom';
@@ -738,7 +786,23 @@
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
-  root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>openIconDialog(button.dataset.iconMenuAction)));
+  root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>{iconPickerOwner='account';openIconDialog(button.dataset.iconMenuAction)}));
+  for(const type of ['password','otp']){
+    const trigger=root.querySelector('[data-entry-icon-trigger="'+type+'"]');
+    const menu=root.querySelector('[data-entry-icon-menu="'+type+'"]');
+    trigger.addEventListener('click',()=>{
+      if(trigger.disabled)return;
+      iconPickerOwner=type;
+      for(const other of root.querySelectorAll('[data-entry-icon-menu]'))if(other!==menu)other.hidden=true;
+      menu.hidden=!menu.hidden;
+    });
+    menu.querySelectorAll('[data-entry-icon-action]').forEach(button=>button.addEventListener('click',()=>{
+      iconPickerOwner=type;menu.hidden=true;openIconDialog(button.dataset.entryIconAction);
+    }));
+    document.addEventListener('pointerdown',event=>{
+      if(!event.target.closest('[data-entry-icon-field="'+type+'"]'))menu.hidden=true;
+    });
+  }
   const iconCatalogLabels={services:'Serwisy',letters:'Alfabet',symbols:'Symbole'};
   iconCatalogTabs.forEach(button=>button.addEventListener('click',()=>{
     iconCatalogTab=button.dataset.iconCatalogTab;
@@ -767,7 +831,7 @@
       const name=document.createElement('span');name.textContent=entry.label;
       button.append(image,name);
       button.addEventListener('click',()=>{
-        chooseAccountIcon(entry.id,'','');
+        choosePickerIcon(entry.id,'','');
         closeIconDialog();
       });
       iconCatalogItems.append(button);
@@ -804,11 +868,11 @@
   iconDomain.addEventListener('input',()=>{iconDomainResult.hidden=true;});
   iconDialogApply.addEventListener('click',()=>{
     if(dialogMode==='list'){
-      chooseAccountIcon(draftIcon,'','');
+      choosePickerIcon(draftIcon,'','');
       closeIconDialog();
     }else if(dialogMode==='custom'){
       if(!fileSelectionReady){root.querySelector('[data-icon-file-pick]').focus();return;}
-      chooseAccountIcon('custom','','');
+      choosePickerIcon('custom','','');
       closeIconDialog();
     }else if(dialogMode==='automatic'){
       const hostname=resolvedDomain(iconDomain.value);
@@ -819,7 +883,7 @@
         iconDomain.focus();
         return;
       }
-      chooseAccountIcon(match[1],'',hostname);
+      choosePickerIcon(match[1],'',hostname);
       closeIconDialog();
     }
   });
@@ -886,6 +950,7 @@
     row.dataset.accountDomain=accountFormDomain;
     row.dataset.accountSearchText=(name+' '+label).toLocaleLowerCase('pl');
     updateAccountIcon(row);
+    refreshLinkedEntryIcons(name);
     if(accountSearch)accountSearch.dispatchEvent(new Event('input'));
     if(row.hidden){
       accountSearch.value='';
