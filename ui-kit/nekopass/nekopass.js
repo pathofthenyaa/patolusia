@@ -38,6 +38,46 @@
   }
   screenButtons.forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
 
+  // Password list prototype: local demo entries only; no secrets are rendered.
+  const passwordTile=root.querySelector('[data-open-passwords]');
+  const passwordList=root.querySelector('[data-password-list]');
+  const passwordSearch=root.querySelector('[data-password-search]');
+  const passwordSort=root.querySelector('[data-password-sort]');
+  const passwordEmpty=root.querySelector('[data-password-empty]');
+  const passwordRows=[...root.querySelectorAll('[data-password-entry]')];
+  const passwordModeButtons=[...root.querySelectorAll('[data-password-mode]')];
+  function renderPasswordList(){
+    const query=(passwordSearch.value||'').trim().toLocaleLowerCase('pl');
+    const showLabel=!!root.querySelector('[data-show-account-label]')?.checked;
+    const sort=passwordSort.value;
+    const sorted=[...passwordRows].sort((a,b)=>sort==='name'
+      ?a.dataset.passwordName.localeCompare(b.dataset.passwordName,'pl')
+      :sort==='newest'?b.dataset.passwordDate.localeCompare(a.dataset.passwordDate)
+      :a.dataset.passwordDate.localeCompare(b.dataset.passwordDate));
+    sorted.forEach(row=>{
+      const subtitle=showLabel&&row.dataset.passwordLabel?row.dataset.passwordLabel:row.dataset.passwordLogin;
+      row.querySelector('[data-password-subtitle]').textContent=subtitle;
+      const haystack=[row.dataset.passwordName,row.dataset.passwordLogin,row.dataset.passwordLabel].join(' ').toLocaleLowerCase('pl');
+      row.hidden=!haystack.includes(query);
+      passwordList.insertBefore(row,passwordEmpty);
+    });
+    passwordEmpty.hidden=sorted.some(row=>!row.hidden);
+  }
+  passwordTile?.addEventListener('click',e=>{
+    if(!editing&&!e.target.closest('[data-add]')){renderPasswordList();showScreen('passwords');}
+  });
+  passwordSearch?.addEventListener('input',renderPasswordList);
+  passwordSort?.addEventListener('change',renderPasswordList);
+  root.querySelector('[data-show-account-label]')?.addEventListener('change',renderPasswordList);
+  passwordModeButtons.forEach(button=>button.addEventListener('click',()=>{
+    const compact=button.dataset.passwordMode==='compact';
+    passwordList.classList.toggle('is-compact',compact);
+    passwordModeButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+  }));
+  root.querySelector('[data-add-password]')?.addEventListener('click',()=>showToast('Makieta: dodawanie nowego hasła'));
+  passwordRows.forEach(row=>row.addEventListener('click',()=>showToast('Makieta: szczegóły hasła — '+row.dataset.passwordName)));
+  renderPasswordList();
+
   // Accounts list and detail navigation (mockup only).
   const accountSearch=root.querySelector('[data-account-search]');
   const accountRows=[...root.querySelectorAll('[data-open-account]')];
