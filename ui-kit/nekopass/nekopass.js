@@ -643,13 +643,14 @@
   function refreshFormIcon(){
     iconVisual(iconPreview,accountFormIcon,accountFormImage);
     iconVisual(iconTriggerPreview,accountFormIcon,accountFormImage);
+    iconTriggerPreview.classList.add('np-icon-trigger-visual');
     iconPreviewLabel.textContent=iconDescription(accountFormIcon);
     iconQuickButtons.forEach(button=>{
       const selected=button.dataset.quickIcon===accountFormIcon;
       button.classList.toggle('is-selected',selected);
       button.setAttribute('aria-pressed',String(selected));
     });
-    iconChosen.hidden=iconQuickButtons.some(button=>button.dataset.quickIcon===accountFormIcon);
+    iconChosen.hidden=true;
   }
   function chooseAccountIcon(value,image='',domain=''){
     accountFormIcon=value;accountFormImage=image;accountFormDomain=domain;
@@ -701,6 +702,8 @@
     iconDomainPanel.hidden=mode!=='automatic';
     iconDialogTitle.textContent=mode==='list'?'':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
     iconDialog.setAttribute('aria-label',mode==='list'?'Wybierz ikonę z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę');
+    if(mode==='list')iconDialog.removeAttribute('aria-labelledby');
+    else iconDialog.setAttribute('aria-labelledby','np-icon-dialog-title');
     iconDialog.classList.toggle('np-icon-dialog--catalog',mode==='list');
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
