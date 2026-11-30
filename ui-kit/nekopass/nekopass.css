@@ -411,3 +411,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-otp-detail-code-line{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
 .np-otp-detail-code-line strong{font-size:23px;font-weight:750;letter-spacing:1.5px;font-variant-numeric:tabular-nums}
 .np-otp-detail-code-line .np-password-detail-icon{flex:0 0 34px}
+
+.np-otp-entry{cursor:pointer}
+.np-otp-entry:hover{background:var(--surface-soft)}
