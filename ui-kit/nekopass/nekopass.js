@@ -728,9 +728,8 @@
       button.append(image,name);
       button.addEventListener('click',()=>{
         draftIcon=entry.id;draftImage='';draftDomain='';
-        // No visible selected state; apply the chosen value immediately.
-        chooseAccountIcon(draftIcon,'','');
-        closeIconDialog();
+        // Keep choice pending until the existing Wybierz confirmation.
+        renderIconCatalog();
       });
       iconCatalogItems.append(button);
     }
