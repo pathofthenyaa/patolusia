@@ -477,7 +477,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog .np-dialog-actions{margin-top:0}
 .np-icon-dialog .np-service-icon img,.np-account-form-icon-line .np-service-icon img,.np-account-row .np-service-icon img,.np-account-hero .np-service-icon img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 
-/* Compact inline icon shortcuts and expanded symbol/service catalog. */
 .np-account-form-quick-icons{display:flex;align-items:center;gap:7px;min-width:0}
 .np-account-form-quick{width:43px;height:43px;flex:0 0 43px;padding:3px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--surface-solid);cursor:pointer}
 .np-account-form-quick .np-service-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px}
@@ -489,16 +488,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-account-form-chosen{display:flex;align-items:center;gap:9px;margin-top:8px;min-height:36px}
 .np-account-form-chosen[hidden]{display:none!important}
 .np-account-form-chosen>.np-service-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
-.np-icon-dialog-catalog{display:flex;flex-direction:column;gap:7px;padding:6px 2px}
-.np-icon-dialog-catalog[hidden]{display:none!important}
-.np-icon-dialog-catalog label{font-size:11px;font-weight:700;color:var(--text-soft)}
-.np-icon-dialog-catalog>input{width:100%;height:38px;padding:0 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:12px}
-.np-icon-dialog-catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:215px;overflow-y:auto;overscroll-behavior:contain}
-.np-icon-catalog-entry{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:70px;padding:6px 3px;border:1px solid var(--line);border-radius:11px;background:var(--surface-solid);color:var(--text)}
-.np-icon-catalog-entry[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft)}
-.np-icon-catalog-entry>.np-service-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700}
-.np-icon-catalog-entry>.np-service-icon svg{width:17px;height:17px}
-.np-icon-catalog-entry>span:last-child{font-size:9px;line-height:1.15;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:380px){.np-account-form-quick-icons{gap:5px}.np-account-form-quick{width:38px;height:40px;flex-basis:38px}.np-account-form-quick .np-service-icon{width:31px;height:31px}.np-account-form-quick-icons .np-account-form-icon-change{padding:0 7px;font-size:11px}}
 
 /* Icon selection: shortcuts at left, dropdown trigger anchored at right. */
@@ -514,7 +503,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog-upload[hidden]{display:none!important}
 .np-icon-dialog-file-button{align-self:flex-start;min-height:38px;padding:0 13px;border:1px solid var(--primary);border-radius:10px;background:var(--primary);color:white;font-size:12px;font-weight:700}
 .np-icon-dialog-domain>input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:12px}
-.np-icon-dialog-catalog-grid{max-height:300px}
 @media(max-width:380px){.np-account-form-icon-row{gap:4px}.np-account-icon-menu-wrap>.np-account-form-icon-change{padding:0 8px;min-height:40px}}
 
 /* Icon picker corrections: current-icon split trigger and aligned dialog controls. */
@@ -524,15 +512,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-trigger-visual.np-service-icon img{width:100%;height:100%;object-fit:contain}
 .np-icon-trigger-chevron{width:25px;height:100%;flex:0 0 25px;display:grid;place-items:center;border-left:1px solid var(--line-strong);color:var(--primary)}
 .np-icon-trigger-chevron svg{width:15px;height:15px}
-.np-icon-dialog--catalog header{height:31px;flex:0 0 31px}
-.np-icon-dialog--catalog header strong{display:none}
-.np-icon-dialog-catalog{padding:0 2px 2px;gap:10px;min-width:0}
-.np-icon-dialog-catalog>input{display:block;box-sizing:border-box;min-height:42px;height:42px;flex:0 0 42px;line-height:normal;padding:0 11px;margin:0}
-.np-icon-dialog-catalog-grid{max-height:300px;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;align-content:start;padding:1px 2px 2px}
-.np-icon-dialog-catalog-grid::-webkit-scrollbar{display:none}
-.np-icon-catalog-entry{height:78px;min-height:78px;box-sizing:border-box;display:grid;grid-template-rows:34px 16px;justify-items:center;align-content:center;align-items:center;gap:6px;padding:8px 3px}
-.np-icon-catalog-entry>.np-service-icon{margin:0;align-self:center;justify-self:center}
-.np-icon-catalog-entry>span:last-child{display:block;align-self:center;justify-self:stretch;max-width:100%;font-size:10px;line-height:16px;text-align:center;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np-icon-dialog-file-area{width:100%;min-height:70px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px;border:1px solid var(--line-strong);border-radius:13px;background:var(--surface-soft);color:var(--text);text-align:left;cursor:pointer;font:inherit}
 .np-icon-dialog-file-area strong{display:flex;align-items:center;min-height:40px;font-size:12px;line-height:1.35;text-align:left;overflow-wrap:anywhere;white-space:normal}
 .np-icon-dialog-upload{gap:0}
@@ -547,51 +526,94 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-account-form-quick .np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
 .np-account-form-quick .np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
 .np-account-form-quick .np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
-.np-icon-catalog-entry,.np-icon-catalog-entry[aria-pressed="true"]{border-color:transparent;background:transparent}
-.np-icon-catalog-entry>.np-service-icon{background:var(--primary-soft)}
-.np-icon-catalog-entry>.np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
-.np-icon-catalog-entry>.np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
-.np-icon-catalog-entry>.np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
-.np-icon-catalog-entry>.np-service-icon--allegro{background:color-mix(in srgb,#ed6a28 12%,var(--surface-solid))}
 .np-icon-trigger-visual.np-service-icon{padding:4px;background:var(--primary-soft);border-radius:8px;margin:3px 4px;box-sizing:border-box;width:35px;height:35px;flex:0 0 35px}
 .np-icon-trigger-visual.np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
 .np-icon-trigger-visual.np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
 .np-icon-trigger-visual.np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
 .np-icon-trigger-visual.np-service-icon--allegro{background:color-mix(in srgb,#ed6a28 12%,var(--surface-solid))}
-.np-icon-dialog--catalog header{height:31px;flex:0 0 31px}
-.np-icon-dialog-catalog{padding:0 2px 2px}
-.np-icon-dialog-catalog-grid{max-height:335px}
 @media(max-width:380px){.np-icon-trigger-visual.np-service-icon{width:30px;height:30px;flex-basis:30px;margin:4px 2px}}
-.np-icon-dialog--catalog header{justify-content:flex-end}
-.np-icon-dialog--catalog header button{margin-left:auto}
 
-/* Denser borderless icon catalog: eliminate excess space between items. */
-.np-icon-dialog--catalog{gap:7px;padding:12px}
-.np-icon-dialog--catalog .np-icon-dialog-catalog{padding:0}
-.np-icon-dialog--catalog .np-icon-dialog-catalog-grid{gap:3px 4px;padding:0;max-height:300px}
-.np-icon-dialog--catalog .np-icon-catalog-entry{height:65px;min-height:65px;padding:4px 2px;gap:3px;grid-template-rows:32px 16px}
-.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:31px;height:31px;flex-basis:31px}
 
-/* Compact five-column icon chooser, immediate selection, no confirmation footer. */
-.np-icon-dialog--catalog{max-width:338px;padding:10px 11px 12px;gap:4px}
-.np-icon-dialog--catalog .np-dialog-actions{display:none}
-.np-icon-dialog--catalog .np-icon-dialog-catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px;row-gap:2px;max-height:335px;align-content:start}
-.np-icon-dialog--catalog .np-icon-catalog-entry{height:56px;min-height:56px;padding:2px 0;gap:2px;grid-template-rows:31px 14px}
-.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:30px;height:30px;flex-basis:30px}
-.np-icon-dialog--catalog .np-icon-catalog-entry>span:last-child{font-size:9px;line-height:14px}
-
-/* Catalog is tap-to-select: no close button or empty header space. */
+/* Canonical icon catalog dialog. Keep one layout definition only. */
+.np-icon-dialog--catalog{
+  width:calc(100% - 4px);
+  max-width:380px;
+  height:auto;
+  min-height:0;
+  max-height:calc(100% - 24px);
+  padding:12px 12px 11px;
+  gap:8px;
+  display:flex;
+  flex-direction:column;
+}
 .np-icon-dialog--catalog header{display:none}
-
-/* Icon catalog: full-width bottom sheet with readable icons and Cancel retained. */
-.np-icon-dialog-layer:has(.np-icon-dialog--catalog){align-items:flex-end}
-.np-icon-dialog--catalog{box-sizing:border-box;width:100%;max-width:380px;height:72%;max-height:620px;min-height:320px;display:flex;flex-direction:column;gap:8px;padding:15px 13px 13px}
-.np-icon-dialog--catalog .np-icon-dialog-catalog{display:flex;flex:1 1 auto;min-height:0;overflow:hidden;padding:0}
-.np-icon-dialog--catalog .np-icon-dialog-catalog-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px;flex:1 1 auto;max-height:none;min-height:0;overflow-y:auto;align-content:start;scrollbar-width:none;padding:2px}
-.np-icon-dialog--catalog .np-icon-catalog-entry{height:81px;min-height:81px;display:grid;grid-template-rows:45px 17px;gap:5px;padding:6px 2px;box-sizing:border-box;align-content:center}
-.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:43px;height:43px;flex:0 0 43px;border-radius:12px;font-size:17px}
-.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon svg{width:22px;height:22px}
-.np-icon-dialog--catalog .np-icon-catalog-entry>span:last-child{font-size:10px;line-height:17px}
-.np-icon-dialog--catalog .np-dialog-actions{display:flex;justify-content:flex-end;flex:0 0 auto;margin:3px 0 0}
-.np-icon-dialog--catalog .np-dialog-actions [data-icon-dialog-apply]{display:none}
-@media(max-width:380px){.np-icon-dialog--catalog{max-width:100%;height:72%;padding:12px 10px}.np-icon-dialog--catalog .np-icon-catalog-entry{height:76px;min-height:76px}.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:41px;height:41px;flex-basis:41px}}
+.np-icon-dialog-catalog{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0}
+.np-icon-dialog-catalog[hidden]{display:none!important}
+.np-icon-dialog-catalog-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:74px;
+  align-content:start;
+  gap:4px;
+  width:100%;
+  max-height:min(525px,65vh);
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.np-icon-dialog-catalog-grid::-webkit-scrollbar{display:none}
+.np-icon-catalog-entry{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:100%;
+  min-width:0;
+  height:74px;
+  min-height:74px;
+  padding:3px 1px;
+  border:0;
+  border-radius:11px;
+  background:transparent;
+  color:var(--text);
+  text-align:center;
+}
+.np-icon-catalog-entry>.np-service-icon{
+  width:42px;height:42px;flex:0 0 42px;
+  display:grid;place-items:center;
+  border-radius:11px;
+  background:var(--primary-soft);
+  color:var(--primary);
+  font-size:17px;font-weight:700;line-height:1;
+}
+.np-icon-catalog-entry>.np-service-icon svg{width:21px;height:21px}
+.np-icon-catalog-entry>.np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid));color:#4285f4}
+.np-icon-catalog-entry>.np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid));color:var(--text)}
+.np-icon-catalog-entry>.np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid));color:#1686d9}
+.np-icon-catalog-entry>.np-service-icon--allegro{background:color-mix(in srgb,#ed6a28 12%,var(--surface-solid));color:#d95b1d}
+.np-icon-catalog-entry>span:last-child{
+  display:block;
+  width:100%;
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:10px;
+  line-height:14px;
+  text-align:center;
+}
+.np-icon-dialog--catalog .np-dialog-actions{
+  display:flex;
+  flex:0 0 auto;
+  justify-content:flex-end;
+  margin:2px 0 0;
+}
+.np-icon-dialog--catalog [data-icon-dialog-apply]{display:none!important}
+@media(max-width:380px){
+  .np-icon-dialog--catalog{max-width:100%;padding:11px 9px}
+  .np-icon-dialog-catalog-grid{grid-auto-rows:70px;gap:3px}
+  .np-icon-catalog-entry{height:70px;min-height:70px}
+  .np-icon-catalog-entry>.np-service-icon{width:40px;height:40px;flex-basis:40px}
+}
