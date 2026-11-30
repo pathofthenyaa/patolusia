@@ -184,6 +184,8 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-action svg{width:20px;height:20px}
 .np-icon-action:hover{background:var(--primary-soft);color:var(--primary)}
 .np-icon-action--primary{color:var(--primary)}
+/* All close/cancel X icons use the same accent as other header actions. */
+.np-phone button.np-close-action{color:var(--primary)}
 .np-icon-action--primary svg{width:20px;height:20px;stroke-width:1.8}
 .np-module-header [data-delete-account]{color:var(--primary)}
 .np-module-header [data-delete-account] svg{width:20px;height:20px}
