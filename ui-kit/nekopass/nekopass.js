@@ -44,7 +44,7 @@
   const passwordSearch=root.querySelector('[data-password-search]');
   const passwordEmpty=root.querySelector('[data-password-empty]');
   const passwordRows=[...root.querySelectorAll('[data-password-entry]')];
-  const passwordModeButtons=[...root.querySelectorAll('[data-password-mode]')];
+  const passwordViewToggle=root.querySelector('[data-password-view-toggle]');
   function renderPasswordList(){
     const query=(passwordSearch.value||'').trim().toLocaleLowerCase('pl');
     const showLabel=!!root.querySelector('[data-show-account-label]')?.checked;
@@ -64,11 +64,14 @@
   passwordSearch?.addEventListener('input',renderPasswordList);
 
   root.querySelector('[data-show-account-label]')?.addEventListener('change',renderPasswordList);
-  passwordModeButtons.forEach(button=>button.addEventListener('click',()=>{
-    const compact=button.dataset.passwordMode==='compact';
+  passwordViewToggle?.addEventListener('click',()=>{
+    const compact=!passwordList.classList.contains('is-compact');
     passwordList.classList.toggle('is-compact',compact);
-    passwordModeButtons.forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
-  }));
+    const nextMode=compact?'normal':'compact';
+    passwordViewToggle.querySelector('use').setAttribute('href',compact?'#np-list-normal':'#np-list-compact');
+    passwordViewToggle.setAttribute('aria-label',compact?'Przełącz na widok normalny':'Przełącz na widok kompaktowy');
+    passwordViewToggle.title=compact?'Widok normalny':'Widok kompaktowy';
+  });
   root.querySelector('[data-add-password]')?.addEventListener('click',()=>showToast('Makieta: dodawanie nowego hasła'));
   passwordRows.forEach(row=>row.addEventListener('click',()=>showToast('Makieta: szczegóły hasła — '+row.dataset.passwordName)));
   renderPasswordList();
