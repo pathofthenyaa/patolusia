@@ -136,12 +136,6 @@
   root.querySelector('[data-open-password-url]').addEventListener('click',()=>{
     if(passwordDetailUrl.href)window.open(passwordDetailUrl.href,'_blank','noopener,noreferrer');
   });
-  root.querySelector('[data-unlink-password-account]').addEventListener('click',()=>{
-    if(!passwordLinkedAccount){showToast('Hasło nie ma przypisanego konta');return;}
-    passwordLinkedAccount='';
-    passwordDetailAccount.textContent='Brak';
-    showToast('Makieta: odłączono konto; hasło zachowane');
-  });
   passwordHistoryToggle.addEventListener('click',()=>{
     const expanded=passwordHistory.hidden;
     passwordHistory.hidden=!expanded;
@@ -354,13 +348,6 @@
   root.querySelector('[data-otp-detail-copy-login]').addEventListener('click',()=>{
     if(activeOtpRow)copyDemo(activeOtpRow.dataset.otpLogin,'login');
   });
-  root.querySelector('[data-otp-detail-unlink]').addEventListener('click',()=>{
-    if(!activeOtpAccount){showToast('OTP nie ma przypisanego konta');return;}
-    activeOtpAccount='';
-    activeOtpRow.dataset.otpAccount='';
-    root.querySelector('[data-otp-detail-account]').textContent='Brak';
-    showToast('Makieta: odłączono OTP, wpis zachowany');
-  });
   root.querySelector('[data-edit-otp]').addEventListener('click',()=>showToast('Makieta: edycja OTP'));
   root.querySelector('[data-delete-otp]').addEventListener('click',()=>showToast('Makieta: potwierdzenie usunięcia OTP'));
   // Keep the detail timer synchronized with the visible OTP list.
@@ -431,8 +418,6 @@
         titleNode.textContent=labels[type]||title;
       }
       if(relatedRow)relatedRow.dataset.relatedToast=type==='password'?(row.dataset.passwordLogin||'Hasło'):labels[type]||title;
-      const unlink=group.querySelector('[data-unlink-related]');
-      if(unlink)unlink.dataset.unlinkRelated=type==='password'?(row.dataset.passwordLogin||'Hasło'):labels[type]||title;
     });
     root.querySelector('[data-delete-title]').textContent='Usunąć konto '+title+'?';
     root.querySelector('[data-delete-count]').textContent=String(count);
@@ -451,7 +436,6 @@
   root.querySelector('[data-add-account]').addEventListener('click',()=>showToast('Makieta: otwórz formularz nowego konta'));
   root.querySelector('[data-edit-account]').addEventListener('click',()=>showToast('Makieta: edycja danych konta'));
   root.querySelectorAll('[data-related-toast]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: szczegóły — '+b.dataset.relatedToast)));
-  root.querySelectorAll('[data-unlink-related]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: odłączono '+b.dataset.unlinkRelated+'; wpis pozostaje na swojej liście')));
   root.querySelector('[data-add-related-menu]').addEventListener('click',()=>{relatedMenu.hidden=!relatedMenu.hidden});
   root.querySelectorAll('[data-new-related]').forEach(b=>b.addEventListener('click',()=>{
     relatedMenu.hidden=true;showToast('Makieta: dodaj '+b.dataset.newRelated+' do konta');
