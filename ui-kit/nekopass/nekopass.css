@@ -579,3 +579,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog--catalog .np-icon-catalog-entry{height:56px;min-height:56px;padding:2px 0;gap:2px;grid-template-rows:31px 14px}
 .np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:30px;height:30px;flex-basis:30px}
 .np-icon-dialog--catalog .np-icon-catalog-entry>span:last-child{font-size:9px;line-height:14px}
+
+/* Catalog is tap-to-select: no close button or empty header space. */
+.np-icon-dialog--catalog header{display:none}
