@@ -72,7 +72,7 @@ body{margin:0}
 .np-dashboard__header{position:absolute;inset:0 0 auto;z-index:12;height:50px;min-height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 16px;border-bottom:0;background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .np-dashboard__header>strong{font-size:18px;letter-spacing:-.02em}
 .np-header-actions{display:flex;align-items:center;gap:2px}
-.np-header-actions button{position:relative;width:42px;height:42px;border:0;border-radius:13px;background:transparent;color:var(--primary);display:grid;place-items:center}
+.np-header-actions button{position:relative;width:34px;height:34px;flex:0 0 34px;border:0;border-radius:9px;background:transparent;color:var(--primary);display:grid;place-items:center}
 .np-header-actions button:hover,.np-header-actions button:active,.np-header-actions button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary)}
 .np-header-actions i{position:absolute;right:9px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--primary);border:2px solid var(--surface-solid)}
 .np-dashboard__scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:62px 12px 90px}
@@ -132,7 +132,7 @@ body{margin:0}
 }
 @media(max-width:380px){
   .np-dashboard__header{padding-left:12px}
-  .np-header-actions button{width:40px;height:40px}
+  .np-header-actions button{width:34px;height:34px}
   .np-dashboard__scroll{padding:60px 10px 88px}
   .np-tile-grid{gap:8px}
   .np-tile{padding:11px;min-height:100px}
@@ -177,14 +177,14 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-module-header{position:absolute;inset:0 0 auto;z-index:20;height:50px;min-height:50px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:0;background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .np-module-header>strong{flex:1;min-width:0;font-size:16px;font-weight:750;letter-spacing:-.02em}
 .np-module-header-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
-.np-module-header .np-icon-action{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
-.np-module-header .np-icon-action svg{width:18px;height:18px}
-.np-module-header .np-icon-action--primary svg{width:19px;height:19px}
+.np-module-header .np-icon-action{width:34px;height:34px;flex:0 0 34px;border-radius:9px}
+.np-module-header .np-icon-action svg{width:20px;height:20px}
+.np-module-header .np-icon-action--primary svg{width:20px;height:20px}
 .np-icon-action{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--text-soft)}
 .np-icon-action svg{width:20px;height:20px}
 .np-icon-action:hover{background:var(--primary-soft);color:var(--primary)}
 .np-icon-action--primary{color:var(--primary)}
-.np-icon-action--primary svg{width:23px;height:23px;stroke-width:1.9}
+.np-icon-action--primary svg{width:20px;height:20px;stroke-width:1.8}
 .np-module-header [data-delete-account]{color:var(--primary)}
 .np-module-header [data-delete-account] svg{width:20px;height:20px}
 .np-module-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:62px 14px 28px;scrollbar-width:none}
@@ -304,7 +304,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 
 /* Password list prototype: same neutral surfaces and header language as Accounts. */
 .np-password-view-toggle{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--primary)}
-.np-password-view-toggle svg{width:19px;height:19px}
+.np-password-view-toggle svg{width:20px;height:20px}
 .np-password-list{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface-solid)}
 .np-password-row{min-height:76px;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
 .np-password-row:last-of-type{border-bottom:0}
@@ -441,3 +441,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 @media(max-width:380px){
   .np-account-row,.np-password-row,.np-otp-entry{padding-left:10px;padding-right:10px}
 }
+
+/* All header controls share one visual size, including dashboard actions. */
+.np-module-header .np-icon-action,.np-dashboard__header .np-header-actions button{width:34px;height:34px;min-width:34px;flex:0 0 34px;display:grid;place-items:center;padding:0;border-radius:9px}
+.np-module-header .np-icon-action svg,.np-module-header .np-icon-action--primary svg,.np-module-header [data-delete-account] svg,.np-module-header .np-password-view-toggle svg,.np-dashboard__header .np-header-actions button svg{width:20px;height:20px;stroke-width:1.8}
