@@ -101,7 +101,7 @@
   }
   function openPasswordDetail(row){
     activePasswordRow=row;
-    passwordLinkedAccount=row.dataset.passwordName==='Forum Neko'?'':row.dataset.passwordName;
+    passwordLinkedAccount=row.dataset.passwordAccount!==undefined?row.dataset.passwordAccount:(row.dataset.passwordName==='Forum Neko'?'':row.dataset.passwordName);
     const name=row.dataset.passwordName;
     root.querySelector('[data-password-detail-name]').textContent=name;
     root.querySelector('[data-password-detail-login]').textContent=row.dataset.passwordLogin;
@@ -231,6 +231,7 @@
       activePasswordRow.dataset.passwordLabel=label;
       activePasswordRow.dataset.passwordLogin=login;
       activePasswordRow.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
+      activePasswordRow.dataset.passwordAccount=formAccount;
       activePasswordRow.querySelector('.np-password-text strong').textContent=name;
       const previousName=root.querySelector('[data-password-detail-name]');
       previousName.textContent=name;
@@ -252,6 +253,7 @@
       row.dataset.passwordLabel=label;
       row.dataset.passwordDate='2026-11-30';
       row.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
+      row.dataset.passwordAccount=formAccount;
       const icon=document.createElement('span');
       icon.className='np-service-icon';
       icon.innerHTML='<svg><use href="#np-globe"/></svg>';
