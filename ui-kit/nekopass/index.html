@@ -88,6 +88,9 @@
           <button type="button" data-screen="accounts">Lista kont</button>
           <button type="button" data-screen="passwords">Lista haseł</button>
           <button type="button" data-screen="otp">Lista OTP</button>
+          <button type="button" data-screen="notes">Lista notatek</button>
+          <button type="button" data-screen="note-detail">Szczegóły notatki</button>
+          <button type="button" data-screen="note-form">Formularz notatki</button>
           <button type="button" data-screen="otp-detail">Szczegóły OTP</button>
           <button type="button" data-screen="otp-form">Formularz OTP</button>
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
@@ -156,7 +159,7 @@
                 <div class="np-tile__top"><span class="np-tile__icon"><svg><use href="#np-alert"/></svg></span></div>
                 <div><strong>Doradca bezpieczeństwa</strong><small class="np-warning">3 wymagają uwagi</small></div>
               </article>
-              <article class="np-tile" draggable="false" data-tile="notes">
+              <article class="np-tile" draggable="false" data-tile="notes" data-open-notes>
                 <div class="np-tile__top"><span class="np-tile__icon"><svg><use href="#np-note"/></svg></span><button type="button" class="np-tile__add" data-add="notes" aria-label="Dodaj notatkę" title="Dodaj notatkę">+</button></div>
                 <div><strong>Notatki</strong><small>8 notatek</small></div>
               </article>
@@ -201,6 +204,82 @@
           </div>
 
         </div>
+
+
+          <div class="np-module-view" data-view="notes" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-notes-back aria-label="Wstecz do Dashboardu" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>Notatki</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary np-note-view-toggle" data-notes-view-toggle aria-label="Widok kompaktowy" title="Widok kompaktowy"><svg><use href="#np-list-compact"/></svg></button>
+                <button type="button" class="np-icon-action np-icon-action--primary" data-note-add aria-label="Dodaj notatkę" title="Dodaj notatkę"><svg><use href="#np-plus"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <label class="np-account-search"><svg><use href="#np-search"/></svg><input type="search" data-note-search placeholder="Szukaj notatek" aria-label="Szukaj notatek"></label>
+              <div class="np-note-list" data-note-list></div>
+              <div class="np-password-empty" data-note-empty hidden>Nie znaleziono notatek.</div>
+            </div>
+          </div>
+
+          <div class="np-module-view" data-view="note-detail" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-note-detail-back aria-label="Wstecz do notatek" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>Szczegóły notatki</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-note-edit aria-label="Edytuj notatkę" title="Edytuj"><svg><use href="#np-edit"/></svg></button>
+                <button type="button" class="np-icon-action np-icon-action--primary" data-note-delete aria-label="Usuń notatkę" title="Usuń"><svg><use href="#np-trash"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <section class="np-password-detail-hero">
+                <span class="np-service-icon"><svg><use href="#np-note"/></svg></span>
+                <div class="np-password-detail-hero__copy"><h2 data-note-detail-title></h2></div>
+              </section>
+              <div class="np-password-detail-fields">
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Treść</span>
+                  <div class="np-note-body" data-note-detail-body></div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Powiązane konto</span>
+                  <div class="np-password-detail-value"><strong data-note-detail-account>Brak (wpis samodzielny)</strong></div>
+                </section>
+                <div class="np-password-detail-meta">
+                  <div><span>Dodano</span><strong data-note-detail-date></strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="np-module-view" data-view="note-form" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-note-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong data-note-form-title>Dodaj notatkę</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-close-action" data-note-form-cancel aria-label="Anuluj edycję notatki" title="Anuluj"><svg><use href="#np-close"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <form class="np-password-form np-note-form" data-note-form autocomplete="off">
+                <div class="np-password-form__field">
+                  <label for="np-note-title">Tytuł *</label>
+                  <input id="np-note-title" data-note-title required maxlength="100" placeholder="np. Kody odzyskiwania">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-note-content">Treść *</label>
+                  <textarea id="np-note-content" data-note-content required rows="9" placeholder="Wpisz treść notatki..."></textarea>
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-note-account">Powiązane konto</label>
+                  <select id="np-note-account" data-note-account>
+                    <option value="">Brak (wpis samodzielny)</option>
+                  </select>
+                </div>
+                <button type="submit" class="np-password-form__save" data-note-submit>Zapisz notatkę</button>
+              </form>
+            </div>
+          </div>
 
           <div class="np-module-view" data-view="passwords" hidden>
             <header class="np-module-header">
@@ -569,7 +648,7 @@
                 </div>
                 <div class="np-related-group" data-related-type="note">
                   <div class="np-related-heading"><span class="np-related-type"><svg><use href="#np-note"/></svg>Notatki</span></div>
-                  <button type="button" class="np-related-row" data-related-toast="Kody odzyskiwania"><span class="np-related-icon"><svg><use href="#np-note"/></svg></span><span><strong>Kody odzyskiwania</strong><small>Dodano 16.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+                  <button type="button" class="np-related-row" data-open-related-note><span class="np-related-icon"><svg><use href="#np-note"/></svg></span><span><strong>Kody odzyskiwania</strong><small>Dodano 16.11.2026</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
                   
                 </div>
               </section>
