@@ -683,6 +683,7 @@
     setIconMenu(false);
   }));
   function closeIconDialog(){
+    iconDialog.classList.remove('is-catalog-open');
     iconDialog.hidden=true;
     iconFile.value='';
     setIconMenu(false);
@@ -703,6 +704,7 @@
     if(mode==='list')iconDialog.removeAttribute('aria-labelledby');
     else iconDialog.setAttribute('aria-labelledby','np-icon-dialog-title');
     iconDialog.classList.toggle('np-icon-dialog--catalog',mode==='list');
+    iconDialog.classList.toggle('is-catalog-open',mode==='list');
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
