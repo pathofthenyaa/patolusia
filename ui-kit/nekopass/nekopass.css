@@ -306,7 +306,17 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-password-tools{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:-3px 0 12px}
 .np-password-tools label{font-size:10px;color:var(--text-soft);font-weight:650}
 .np-password-controls{display:flex;align-items:center;gap:5px;margin-left:auto}
-.np-password-controls select{min-height:30px;max-width:118px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:10px}
+.np-password-sort{position:relative;flex:0 0 auto}
+.np-password-sort__trigger{min-height:31px;min-width:114px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:10px;font-weight:650}
+.np-password-sort__trigger svg{width:13px;height:13px;transition:transform .16s ease}
+.np-password-sort__trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.np-password-sort__menu{position:absolute;top:calc(100% + 5px);right:0;z-index:45;min-width:158px;padding:5px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-solid);box-shadow:var(--shadow-lg)}
+.np-password-sort__menu[hidden]{display:none!important}
+.np-password-sort__menu button{width:100%;min-height:37px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font:inherit;font-size:11px}
+.np-password-sort__menu button:hover,.np-password-sort__menu button:focus-visible{background:var(--surface-soft)}
+.np-password-sort__menu button[aria-checked="true"]{color:var(--primary);font-weight:750}
+.np-password-sort__menu button[aria-checked="true"]:after{content:"✓";font-size:13px}
+
 .np-password-mode{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px}
 .np-password-mode button{min-width:30px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--text-soft);display:grid;place-items:center}
 .np-password-mode button[aria-pressed="true"]{background:var(--surface-soft);color:var(--primary)}
@@ -325,4 +335,4 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-password-list.is-compact .np-service-icon{width:32px;height:32px;flex-basis:32px;border-radius:9px;font-size:16px}
 .np-password-list.is-compact .np-service-icon svg{width:17px;height:17px}
 .np-password-empty{padding:26px 12px;text-align:center;color:var(--text-soft);font-size:11px}
-@media(max-width:380px){.np-password-tools{gap:5px}.np-password-controls select{max-width:99px}.np-password-row{gap:8px;padding-left:9px;padding-right:9px}}
+@media(max-width:380px){.np-password-tools{gap:5px}.np-password-sort__trigger{min-width:100px}.np-password-row{gap:8px;padding-left:9px;padding-right:9px}}
