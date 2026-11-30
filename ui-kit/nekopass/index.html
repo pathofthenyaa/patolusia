@@ -6,7 +6,7 @@
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
-  <link rel="stylesheet" href="./nekopass.css?v=bf016fe">
+  <link rel="stylesheet" href="./nekopass.css?v=d697209">
 </head>
 <body>
   <svg class="np-symbols" aria-hidden="true">
@@ -44,7 +44,7 @@
     <header class="np-lab__header">
       <div>
         <p class="np-kicker">Neko UI Kit · NekoPass</p>
-        <h1>Start + Dashboard + Konta <span class="np-version" data-mockup-head>HEAD …</span></h1>
+        <h1>Start + Dashboard + Konta + Hasła <span class="np-version" data-mockup-head>HEAD …</span></h1>
         <p>Interaktywna makieta robocza. To jest kanoniczny kierunek UI, nie implementacja Android.</p>
       </div>
       <div class="np-lab__controls">
@@ -52,6 +52,7 @@
           <button type="button" class="is-active" data-screen="start">Start</button>
           <button type="button" data-screen="dashboard">Dashboard</button>
           <button type="button" data-screen="accounts">Lista kont</button>
+          <button type="button" data-screen="passwords">Lista haseł</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
         </div>
         <label class="np-toggle"><input type="checkbox" data-quick-access checked><span></span>Quick Access</label>
@@ -95,7 +96,7 @@
 
           <div class="np-dashboard__scroll" data-dashboard-scroll>
             <div class="np-tile-grid" data-tile-grid>
-              <article class="np-tile" draggable="false" data-tile="passwords">
+              <article class="np-tile" draggable="false" data-tile="passwords" data-open-passwords>
                 <div class="np-tile__top"><span class="np-tile__icon"><svg><use href="#np-key"/></svg></span><button type="button" class="np-tile__add" data-add="passwords" aria-label="Dodaj hasło" title="Dodaj hasło">+</button></div>
                 <div><strong>Hasła</strong><small>24 wpisy</small></div>
               </article>
@@ -160,6 +161,34 @@
           </div>
 
         </div>
+
+          <div class="np-module-view" data-view="passwords" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>Hasła</strong>
+              <button type="button" class="np-icon-action np-icon-action--primary" data-add-password aria-label="Dodaj hasło" title="Dodaj hasło"><svg><use href="#np-plus"/></svg></button>
+            </header>
+            <div class="np-module-scroll">
+              <label class="np-account-search"><svg><use href="#np-search"/></svg><input type="search" placeholder="Szukaj haseł" data-password-search aria-label="Szukaj haseł"></label>
+              <div class="np-password-tools">
+                <label for="np-password-sort">Sortowanie i widok</label>
+                <div class="np-password-controls">
+                  <select id="np-password-sort" data-password-sort aria-label="Sortowanie haseł"><option value="name">Nazwa A–Z</option><option value="newest">Najnowsze</option><option value="oldest">Najstarsze</option></select>
+                  <div class="np-password-mode" role="group" aria-label="Tryb listy">
+                    <button type="button" data-password-mode="normal" aria-pressed="true" aria-label="Widok normalny"><svg><use href="#np-grid"/></svg></button>
+                    <button type="button" data-password-mode="compact" aria-pressed="false" aria-label="Widok kompaktowy"><svg><use href="#np-users"/></svg></button>
+                  </div>
+                </div>
+              </div>
+              <div class="np-password-list" data-password-list><button type="button" class="np-password-row" data-password-entry data-password-name="Google" data-password-login="user@gmail.com" data-password-label="Konto główne" data-password-date="2026-11-10"><span class="np-service-icon np-service-icon--google">G</span><span class="np-password-text"><strong>Google</strong><small data-password-subtitle>user@gmail.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+<button type="button" class="np-password-row" data-password-entry data-password-name="Microsoft" data-password-login="user@outlook.com" data-password-label="" data-password-date="2026-11-08"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span><span class="np-password-text"><strong>Microsoft</strong><small data-password-subtitle>user@outlook.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+<button type="button" class="np-password-row" data-password-entry data-password-name="GitHub" data-password-login="dev@example.com" data-password-label="Praca" data-password-date="2026-10-25"><span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span><span class="np-password-text"><strong>GitHub</strong><small data-password-subtitle>dev@example.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+<button type="button" class="np-password-row" data-password-entry data-password-name="Allegro" data-password-login="zakupy@example.com" data-password-label="" data-password-date="2026-10-03"><span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span><span class="np-password-text"><strong>Allegro</strong><small data-password-subtitle>zakupy@example.com</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+<button type="button" class="np-password-row" data-password-entry data-password-name="Forum Neko" data-password-login="neko_fan" data-password-label="Prywatne" data-password-date="2026-09-12"><span class="np-service-icon"><svg><use href="#np-globe"/></svg></span><span class="np-password-text"><strong>Forum Neko</strong><small data-password-subtitle>neko_fan</small></span><svg class="np-chevron"><use href="#np-back"/></svg></button>
+                <div class="np-password-empty" data-password-empty hidden>Nie znaleziono haseł.</div>
+              </div>
+            </div>
+          </div>
 
           <div class="np-module-view" data-view="accounts" hidden>
             <header class="np-module-header">
@@ -277,6 +306,6 @@
       <span>Konta: centralna lista serwisów i szczegóły z powiązanymi wpisami.</span>
     </footer>
   </main>
-  <script src="./nekopass.js?v=5108523"></script>
+  <script src="./nekopass.js?v=passwords1"></script>
 </body>
 </html>
