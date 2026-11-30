@@ -655,3 +655,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   .np-icon-dialog--catalog .np-icon-catalog-entry{height:70px;min-height:70px}
   .np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:40px;height:40px;flex-basis:40px}
 }
+/* Uppercase monograms remain legible in the icon picker and selected-icon preview. */
+.np-service-icon--letter{font-size:21px!important;font-weight:750!important;line-height:1!important;letter-spacing:0!important}
+.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon--letter{font-size:23px!important}
