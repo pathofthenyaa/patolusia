@@ -465,11 +465,14 @@
                 </div>
                 <div class="np-password-form__field">
                   <label>Ikona serwisu</label>
-                  <div class="np-account-form-icon-line">
-                    <span class="np-service-icon" data-account-icon-preview><svg><use href="#np-globe"/></svg></span>
-                    <span class="np-account-form-icon-label" data-account-icon-caption>Ikona domyślna</span>
-                    <button type="button" class="np-account-form-icon-change" data-open-icon-dialog>Zmień</button>
+                  <div class="np-account-form-quick-icons" role="group" aria-label="Szybki wybór ikony">
+                    <button type="button" class="np-account-form-quick is-selected" data-quick-icon="default" aria-label="Ikona domyślna" aria-pressed="true" title="Domyślna"><span class="np-service-icon"><svg><use href="#np-globe"/></svg></span></button>
+                    <button type="button" class="np-account-form-quick" data-quick-icon="google" aria-label="Google" aria-pressed="false" title="Google"><span class="np-service-icon np-service-icon--google">G</span></button>
+                    <button type="button" class="np-account-form-quick" data-quick-icon="github" aria-label="GitHub" aria-pressed="false" title="GitHub"><span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span></button>
+                    <button type="button" class="np-account-form-quick" data-quick-icon="microsoft" aria-label="Microsoft" aria-pressed="false" title="Microsoft"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span></button>
+                    <button type="button" class="np-account-form-icon-change" data-open-icon-dialog aria-label="Więcej opcji ikon" title="Więcej opcji">Więcej <svg><use href="#np-chevron-down"/></svg></button>
                   </div>
+                  <div class="np-account-form-chosen" data-account-icon-chosen hidden><span class="np-service-icon" data-account-icon-preview><svg><use href="#np-globe"/></svg></span><span class="np-account-form-icon-label" data-account-icon-caption>Ikona domyślna</span></div>
                 </div>
                 <button type="submit" class="np-password-form__save" data-account-form-submit>Zapisz konto</button>
               </form>
@@ -536,6 +539,14 @@
                 <strong data-icon-dialog-preview-label>Ikona domyślna</strong>
               </div>
               <div class="np-icon-dialog-options">
+                <button type="button" class="np-icon-dialog-option" data-icon-choice="list" aria-pressed="false">
+                  <svg><use href="#np-list-normal"/></svg><span><strong>Wybierz z listy</strong><small>Symbole i popularne serwisy</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
+                </button>
+                <div class="np-icon-dialog-catalog" data-icon-catalog hidden>
+                  <label for="np-icon-catalog-search">Szukaj ikony</label>
+                  <input id="np-icon-catalog-search" type="search" data-icon-catalog-search placeholder="Nazwa serwisu lub symbol" autocomplete="off">
+                  <div class="np-icon-dialog-catalog-grid" data-icon-catalog-items></div>
+                </div>
                 <button type="button" class="np-icon-dialog-option" data-icon-choice="automatic" aria-pressed="false">
                   <svg><use href="#np-search"/></svg><span><strong>Rozpoznaj automatycznie</strong><small>Na podstawie domeny serwisu</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
                 </button>
@@ -549,9 +560,6 @@
                 </div>
                 <button type="button" class="np-icon-dialog-option" data-icon-choice="custom" aria-pressed="false">
                   <svg><use href="#np-image"/></svg><span><strong>Wybierz własną grafikę</strong><small>Z plików urządzenia</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
-                </button>
-                <button type="button" class="np-icon-dialog-option" data-icon-choice="default" aria-pressed="true">
-                  <svg><use href="#np-globe"/></svg><span><strong>Ikona domyślna</strong><small>Bez grafiki serwisu</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
                 </button>
               </div>
               <input type="file" accept="image/png,image/jpeg,image/webp" data-icon-file hidden>
