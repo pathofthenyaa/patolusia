@@ -563,16 +563,148 @@
   const accountFormLabel=root.querySelector('[data-account-form-label]');
   const accountFormTitle=root.querySelector('[data-account-form-title]');
   const accountFormSubmit=root.querySelector('[data-account-form-submit]');
-  const accountFormIcons=[...root.querySelectorAll('[data-account-form-icon]')];
+  const iconDialog=root.querySelector('[data-icon-dialog]');
+  const iconDomain=root.querySelector('[data-icon-domain]');
+  const iconDomainPanel=root.querySelector('[data-icon-domain-panel]');
+  const iconDomainResult=root.querySelector('[data-icon-domain-result]');
+  const iconFile=root.querySelector('[data-icon-file]');
+  const iconChoiceButtons=[...root.querySelectorAll('[data-icon-choice]')];
+  const iconPreview=root.querySelector('[data-account-icon-preview]');
+  const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
+  const iconDialogPreview=root.querySelector('[data-icon-dialog-preview]');
+  const iconDialogPreviewLabel=root.querySelector('[data-icon-dialog-preview-label]');
+  const accountIconImages=new WeakMap();
+  const knownDomains={
+    'google.com':'google','microsoft.com':'microsoft',
+    'outlook.com':'microsoft','github.com':'github','allegro.pl':'allegro'
+  };
   let accountFormMode='add',accountFormReturn='accounts',accountFormIcon='default';
-  function chooseAccountIcon(value){
-    const selected=accountFormIcons.find(button=>button.dataset.accountFormIcon===value)||accountFormIcons[0];
-    accountFormIcon=selected.dataset.accountFormIcon;
-    accountFormIcons.forEach(button=>{
-      button.classList.toggle('is-selected',button===selected);
-      button.setAttribute('aria-pressed',String(button===selected));
-    });
+  let accountFormImage='',accountFormDomain='';
+  let draftIcon='default',draftImage='',draftDomain='',draftChoice='default';
+  function iconVisual(target,key,image){
+    const styles={
+      google:['np-service-icon--google','G'],
+      microsoft:['np-service-icon--microsoft','<svg><use href="#np-cloud"/></svg>'],
+      github:['np-service-icon--github','<svg><use href="#np-code"/></svg>'],
+      allegro:['np-service-icon--allegro','<svg><use href="#np-shop"/></svg>']
+    };
+    target.className='np-service-icon'+(styles[key]?' '+styles[key][0]:'');
+    if(key==='custom'&&image){
+      target.replaceChildren();
+      const img=document.createElement('img');
+      img.alt='';
+      img.src=image;
+      target.append(img);
+    }else if(styles[key]){
+      target.innerHTML=styles[key][1];
+    }else{
+      target.innerHTML='<svg><use href="#np-globe"/></svg>';
+    }
   }
+  function iconDescription(key){
+    return key==='custom'?'Własna grafika':
+      key==='default'?'Ikona domyślna':'Ikona '+({google:'Google',microsoft:'Microsoft',github:'GitHub',allegro:'Allegro'}[key]||'serwisu');
+  }
+  function refreshFormIcon(){
+    iconVisual(iconPreview,accountFormIcon,accountFormImage);
+    iconPreviewLabel.textContent=iconDescription(accountFormIcon);
+  }
+  function refreshDraftIcon(){
+    iconVisual(iconDialogPreview,draftIcon,draftImage);
+    iconDialogPreviewLabel.textContent=iconDescription(draftIcon);
+    iconChoiceButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.iconChoice===draftChoice)));
+    iconDomainPanel.hidden=draftChoice!=='automatic';
+  }
+  function chooseAccountIcon(value,image='',domain=''){
+    accountFormIcon=value;accountFormImage=image;accountFormDomain=domain;
+    refreshFormIcon();
+  }
+  function inferAccountDomain(name){
+    return ({google:'google.com',microsoft:'microsoft.com',github:'github.com',allegro:'allegro.pl'})[name.toLocaleLowerCase('pl').trim()]||'';
+  }
+  function resolvedDomain(value){
+    let domain=value.trim().toLowerCase();
+    if(!domain)return '';
+    try{
+      const hostname=new URL(domain.includes('://')?domain:'https://'+domain).hostname.replace(/\.$/,'');
+      return hostname;
+    }catch{return '';}
+  }
+  function resolveIconDomain(){
+    draftDomain=resolvedDomain(iconDomain.value);
+    const match=Object.entries(knownDomains).find(([domain])=>draftDomain===domain||draftDomain.endsWith('.'+domain));
+    draftIcon=match?match[1]:'default';
+    draftImage='';
+    iconDomainResult.hidden=false;
+    iconDomainResult.textContent=match?'Rozpoznano: '+iconDescription(draftIcon):'Nie znaleziono ikony dla tej domeny';
+    refreshDraftIcon();
+  }
+  function closeIconDialog(){
+    iconDialog.hidden=true;
+    iconFile.value='';
+    root.querySelector('[data-open-icon-dialog]').focus();
+  }
+  function openIconDialog(){
+    draftIcon=accountFormIcon;draftImage=accountFormImage;draftDomain=accountFormDomain;
+    draftChoice=draftIcon==='custom'?'custom':draftIcon==='default'?'default':'automatic';
+    iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
+    iconDomainResult.hidden=true;
+    iconDialog.hidden=false;
+    refreshDraftIcon();
+    root.querySelector('[data-icon-dialog-close]').focus();
+  }
+  root.querySelector('[data-open-icon-dialog]').addEventListener('click',openIconDialog);
+  root.querySelector('[data-icon-dialog-close]').addEventListener('click',closeIconDialog);
+  root.querySelector('[data-icon-dialog-cancel]').addEventListener('click',closeIconDialog);
+  iconDialog.addEventListener('click',event=>{if(event.target===iconDialog)closeIconDialog()});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!iconDialog.hidden){event.preventDefault();closeIconDialog();}
+  });
+  iconChoiceButtons.forEach(button=>button.addEventListener('click',()=>{
+    const choice=button.dataset.iconChoice;
+    if(choice==='custom'){iconFile.click();return;}
+    draftChoice=choice;
+    if(choice==='default'){draftIcon='default';draftImage='';}
+    else if(choice==='automatic'){draftIcon='default';draftImage='';iconDomainResult.hidden=true;}
+    refreshDraftIcon();
+    if(choice==='automatic')iconDomain.focus();
+  }));
+  root.querySelector('[data-icon-resolve]').addEventListener('click',resolveIconDomain);
+  iconDomain.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();resolveIconDomain()}});
+  iconDomain.addEventListener('input',()=>{iconDomainResult.hidden=true;draftIcon='default';if(draftChoice==='automatic')refreshDraftIcon();});
+  iconFile.addEventListener('change',async()=>{
+    const file=iconFile.files?.[0];
+    if(!file)return;
+    const types=['image/png','image/jpeg','image/webp'];
+    if(!types.includes(file.type)||file.size>1024*1024){
+      showToast('Wybierz PNG, JPG lub WebP do 1 MB');iconFile.value='';return;
+    }
+    try{
+      const bitmap=await createImageBitmap(file);
+      if(bitmap.width>4096||bitmap.height>4096||bitmap.width<1||bitmap.height<1){
+        bitmap.close();throw Error('dimensions');
+      }
+      const canvas=document.createElement('canvas');
+      canvas.width=128;canvas.height=128;
+      const ctx=canvas.getContext('2d');
+      if(!ctx){bitmap.close();throw Error('canvas');}
+      ctx.drawImage(bitmap,0,0,128,128);
+      bitmap.close();
+      draftImage=canvas.toDataURL('image/png');
+      draftIcon='custom';draftChoice='custom';draftDomain='';
+      refreshDraftIcon();
+    }catch{
+      showToast('Nie można odczytać wybranego obrazu');
+    }finally{iconFile.value='';}
+  });
+  root.querySelector('[data-icon-dialog-apply]').addEventListener('click',()=>{
+    if(draftChoice==='automatic'){
+      if(iconDomain.value.trim()&&draftDomain!==resolvedDomain(iconDomain.value))resolveIconDomain();
+      else if(!draftDomain)resolveIconDomain();
+    }
+    chooseAccountIcon(draftIcon,draftImage,draftChoice==='automatic'?draftDomain:'');
+    closeIconDialog();
+  });
   function inferAccountIcon(row){
     if(row.dataset.accountIcon)return row.dataset.accountIcon;
     const icon=row.querySelector('.np-service-icon');
@@ -589,17 +721,17 @@
     if(mode==='edit'&&activeAccountRow){
       accountFormName.value=activeAccountRow.querySelector('.np-account-copy strong')?.textContent?.trim()||'';
       accountFormLabel.value=activeAccountRow.dataset.accountLabel||'';
-      chooseAccountIcon(inferAccountIcon(activeAccountRow));
+      const iconType=inferAccountIcon(activeAccountRow);
+      chooseAccountIcon(iconType,accountIconImages.get(activeAccountRow)||'',activeAccountRow.dataset.accountDomain||'');
     }else{
       chooseAccountIcon('default');
     }
     showScreen('account-form');
   }
   function updateAccountIcon(row){
-    const source=accountFormIcons.find(button=>button.dataset.accountFormIcon===accountFormIcon).querySelector('.np-service-icon');
-    const target=row.querySelector('.np-service-icon');
-    target.className=source.className;
-    target.innerHTML=source.innerHTML;
+    iconVisual(row.querySelector('.np-service-icon'),accountFormIcon,accountFormImage);
+    if(accountFormIcon==='custom'&&accountFormImage)accountIconImages.set(row,accountFormImage);
+    else accountIconImages.delete(row);
   }
   function saveAccountForm(){
     if(!accountForm.reportValidity())return;
@@ -633,6 +765,7 @@
     row.querySelector('.np-account-copy strong').textContent=name;
     row.dataset.accountLabel=label;
     row.dataset.accountIcon=accountFormIcon;
+    row.dataset.accountDomain=accountFormDomain;
     row.dataset.accountSearchText=(name+' '+label).toLocaleLowerCase('pl');
     updateAccountIcon(row);
     if(accountSearch)accountSearch.dispatchEvent(new Event('input'));
@@ -642,7 +775,6 @@
     }
     openAccountDetail(row);
   }
-  accountFormIcons.forEach(button=>button.addEventListener('click',()=>chooseAccountIcon(button.dataset.accountFormIcon)));
   root.querySelector('[data-add-account]').addEventListener('click',()=>openAccountForm('add'));
   root.querySelector('[data-edit-account]').addEventListener('click',()=>openAccountForm('edit','account-detail'));
   root.querySelector('[data-account-form-back]').addEventListener('click',()=>showScreen(accountFormReturn));
