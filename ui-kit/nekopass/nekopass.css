@@ -692,3 +692,28 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 }
 .np-icon-dialog--catalog .np-icon-dialog-catalog{gap:8px}
 .np-icon-dialog--catalog .np-dialog-actions{align-self:end}
+
+/* Shared icon selection field for independent Password and OTP records. */
+.np-entry-icon-field{position:relative}
+.np-entry-icon-trigger{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:48px;
+  width:100%;
+  padding:4px 10px;
+  border:1px solid var(--line-strong);
+  border-radius:12px;
+  background:var(--surface-solid);
+  color:var(--text);
+  font-size:12px;
+  text-align:left;
+}
+.np-entry-icon-trigger>.np-service-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center}
+.np-entry-icon-trigger>[data-entry-icon-label]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-entry-icon-chevron{width:16px!important;height:16px!important;flex:0 0 16px;color:var(--primary)}
+.np-entry-icon-trigger:disabled{opacity:1;cursor:default}
+.np-entry-icon-field.is-inherited .np-entry-icon-chevron{visibility:hidden}
+.np-entry-icon-menu.context-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:90;width:100%;padding:5px}
+.np-entry-icon-menu[hidden]{display:none!important}
+.np-entry-icon-menu button{display:flex;align-items:center;width:100%;min-height:38px;padding:8px 10px;font-size:12px;text-align:left}
