@@ -572,6 +572,7 @@
   const iconMenuButton=root.querySelector('[data-open-icon-menu]');
   const iconTriggerPreview=root.querySelector('[data-icon-trigger-preview]');
   const iconDialogTitle=root.querySelector('[data-icon-dialog-title]');
+  const iconDialogClose=root.querySelector('[data-icon-dialog-close]');
   const iconDialogApply=root.querySelector('[data-icon-dialog-apply]');
   const iconUpload=root.querySelector('[data-icon-upload]');
   const iconFileName=root.querySelector('[data-icon-file-name]');
@@ -699,16 +700,17 @@
     iconCatalog.hidden=mode!=='list';
     iconUpload.hidden=mode!=='custom';
     iconDomainPanel.hidden=mode!=='automatic';
-    iconDialogTitle.textContent=mode==='list'?'':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialogTitle.textContent=mode==='list'?'Ikony':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialogClose.setAttribute('aria-label',mode==='list'?'Wstecz':'Zamknij');
+    iconDialogClose.querySelector('use').setAttribute('href',mode==='list'?'#np-back':'#np-close');
     iconDialog.setAttribute('aria-label',mode==='list'?'Wybierz ikonę z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę');
-    if(mode==='list')iconDialog.removeAttribute('aria-labelledby');
-    else iconDialog.setAttribute('aria-labelledby','np-icon-dialog-title');
+    iconDialog.setAttribute('aria-labelledby','np-icon-dialog-title');
     iconDialog.classList.toggle('np-icon-dialog--catalog',mode==='list');
     iconDialog.classList.toggle('is-catalog-open',mode==='list');
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
-    if(mode==='list'){renderIconCatalog();iconCatalogItems.querySelector('button')?.focus();}
+    if(mode==='list'){renderIconCatalog();iconDialogClose.focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
