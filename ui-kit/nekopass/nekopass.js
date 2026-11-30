@@ -585,17 +585,11 @@
   const iconDomainPanel=root.querySelector('[data-icon-domain-panel]');
   const iconDomainResult=root.querySelector('[data-icon-domain-result]');
   const iconFile=root.querySelector('[data-icon-file]');
-  const iconMenu=root.querySelector('[data-icon-menu]');
-  const iconMenuButton=root.querySelector('[data-open-icon-menu]');
-  const iconTriggerPreview=root.querySelector('[data-icon-trigger-preview]');
   const iconDialogTitle=root.querySelector('[data-icon-dialog-title]');
   const iconDialogClose=root.querySelector('[data-icon-dialog-close]');
   const iconDialogApply=root.querySelector('[data-icon-dialog-apply]');
   const iconUpload=root.querySelector('[data-icon-upload]');
   const iconFileName=root.querySelector('[data-icon-file-name]');
-  const iconPreview=root.querySelector('[data-account-icon-preview]');
-  const iconChosen=root.querySelector('[data-account-icon-chosen]');
-  const iconQuickButtons=[...root.querySelectorAll('[data-quick-icon]')];
   const iconCatalog=root.querySelector('[data-icon-catalog]');
   const iconCatalogItems=root.querySelector('[data-icon-catalog-items]');
   const iconCatalogTabs=[...root.querySelectorAll('[data-icon-catalog-tab]')];
@@ -635,7 +629,6 @@
     ['oval','Owal','geo-oval'],['cross','Krzyż','geo-cross']
   ];
   const letterCatalog='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter=>({id:'letter:'+letter,label:letter}));
-  const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
   const accountIconImages=new WeakMap();
   const knownDomains={
     'google.com':'google','microsoft.com':'microsoft',
@@ -703,11 +696,11 @@
     }
   }
   function entryIconRefresh(type){
-    const account=type==='password'?formAccount:otpFormAccount;
+    const account=type==='account'?'':type==='password'?formAccount:otpFormAccount;
     const field=root.querySelector('[data-entry-icon-field="'+type+'"]');
     const trigger=root.querySelector('[data-entry-icon-trigger="'+type+'"]');
-    const value=account?linkedIcon(account):entryIconState[type];
-    iconVisual(root.querySelector('[data-entry-icon-preview="'+type+'"]'),value,account?'':entryIconImage[type]);
+    const value=type==='account'?accountFormIcon:account?linkedIcon(account):entryIconState[type];
+    iconVisual(root.querySelector('[data-entry-icon-preview="'+type+'"]'),value,account?'':type==='account'?accountFormImage:entryIconImage[type]);
     root.querySelector('[data-entry-icon-label="'+type+'"]').textContent=account?'Ikona konta: '+account:iconDescription(value);
     trigger.disabled=!!account;
     field.classList.toggle('is-inherited',!!account);
@@ -725,18 +718,7 @@
     const name=type==='password'?row.dataset.passwordAccount:row.dataset.otpAccount;
     return name?linkedIcon(name):(type==='password'?row.dataset.passwordIcon:row.dataset.otpIcon)||'default';
   }
-  function refreshFormIcon(){
-    iconVisual(iconPreview,accountFormIcon,accountFormImage);
-    iconVisual(iconTriggerPreview,accountFormIcon,accountFormImage);
-    iconTriggerPreview.classList.add('np-icon-trigger-visual');
-    iconPreviewLabel.textContent=iconDescription(accountFormIcon);
-    iconQuickButtons.forEach(button=>{
-      const selected=button.dataset.quickIcon===accountFormIcon;
-      button.classList.toggle('is-selected',selected);
-      button.setAttribute('aria-pressed',String(selected));
-    });
-    iconChosen.hidden=true;
-  }
+  function refreshFormIcon(){entryIconRefresh('account');}
   function chooseAccountIcon(value,image='',domain=''){
     accountFormIcon=value;accountFormImage=image;accountFormDomain=domain;
     refreshFormIcon();
@@ -753,28 +735,12 @@
     }catch{return '';}
   }
   let dialogMode='list',fileSelectionReady=false;
-  function setIconMenu(open){
-    iconMenu.hidden=!open;
-    iconMenuButton.setAttribute('aria-expanded',String(open));
-  }
-  iconMenuButton.addEventListener('click',()=>{iconPickerOwner='account';setIconMenu(iconMenu.hidden)});
-  document.addEventListener('pointerdown',event=>{
-    if(!event.target.closest('[data-icon-menu-wrap]'))setIconMenu(false);
-  });
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!iconMenu.hidden){setIconMenu(false);iconMenuButton.focus();}
-  });
-  iconQuickButtons.forEach(button=>button.addEventListener('click',()=>{
-    chooseAccountIcon(button.dataset.quickIcon);
-    setIconMenu(false);
-  }));
   function closeIconDialog(){
     iconDialog.classList.remove('is-catalog-open');
     iconDialog.hidden=true;
     iconFile.value='';
-    setIconMenu(false);
-    if(iconPickerOwner==='account')iconMenuButton.focus();
-    else root.querySelector('[data-entry-icon-trigger="'+iconPickerOwner+'"]')?.focus();
+    root.querySelectorAll('[data-entry-icon-menu]').forEach(menu=>menu.hidden=true);
+    root.querySelector('[data-entry-icon-trigger="'+iconPickerOwner+'"]')?.focus();
   }
   function openIconDialog(mode){
     dialogMode=mode;
@@ -798,13 +764,12 @@
     iconDialog.classList.toggle('is-catalog-open',mode==='list');
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
-    setIconMenu(false);
+    root.querySelectorAll('[data-entry-icon-menu]').forEach(menu=>menu.hidden=true);
     if(mode==='list'){iconCatalogTab='services';renderIconCatalog();iconCatalogTabs[0].focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
-  root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>{iconPickerOwner='account';openIconDialog(button.dataset.iconMenuAction)}));
-  for(const type of ['password','otp']){
+  for(const type of ['account','password','otp']){
     const trigger=root.querySelector('[data-entry-icon-trigger="'+type+'"]');
     const menu=root.querySelector('[data-entry-icon-menu="'+type+'"]');
     trigger.addEventListener('click',()=>{
