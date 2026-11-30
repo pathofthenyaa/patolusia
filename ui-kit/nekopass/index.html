@@ -6,7 +6,7 @@
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
-  <link rel="stylesheet" href="./nekopass.css?v=caef598">
+  <link rel="stylesheet" href="./nekopass.css?v=650d9db">
 </head>
 <body>
   <svg class="np-symbols" aria-hidden="true">
@@ -58,6 +58,7 @@
           <button type="button" data-screen="dashboard">Dashboard</button>
           <button type="button" data-screen="accounts">Lista kont</button>
           <button type="button" data-screen="passwords">Lista haseł</button>
+          <button type="button" data-screen="otp">Lista OTP</button>
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
           <button type="button" data-screen="password-form">Formularz hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
@@ -107,7 +108,7 @@
                 <div class="np-tile__top"><span class="np-tile__icon"><svg><use href="#np-key"/></svg></span><button type="button" class="np-tile__add" data-add="passwords" aria-label="Dodaj hasło" title="Dodaj hasło">+</button></div>
                 <div><strong>Hasła</strong><small>24 wpisy</small></div>
               </article>
-              <article class="np-tile" draggable="false" data-tile="otp">
+              <article class="np-tile" draggable="false" data-tile="otp" data-open-otp>
                 <div class="np-tile__top"><span class="np-tile__icon"><svg><use href="#np-otp"/></svg></span><button type="button" class="np-tile__add" data-add="otp" aria-label="Dodaj kod OTP" title="Dodaj kod OTP">+</button></div>
                 <div><strong>OTP</strong><small>7 kodów</small></div>
               </article>
@@ -311,6 +312,25 @@
             </div>
           </div>
 
+          <div class="np-module-view" data-view="otp" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz do Dashboardu" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>OTP</strong>
+              <button type="button" class="np-icon-action np-icon-action--primary" data-add-otp aria-label="Dodaj kod OTP" title="Dodaj OTP"><svg><use href="#np-plus"/></svg></button>
+            </header>
+            <div class="np-module-scroll">
+              <label class="np-account-search"><svg><use href="#np-search"/></svg><input type="search" placeholder="Szukaj kodów OTP" data-otp-search aria-label="Szukaj kodów OTP"></label>
+              <div class="np-otp-list" data-otp-list>
+                <div class="np-otp-entry" data-otp-entry data-otp-name="Google" data-otp-login="user@gmail.com"><span class="np-service-icon np-service-icon--google">G</span><div class="np-otp-content"><strong class="np-otp-name">Google</strong><small class="np-otp-subtitle">user@gmail.com</small><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>482 193</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod Google" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+                <div class="np-otp-entry" data-otp-entry data-otp-name="Microsoft" data-otp-login="user@outlook.com"><span class="np-service-icon np-service-icon--microsoft">M</span><div class="np-otp-content"><strong class="np-otp-name">Microsoft</strong><small class="np-otp-subtitle">user@outlook.com</small><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>731 204</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod Microsoft" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+                <div class="np-otp-entry" data-otp-entry data-otp-name="GitHub" data-otp-login="dev@example.com"><span class="np-service-icon np-service-icon--github">GH</span><div class="np-otp-content"><strong class="np-otp-name">GitHub</strong><small class="np-otp-subtitle">dev@example.com</small><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>195 826</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod GitHub" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+                <div class="np-otp-entry" data-otp-entry data-otp-name="Allegro" data-otp-login="zakupy@example.com"><span class="np-service-icon np-service-icon--allegro">A</span><div class="np-otp-content"><strong class="np-otp-name">Allegro</strong><small class="np-otp-subtitle">zakupy@example.com</small><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>630 412</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod Allegro" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+                <div class="np-otp-entry" data-otp-entry data-otp-name="Forum Neko" data-otp-login="neko_fan"><span class="np-service-icon ">N</span><div class="np-otp-content"><strong class="np-otp-name">Forum Neko</strong><small class="np-otp-subtitle">neko_fan</small><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>280 941</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod Forum Neko" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+                <div class="np-otp-empty" data-otp-empty hidden>Nie znaleziono kodów OTP.</div>
+              </div>
+            </div>
+          </div>
+
           <div class="np-module-view" data-view="accounts" hidden>
             <header class="np-module-header">
               <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz"><svg><use href="#np-back"/></svg></button>
@@ -427,6 +447,6 @@
       <span>Konta: centralna lista serwisów i szczegóły z powiązanymi wpisami.</span>
     </footer>
   </main>
-  <script src="./nekopass.js?v=b12a69f"></script>
+  <script src="./nekopass.js?v=otp1"></script>
 </body>
 </html>
