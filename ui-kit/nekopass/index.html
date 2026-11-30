@@ -6,7 +6,7 @@
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
-  <link rel="stylesheet" href="./nekopass.css?v=2618d6f">
+  <link rel="stylesheet" href="./nekopass.css?v=91dd636">
 </head>
 <body>
   <svg class="np-symbols" aria-hidden="true">
@@ -30,6 +30,7 @@
     <symbol id="np-backup" viewBox="0 0 24 24"><path d="M5 6h11l3 3v10H5Z"/><path d="M8 6v5h7V6M9 16h6"/></symbol>
     <symbol id="np-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/></symbol>
     <symbol id="np-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="np-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
     <symbol id="np-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="np-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="np-edit" viewBox="0 0 24 24"><path d="m4 16.5-.8 4.3 4.3-.8L19.8 7.7a2.1 2.1 0 0 0-3-3Z"/><path d="m15.5 6 3 3M4 21h16"/></symbol>
@@ -55,6 +56,7 @@
           <button type="button" data-screen="dashboard">Dashboard</button>
           <button type="button" data-screen="accounts">Lista kont</button>
           <button type="button" data-screen="passwords">Lista haseł</button>
+          <button type="button" data-screen="password-detail">Szczegóły hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
         </div>
         <label class="np-toggle"><input type="checkbox" data-quick-access checked><span></span>Quick Access</label>
@@ -185,6 +187,65 @@
             </div>
           </div>
 
+          <div class="np-module-view" data-view="password-detail" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-back-passwords aria-label="Wstecz do listy haseł" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>Szczegóły hasła</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-edit-password aria-label="Edytuj hasło" title="Edytuj hasło"><svg><use href="#np-edit"/></svg></button>
+                <button type="button" class="np-icon-action np-icon-action--primary" data-delete-password aria-label="Usuń hasło" title="Usuń hasło"><svg><use href="#np-trash"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <section class="np-password-detail-hero">
+                <span class="np-service-icon np-service-icon--google" data-password-detail-icon>G</span>
+                <div class="np-password-detail-hero__copy"><h2 data-password-detail-name>Google</h2><small>Wpis hasła</small></div>
+              </section>
+              <div class="np-password-detail-fields">
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Login</span>
+                  <div class="np-password-detail-value">
+                    <strong data-password-detail-login>user@gmail.com</strong>
+                    <button type="button" class="np-password-detail-icon" data-copy-password-login aria-label="Kopiuj login" title="Kopiuj login"><svg><use href="#np-copy"/></svg></button>
+                  </div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Hasło</span>
+                  <div class="np-password-detail-value is-masked" data-password-value-row>
+                    <strong data-password-detail-value>••••••••••••</strong>
+                    <button type="button" class="np-password-detail-icon" data-toggle-password-visibility aria-label="Pokaż hasło" title="Pokaż hasło"><svg><use href="#np-eye"/></svg></button>
+                    <button type="button" class="np-password-detail-icon" data-copy-password-value aria-label="Kopiuj hasło" title="Kopiuj hasło"><svg><use href="#np-copy"/></svg></button>
+                  </div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Adres URL</span>
+                  <div class="np-password-detail-value">
+                    <a data-password-detail-url href="https://accounts.google.com" target="_blank" rel="noopener noreferrer">accounts.google.com</a>
+                    <button type="button" class="np-password-detail-icon" data-open-password-url aria-label="Otwórz stronę" title="Otwórz stronę"><svg><use href="#np-globe"/></svg></button>
+                  </div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Powiązane konto</span>
+                  <div class="np-password-detail-value">
+                    <strong data-password-detail-account>Google</strong>
+                    <button type="button" class="np-password-detail-icon" data-unlink-password-account aria-label="Odłącz hasło od konta" title="Odłącz od konta"><span class="np-material-icon" aria-hidden="true">link_off</span></button>
+                  </div>
+                </section>
+                <div class="np-password-detail-meta">
+                  <div><span>Dodano</span><strong data-password-detail-created>10.11.2026</strong></div>
+                  <div><span>Zmodyfikowano</span><strong data-password-detail-updated>20.11.2026</strong></div>
+                </div>
+              </div>
+              <button type="button" class="np-password-history-button" data-password-history-toggle aria-expanded="false">
+                <svg><use href="#np-archive"/></svg><span>Historia hasła</span><svg class="np-chevron"><use href="#np-back"/></svg>
+              </button>
+              <div class="np-password-history-list" data-password-history hidden>
+                <div><strong>Poprzednia wersja</strong><small>05.11.2026 · Hasło ukryte</small></div>
+                <div><strong>Wcześniejsza wersja</strong><small>14.09.2026 · Hasło ukryte</small></div>
+              </div>
+            </div>
+          </div>
+
           <div class="np-module-view" data-view="accounts" hidden>
             <header class="np-module-header">
               <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz"><svg><use href="#np-back"/></svg></button>
@@ -301,6 +362,6 @@
       <span>Konta: centralna lista serwisów i szczegóły z powiązanymi wpisami.</span>
     </footer>
   </main>
-  <script src="./nekopass.js?v=b93e3a1"></script>
+  <script src="./nekopass.js?v=details1"></script>
 </body>
 </html>
