@@ -516,3 +516,27 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog-domain>input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:12px}
 .np-icon-dialog-catalog-grid{max-height:300px}
 @media(max-width:380px){.np-account-form-icon-row{gap:4px}.np-account-icon-menu-wrap>.np-account-form-icon-change{padding:0 8px;min-height:40px}}
+
+/* Icon picker corrections: current-icon split trigger and aligned dialog controls. */
+.np-account-icon-menu-wrap>.np-account-form-icon-change{display:flex;align-items:stretch;gap:0;min-height:44px;height:44px;padding:0;overflow:hidden;border-radius:12px}
+.np-icon-trigger-visual.np-service-icon{width:43px;height:42px;flex:0 0 43px;display:grid;place-items:center;margin:0;padding:5px;border:0;border-radius:0;background:transparent;font-size:17px}
+.np-icon-trigger-visual.np-service-icon svg{width:20px;height:20px}
+.np-icon-trigger-visual.np-service-icon img{width:100%;height:100%;object-fit:contain}
+.np-icon-trigger-chevron{width:25px;height:100%;flex:0 0 25px;display:grid;place-items:center;border-left:1px solid var(--line-strong);color:var(--primary)}
+.np-icon-trigger-chevron svg{width:15px;height:15px}
+.np-icon-dialog--catalog header{height:31px;flex:0 0 31px}
+.np-icon-dialog--catalog header strong{display:none}
+.np-icon-dialog-catalog{padding:0 2px 2px;gap:10px;min-width:0}
+.np-icon-dialog-catalog>input{display:block;box-sizing:border-box;min-height:42px;height:42px;flex:0 0 42px;line-height:normal;padding:0 11px;margin:0}
+.np-icon-dialog-catalog-grid{max-height:300px;min-height:0;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;align-content:start;padding:1px 2px 2px}
+.np-icon-dialog-catalog-grid::-webkit-scrollbar{display:none}
+.np-icon-catalog-entry{height:78px;min-height:78px;box-sizing:border-box;display:grid;grid-template-rows:34px 16px;justify-items:center;align-content:center;align-items:center;gap:6px;padding:8px 3px}
+.np-icon-catalog-entry>.np-service-icon{margin:0;align-self:center;justify-self:center}
+.np-icon-catalog-entry>span:last-child{display:block;align-self:center;justify-self:stretch;max-width:100%;font-size:10px;line-height:16px;text-align:center;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-icon-dialog-file-area{width:100%;min-height:70px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px;border:1px solid var(--line-strong);border-radius:13px;background:var(--surface-soft);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.np-icon-dialog-file-area strong{display:flex;align-items:center;min-height:40px;font-size:12px;line-height:1.35;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.np-icon-dialog-upload{gap:0}
+.np-icon-dialog-domain{padding:0 2px 2px;gap:9px}
+.np-icon-dialog-domain>input{display:block;box-sizing:border-box;height:43px;line-height:normal}
+.np-icon-dialog .np-dialog-actions button{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;padding-top:0;padding-bottom:0}
+@media(max-width:380px){.np-account-icon-menu-wrap>.np-account-form-icon-change{min-height:40px;height:40px;padding:0}.np-icon-trigger-visual.np-service-icon{height:38px;width:35px;flex-basis:35px;padding:4px}.np-icon-trigger-chevron{width:22px;flex-basis:22px}}
