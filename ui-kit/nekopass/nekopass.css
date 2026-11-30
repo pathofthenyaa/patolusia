@@ -540,3 +540,25 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog-domain>input{display:block;box-sizing:border-box;height:43px;line-height:normal}
 .np-icon-dialog .np-dialog-actions button{display:inline-flex;align-items:center;justify-content:center;line-height:1.2;padding-top:0;padding-bottom:0}
 @media(max-width:380px){.np-account-icon-menu-wrap>.np-account-form-icon-change{min-height:40px;height:40px;padding:0}.np-icon-trigger-visual.np-service-icon{height:38px;width:35px;flex-basis:35px;padding:4px}.np-icon-trigger-chevron{width:22px;flex-basis:22px}}
+
+/* Icon options: remove selection decoration, keep a background on icon artwork. */
+.np-account-form-quick,.np-account-form-quick.is-selected{border-color:transparent;background:transparent}
+.np-account-form-quick .np-service-icon{background:var(--primary-soft)}
+.np-account-form-quick .np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
+.np-account-form-quick .np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
+.np-account-form-quick .np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
+.np-icon-catalog-entry,.np-icon-catalog-entry[aria-pressed="true"]{border-color:transparent;background:transparent}
+.np-icon-catalog-entry>.np-service-icon{background:var(--primary-soft)}
+.np-icon-catalog-entry>.np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
+.np-icon-catalog-entry>.np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
+.np-icon-catalog-entry>.np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
+.np-icon-catalog-entry>.np-service-icon--allegro{background:color-mix(in srgb,#ed6a28 12%,var(--surface-solid))}
+.np-icon-trigger-visual.np-service-icon{padding:4px;background:var(--primary-soft);border-radius:8px;margin:3px 4px;box-sizing:border-box;width:35px;height:35px;flex:0 0 35px}
+.np-icon-trigger-visual.np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid))}
+.np-icon-trigger-visual.np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid))}
+.np-icon-trigger-visual.np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid))}
+.np-icon-trigger-visual.np-service-icon--allegro{background:color-mix(in srgb,#ed6a28 12%,var(--surface-solid))}
+.np-icon-dialog--catalog header{height:31px;flex:0 0 31px}
+.np-icon-dialog-catalog{padding:0 2px 2px}
+.np-icon-dialog-catalog-grid{max-height:335px}
+@media(max-width:380px){.np-icon-trigger-visual.np-service-icon{width:30px;height:30px;flex-basis:30px;margin:4px 2px}}
