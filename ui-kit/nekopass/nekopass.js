@@ -349,7 +349,7 @@
   }));
   root.querySelector('[data-back-otp]').addEventListener('click',()=>showScreen('otp'));
   root.querySelector('[data-otp-detail-copy]').addEventListener('click',()=>{
-    if(activeOtpRow)copyDemo(activeOtpRow.querySelector('[data-otp-code]').textContent.replace(/\\s/g,''),'przykładowy kod OTP');
+    if(activeOtpRow)copyDemo(activeOtpRow.querySelector('[data-otp-code]').textContent.replace(/\s/g,''),'przykładowy kod OTP');
   });
   root.querySelector('[data-otp-detail-copy-login]').addEventListener('click',()=>{
     if(activeOtpRow)copyDemo(activeOtpRow.dataset.otpLogin,'login');
