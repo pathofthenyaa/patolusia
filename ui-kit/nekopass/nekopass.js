@@ -239,6 +239,10 @@
       passwordDetailUrl.textContent=new URL(passwordDetailUrl.href).hostname;
       passwordLinkedAccount=formAccount;
       passwordDetailAccount.textContent=formAccount||'Brak';
+      const detailIcon=root.querySelector('[data-password-detail-icon]');
+      const listIcon=activePasswordRow.querySelector('.np-service-icon');
+      detailIcon.className=listIcon.className;
+      detailIcon.innerHTML=listIcon.innerHTML;
       renderPasswordList();
       showScreen('password-detail');
       showToast('Makieta: zapisano zmiany hasła');
