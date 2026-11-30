@@ -209,9 +209,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-account-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .np-account-copy strong{font-size:13px;line-height:1.2}
 .np-account-copy small{font-size:10px;color:var(--text-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.np-account-meta{min-width:38px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-soft)}
-.np-account-meta strong{font-size:14px;color:var(--text);font-weight:750}
-.np-account-meta small{font-size:9px}
+.np-account-date{margin-left:auto;flex:0 0 auto;color:var(--text-soft);font-size:10px;font-weight:500;white-space:nowrap}
 .np-chevron{width:16px;height:16px;flex:0 0 16px;transform:rotate(180deg);color:var(--text-faint)}
 .np-account-empty{padding:22px;text-align:center;color:var(--text-soft);font-size:12px}
 .np-account-hero{display:flex;align-items:center;gap:8px;padding:7px 9px 11px;margin-bottom:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
