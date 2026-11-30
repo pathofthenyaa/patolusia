@@ -562,3 +562,5 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog-catalog{padding:0 2px 2px}
 .np-icon-dialog-catalog-grid{max-height:335px}
 @media(max-width:380px){.np-icon-trigger-visual.np-service-icon{width:30px;height:30px;flex-basis:30px;margin:4px 2px}}
+.np-icon-dialog--catalog header{justify-content:flex-end}
+.np-icon-dialog--catalog header button{margin-left:auto}
