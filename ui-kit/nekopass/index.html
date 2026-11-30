@@ -59,6 +59,7 @@
           <button type="button" data-screen="accounts">Lista kont</button>
           <button type="button" data-screen="passwords">Lista haseł</button>
           <button type="button" data-screen="otp">Lista OTP</button>
+          <button type="button" data-screen="otp-detail">Szczegóły OTP</button>
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
           <button type="button" data-screen="password-form">Formularz hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
@@ -330,6 +331,44 @@
             </div>
           </div>
 
+          <div class="np-module-view" data-view="otp-detail" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-back-otp aria-label="Wstecz do listy OTP" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong>Szczegóły OTP</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-edit-otp aria-label="Edytuj OTP" title="Edytuj OTP"><svg><use href="#np-edit"/></svg></button>
+                <button type="button" class="np-icon-action np-icon-action--primary" data-delete-otp aria-label="Usuń OTP" title="Usuń OTP"><svg><use href="#np-trash"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <section class="np-password-detail-hero">
+                <span class="np-service-icon np-service-icon--google" data-otp-detail-icon>G</span>
+                <div class="np-password-detail-hero__copy"><h2 data-otp-detail-name>Google</h2></div>
+              </section>
+              <section class="np-otp-detail-token">
+                <div class="np-otp-detail-timer"><svg><use href="#np-otp"/></svg><span data-otp-detail-seconds>17s</span></div>
+                <div class="np-otp-detail-code-line"><strong data-otp-detail-code>482 193</strong><button type="button" class="np-password-detail-icon" data-otp-detail-copy aria-label="Kopiuj kod OTP" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
+              </section>
+              <div class="np-password-detail-fields">
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Etykieta</span>
+                  <div class="np-password-detail-value"><strong data-otp-detail-label>Brak etykiety</strong></div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Login</span>
+                  <div class="np-password-detail-value"><strong data-otp-detail-login>user@gmail.com</strong><button type="button" class="np-password-detail-icon" data-otp-detail-copy-login aria-label="Kopiuj login" title="Kopiuj login"><svg><use href="#np-copy"/></svg></button></div>
+                </section>
+                <section class="np-password-detail-field">
+                  <span class="np-password-detail-label">Powiązane konto</span>
+                  <div class="np-password-detail-value"><strong data-otp-detail-account>Google</strong><button type="button" class="np-password-detail-icon" data-otp-detail-unlink aria-label="Odłącz OTP od konta" title="Odłącz od konta"><span class="np-material-icon" aria-hidden="true">link_off</span></button></div>
+                </section>
+                <div class="np-password-detail-meta">
+                  <div><span>Dodano</span><strong data-otp-detail-created>12.11.2026</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="np-module-view" data-view="accounts" hidden>
             <header class="np-module-header">
               <button type="button" class="np-icon-action" data-back-dashboard aria-label="Wstecz"><svg><use href="#np-back"/></svg></button>
@@ -446,6 +485,6 @@
       <span>Konta: centralna lista serwisów i szczegóły z powiązanymi wpisami.</span>
     </footer>
   </main>
-  <script src="./nekopass.js?v=17ad502"></script>
+  <script src="./nekopass.js?v=otpdetail1"></script>
 </body>
 </html>
