@@ -320,7 +320,7 @@
   root.querySelector('[data-add-otp]').addEventListener('click',()=>showToast('Makieta: dodawanie OTP'));
   otpRows.forEach(row=>{
     row.querySelector('[data-copy-otp]').addEventListener('click',()=>{
-      const code=row.querySelector('[data-otp-code]').textContent.replace(/\\s/g,'');
+      const code=row.querySelector('[data-otp-code]').textContent.replace(/\s/g,'');
       copyDemo(code,'przykładowy kod OTP');
     });
   });
