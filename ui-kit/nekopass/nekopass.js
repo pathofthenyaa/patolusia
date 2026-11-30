@@ -112,7 +112,7 @@
     const destination=root.querySelector('[data-password-detail-icon]');
     destination.className=icon.className;
     destination.innerHTML=icon.innerHTML;
-    passwordDetailUrl.href=demoUrls[name]||'https://example.com';
+    passwordDetailUrl.href=row.dataset.passwordUrl||demoUrls[name]||'https://example.com';
     passwordDetailUrl.textContent=new URL(passwordDetailUrl.href).hostname;
     passwordDetailAccount.textContent=passwordLinkedAccount||'Brak';
     passwordHistory.hidden=true;
@@ -230,6 +230,7 @@
       activePasswordRow.dataset.passwordName=name;
       activePasswordRow.dataset.passwordLabel=label;
       activePasswordRow.dataset.passwordLogin=login;
+      activePasswordRow.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
       activePasswordRow.querySelector('.np-password-text strong').textContent=name;
       const previousName=root.querySelector('[data-password-detail-name]');
       previousName.textContent=name;
@@ -243,9 +244,38 @@
       showScreen('password-detail');
       showToast('Makieta: zapisano zmiany hasła');
     }else{
-      formMessage.textContent='Makieta: dane sprawdzone. W prawdziwej aplikacji wpis zostałby zapisany do sejfu.';
-      formMessage.hidden=false;
-      showToast('Makieta: dodano hasło (bez zapisu danych)');
+      const row=document.createElement('button');
+      row.type='button';row.className='np-password-row';
+      row.setAttribute('data-password-entry','');
+      row.dataset.passwordName=name;
+      row.dataset.passwordLogin=login;
+      row.dataset.passwordLabel=label;
+      row.dataset.passwordDate='2026-11-30';
+      row.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
+      const icon=document.createElement('span');
+      icon.className='np-service-icon';
+      icon.innerHTML='<svg><use href="#np-globe"/></svg>';
+      const labelWrap=document.createElement('span');
+      labelWrap.className='np-password-text';
+      const nameEl=document.createElement('strong');
+      nameEl.textContent=name;
+      const subtitle=document.createElement('small');
+      subtitle.setAttribute('data-password-subtitle','');
+      subtitle.textContent=label||login;
+      labelWrap.append(nameEl,subtitle);
+      const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      chevron.setAttribute('class','np-chevron');
+      const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+      use.setAttribute('href','#np-back');chevron.append(use);
+      row.append(icon,labelWrap,chevron);
+      row.addEventListener('click',()=>openPasswordDetail(row));
+      passwordRows.push(row);
+      passwordList.insertBefore(row,passwordEmpty);
+      renderPasswordList();
+      openPasswordDetail(row);
+      passwordLinkedAccount=formAccount;
+      passwordDetailAccount.textContent=formAccount||'Brak';
+      showToast('Makieta: dodano wpis demonstracyjny');
     }
   }
   passwordForm.addEventListener('submit',event=>{event.preventDefault();savePasswordForm()});
