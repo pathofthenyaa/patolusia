@@ -324,10 +324,58 @@
       copyDemo(code,'przykładowy kod OTP');
     });
   });
-  // Update countdown only while the OTP preview screen is visible.
-  setInterval(()=>{if(!root.querySelector('[data-view="otp"]').hidden)updateOtpCountdown()},1000);
+  // OTP detail preview reuses values from the chosen list row.
+  let activeOtpRow=null;
+  let activeOtpAccount='';
+  function openOtpDetail(row){
+    activeOtpRow=row;
+    activeOtpAccount=row.dataset.otpAccount!==undefined?row.dataset.otpAccount:(row.dataset.otpName==='Forum Neko'?'':row.dataset.otpName);
+    root.querySelector('[data-otp-detail-name]').textContent=row.dataset.otpName;
+    root.querySelector('[data-otp-detail-login]').textContent=row.dataset.otpLogin;
+    root.querySelector('[data-otp-detail-label]').textContent=row.dataset.otpLabel||'Brak etykiety';
+    root.querySelector('[data-otp-detail-account]').textContent=activeOtpAccount||'Brak';
+    root.querySelector('[data-otp-detail-created]').textContent='12.11.2026';
+    root.querySelector('[data-otp-detail-code]').textContent=row.querySelector('[data-otp-code]').textContent;
+    const sourceIcon=row.querySelector('.np-service-icon');
+    const targetIcon=root.querySelector('[data-otp-detail-icon]');
+    targetIcon.className=sourceIcon.className;
+    targetIcon.innerHTML=sourceIcon.innerHTML;
+    updateOtpCountdown();
+    showScreen('otp-detail');
+  }
+  otpRows.forEach(row=>row.addEventListener('click',event=>{
+    if(event.target.closest('[data-copy-otp]'))return;
+    openOtpDetail(row);
+  }));
+  root.querySelector('[data-back-otp]').addEventListener('click',()=>showScreen('otp'));
+  root.querySelector('[data-otp-detail-copy]').addEventListener('click',()=>{
+    if(activeOtpRow)copyDemo(activeOtpRow.querySelector('[data-otp-code]').textContent.replace(/\\s/g,''),'przykładowy kod OTP');
+  });
+  root.querySelector('[data-otp-detail-copy-login]').addEventListener('click',()=>{
+    if(activeOtpRow)copyDemo(activeOtpRow.dataset.otpLogin,'login');
+  });
+  root.querySelector('[data-otp-detail-unlink]').addEventListener('click',()=>{
+    if(!activeOtpAccount){showToast('OTP nie ma przypisanego konta');return;}
+    activeOtpAccount='';
+    activeOtpRow.dataset.otpAccount='';
+    root.querySelector('[data-otp-detail-account]').textContent='Brak';
+    showToast('Makieta: odłączono OTP, wpis zachowany');
+  });
+  root.querySelector('[data-edit-otp]').addEventListener('click',()=>showToast('Makieta: edycja OTP'));
+  root.querySelector('[data-delete-otp]').addEventListener('click',()=>showToast('Makieta: potwierdzenie usunięcia OTP'));
+  // Keep the detail timer synchronized with the visible OTP list.
+  const originalUpdateOtpCountdown=updateOtpCountdown;
+  function refreshOtpDetailsCountdown(){
+    originalUpdateOtpCountdown();
+    if(activeOtpRow){
+      root.querySelector('[data-otp-detail-seconds]').textContent=activeOtpRow.querySelector('[data-otp-seconds]').textContent;
+    }
+  }
+  setInterval(()=>{
+    if(!root.querySelector('[data-view="otp"]').hidden||!root.querySelector('[data-view="otp-detail"]').hidden)refreshOtpDetailsCountdown();
+  },1000);
   renderOtpList();
-  updateOtpCountdown();
+  refreshOtpDetailsCountdown();
 
   // Accounts list and detail navigation (mockup only).
   const accountSearch=root.querySelector('[data-account-search]');
