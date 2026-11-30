@@ -225,7 +225,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-section-heading span{min-width:24px;height:22px;display:grid;place-items:center;padding:0 6px;border-radius:999px;background:var(--surface-soft);color:var(--text-soft);font-size:10px;font-weight:750}
 .np-related-group{margin-bottom:10px;padding:10px 11px 4px;border:1px solid var(--line);border-radius:15px;background:var(--np-card-accent)}
 .np-related-heading{height:28px;display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
-.np-related-type{display:flex;align-items:center;gap:7px;color:var(--text-soft);font-size:10px;font-weight:750}
+.np-related-type{display:flex;align-items:center;gap:7px;color:var(--text-soft);font-size:12px;font-weight:750}
 .np-related-type svg{width:15px;height:15px;color:var(--primary)}
 .np-related-heading>button{width:28px;height:28px;border:0;border-radius:9px;background:transparent;color:var(--primary);font-size:21px;line-height:1}
 .np-related-heading>button:hover{background:var(--primary-soft)}
