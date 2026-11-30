@@ -537,23 +537,29 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 /* Icon catalog: a single centered dialog above the unchanged app screen. */
 .np-icon-dialog-layer.is-catalog-open{
   inset:0;
-  display:block;
-  padding:0;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:0;
+  padding:15px;
   background:rgba(16,25,44,.24);
   backdrop-filter:blur(4px);
   -webkit-backdrop-filter:blur(4px);
 }
 .np-icon-dialog-layer.is-catalog-open>.np-icon-dialog--catalog{
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
+  position:relative;
+  top:auto;
+  left:auto;
+  transform:none;
   box-sizing:border-box;
-  width:calc(100% - 30px);
+  flex:0 0 auto;
+  width:100%;
   max-width:360px;
-  height:660px;
+  height:min(660px,100%);
   min-height:0;
-  max-height:calc(100% - 30px);
+  max-height:100%;
   margin:0;
   padding:14px 12px 12px;
   display:grid;
@@ -654,7 +660,8 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 }
 .np-icon-dialog--catalog [data-icon-dialog-apply]{display:none!important}
 @media(max-width:380px){
-  .np-icon-dialog-layer.is-catalog-open>.np-icon-dialog--catalog{width:calc(100% - 20px);max-height:calc(100% - 20px);padding:12px 9px}
+  .np-icon-dialog-layer.is-catalog-open{padding:10px}
+  .np-icon-dialog-layer.is-catalog-open>.np-icon-dialog--catalog{padding:12px 9px}
   .np-icon-dialog--catalog .np-icon-dialog-catalog-grid{grid-auto-rows:70px;gap:2px 3px}
   .np-icon-dialog--catalog .np-icon-catalog-entry{height:70px;min-height:70px}
   .np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:40px;height:40px;flex-basis:40px}
