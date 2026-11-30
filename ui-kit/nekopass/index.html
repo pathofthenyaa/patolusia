@@ -518,25 +518,18 @@
                   <label for="np-account-form-label">Etykieta</label>
                   <input id="np-account-form-label" data-account-form-label maxlength="80" placeholder="np. Prywatne">
                 </div>
-                <div class="np-password-form__field">
+                <div class="np-password-form__field np-entry-icon-field" data-entry-icon-field="account">
                   <label>Ikona serwisu</label>
-                  <div class="np-account-form-icon-row">
-                    <div class="np-account-form-quick-icons" role="group" aria-label="Szybki wybór ikony">
-                      <button type="button" class="np-account-form-quick is-selected" data-quick-icon="default" aria-label="Ikona domyślna" aria-pressed="true" title="Domyślna"><span class="np-service-icon"><svg><use href="#np-globe"/></svg></span></button>
-                      <button type="button" class="np-account-form-quick" data-quick-icon="google" aria-label="Google" aria-pressed="false" title="Google"><span class="np-service-icon np-service-icon--google">G</span></button>
-                      <button type="button" class="np-account-form-quick" data-quick-icon="github" aria-label="GitHub" aria-pressed="false" title="GitHub"><span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span></button>
-                      <button type="button" class="np-account-form-quick" data-quick-icon="microsoft" aria-label="Microsoft" aria-pressed="false" title="Microsoft"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span></button>
-                    </div>
-                    <div class="np-account-icon-menu-wrap" data-icon-menu-wrap>
-                      <button type="button" class="np-account-form-icon-change" data-open-icon-menu aria-label="Wybór ikony" aria-expanded="false" aria-haspopup="menu" aria-controls="np-account-icon-menu"><span class="np-icon-trigger-visual np-service-icon" data-icon-trigger-preview><svg><use href="#np-globe"/></svg></span><span class="np-icon-trigger-chevron"><svg><use href="#np-chevron-down"/></svg></span></button>
-                      <div class="context-menu neko-app-dropdown np-account-icon-dropdown" id="np-account-icon-menu" data-icon-menu role="menu" aria-label="Wybór ikony" hidden>
-                        <button type="button" role="menuitem" data-icon-menu-action="list"><svg><use href="#np-list-normal"/></svg>Wybierz z listy</button>
-                        <button type="button" role="menuitem" data-icon-menu-action="custom"><svg><use href="#np-image"/></svg>Wybierz własną</button>
-                        <button type="button" role="menuitem" data-icon-menu-action="automatic"><svg><use href="#np-search"/></svg>Rozpoznaj</button>
-                      </div>
-                    </div>
+                  <button type="button" class="np-entry-icon-trigger" data-entry-icon-trigger="account" aria-label="Wybierz ikonę serwisu" aria-haspopup="menu" aria-expanded="false">
+                    <span class="np-service-icon" data-entry-icon-preview="account"><svg><use href="#np-globe"/></svg></span>
+                    <span data-entry-icon-label="account">Ikona domyślna</span>
+                    <svg class="np-entry-icon-chevron"><use href="#np-chevron-down"/></svg>
+                  </button>
+                  <div class="np-entry-icon-menu context-menu neko-app-dropdown" data-entry-icon-menu="account" role="menu" aria-label="Wybór ikony" hidden>
+                    <button type="button" role="menuitem" data-entry-icon-action="list">Wybierz z listy</button>
+                    <button type="button" role="menuitem" data-entry-icon-action="custom">Wybierz własną</button>
+                    <button type="button" role="menuitem" data-entry-icon-action="automatic">Rozpoznaj</button>
                   </div>
-                  <div class="np-account-form-chosen" data-account-icon-chosen hidden><span class="np-service-icon" data-account-icon-preview><svg><use href="#np-globe"/></svg></span><span class="np-account-form-icon-label" data-account-icon-caption>Ikona domyślna</span></div>
                 </div>
                 <button type="submit" class="np-password-form__save" data-account-form-submit>Zapisz konto</button>
               </form>
