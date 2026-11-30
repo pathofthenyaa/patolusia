@@ -197,11 +197,11 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-account-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:12px}
 .np-account-search input::placeholder{color:var(--text-faint)}
 .np-account-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:17px;background:var(--surface-solid);overflow:hidden}
-.np-account-row{width:100%;min-height:76px;display:flex;align-items:center;gap:11px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+.np-account-row{width:100%;min-height:76px;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
 .np-account-row:last-of-type{border-bottom:0}
 .np-account-row:hover{background:var(--surface-soft)}
-.np-service-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:var(--primary-soft);color:var(--primary);font-size:21px;font-weight:800}
-.np-service-icon svg{width:21px;height:21px}
+.np-service-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-size:19px;font-weight:800;line-height:1;text-align:center}
+.np-service-icon svg{width:20px;height:20px}
 .np-service-icon--google{background:color-mix(in srgb,#4285f4 11%,var(--surface-solid));color:#4285f4}
 .np-service-icon--microsoft{background:color-mix(in srgb,#1686d9 12%,var(--surface-solid));color:#1686d9}
 .np-service-icon--github{background:color-mix(in srgb,#737987 13%,var(--surface-solid));color:var(--text)}
@@ -212,10 +212,10 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-account-date{margin-left:auto;flex:0 0 auto;color:var(--text-soft);font-size:10px;font-weight:500;white-space:nowrap}
 .np-chevron{width:16px;height:16px;flex:0 0 16px;transform:rotate(180deg);color:var(--text-faint)}
 .np-account-empty{padding:22px;text-align:center;color:var(--text-soft);font-size:12px}
-.np-account-hero{display:flex;align-items:center;gap:8px;padding:7px 9px 11px;margin-bottom:10px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
-.np-service-icon--large{width:34px;height:34px;flex-basis:34px;border-radius:10px;font-size:17px}
+.np-account-hero{display:flex;align-items:center;gap:10px;padding:8px 4px 14px;margin-bottom:14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.np-service-icon--large{width:36px;height:36px;flex-basis:36px;border-radius:11px;font-size:18px}
 .np-account-hero__copy{flex:1;min-width:0}
-.np-account-hero__copy h2{margin:0;font-size:14px;line-height:1.15;letter-spacing:-.02em}
+.np-account-hero__copy h2{margin:0;font-size:14px;line-height:1.25;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-account-hero__copy p{margin:0;font-size:10px;color:var(--text-soft)}
 .np-account-label{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-size:9px;font-weight:750}
 .np-text-action{border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:750;padding:8px 3px}
@@ -306,7 +306,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-password-view-toggle{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--primary)}
 .np-password-view-toggle svg{width:19px;height:19px}
 .np-password-list{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface-solid)}
-.np-password-row{min-height:72px;width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+.np-password-row{min-height:76px;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
 .np-password-row:last-of-type{border-bottom:0}
 .np-password-row[hidden]{display:none!important}
 .np-tile[data-open-passwords]{cursor:pointer}
@@ -319,14 +319,14 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-password-list.is-compact .np-service-icon{width:32px;height:32px;flex-basis:32px;border-radius:9px;font-size:16px}
 .np-password-list.is-compact .np-service-icon svg{width:17px;height:17px}
 .np-password-empty{padding:26px 12px;text-align:center;color:var(--text-soft);font-size:11px}
-@media(max-width:380px){.np-password-row{gap:8px;padding-left:9px;padding-right:9px}}
+
 
 
 /* Password details prototype; reuse compact account-detail header and neutral surfaces. */
-.np-password-detail-hero{display:flex;align-items:center;gap:10px;padding:8px 4px 15px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.np-password-detail-hero .np-service-icon{width:39px;height:39px;flex-basis:39px}
+.np-password-detail-hero{display:flex;align-items:center;gap:10px;padding:8px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.np-password-detail-hero .np-service-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:18px}
 .np-password-detail-hero__copy{min-width:0;flex:1}
-.np-password-detail-hero__copy h2{margin:0;font-size:16px;line-height:1.3}
+.np-password-detail-hero__copy h2{margin:0;font-size:14px;line-height:1.25;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-password-detail-hero__copy small{display:block;margin-top:3px;color:var(--text-soft);font-size:10px}
 .np-password-detail-fields{display:flex;flex-direction:column;gap:13px}
 .np-password-detail-field{padding:0 3px 11px;border-bottom:1px solid var(--line)}
@@ -386,9 +386,9 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 /* OTP list preview */
 .np-tile[data-open-otp]{cursor:pointer}
 .np-otp-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:17px;background:var(--surface-solid);overflow:hidden}
-.np-otp-entry{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(83px,auto) 32px;align-items:center;column-gap:7px;min-height:74px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.np-otp-entry{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(83px,auto) 32px;align-items:center;column-gap:10px;min-height:76px;padding:10px 12px;border-bottom:1px solid var(--line)}
 .np-otp-entry:last-of-type{border-bottom:0}
-.np-otp-entry .np-service-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
+.np-otp-entry .np-service-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px}
 .np-otp-content{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .np-otp-identity{display:grid;grid-template-rows:20px 20px;align-items:center;gap:4px;min-width:0}
 .np-otp-name{font-weight:750;font-size:13px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -405,10 +405,10 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 
 
 /* OTP details use the same compact field pattern as password details. */
-.np-otp-detail-hero{gap:8px;min-width:0}
-.np-otp-detail-hero .np-service-icon{width:34px;height:34px;flex-basis:34px}
+.np-otp-detail-hero{gap:10px;min-width:0}
+.np-otp-detail-hero .np-service-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:18px}
 .np-otp-detail-hero .np-password-detail-hero__copy{min-width:0;flex:1 1 auto}
-.np-otp-detail-hero h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.np-otp-detail-hero h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25}
 .np-otp-detail-inline{display:grid;grid-template-columns:minmax(0,1fr) 30px;grid-template-rows:17px 20px;align-items:center;column-gap:4px;justify-items:end;flex:0 0 auto;min-width:108px;max-width:145px}
 .np-otp-detail-timer{grid-column:1;grid-row:1;display:flex;align-items:center;gap:4px;color:var(--text-soft);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .np-otp-detail-timer svg{width:16px;height:16px;color:var(--primary)}
@@ -420,34 +420,24 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-otp-entry:hover{background:var(--surface-soft)}
 
 
-/* Shared spacing contract across all lists and service detail headers.
-   Keep the existing OTP two-line layout and password compact mode. */
-.np-account-row,.np-password-row,.np-otp-entry{padding-left:12px;padding-right:12px;column-gap:10px}
-.np-otp-entry{grid-template-columns:34px minmax(0,1fr) minmax(83px,auto) 32px}
-.np-account-row,.np-password-row{gap:10px}
-.np-account-hero,.np-password-detail-hero,.np-otp-detail-hero{
-  gap:10px;
-  padding:8px 4px 14px;
-  margin-bottom:14px;
-  border-bottom:1px solid var(--line);
-}
-.np-account-hero .np-service-icon,
-.np-password-detail-hero .np-service-icon,
-.np-otp-detail-hero .np-service-icon{
-  width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:18px;
-}
-.np-account-hero .np-service-icon svg,
-.np-password-detail-hero .np-service-icon svg,
-.np-otp-detail-hero .np-service-icon svg{width:19px;height:19px}
-.np-account-hero__copy h2,
-.np-password-detail-hero__copy h2,
-.np-otp-detail-hero .np-password-detail-hero__copy h2{
-  margin:0;font-size:14px;line-height:1.25;letter-spacing:-.02em;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.np-otp-detail-hero .np-password-detail-hero__copy{min-width:0;flex:1 1 auto}
+/* Canonical list geometry: applies equally to Accounts, Passwords and OTP.
+   Compact password mode intentionally keeps its reduced row height. */
+.np-account-list,.np-password-list,.np-otp-list{border:1px solid var(--line);border-radius:17px;background:var(--surface-solid)}
+.np-account-row,.np-password-row,.np-otp-entry{box-sizing:border-box;min-height:76px;padding:10px 12px;column-gap:10px}
+.np-account-row>.np-service-icon,.np-password-row>.np-service-icon,.np-otp-entry>.np-service-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px}
+.np-otp-entry{grid-template-columns:38px minmax(0,1fr) minmax(83px,auto) 32px}
+.np-account-copy strong,.np-password-text strong,.np-otp-name{font-size:13px;line-height:1.25}
+.np-account-copy small,.np-password-text small,.np-otp-subtitle{font-size:10px;line-height:1.3}
+.np-account-copy,.np-password-text{gap:5px}
+.np-password-list.is-compact .np-password-row{min-height:53px;padding-top:7px;padding-bottom:7px}
+.np-password-list.is-compact .np-password-row>.np-service-icon{width:32px;height:32px;flex-basis:32px;border-radius:9px}
+
+/* Canonical service identity block used on all three details screens. */
+.np-account-hero,.np-password-detail-hero,.np-otp-detail-hero{display:flex;align-items:center;gap:10px;padding:8px 4px 14px;margin:0 0 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:59px}
+.np-account-hero>.np-service-icon,.np-password-detail-hero>.np-service-icon,.np-otp-detail-hero>.np-service-icon{width:36px;height:36px;flex:0 0 36px;border-radius:11px;font-size:18px;line-height:1;display:grid;place-items:center;text-align:center}
+.np-account-hero>.np-service-icon svg,.np-password-detail-hero>.np-service-icon svg{width:19px;height:19px}
+.np-account-hero__copy,.np-password-detail-hero__copy{min-width:0;flex:1}
+.np-account-hero__copy h2,.np-password-detail-hero__copy h2,.np-otp-detail-hero .np-password-detail-hero__copy h2{margin:0;font-size:14px;line-height:1.25;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:380px){
   .np-account-row,.np-password-row,.np-otp-entry{padding-left:10px;padding-right:10px}
-  .np-otp-detail-hero .np-service-icon{width:36px;height:36px;flex-basis:36px}
-  .np-otp-detail-hero .np-password-detail-hero__copy h2{font-size:14px}
 }
