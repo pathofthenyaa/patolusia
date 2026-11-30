@@ -6,7 +6,7 @@
   <title>NekoPass · makieta Start + Dashboard + Konta</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
   <link rel="stylesheet" href="../neko.css">
-  <link rel="stylesheet" href="./nekopass.css?v=8630da8">
+  <link rel="stylesheet" href="./nekopass.css?v=b1059d9">
 </head>
 <body>
   <svg class="np-symbols" aria-hidden="true">
@@ -176,10 +176,10 @@
                 <div class="np-password-controls">
                   <div class="np-password-sort" data-password-sort>
                     <button type="button" class="np-password-sort__trigger" data-password-sort-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="np-password-sort-menu"><span data-password-sort-label>Nazwa A–Z</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-                    <div class="np-password-sort__menu" id="np-password-sort-menu" data-password-sort-menu role="menu" aria-label="Sortowanie haseł" hidden>
-                      <button type="button" role="menuitemradio" aria-checked="true" data-password-sort-value="name">Nazwa A–Z</button>
-                      <button type="button" role="menuitemradio" aria-checked="false" data-password-sort-value="newest">Najnowsze</button>
-                      <button type="button" role="menuitemradio" aria-checked="false" data-password-sort-value="oldest">Najstarsze</button>
+                    <div class="context-menu neko-app-dropdown np-password-sort__menu" id="np-password-sort-menu" data-password-sort-menu role="menu" aria-label="Sortowanie haseł" hidden>
+                      <button type="button" role="menuitemradio" aria-checked="true" data-password-sort-value="name"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Nazwa A–Z</span><svg class="neko-app-dropdown__check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-sort-value="newest"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Najnowsze</span><svg class="neko-app-dropdown__check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-password-sort-value="oldest"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Najstarsze</span><svg class="neko-app-dropdown__check" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
                     </div>
                   </div>
                   <div class="np-password-mode" role="group" aria-label="Tryb listy">
