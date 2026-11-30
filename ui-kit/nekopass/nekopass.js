@@ -593,8 +593,26 @@
   const symbolCatalog=[
     ['default','Domyślna','globe'],['mail','Poczta','mail'],['key','Klucz','key'],
     ['shop','Zakupy','shop'],['cloud','Chmura','cloud'],['code','Kod','code'],
-    ['users','Grupa','users'],['note','Notatka','note']
+    ['users','Grupa','users'],['note','Notatka','note'],
+    ['archive','Archiwum','archive'],['briefcase','Aktówka','shape-briefcase'],
+    ['bookmark','Zakładka','shape-bookmark'],['card','Karta','card'],
+    ['address','Adres','address'],['shield','Tarcza','shield'],
+    ['camera','Aparat','shape-camera'],['crown','Korona','shape-crown'],
+    ['flag','Flaga','shape-flag'],['gift','Prezent','shape-gift'],
+    ['heart','Serce','shape-heart'],['home','Dom','shape-home'],
+    ['leaf','Liść','shape-leaf'],['lightning','Błyskawica','shape-lightning'],
+    ['moon','Księżyc','shape-moon'],['music','Muzyka','shape-music'],
+    ['pin','Pinezka','shape-pin'],['phone','Telefon','shape-phone'],
+    ['puzzle','Puzzle','shape-puzzle'],['star','Gwiazda','shape-star'],
+    ['sun','Słońce','shape-sun'],
+    ['circle','Koło','geo-circle'],['circle-filled','Koło pełne','geo-circle-filled'],
+    ['square','Kwadrat','geo-square'],['square-filled','Kwadrat pełny','geo-square-filled'],
+    ['triangle','Trójkąt','geo-triangle'],['triangle-filled','Trójkąt pełny','geo-triangle-filled'],
+    ['diamond','Romb','geo-diamond'],['hexagon','Sześciokąt','geo-hexagon'],
+    ['pentagon','Pięciokąt','geo-pentagon'],['octagon','Ośmiokąt','geo-octagon'],
+    ['oval','Owal','geo-oval'],['cross','Krzyż','geo-cross']
   ];
+  const letterCatalog='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(letter=>({id:'letter:'+letter,label:letter}));
   const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
   const accountIconImages=new WeakMap();
   const knownDomains={
@@ -623,6 +641,9 @@
       target.innerHTML='<svg><use href="#np-image"/></svg>';
     }else if(styles[key]){
       target.innerHTML=styles[key][1];
+    }else if(/^letter:[A-Z]$/.test(key)){
+      target.textContent=key.slice(7);
+      target.classList.add('np-service-icon--letter');
     }else if(key.startsWith('symbol:')){
       const token=key.slice(7);
       const symbol=symbolCatalog.find(item=>item[0]===token);
@@ -637,6 +658,7 @@
   function iconDescription(key){
     if(key==='custom')return 'Własna grafika';
     if(key==='default')return 'Ikona domyślna';
+    if(/^letter:[A-Z]$/.test(key))return 'Litera '+key.slice(7);
     if(key.startsWith('symbol:'))return symbolCatalog.find(item=>item[0]===key.slice(7))?.[1]||'Symbol';
     return serviceCatalog.find(item=>item[0]===key)?.[1]||'Ikona serwisu';
   }
@@ -719,13 +741,14 @@
     iconCatalogItems.replaceChildren();
     // Global alphabetical order, including both symbols and services.
     // The default icon is available only in the inline shortcuts.
-    const entries=[...symbolCatalog.filter(([id])=>id!=='default').map(([id,label])=>({id:'symbol:'+id,label})),
+    const entries=[...letterCatalog,
+      ...symbolCatalog.filter(([id])=>id!=='default').map(([id,label])=>({id:'symbol:'+id,label})),
       ...serviceCatalog.map(([id,label])=>({id,label}))].sort((a,b)=>a.label.localeCompare(b.label,'pl',{sensitivity:'base'}));
     for(const entry of entries){
       const button=document.createElement('button');
       button.type='button';
       button.className='np-icon-catalog-entry';
-      button.setAttribute('aria-label',entry.label);
+      button.setAttribute('aria-label',entry.id.startsWith('letter:')?'Litera '+entry.label:entry.label);
       const image=document.createElement('span');
       iconVisual(image,entry.id,'');
       const name=document.createElement('span');name.textContent=entry.label;
