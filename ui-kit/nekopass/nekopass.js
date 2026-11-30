@@ -570,6 +570,7 @@
   const iconFile=root.querySelector('[data-icon-file]');
   const iconMenu=root.querySelector('[data-icon-menu]');
   const iconMenuButton=root.querySelector('[data-open-icon-menu]');
+  const iconTriggerPreview=root.querySelector('[data-icon-trigger-preview]');
   const iconDialogTitle=root.querySelector('[data-icon-dialog-title]');
   const iconDialogApply=root.querySelector('[data-icon-dialog-apply]');
   const iconUpload=root.querySelector('[data-icon-upload]');
@@ -641,6 +642,7 @@
   }
   function refreshFormIcon(){
     iconVisual(iconPreview,accountFormIcon,accountFormImage);
+    iconVisual(iconTriggerPreview,accountFormIcon,accountFormImage);
     iconPreviewLabel.textContent=iconDescription(accountFormIcon);
     iconQuickButtons.forEach(button=>{
       const selected=button.dataset.quickIcon===accountFormIcon;
@@ -690,14 +692,16 @@
     dialogMode=mode;
     draftIcon=accountFormIcon;draftImage=accountFormImage;draftDomain=accountFormDomain;
     fileSelectionReady=false;
-    iconFileName.textContent='Nie wybrano pliku';
+    iconFileName.textContent='Wybierz plik grafiki';
     iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
     iconDomainResult.hidden=true;
     iconCatalogSearch.value='';
     iconCatalog.hidden=mode!=='list';
     iconUpload.hidden=mode!=='custom';
     iconDomainPanel.hidden=mode!=='automatic';
-    iconDialogTitle.textContent=mode==='list'?'Wybierz z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialogTitle.textContent=mode==='list'?'':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialog.setAttribute('aria-label',mode==='list'?'Wybierz ikonę z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę');
+    iconDialog.classList.toggle('np-icon-dialog--catalog',mode==='list');
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
@@ -741,7 +745,7 @@
     if(!file)return;
     const types=['image/png','image/jpeg','image/webp'];
     if(!types.includes(file.type)||file.size>1024*1024||file.size===0){
-      iconFileName.textContent='Nie wybrano pliku';
+      iconFileName.textContent='Wybierz plik grafiki';
       fileSelectionReady=false;
       showToast('Wybierz PNG, JPG lub WebP do 1 MB');
       iconFile.value='';
