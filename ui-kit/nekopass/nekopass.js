@@ -660,7 +660,7 @@
     const domain=value.trim().toLowerCase();
     if(!domain)return '';
     try{
-      const hostname=new URL(domain.includes('://')?domain:'https://'+domain).hostname.replace(/\\.$/,'');
+      const hostname=new URL(domain.includes('://')?domain:'https://'+domain).hostname.replace(/\.$/,'');
       return hostname;
     }catch{return '';}
   }
