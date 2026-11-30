@@ -42,6 +42,7 @@
     <symbol id="np-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8.5 4.8 4.8 0 0 0 7 18Z"/></symbol>
     <symbol id="np-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
     <symbol id="np-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
+    <symbol id="np-qr" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/></symbol>
     <symbol id="np-shop" viewBox="0 0 24 24"><path d="M4 9h16l-1 12H5L4 9ZM3 9l2-5h14l2 5M9 9a3 3 0 0 0 6 0"/></symbol>
   </svg>
 
@@ -58,6 +59,7 @@
           <button type="button" data-screen="passwords">Lista haseł</button>
           <button type="button" data-screen="otp">Lista OTP</button>
           <button type="button" data-screen="otp-detail">Szczegóły OTP</button>
+          <button type="button" data-screen="otp-form">Formularz OTP</button>
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
           <button type="button" data-screen="password-form">Formularz hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
@@ -326,6 +328,54 @@
                 <div class="np-otp-entry" data-otp-entry data-otp-name="Forum Neko" data-otp-login="neko_fan"><span class="np-service-icon ">N</span><div class="np-otp-content"><div class="np-otp-identity"><strong class="np-otp-name">Forum Neko</strong><small class="np-otp-subtitle">neko_fan</small></div></div><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>280 941</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div><button type="button" class="np-otp-copy" data-copy-otp aria-label="Kopiuj kod Forum Neko" title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button></div>
                 <div class="np-otp-empty" data-otp-empty hidden>Nie znaleziono kodów OTP.</div>
               </div>
+            </div>
+          </div>
+
+          <div class="np-module-view" data-view="otp-form" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-otp-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong data-otp-form-title>Dodaj OTP</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-otp-form-save-header aria-label="Zapisz OTP" title="Zapisz"><svg><use href="#np-check"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <form class="np-password-form np-otp-form" data-otp-form autocomplete="off">
+                <div class="np-password-form__field">
+                  <label for="np-otp-form-name">Nazwa serwisu *</label>
+                  <input id="np-otp-form-name" data-otp-form-name required maxlength="80" placeholder="np. Google">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-otp-form-label">Etykieta</label>
+                  <input id="np-otp-form-label" data-otp-form-label maxlength="80" placeholder="np. Konto główne">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-otp-form-login">Login</label>
+                  <input id="np-otp-form-login" data-otp-form-login maxlength="120" placeholder="Adres e-mail lub nazwa użytkownika" autocomplete="off">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-otp-form-secret">Klucz OTP *</label>
+                  <div class="np-password-form__input-actions">
+                    <input id="np-otp-form-secret" data-otp-form-secret type="password" placeholder="Wprowadź klucz lub zeskanuj QR" required spellcheck="false" autocapitalize="off" autocomplete="off">
+                    <button type="button" class="np-password-form__action" data-otp-form-visibility aria-label="Pokaż klucz" title="Pokaż klucz"><svg><use href="#np-eye"/></svg></button>
+                    <button type="button" class="np-password-form__action" data-otp-form-scan aria-label="Skanuj kod QR" title="Skanuj kod QR"><svg><use href="#np-qr"/></svg></button>
+                  </div>
+                </div>
+                <div class="np-password-form__field">
+                  <label>Powiązane konto</label>
+                  <div class="np-password-form__account" data-otp-form-account>
+                    <button type="button" class="np-password-form__account-trigger" data-otp-form-account-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="np-otp-account-menu"><span data-otp-form-account-label>Brak (wpis samodzielny)</span><svg><use href="#np-chevron-down"/></svg></button>
+                    <div class="context-menu neko-app-dropdown np-password-form__account-menu" id="np-otp-account-menu" data-otp-form-account-menu role="menu" aria-label="Powiązane konto" hidden>
+                      <button type="button" role="menuitemradio" aria-checked="true" data-otp-form-account-value=""><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Brak (wpis samodzielny)</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-otp-form-account-value="Google"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Google</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-otp-form-account-value="Microsoft"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Microsoft</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-otp-form-account-value="GitHub"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>GitHub</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                      <button type="button" role="menuitemradio" aria-checked="false" data-otp-form-account-value="Allegro"><span class="neko-app-dropdown__indent" aria-hidden="true"></span><span>Allegro</span><svg class="neko-app-dropdown__check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+                <button type="submit" class="np-password-form__save" data-otp-form-submit>Zapisz OTP</button>
+              </form>
             </div>
           </div>
 
