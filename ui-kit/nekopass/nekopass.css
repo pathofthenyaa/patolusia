@@ -305,7 +305,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 /* Password list prototype: same neutral surfaces and header language as Accounts. */
 .np-password-tools{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:-3px 0 12px}
 .np-password-tools label{font-size:10px;color:var(--text-soft);font-weight:650}
-.np-password-controls{display:flex;align-items:center;gap:5px}
+.np-password-controls{display:flex;align-items:center;gap:5px;margin-left:auto}
 .np-password-controls select{min-height:30px;max-width:118px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:10px}
 .np-password-mode{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px}
 .np-password-mode button{min-width:30px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--text-soft);display:grid;place-items:center}
