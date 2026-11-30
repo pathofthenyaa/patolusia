@@ -311,7 +311,7 @@
     renderOtpList();updateOtpCountdown();showScreen('otp');
   });
   otpSearch?.addEventListener('input',renderOtpList);
-  root.querySelector('[data-add-otp]').addEventListener('click',()=>showToast('Makieta: dodawanie OTP'));
+
   otpRows.forEach(row=>{
     row.querySelector('[data-copy-otp]').addEventListener('click',()=>{
       const code=row.querySelector('[data-otp-code]').textContent.replace(/\s/g,'');
@@ -348,8 +348,131 @@
   root.querySelector('[data-otp-detail-copy-login]').addEventListener('click',()=>{
     if(activeOtpRow)copyDemo(activeOtpRow.dataset.otpLogin,'login');
   });
-  root.querySelector('[data-edit-otp]').addEventListener('click',()=>showToast('Makieta: edycja OTP'));
+
   root.querySelector('[data-delete-otp]').addEventListener('click',()=>showToast('Makieta: potwierdzenie usunięcia OTP'));
+  // OTP add/edit interaction. Never retain entered secrets in the preview.
+  // Generated codes remain static illustrations; QR scan is a UI placeholder.
+  const otpForm=root.querySelector('[data-otp-form]');
+  const otpFormName=root.querySelector('[data-otp-form-name]');
+  const otpFormLabel=root.querySelector('[data-otp-form-label]');
+  const otpFormLogin=root.querySelector('[data-otp-form-login]');
+  const otpFormSecret=root.querySelector('[data-otp-form-secret]');
+  const otpFormTitle=root.querySelector('[data-otp-form-title]');
+  const otpFormAccountTrigger=root.querySelector('[data-otp-form-account-trigger]');
+  const otpFormAccountLabel=root.querySelector('[data-otp-form-account-label]');
+  const otpFormAccountMenu=root.querySelector('[data-otp-form-account-menu]');
+  const otpFormAccountOptions=[...root.querySelectorAll('[data-otp-form-account-value]')];
+  let otpFormMode='add',otpFormAccount='',otpFormReturn='otp';
+  function setOtpFormAccount(value){
+    const option=otpFormAccountOptions.find(button=>button.dataset.otpFormAccountValue===value)||otpFormAccountOptions[0];
+    otpFormAccount=option.dataset.otpFormAccountValue;
+    otpFormAccountLabel.textContent=option.querySelector('span:nth-child(2)').textContent;
+    otpFormAccountOptions.forEach(button=>button.setAttribute('aria-checked',String(button===option)));
+    otpFormAccountMenu.hidden=true;
+    otpFormAccountTrigger.setAttribute('aria-expanded','false');
+  }
+  function openOtpForm(mode,origin='otp'){
+    otpFormMode=mode;otpFormReturn=origin;
+    otpForm.reset();
+    otpFormSecret.type='password';
+    otpFormSecret.required=mode==='add';
+    otpFormSecret.placeholder=mode==='edit'?'Pozostaw puste, aby zachować obecny':'Wprowadź klucz lub zeskanuj QR';
+    otpFormTitle.textContent=mode==='edit'?'Edytuj OTP':'Dodaj OTP';
+    root.querySelector('[data-otp-form-submit]').textContent=mode==='edit'?'Zapisz zmiany':'Zapisz OTP';
+    const eye=root.querySelector('[data-otp-form-visibility]');
+    eye.title='Pokaż klucz';eye.setAttribute('aria-label','Pokaż klucz');
+    if(mode==='edit'&&activeOtpRow){
+      otpFormName.value=activeOtpRow.dataset.otpName;
+      otpFormLabel.value=activeOtpRow.dataset.otpLabel||'';
+      otpFormLogin.value=activeOtpRow.dataset.otpLogin||'';
+      setOtpFormAccount(activeOtpAccount);
+    }else{
+      setOtpFormAccount('');
+    }
+    showScreen('otp-form');
+  }
+  function closeOtpForm(){
+    otpFormSecret.value='';otpFormSecret.type='password';
+    otpFormAccountMenu.hidden=true;
+    otpFormAccountTrigger.setAttribute('aria-expanded','false');
+    showScreen(otpFormReturn);
+  }
+  root.querySelector('[data-add-otp]').addEventListener('click',()=>openOtpForm('add'));
+  root.querySelector('[data-edit-otp]').addEventListener('click',()=>openOtpForm('edit','otp-detail'));
+  root.querySelector('[data-otp-form-back]').addEventListener('click',closeOtpForm);
+  otpFormAccountTrigger.addEventListener('click',()=>{
+    otpFormAccountMenu.hidden=!otpFormAccountMenu.hidden;
+    otpFormAccountTrigger.setAttribute('aria-expanded',String(!otpFormAccountMenu.hidden));
+  });
+  otpFormAccountOptions.forEach(button=>button.addEventListener('click',()=>setOtpFormAccount(button.dataset.otpFormAccountValue)));
+  document.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('[data-otp-form-account]')&&!otpFormAccountMenu.hidden){
+      otpFormAccountMenu.hidden=true;
+      otpFormAccountTrigger.setAttribute('aria-expanded','false');
+    }
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!otpFormAccountMenu.hidden){
+      otpFormAccountMenu.hidden=true;
+      otpFormAccountTrigger.setAttribute('aria-expanded','false');
+      otpFormAccountTrigger.focus();
+    }
+  });
+  root.querySelector('[data-otp-form-visibility]').addEventListener('click',event=>{
+    const visible=otpFormSecret.type==='password';
+    otpFormSecret.type=visible?'text':'password';
+    event.currentTarget.title=visible?'Ukryj klucz':'Pokaż klucz';
+    event.currentTarget.setAttribute('aria-label',event.currentTarget.title);
+  });
+  root.querySelector('[data-otp-form-scan]').addEventListener('click',()=>showToast('Makieta: skanowanie QR będzie dostępne w aplikacji Android'));
+  function attachOtpRowEvents(row){
+    row.querySelector('[data-copy-otp]').addEventListener('click',()=>{
+      copyDemo(row.querySelector('[data-otp-code]').textContent.replace(/\s/g,''),'przykładowy kod OTP');
+    });
+    row.addEventListener('click',event=>{
+      if(!event.target.closest('[data-copy-otp]'))openOtpDetail(row);
+    });
+  }
+  function saveOtpForm(){
+    if(!otpForm.reportValidity())return;
+    const name=otpFormName.value.trim(),login=otpFormLogin.value.trim(),label=otpFormLabel.value.trim();
+    if(!name)return;
+    if(otpFormMode==='edit'&&activeOtpRow){
+      activeOtpRow.dataset.otpName=name;
+      activeOtpRow.dataset.otpLogin=login;
+      activeOtpRow.dataset.otpLabel=label;
+      activeOtpRow.dataset.otpAccount=otpFormAccount;
+      activeOtpRow.querySelector('.np-otp-name').textContent=name;
+      activeOtpRow.querySelector('[data-copy-otp]').setAttribute('aria-label','Kopiuj kod '+name);
+      activeOtpAccount=otpFormAccount;
+      otpFormSecret.value='';
+      renderOtpList();openOtpDetail(activeOtpRow);
+      showToast('Makieta: zapisano zmiany OTP');
+    }else{
+      const row=document.createElement('div');
+      row.className='np-otp-entry';
+      row.setAttribute('data-otp-entry','');
+      row.dataset.otpName=name;row.dataset.otpLogin=login;
+      row.dataset.otpLabel=label;row.dataset.otpAccount=otpFormAccount;
+      row.innerHTML='<span class="np-service-icon"><svg><use href="#np-globe"/></svg></span><div class="np-otp-content"><div class="np-otp-identity"><strong class="np-otp-name"></strong><small class="np-otp-subtitle"></small></div></div><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>482 193</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div><button type="button" class="np-otp-copy" data-copy-otp title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button>';
+      row.querySelector('.np-otp-name').textContent=name;
+      row.querySelector('.np-otp-subtitle').textContent=login;
+      row.querySelector('[data-copy-otp]').setAttribute('aria-label','Kopiuj kod '+name);
+      attachOtpRowEvents(row);
+      otpRows.push(row);
+      root.querySelector('[data-otp-list]').insertBefore(row,otpEmpty);
+      otpFormSecret.value='';
+      renderOtpList();openOtpDetail(row);
+      showToast('Makieta: dodano przykładowy wpis OTP');
+    }
+  }
+  otpForm.addEventListener('submit',event=>{event.preventDefault();saveOtpForm()});
+  root.querySelector('[data-otp-form-save-header]').addEventListener('click',saveOtpForm);
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-add="otp"]');
+    if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openOtpForm('add');}
+  },true);
+
   // Keep the detail timer synchronized with the visible OTP list.
   const originalUpdateOtpCountdown=updateOtpCountdown;
   function refreshOtpDetailsCountdown(){
