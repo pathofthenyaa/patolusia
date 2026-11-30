@@ -303,6 +303,19 @@
                   <label for="np-password-form-name">Nazwa serwisu *</label>
                   <input id="np-password-form-name" data-password-form-name required maxlength="80" placeholder="np. Google">
                 </div>
+                <div class="np-password-form__field np-entry-icon-field" data-entry-icon-field="password">
+                  <label>Ikona serwisu</label>
+                  <button type="button" class="np-entry-icon-trigger" data-entry-icon-trigger="password" aria-label="Wybierz ikonę serwisu">
+                    <span class="np-service-icon" data-entry-icon-preview="password"><svg><use href="#np-globe"/></svg></span>
+                    <span data-entry-icon-label="password">Ikona domyślna</span>
+                    <svg class="np-entry-icon-chevron"><use href="#np-chevron-down"/></svg>
+                  </button>
+                  <div class="np-entry-icon-menu context-menu neko-app-dropdown" data-entry-icon-menu="password" hidden>
+                    <button type="button" data-entry-icon-action="list">Wybierz z listy</button>
+                    <button type="button" data-entry-icon-action="custom">Wybierz własną</button>
+                    <button type="button" data-entry-icon-action="automatic">Rozpoznaj</button>
+                  </div>
+                </div>
                 <div class="np-password-form__field">
                   <label for="np-password-form-label">Etykieta</label>
                   <input id="np-password-form-label" data-password-form-label maxlength="80" placeholder="np. Konto główne">
@@ -374,6 +387,19 @@
                 <div class="np-password-form__field">
                   <label for="np-otp-form-name">Nazwa serwisu *</label>
                   <input id="np-otp-form-name" data-otp-form-name required maxlength="80" placeholder="np. Google">
+                </div>
+                <div class="np-password-form__field np-entry-icon-field" data-entry-icon-field="otp">
+                  <label>Ikona serwisu</label>
+                  <button type="button" class="np-entry-icon-trigger" data-entry-icon-trigger="otp" aria-label="Wybierz ikonę serwisu">
+                    <span class="np-service-icon" data-entry-icon-preview="otp"><svg><use href="#np-globe"/></svg></span>
+                    <span data-entry-icon-label="otp">Ikona domyślna</span>
+                    <svg class="np-entry-icon-chevron"><use href="#np-chevron-down"/></svg>
+                  </button>
+                  <div class="np-entry-icon-menu context-menu neko-app-dropdown" data-entry-icon-menu="otp" hidden>
+                    <button type="button" data-entry-icon-action="list">Wybierz z listy</button>
+                    <button type="button" data-entry-icon-action="custom">Wybierz własną</button>
+                    <button type="button" data-entry-icon-action="automatic">Rozpoznaj</button>
+                  </div>
                 </div>
                 <div class="np-password-form__field">
                   <label for="np-otp-form-label">Etykieta</label>
