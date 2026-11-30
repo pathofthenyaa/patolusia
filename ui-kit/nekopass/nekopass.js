@@ -581,6 +581,8 @@
   const iconQuickButtons=[...root.querySelectorAll('[data-quick-icon]')];
   const iconCatalog=root.querySelector('[data-icon-catalog]');
   const iconCatalogItems=root.querySelector('[data-icon-catalog-items]');
+  const iconCatalogTabs=[...root.querySelectorAll('[data-icon-catalog-tab]')];
+  let iconCatalogTab='services';
   const serviceCatalog=[
     ['google','Google','G'],['github','GitHub','GH'],['microsoft','Microsoft','M'],
     ['apple','Apple','A'],['amazon','Amazon','a'],['facebook','Facebook','f'],
@@ -732,18 +734,29 @@
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
-    if(mode==='list'){renderIconCatalog();root.querySelector('[data-icon-dialog-cancel]').focus();}
+    if(mode==='list'){iconCatalogTab='services';renderIconCatalog();iconCatalogTabs[0].focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
   root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>openIconDialog(button.dataset.iconMenuAction)));
+  const iconCatalogLabels={services:'Serwisy',letters:'Alfabet',symbols:'Symbole'};
+  iconCatalogTabs.forEach(button=>button.addEventListener('click',()=>{
+    iconCatalogTab=button.dataset.iconCatalogTab;
+    renderIconCatalog();
+  }));
   function renderIconCatalog(){
+    iconCatalogTabs.forEach(button=>{
+      const active=button.dataset.iconCatalogTab===iconCatalogTab;
+      button.classList.toggle('is-active',active);
+      button.setAttribute('aria-selected',String(active));
+      button.tabIndex=active?0:-1;
+    });
+    iconCatalogItems.setAttribute('aria-label',iconCatalogLabels[iconCatalogTab]);
     iconCatalogItems.replaceChildren();
-    // Global alphabetical order, including both symbols and services.
-    // The default icon is available only in the inline shortcuts.
-    const entries=[...letterCatalog,
-      ...symbolCatalog.filter(([id])=>id!=='default').map(([id,label])=>({id:'symbol:'+id,label})),
-      ...serviceCatalog.map(([id,label])=>({id,label}))].sort((a,b)=>a.label.localeCompare(b.label,'pl',{sensitivity:'base'}));
+    const entries=(iconCatalogTab==='letters'?letterCatalog:
+      iconCatalogTab==='symbols'?symbolCatalog.filter(([id])=>id!=='default').map(([id,label])=>({id:'symbol:'+id,label})):
+      serviceCatalog.map(([id,label])=>({id,label})))
+      .sort((a,b)=>a.label.localeCompare(b.label,'pl',{sensitivity:'base'}));
     for(const entry of entries){
       const button=document.createElement('button');
       button.type='button';
@@ -759,6 +772,7 @@
       });
       iconCatalogItems.append(button);
     }
+    iconCatalogItems.scrollTop=0;
   }
   root.querySelector('[data-icon-dialog-close]').addEventListener('click',closeIconDialog);
   root.querySelector('[data-icon-dialog-cancel]').addEventListener('click',closeIconDialog);
