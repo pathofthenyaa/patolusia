@@ -352,3 +352,6 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-password-history-list div:last-child{border-bottom:0}
 .np-password-history-list strong{font-size:11px}
 .np-password-history-list small{font-size:10px;color:var(--text-soft)}
+
+.np-password-detail-icon .np-material-icon{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
+.np-password-detail-icon:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
