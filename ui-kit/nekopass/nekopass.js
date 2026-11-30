@@ -568,7 +568,12 @@
   const iconDomainPanel=root.querySelector('[data-icon-domain-panel]');
   const iconDomainResult=root.querySelector('[data-icon-domain-result]');
   const iconFile=root.querySelector('[data-icon-file]');
-  const iconChoiceButtons=[...root.querySelectorAll('[data-icon-choice]')];
+  const iconMenu=root.querySelector('[data-icon-menu]');
+  const iconMenuButton=root.querySelector('[data-open-icon-menu]');
+  const iconDialogTitle=root.querySelector('[data-icon-dialog-title]');
+  const iconDialogApply=root.querySelector('[data-icon-dialog-apply]');
+  const iconUpload=root.querySelector('[data-icon-upload]');
+  const iconFileName=root.querySelector('[data-icon-file-name]');
   const iconPreview=root.querySelector('[data-account-icon-preview]');
   const iconChosen=root.querySelector('[data-account-icon-chosen]');
   const iconQuickButtons=[...root.querySelectorAll('[data-quick-icon]')];
@@ -590,8 +595,6 @@
     ['users','Grupa','users'],['note','Notatka','note']
   ];
   const iconPreviewLabel=root.querySelector('[data-account-icon-caption]');
-  const iconDialogPreview=root.querySelector('[data-icon-dialog-preview]');
-  const iconDialogPreviewLabel=root.querySelector('[data-icon-dialog-preview-label]');
   const accountIconImages=new WeakMap();
   const knownDomains={
     'google.com':'google','microsoft.com':'microsoft',
@@ -646,13 +649,6 @@
     });
     iconChosen.hidden=iconQuickButtons.some(button=>button.dataset.quickIcon===accountFormIcon);
   }
-  function refreshDraftIcon(){
-    iconVisual(iconDialogPreview,draftIcon,draftImage);
-    iconDialogPreviewLabel.textContent=iconDescription(draftIcon);
-    iconChoiceButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.iconChoice===draftChoice)));
-    iconDomainPanel.hidden=draftChoice!=='automatic';
-    iconCatalog.hidden=draftChoice!=='list';
-  }
   function chooseAccountIcon(value,image='',domain=''){
     accountFormIcon=value;accountFormImage=image;accountFormDomain=domain;
     refreshFormIcon();
@@ -661,40 +657,55 @@
     return ({google:'google.com',microsoft:'microsoft.com',github:'github.com',allegro:'allegro.pl'})[name.toLocaleLowerCase('pl').trim()]||'';
   }
   function resolvedDomain(value){
-    let domain=value.trim().toLowerCase();
+    const domain=value.trim().toLowerCase();
     if(!domain)return '';
     try{
-      const hostname=new URL(domain.includes('://')?domain:'https://'+domain).hostname.replace(/\.$/,'');
+      const hostname=new URL(domain.includes('://')?domain:'https://'+domain).hostname.replace(/\\.$/,'');
       return hostname;
     }catch{return '';}
   }
-  function resolveIconDomain(){
-    draftDomain=resolvedDomain(iconDomain.value);
-    const match=Object.entries(knownDomains).find(([domain])=>draftDomain===domain||draftDomain.endsWith('.'+domain));
-    draftIcon=match?match[1]:'default';
-    draftImage='';
-    iconDomainResult.hidden=false;
-    iconDomainResult.textContent=match?'Rozpoznano: '+iconDescription(draftIcon):'Nie znaleziono ikony dla tej domeny';
-    refreshDraftIcon();
+  let dialogMode='list',fileSelectionReady=false;
+  function setIconMenu(open){
+    iconMenu.hidden=!open;
+    iconMenuButton.setAttribute('aria-expanded',String(open));
   }
+  iconMenuButton.addEventListener('click',()=>setIconMenu(iconMenu.hidden));
+  document.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('[data-icon-menu-wrap]'))setIconMenu(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!iconMenu.hidden){setIconMenu(false);iconMenuButton.focus();}
+  });
+  iconQuickButtons.forEach(button=>button.addEventListener('click',()=>{
+    chooseAccountIcon(button.dataset.quickIcon);
+    setIconMenu(false);
+  }));
   function closeIconDialog(){
     iconDialog.hidden=true;
     iconFile.value='';
-    root.querySelector('[data-open-icon-dialog]').focus();
+    setIconMenu(false);
+    iconMenuButton.focus();
   }
-  function openIconDialog(){
+  function openIconDialog(mode){
+    dialogMode=mode;
     draftIcon=accountFormIcon;draftImage=accountFormImage;draftDomain=accountFormDomain;
-    draftChoice=draftIcon==='custom'?'custom':'list';
+    fileSelectionReady=false;
+    iconFileName.textContent='Nie wybrano pliku';
     iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
     iconDomainResult.hidden=true;
-    iconDialog.hidden=false;
     iconCatalogSearch.value='';
-    refreshDraftIcon();
-    renderIconCatalog();
-    root.querySelector('[data-icon-dialog-close]').focus();
+    iconCatalog.hidden=mode!=='list';
+    iconUpload.hidden=mode!=='custom';
+    iconDomainPanel.hidden=mode!=='automatic';
+    iconDialogTitle.textContent=mode==='list'?'Wybierz z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
+    iconDialog.hidden=false;
+    setIconMenu(false);
+    if(mode==='list'){renderIconCatalog();iconCatalogSearch.focus();}
+    if(mode==='automatic')iconDomain.focus();
+    if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
-  root.querySelector('[data-open-icon-dialog]').addEventListener('click',openIconDialog);
-  iconQuickButtons.forEach(button=>button.addEventListener('click',()=>chooseAccountIcon(button.dataset.quickIcon)));
+  root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>openIconDialog(button.dataset.iconMenuAction)));
   function renderIconCatalog(){
     const filter=iconCatalogSearch.value.trim().toLocaleLowerCase('pl');
     iconCatalogItems.replaceChildren();
@@ -711,8 +722,8 @@
       const name=document.createElement('span');name.textContent=entry.label;
       button.append(image,name);
       button.addEventListener('click',()=>{
-        draftIcon=entry.id;draftImage='';draftDomain='';draftChoice='list';
-        refreshDraftIcon();renderIconCatalog();
+        draftIcon=entry.id;draftImage='';draftDomain='';
+        renderIconCatalog();
       });
       iconCatalogItems.append(button);
     }
@@ -724,43 +735,48 @@
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!iconDialog.hidden){event.preventDefault();closeIconDialog();}
   });
-  iconChoiceButtons.forEach(button=>button.addEventListener('click',()=>{
-    const choice=button.dataset.iconChoice;
-    if(choice==='custom'){iconFile.click();return;}
-    draftChoice=choice;
-    if(choice==='automatic'){draftIcon='default';draftImage='';iconDomainResult.hidden=true;}
-    refreshDraftIcon();
-    if(choice==='automatic')iconDomain.focus();
-    if(choice==='list'){renderIconCatalog();iconCatalogSearch.focus();}
-  }));
-  root.querySelector('[data-icon-resolve]').addEventListener('click',resolveIconDomain);
-  iconDomain.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();resolveIconDomain()}});
-  iconDomain.addEventListener('input',()=>{iconDomainResult.hidden=true;draftIcon='default';if(draftChoice==='automatic')refreshDraftIcon();});
+  root.querySelector('[data-icon-file-pick]').addEventListener('click',()=>iconFile.click());
   iconFile.addEventListener('change',()=>{
     const file=iconFile.files?.[0];
     if(!file)return;
     const types=['image/png','image/jpeg','image/webp'];
     if(!types.includes(file.type)||file.size>1024*1024||file.size===0){
+      iconFileName.textContent='Nie wybrano pliku';
+      fileSelectionReady=false;
       showToast('Wybierz PNG, JPG lub WebP do 1 MB');
       iconFile.value='';
       return;
     }
-    // UI-only selection. Do not read, decode, or render untrusted file bytes.
-    // The Android app must validate and rasterize in a restricted isolated process.
-    draftImage='';
-    draftIcon='custom';
-    draftChoice='custom';
-    draftDomain='';
-    refreshDraftIcon();
+    // Browser preview does not decode or render untrusted file bytes.
+    // Android implementation must validate and rasterize in an isolated process.
+    fileSelectionReady=true;
+    iconFileName.textContent=file.name;
     iconFile.value='';
   });
-  root.querySelector('[data-icon-dialog-apply]').addEventListener('click',()=>{
-    if(draftChoice==='automatic'){
-      if(iconDomain.value.trim()&&draftDomain!==resolvedDomain(iconDomain.value))resolveIconDomain();
-      else if(!draftDomain)resolveIconDomain();
+  iconDomain.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();iconDialogApply.click();}
+  });
+  iconDomain.addEventListener('input',()=>{iconDomainResult.hidden=true;});
+  iconDialogApply.addEventListener('click',()=>{
+    if(dialogMode==='list'){
+      chooseAccountIcon(draftIcon,'','');
+      closeIconDialog();
+    }else if(dialogMode==='custom'){
+      if(!fileSelectionReady){root.querySelector('[data-icon-file-pick]').focus();return;}
+      chooseAccountIcon('custom','','');
+      closeIconDialog();
+    }else if(dialogMode==='automatic'){
+      const hostname=resolvedDomain(iconDomain.value);
+      const match=Object.entries(knownDomains).find(([domain])=>hostname===domain||hostname.endsWith('.'+domain));
+      if(!match){
+        iconDomainResult.hidden=false;
+        iconDomainResult.textContent=hostname?'Nie znaleziono ikony dla tej domeny':'Wprowadź poprawną domenę';
+        iconDomain.focus();
+        return;
+      }
+      chooseAccountIcon(match[1],'',hostname);
+      closeIconDialog();
     }
-    chooseAccountIcon(draftIcon,draftImage,draftChoice==='automatic'?draftDomain:'');
-    closeIconDialog();
   });
   function inferAccountIcon(row){
     if(row.dataset.accountIcon)return row.dataset.accountIcon;
