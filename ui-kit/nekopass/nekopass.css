@@ -548,7 +548,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog-layer.is-catalog-open>.np-icon-dialog--catalog{
   width:min(100%,360px);
   max-width:360px;
-  height:auto;
+  height:min(660px,calc(100% - 12px));
   min-height:0;
   max-height:calc(100% - 12px);
   margin:0;
@@ -575,7 +575,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog--catalog header [data-icon-dialog-close]{display:grid;place-items:center;margin-left:auto}
 .np-icon-dialog--catalog .np-icon-dialog-catalog{
   display:flex;
-  flex:0 1 auto;
+  flex:1 1 auto;
   flex-direction:column;
   min-width:0;
   min-height:0;
@@ -590,9 +590,9 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   gap:3px 4px;
   align-content:start;
   width:100%;
-  max-height:min(510px,calc(100vh - 190px));
+  max-height:none;
   min-height:0;
-  flex:0 1 auto;
+  flex:1 1 auto;
   overflow-y:auto;
   overscroll-behavior:contain;
   scrollbar-width:none;
