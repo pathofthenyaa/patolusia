@@ -700,7 +700,7 @@
     iconCatalog.hidden=mode!=='list';
     iconUpload.hidden=mode!=='custom';
     iconDomainPanel.hidden=mode!=='automatic';
-    iconDialogTitle.textContent=mode==='list'?'Ikony':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
+    iconDialogTitle.textContent=mode==='list'?'Wybór ikony':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
     iconDialogClose.setAttribute('aria-label',mode==='list'?'Wstecz':'Zamknij');
     iconDialogClose.querySelector('use').setAttribute('href',mode==='list'?'#np-back':'#np-close');
     iconDialog.setAttribute('aria-label',mode==='list'?'Wybierz ikonę z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę');
@@ -710,7 +710,7 @@
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
-    if(mode==='list'){renderIconCatalog();iconDialogClose.focus();}
+    if(mode==='list'){renderIconCatalog();root.querySelector('[data-icon-dialog-cancel]').focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
