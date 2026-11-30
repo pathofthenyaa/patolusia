@@ -72,7 +72,7 @@
     passwordViewToggle.setAttribute('aria-label',compact?'Przełącz na widok normalny':'Przełącz na widok kompaktowy');
     passwordViewToggle.title=compact?'Widok normalny':'Widok kompaktowy';
   });
-  root.querySelector('[data-add-password]')?.addEventListener('click',()=>showToast('Makieta: dodawanie nowego hasła'));
+
   // Password details use mock data only. No actual vault or secret is persisted.
   const demoUrls={
     Google:'https://accounts.google.com',
@@ -147,8 +147,114 @@
     passwordHistory.hidden=!expanded;
     passwordHistoryToggle.setAttribute('aria-expanded',String(expanded));
   });
-  root.querySelector('[data-edit-password]').addEventListener('click',()=>showToast('Makieta: edycja hasła'));
+
   root.querySelector('[data-delete-password]').addEventListener('click',()=>showToast('Makieta: potwierdzenie usunięcia hasła'));
+  // Interactive add/edit mockup. Form values are demo-only and stay in this page.
+  const passwordForm=root.querySelector('[data-password-form]');
+  const formName=root.querySelector('[data-password-form-name]');
+  const formLabel=root.querySelector('[data-password-form-label]');
+  const formLogin=root.querySelector('[data-password-form-login]');
+  const formValue=root.querySelector('[data-password-form-value]');
+  const formUrl=root.querySelector('[data-password-form-url]');
+  const formTitle=root.querySelector('[data-password-form-title]');
+  const formMessage=root.querySelector('[data-password-form-message]');
+  const formAccountLabel=root.querySelector('[data-password-form-account-label]');
+  const formAccountMenu=root.querySelector('[data-password-form-account-menu]');
+  const formAccountTrigger=root.querySelector('[data-password-form-account-trigger]');
+  const formAccountOptions=[...root.querySelectorAll('[data-password-form-account-value]')];
+  let formMode='add',formReturn='passwords',formAccount='';
+  const exampleSecret='Demo#Pass2026!';
+  function setFormAccount(value){
+    formAccount=value;
+    const active=formAccountOptions.find(b=>b.dataset.passwordFormAccountValue===value)||formAccountOptions[0];
+    formAccountLabel.textContent=active.querySelector('span:nth-child(2)').textContent;
+    formAccountOptions.forEach(b=>b.setAttribute('aria-checked',String(b===active)));
+    formAccountMenu.hidden=true;
+    formAccountTrigger.setAttribute('aria-expanded','false');
+  }
+  function openPasswordForm(mode,origin='passwords'){
+    formMode=mode;formReturn=origin;
+    passwordForm.reset();
+    formMessage.hidden=true;
+    formValue.type='password';
+    root.querySelector('[data-password-form-visibility]').setAttribute('aria-label','Pokaż hasło');
+    formTitle.textContent=mode==='edit'?'Edytuj hasło':'Dodaj hasło';
+    passwordForm.querySelector('[type=submit]').textContent=mode==='edit'?'Zapisz zmiany':'Zapisz hasło';
+    if(mode==='edit'&&activePasswordRow){
+      formName.value=activePasswordRow.dataset.passwordName;
+      formLabel.value=activePasswordRow.dataset.passwordLabel||'';
+      formLogin.value=activePasswordRow.dataset.passwordLogin||'';
+      formValue.value=exampleSecret;
+      formUrl.value=passwordDetailUrl.href;
+      setFormAccount(passwordLinkedAccount);
+    }else{
+      setFormAccount('');
+    }
+    showScreen('password-form');
+  }
+  root.querySelector('[data-add-password]').addEventListener('click',()=>openPasswordForm('add'));
+  root.querySelector('[data-edit-password]').addEventListener('click',()=>openPasswordForm('edit','password-detail'));
+  formAccountTrigger.addEventListener('click',()=>{
+    formAccountMenu.hidden=!formAccountMenu.hidden;
+    formAccountTrigger.setAttribute('aria-expanded',String(!formAccountMenu.hidden));
+  });
+  formAccountOptions.forEach(button=>button.addEventListener('click',()=>setFormAccount(button.dataset.passwordFormAccountValue)));
+  document.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('[data-password-form-account]')&&!formAccountMenu.hidden){
+      formAccountMenu.hidden=true;formAccountTrigger.setAttribute('aria-expanded','false');
+    }
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!formAccountMenu.hidden){
+      formAccountMenu.hidden=true;formAccountTrigger.setAttribute('aria-expanded','false');formAccountTrigger.focus();
+    }
+  });
+  root.querySelector('[data-password-form-visibility]').addEventListener('click',event=>{
+    const visible=formValue.type==='password';
+    formValue.type=visible?'text':'password';
+    event.currentTarget.setAttribute('aria-label',visible?'Ukryj hasło':'Pokaż hasło');
+    event.currentTarget.title=visible?'Ukryj hasło':'Pokaż hasło';
+  });
+  root.querySelector('[data-password-form-generate]').addEventListener('click',()=>{
+    formValue.value=exampleSecret;
+    formMessage.textContent='Wstawiono przykładowe hasło (makieta — nie jest to rzeczywisty generator).';
+    formMessage.hidden=false;
+  });
+  function exitPasswordForm(){formAccountMenu.hidden=true;showScreen(formReturn);}
+  root.querySelector('[data-password-form-back]').addEventListener('click',exitPasswordForm);
+  function savePasswordForm(){
+    if(!passwordForm.reportValidity())return;
+    const name=formName.value.trim(),login=formLogin.value.trim(),label=formLabel.value.trim();
+    if(!name||!formValue.value.trim())return;
+    if(formMode==='edit'&&activePasswordRow){
+      activePasswordRow.dataset.passwordName=name;
+      activePasswordRow.dataset.passwordLabel=label;
+      activePasswordRow.dataset.passwordLogin=login;
+      activePasswordRow.querySelector('.np-password-text strong').textContent=name;
+      const previousName=root.querySelector('[data-password-detail-name]');
+      previousName.textContent=name;
+      root.querySelector('[data-password-detail-label]').textContent=label||'Brak etykiety';
+      root.querySelector('[data-password-detail-login]').textContent=login;
+      passwordDetailUrl.href=formUrl.value.trim()||'https://example.com';
+      passwordDetailUrl.textContent=new URL(passwordDetailUrl.href).hostname;
+      passwordLinkedAccount=formAccount;
+      passwordDetailAccount.textContent=formAccount||'Brak';
+      renderPasswordList();
+      showScreen('password-detail');
+      showToast('Makieta: zapisano zmiany hasła');
+    }else{
+      formMessage.textContent='Makieta: dane sprawdzone. W prawdziwej aplikacji wpis zostałby zapisany do sejfu.';
+      formMessage.hidden=false;
+      showToast('Makieta: dodano hasło (bez zapisu danych)');
+    }
+  }
+  passwordForm.addEventListener('submit',event=>{event.preventDefault();savePasswordForm()});
+  root.querySelector('[data-password-form-save-header]').addEventListener('click',savePasswordForm);
+  // Dashboard tile "+" opens the form too, without changing other tiles' behavior.
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-add="passwords"]');
+    if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openPasswordForm('add');}
+  },true);
   renderPasswordList();
 
   // Accounts list and detail navigation (mockup only).
