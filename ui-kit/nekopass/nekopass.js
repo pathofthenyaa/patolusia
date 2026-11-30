@@ -284,7 +284,7 @@
     }
   }
   passwordForm.addEventListener('submit',event=>{event.preventDefault();savePasswordForm()});
-  root.querySelector('[data-password-form-save-header]').addEventListener('click',savePasswordForm);
+  root.querySelector('[data-password-form-cancel-header]').addEventListener('click',exitPasswordForm);
   // Dashboard tile "+" opens the form too, without changing other tiles' behavior.
   grid.addEventListener('click',event=>{
     const button=event.target.closest('[data-add="passwords"]');
@@ -484,7 +484,7 @@
     }
   }
   otpForm.addEventListener('submit',event=>{event.preventDefault();saveOtpForm()});
-  root.querySelector('[data-otp-form-save-header]').addEventListener('click',saveOtpForm);
+  root.querySelector('[data-otp-form-cancel-header]').addEventListener('click',closeOtpForm);
   grid.addEventListener('click',event=>{
     const button=event.target.closest('[data-add="otp"]');
     if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openOtpForm('add');}
@@ -944,7 +944,7 @@
   root.querySelector('[data-edit-account]').addEventListener('click',()=>openAccountForm('edit','account-detail'));
   root.querySelector('[data-account-form-back]').addEventListener('click',()=>showScreen(accountFormReturn));
   accountForm.addEventListener('submit',event=>{event.preventDefault();saveAccountForm();});
-  root.querySelector('[data-account-form-save-header]').addEventListener('click',saveAccountForm);
+  root.querySelector('[data-account-form-cancel-header]').addEventListener('click',()=>showScreen(accountFormReturn));
   grid.addEventListener('click',event=>{
     const button=event.target.closest('[data-add="accounts"]');
     if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openAccountForm('add');}
