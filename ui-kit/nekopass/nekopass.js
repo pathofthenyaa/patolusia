@@ -105,6 +105,7 @@
     const name=row.dataset.passwordName;
     root.querySelector('[data-password-detail-name]').textContent=name;
     root.querySelector('[data-password-detail-login]').textContent=row.dataset.passwordLogin;
+    root.querySelector('[data-password-detail-label]').textContent=row.dataset.passwordLabel||'Brak etykiety';
     root.querySelector('[data-password-detail-created]').textContent=row.dataset.passwordDate.split('-').reverse().join('.');
     root.querySelector('[data-password-detail-updated]').textContent='20.11.2026';
     const icon=row.querySelector('.np-service-icon');
