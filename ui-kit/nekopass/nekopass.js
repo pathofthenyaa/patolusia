@@ -288,6 +288,47 @@
   },true);
   renderPasswordList();
 
+  // OTP preview: static example codes and a 30-second visual countdown.
+  // This is deliberately not a TOTP implementation and stores no OTP secrets.
+  const otpTile=root.querySelector('[data-open-otp]');
+  const otpSearch=root.querySelector('[data-otp-search]');
+  const otpRows=[...root.querySelectorAll('[data-otp-entry]')];
+  const otpEmpty=root.querySelector('[data-otp-empty]');
+  function renderOtpList(){
+    const query=(otpSearch.value||'').trim().toLocaleLowerCase('pl');
+    const showLabel=!!root.querySelector('[data-show-account-label]')?.checked;
+    let visible=0;
+    otpRows.forEach(row=>{
+      const match=[row.dataset.otpName,row.dataset.otpLogin].join(' ').toLocaleLowerCase('pl').includes(query);
+      row.hidden=!match;
+      if(match)visible++;
+      row.querySelector('.np-otp-subtitle').textContent=row.dataset.otpLogin;
+    });
+    otpEmpty.hidden=visible!==0;
+  }
+  function updateOtpCountdown(){
+    const seconds=30-Math.floor(Date.now()/1000)%30;
+    otpRows.forEach(row=>{
+      row.querySelector('[data-otp-seconds]').textContent=seconds+'s';
+    });
+  }
+  otpTile?.addEventListener('click',event=>{
+    if(editing||event.target.closest('[data-add]'))return;
+    renderOtpList();updateOtpCountdown();showScreen('otp');
+  });
+  otpSearch?.addEventListener('input',renderOtpList);
+  root.querySelector('[data-add-otp]').addEventListener('click',()=>showToast('Makieta: dodawanie OTP'));
+  otpRows.forEach(row=>{
+    row.querySelector('[data-copy-otp]').addEventListener('click',()=>{
+      const code=row.querySelector('[data-otp-code]').textContent.replace(/\\s/g,'');
+      copyDemo(code,'przykładowy kod OTP');
+    });
+  });
+  // Update countdown only while the OTP preview screen is visible.
+  setInterval(()=>{if(!root.querySelector('[data-view="otp"]').hidden)updateOtpCountdown()},1000);
+  renderOtpList();
+  updateOtpCountdown();
+
   // Accounts list and detail navigation (mockup only).
   const accountSearch=root.querySelector('[data-account-search]');
   const accountRows=[...root.querySelectorAll('[data-open-account]')];
