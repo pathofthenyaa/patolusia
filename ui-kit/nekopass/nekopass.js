@@ -165,6 +165,7 @@
     formAccountOptions.forEach(b=>b.setAttribute('aria-checked',String(b===active)));
     formAccountMenu.hidden=true;
     formAccountTrigger.setAttribute('aria-expanded','false');
+    entryIconRefresh('password');
   }
   function openPasswordForm(mode,origin='passwords'){
     formMode=mode;formReturn=origin;
@@ -174,6 +175,8 @@
     root.querySelector('[data-password-form-visibility]').setAttribute('aria-label','Pokaż hasło');
     formTitle.textContent=mode==='edit'?'Edytuj hasło':'Dodaj hasło';
     passwordForm.querySelector('[type=submit]').textContent=mode==='edit'?'Zapisz zmiany':'Zapisz hasło';
+    entryIconState.password=mode==='edit'&&activePasswordRow?(activePasswordRow.dataset.passwordIcon||'default'):'default';
+    entryIconImage.password='';
     if(mode==='edit'&&activePasswordRow){
       formName.value=activePasswordRow.dataset.passwordName;
       formLabel.value=activePasswordRow.dataset.passwordLabel||'';
@@ -225,6 +228,8 @@
       activePasswordRow.dataset.passwordLogin=login;
       activePasswordRow.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
       activePasswordRow.dataset.passwordAccount=formAccount;
+      activePasswordRow.dataset.passwordIcon=entryIconState.password;
+      iconVisual(activePasswordRow.querySelector('.np-service-icon'),savedEntryIcon('password',formAccount),entryIconImage.password);
       activePasswordRow.querySelector('.np-password-text strong').textContent=name;
       const previousName=root.querySelector('[data-password-detail-name]');
       previousName.textContent=name;
@@ -247,9 +252,10 @@
       row.dataset.passwordDate='2026-11-30';
       row.dataset.passwordUrl=formUrl.value.trim()||'https://example.com';
       row.dataset.passwordAccount=formAccount;
+      row.dataset.passwordIcon=entryIconState.password;
       const icon=document.createElement('span');
       icon.className='np-service-icon';
-      icon.innerHTML='<svg><use href="#np-globe"/></svg>';
+      iconVisual(icon,savedEntryIcon('password',formAccount),entryIconImage.password);
       const labelWrap=document.createElement('span');
       labelWrap.className='np-password-text';
       const nameEl=document.createElement('strong');
@@ -370,10 +376,13 @@
     otpFormAccountOptions.forEach(button=>button.setAttribute('aria-checked',String(button===option)));
     otpFormAccountMenu.hidden=true;
     otpFormAccountTrigger.setAttribute('aria-expanded','false');
+    entryIconRefresh('otp');
   }
   function openOtpForm(mode,origin='otp'){
     otpFormMode=mode;otpFormReturn=origin;
     otpForm.reset();
+    entryIconState.otp=mode==='edit'&&activeOtpRow?(activeOtpRow.dataset.otpIcon||'default'):'default';
+    entryIconImage.otp='';
     otpFormSecret.type='password';
     otpFormSecret.required=mode==='add';
     otpFormSecret.placeholder=mode==='edit'?'Pozostaw puste, aby zachować obecny':'Wprowadź klucz lub zeskanuj QR';
@@ -442,6 +451,8 @@
       activeOtpRow.dataset.otpLogin=login;
       activeOtpRow.dataset.otpLabel=label;
       activeOtpRow.dataset.otpAccount=otpFormAccount;
+      activeOtpRow.dataset.otpIcon=entryIconState.otp;
+      iconVisual(activeOtpRow.querySelector('.np-service-icon'),savedEntryIcon('otp',otpFormAccount),entryIconImage.otp);
       activeOtpRow.querySelector('.np-otp-name').textContent=name;
       activeOtpRow.querySelector('[data-copy-otp]').setAttribute('aria-label','Kopiuj kod '+name);
       activeOtpAccount=otpFormAccount;
@@ -454,7 +465,9 @@
       row.setAttribute('data-otp-entry','');
       row.dataset.otpName=name;row.dataset.otpLogin=login;
       row.dataset.otpLabel=label;row.dataset.otpAccount=otpFormAccount;
+      row.dataset.otpIcon=entryIconState.otp;
       row.innerHTML='<span class="np-service-icon"><svg><use href="#np-globe"/></svg></span><div class="np-otp-content"><div class="np-otp-identity"><strong class="np-otp-name"></strong><small class="np-otp-subtitle"></small></div></div><div class="np-otp-code-line"><span class="np-otp-code" data-otp-code>482 193</span><span class="np-otp-timer"><svg><use href="#np-otp"/></svg><span data-otp-seconds>17s</span></span></div><button type="button" class="np-otp-copy" data-copy-otp title="Kopiuj kod OTP"><svg><use href="#np-copy"/></svg></button>';
+      iconVisual(row.querySelector('.np-service-icon'),savedEntryIcon('otp',otpFormAccount),entryIconImage.otp);
       row.querySelector('.np-otp-name').textContent=name;
       row.querySelector('.np-otp-subtitle').textContent=login;
       row.querySelector('[data-copy-otp]').setAttribute('aria-label','Kopiuj kod '+name);
