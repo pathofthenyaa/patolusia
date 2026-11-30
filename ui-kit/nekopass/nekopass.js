@@ -504,6 +504,177 @@
   renderOtpList();
   refreshOtpDetailsCountdown();
 
+
+  // Notes are in-memory demo records: no vault or persistence in this prototype.
+  const noteList=root.querySelector('[data-note-list]');
+  const noteSearch=root.querySelector('[data-note-search]');
+  const noteForm=root.querySelector('[data-note-form]');
+  const noteTitle=root.querySelector('[data-note-title]');
+  const noteContent=root.querySelector('[data-note-content]');
+  const noteAccount=root.querySelector('[data-note-account]');
+  const noteEmpty=root.querySelector('[data-note-empty]');
+  const noteViewToggle=root.querySelector('[data-notes-view-toggle]');
+  const noteTile=root.querySelector('[data-open-notes]');
+  const demoNotes=[
+    {id:1,title:'Kody odzyskiwania',body:'Przykładowa notatka demonstracyjna. Nie zapisuj tutaj prawdziwych kodów.',account:'Google',date:'16.11.2026'},
+    {id:2,title:'Konfiguracja serwera',body:'Parametry testowego środowiska i uwagi do konfiguracji.',account:'GitHub',date:'15.11.2026'},
+    {id:3,title:'Numer klienta',body:'Przykładowe dane do kontaktu z pomocą techniczną.',account:'',date:'12.11.2026'},
+    {id:4,title:'Ważne informacje',body:'Notatki, które chcę mieć pod ręką.',account:'',date:'10.11.2026'},
+    {id:5,title:'Konto Microsoft',body:'Informacje pomocnicze do konta demonstracyjnego.',account:'Microsoft',date:'08.11.2026'},
+    {id:6,title:'Lista kontrolna',body:'Przejrzeć kopię zapasową i ustawienia bezpieczeństwa.',account:'',date:'05.11.2026'},
+    {id:7,title:'Dane do faktury',body:'Przykładowy opis zapisany w notatce.',account:'',date:'02.11.2026'},
+    {id:8,title:'Przypomnienia',body:'Sprawy do uporządkowania.',account:'',date:'28.10.2026'}
+  ];
+  let notes=demoNotes.map(n=>({...n}));
+  let noteSequence=9,activeNoteId=null,noteFormMode='add',noteFormReturn='notes',noteDetailReturn='notes';
+  const displayNoteAccount=value=>value||'Brak (wpis samodzielny)';
+  const linkedNoteForAccount=name=>notes.find(n=>n.account===name)||null;
+  function refreshNoteAccounts(){
+    const value=noteAccount.value;
+    noteAccount.replaceChildren(new Option('Brak (wpis samodzielny)',''));
+    root.querySelectorAll('[data-open-account] .np-account-copy strong').forEach(el=>{
+      const name=el.textContent.trim();
+      if(name&&!Array.from(noteAccount.options).some(option=>option.value===name)){
+        noteAccount.add(new Option(name,name));
+      }
+    });
+    noteAccount.value=Array.from(noteAccount.options).some(option=>option.value===value)?value:'';
+  }
+  function updateAccountNotePreview(){
+    const row=activeAccountRow;
+    if(!row)return;
+    const name=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'';
+    const note=linkedNoteForAccount(name);
+    const group=root.querySelector('[data-related-type="note"]');
+    group.hidden=!note;
+    const button=group.querySelector('[data-open-related-note]');
+    if(note&&button){
+      button.querySelector('strong').textContent=note.title;
+      button.dataset.noteId=String(note.id);
+    }
+  }
+  function renderNotes(){
+    const query=noteSearch.value.trim().toLocaleLowerCase('pl');
+    const compact=noteList.classList.contains('is-compact');
+    noteList.replaceChildren();
+    const filtered=notes.filter(n=>(n.title+' '+n.body+' '+n.account).toLocaleLowerCase('pl').includes(query))
+      .sort((a,b)=>a.title.localeCompare(b.title,'pl'));
+    for(const n of filtered){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='np-note-row';
+      const glyph=document.createElement('span');
+      glyph.className='np-service-icon';
+      glyph.innerHTML='<svg><use href="#np-note"/></svg>';
+      const text=document.createElement('span');
+      text.className='np-password-text';
+      const title=document.createElement('strong');
+      title.textContent=n.title;
+      const subtitle=document.createElement('small');
+      subtitle.textContent=n.account||n.body.slice(0,74)||'Bez treści';
+      text.append(title,subtitle);
+      const arrow=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      arrow.setAttribute('class','np-chevron');
+      const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+      use.setAttribute('href','#np-back');
+      arrow.append(use);
+      button.append(glyph,text,arrow);
+      button.addEventListener('click',()=>openNoteDetail(n.id,'notes'));
+      noteList.append(button);
+    }
+    noteEmpty.hidden=filtered.length>0;
+    noteViewToggle.setAttribute('aria-label',compact?'Widok normalny':'Widok kompaktowy');
+    noteViewToggle.title=compact?'Widok normalny':'Widok kompaktowy';
+    noteViewToggle.querySelector('use').setAttribute('href',compact?'#np-list-normal':'#np-list-compact');
+    const counter=noteTile.querySelector('small');
+    if(counter)counter.textContent=notes.length+' '+(notes.length===1?'notatka':notes.length>=2&&notes.length<=4?'notatki':'notatek');
+  }
+  function openNoteDetail(id,origin='notes'){
+    const note=notes.find(n=>n.id===Number(id));
+    if(!note)return;
+    activeNoteId=note.id;
+    noteDetailReturn=origin;
+    root.querySelector('[data-note-detail-title]').textContent=note.title;
+    root.querySelector('[data-note-detail-body]').textContent=note.body;
+    root.querySelector('[data-note-detail-account]').textContent=displayNoteAccount(note.account);
+    root.querySelector('[data-note-detail-date]').textContent=note.date;
+    showScreen('note-detail');
+  }
+  function openNoteForm(mode='add',origin='notes',linkedAccount=''){
+    noteFormMode=mode;
+    noteFormReturn=origin;
+    refreshNoteAccounts();
+    noteForm.reset();
+    root.querySelector('[data-note-form-title]').textContent=mode==='edit'?'Edytuj notatkę':'Dodaj notatkę';
+    root.querySelector('[data-note-submit]').textContent=mode==='edit'?'Zapisz zmiany':'Zapisz notatkę';
+    if(mode==='edit'){
+      const note=notes.find(n=>n.id===activeNoteId);
+      if(!note)return;
+      noteTitle.value=note.title;
+      noteContent.value=note.body;
+      noteAccount.value=note.account;
+    }else{
+      noteAccount.value=linkedAccount;
+    }
+    showScreen('note-form');
+  }
+  function closeNoteForm(){
+    noteForm.reset();
+    showScreen(noteFormReturn);
+  }
+  function saveNoteForm(event){
+    event.preventDefault();
+    if(!noteForm.reportValidity())return;
+    const title=noteTitle.value.trim(),body=noteContent.value.trim();
+    if(!title){noteTitle.focus();return;}
+    if(!body){noteContent.focus();return;}
+    if(noteFormMode==='edit'){
+      const note=notes.find(n=>n.id===activeNoteId);
+      if(!note)return;
+      Object.assign(note,{title,body,account:noteAccount.value});
+    }else{
+      const note={id:noteSequence++,title,body,account:noteAccount.value,date:new Date().toLocaleDateString('pl-PL')};
+      notes.push(note);
+      activeNoteId=note.id;
+    }
+    renderNotes();
+    updateAccountNotePreview();
+    openNoteDetail(activeNoteId,noteFormReturn==='account-detail'?'account-detail':'notes');
+    showToast('Makieta: zapisano notatkę');
+  }
+  noteTile.addEventListener('click',event=>{
+    if(!editing&&!event.target.closest('[data-add]')){renderNotes();showScreen('notes');}
+  });
+  root.querySelector('[data-notes-back]').addEventListener('click',()=>showScreen('dashboard'));
+  root.querySelector('[data-note-detail-back]').addEventListener('click',()=>showScreen(noteDetailReturn));
+  root.querySelector('[data-note-add]').addEventListener('click',()=>openNoteForm());
+  root.querySelector('[data-note-edit]').addEventListener('click',()=>openNoteForm('edit','note-detail'));
+  root.querySelector('[data-note-form-back]').addEventListener('click',closeNoteForm);
+  root.querySelector('[data-note-form-cancel]').addEventListener('click',closeNoteForm);
+  root.querySelector('[data-note-form]').addEventListener('submit',saveNoteForm);
+  root.querySelector('[data-note-delete]').addEventListener('click',()=>{
+    const note=notes.find(n=>n.id===activeNoteId);
+    if(!note)return;
+    if(!window.confirm('Usunąć notatkę "'+note.title+'"?'))return;
+    notes=notes.filter(n=>n.id!==activeNoteId);
+    activeNoteId=null;
+    renderNotes();
+    updateAccountNotePreview();
+    showScreen('notes');
+    showToast('Makieta: usunięto notatkę');
+  });
+  noteSearch.addEventListener('input',renderNotes);
+  noteViewToggle.addEventListener('click',()=>{noteList.classList.toggle('is-compact');renderNotes();});
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-add="notes"]');
+    if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openNoteForm();}
+  },true);
+  root.querySelector('[data-open-related-note]').addEventListener('click',event=>{
+    const note=notes.find(n=>n.id===Number(event.currentTarget.dataset.noteId));
+    if(note)openNoteDetail(note.id,'account-detail');
+  });
+  renderNotes();
+
   // Accounts list and detail navigation (mockup only).
   const accountSearch=root.querySelector('[data-account-search]');
   const accountRows=[...root.querySelectorAll('[data-open-account]')];
@@ -562,6 +733,7 @@
     root.querySelector('[data-delete-title]').textContent='Usunąć konto '+title+'?';
     root.querySelector('[data-delete-count]').textContent=String(count);
     root.querySelector('[data-delete-confirm-title]').textContent='Usunąć również '+count+' wpis'+(count===1?'?':count>=2&&count<=4?'y?':'ów?');
+    updateAccountNotePreview();
     showScreen('account-detail');
   }
   accountRows.forEach(row=>row.addEventListener('click',()=>openAccountDetail(row)));
@@ -952,7 +1124,13 @@
   root.querySelectorAll('[data-related-toast]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: szczegóły — '+b.dataset.relatedToast)));
   root.querySelector('[data-add-related-menu]').addEventListener('click',()=>{relatedMenu.hidden=!relatedMenu.hidden});
   root.querySelectorAll('[data-new-related]').forEach(b=>b.addEventListener('click',()=>{
-    relatedMenu.hidden=true;showToast('Makieta: dodaj '+b.dataset.newRelated+' do konta');
+    relatedMenu.hidden=true;
+    if(b.dataset.newRelated==='note'){
+      const account=activeAccountRow?.querySelector('.np-account-copy strong')?.textContent?.trim()||'';
+      openNoteForm('add','account-detail',account);
+      return;
+    }
+    showToast('Makieta: dodaj '+b.dataset.newRelated+' do konta');
   }));
   root.querySelector('[data-attach-existing]').addEventListener('click',()=>{relatedMenu.hidden=true;attachDialog.hidden=false});
   root.querySelector('[data-close-attach]').addEventListener('click',()=>attachDialog.hidden=true);
