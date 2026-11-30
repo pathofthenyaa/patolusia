@@ -571,3 +571,11 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-dialog--catalog .np-icon-dialog-catalog-grid{gap:3px 4px;padding:0;max-height:300px}
 .np-icon-dialog--catalog .np-icon-catalog-entry{height:65px;min-height:65px;padding:4px 2px;gap:3px;grid-template-rows:32px 16px}
 .np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:31px;height:31px;flex-basis:31px}
+
+/* Compact five-column icon chooser, immediate selection, no confirmation footer. */
+.np-icon-dialog--catalog{max-width:338px;padding:10px 11px 12px;gap:4px}
+.np-icon-dialog--catalog .np-dialog-actions{display:none}
+.np-icon-dialog--catalog .np-icon-dialog-catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:2px;row-gap:2px;max-height:335px;align-content:start}
+.np-icon-dialog--catalog .np-icon-catalog-entry{height:56px;min-height:56px;padding:2px 0;gap:2px;grid-template-rows:31px 14px}
+.np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:30px;height:30px;flex-basis:30px}
+.np-icon-dialog--catalog .np-icon-catalog-entry>span:last-child{font-size:9px;line-height:14px}
