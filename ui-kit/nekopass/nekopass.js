@@ -73,7 +73,80 @@
     passwordViewToggle.title=compact?'Widok normalny':'Widok kompaktowy';
   });
   root.querySelector('[data-add-password]')?.addEventListener('click',()=>showToast('Makieta: dodawanie nowego hasła'));
-  passwordRows.forEach(row=>row.addEventListener('click',()=>showToast('Makieta: szczegóły hasła — '+row.dataset.passwordName)));
+  // Password details use mock data only. No actual vault or secret is persisted.
+  const demoUrls={
+    Google:'https://accounts.google.com',
+    Microsoft:'https://login.live.com',
+    GitHub:'https://github.com/login',
+    Allegro:'https://allegro.pl',
+    'Forum Neko':'https://example.com'
+  };
+  const demoPassword='NekoDemo#2026';
+  const passwordDetailValue=root.querySelector('[data-password-detail-value]');
+  const passwordValueRow=root.querySelector('[data-password-value-row]');
+  const passwordVisibilityButton=root.querySelector('[data-toggle-password-visibility]');
+  const passwordHistory=root.querySelector('[data-password-history]');
+  const passwordHistoryToggle=root.querySelector('[data-password-history-toggle]');
+  const passwordDetailUrl=root.querySelector('[data-password-detail-url]');
+  const passwordDetailAccount=root.querySelector('[data-password-detail-account]');
+  let activePasswordRow=null;
+  let passwordLinkedAccount='';
+  let detailPasswordVisible=false;
+  function setPasswordVisible(visible){
+    detailPasswordVisible=visible;
+    passwordDetailValue.textContent=visible?demoPassword:'••••••••••••';
+    passwordValueRow.classList.toggle('is-masked',!visible);
+    passwordVisibilityButton.setAttribute('aria-label',visible?'Ukryj hasło':'Pokaż hasło');
+    passwordVisibilityButton.title=visible?'Ukryj hasło':'Pokaż hasło';
+  }
+  function openPasswordDetail(row){
+    activePasswordRow=row;
+    passwordLinkedAccount=row.dataset.passwordName==='Forum Neko'?'':row.dataset.passwordName;
+    const name=row.dataset.passwordName;
+    root.querySelector('[data-password-detail-name]').textContent=name;
+    root.querySelector('[data-password-detail-login]').textContent=row.dataset.passwordLogin;
+    root.querySelector('[data-password-detail-created]').textContent=row.dataset.passwordDate.split('-').reverse().join('.');
+    root.querySelector('[data-password-detail-updated]').textContent='20.11.2026';
+    const icon=row.querySelector('.np-service-icon');
+    const destination=root.querySelector('[data-password-detail-icon]');
+    destination.className=icon.className;
+    destination.innerHTML=icon.innerHTML;
+    passwordDetailUrl.href=demoUrls[name]||'https://example.com';
+    passwordDetailUrl.textContent=new URL(passwordDetailUrl.href).hostname;
+    passwordDetailAccount.textContent=passwordLinkedAccount||'Brak';
+    passwordHistory.hidden=true;
+    passwordHistoryToggle.setAttribute('aria-expanded','false');
+    setPasswordVisible(false);
+    showScreen('password-detail');
+  }
+  passwordRows.forEach(row=>row.addEventListener('click',()=>openPasswordDetail(row)));
+  root.querySelector('[data-back-passwords]').addEventListener('click',()=>{setPasswordVisible(false);showScreen('passwords')});
+  passwordVisibilityButton.addEventListener('click',()=>setPasswordVisible(!detailPasswordVisible));
+  async function copyDemo(text,kind){
+    if(!navigator.clipboard?.writeText){showToast('Kopiowanie niedostępne w tym podglądzie');return;}
+    try{await navigator.clipboard.writeText(text);showToast('Skopiowano '+kind+' (dane demonstracyjne)')}
+    catch{showToast('Brak dostępu do schowka w podglądzie')}
+  }
+  root.querySelector('[data-copy-password-login]').addEventListener('click',()=>{
+    if(activePasswordRow)copyDemo(activePasswordRow.dataset.passwordLogin,'login');
+  });
+  root.querySelector('[data-copy-password-value]').addEventListener('click',()=>copyDemo(demoPassword,'hasło'));
+  root.querySelector('[data-open-password-url]').addEventListener('click',()=>{
+    if(passwordDetailUrl.href)window.open(passwordDetailUrl.href,'_blank','noopener,noreferrer');
+  });
+  root.querySelector('[data-unlink-password-account]').addEventListener('click',()=>{
+    if(!passwordLinkedAccount){showToast('Hasło nie ma przypisanego konta');return;}
+    passwordLinkedAccount='';
+    passwordDetailAccount.textContent='Brak';
+    showToast('Makieta: odłączono konto; hasło zachowane');
+  });
+  passwordHistoryToggle.addEventListener('click',()=>{
+    const expanded=passwordHistory.hidden;
+    passwordHistory.hidden=!expanded;
+    passwordHistoryToggle.setAttribute('aria-expanded',String(expanded));
+  });
+  root.querySelector('[data-edit-password]').addEventListener('click',()=>showToast('Makieta: edycja hasła'));
+  root.querySelector('[data-delete-password]').addEventListener('click',()=>showToast('Makieta: potwierdzenie usunięcia hasła'));
   renderPasswordList();
 
   // Accounts list and detail navigation (mockup only).
