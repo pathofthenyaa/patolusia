@@ -644,7 +644,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   justify-content:flex-end;
   align-items:center;
   margin:0;
-  padding:4px 0 0;
+  padding:2px 0 0;
   border-top:0;
 }
 .np-icon-dialog--catalog [data-icon-dialog-apply]{display:none!important}
