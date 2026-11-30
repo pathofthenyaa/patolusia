@@ -579,7 +579,6 @@
   const iconChosen=root.querySelector('[data-account-icon-chosen]');
   const iconQuickButtons=[...root.querySelectorAll('[data-quick-icon]')];
   const iconCatalog=root.querySelector('[data-icon-catalog]');
-  const iconCatalogSearch=root.querySelector('[data-icon-catalog-search]');
   const iconCatalogItems=root.querySelector('[data-icon-catalog-items]');
   const serviceCatalog=[
     ['google','Google','G'],['github','GitHub','GH'],['microsoft','Microsoft','M'],
@@ -696,7 +695,6 @@
     iconFileName.textContent='Wybierz plik grafiki';
     iconDomain.value=draftDomain||inferAccountDomain(accountFormName.value);
     iconDomainResult.hidden=true;
-    iconCatalogSearch.value='';
     iconCatalog.hidden=mode!=='list';
     iconUpload.hidden=mode!=='custom';
     iconDomainPanel.hidden=mode!=='automatic';
@@ -708,34 +706,35 @@
     iconDialogApply.textContent=mode==='list'?'Wybierz':mode==='custom'?'Zastosuj':'Rozpoznaj';
     iconDialog.hidden=false;
     setIconMenu(false);
-    if(mode==='list'){renderIconCatalog();iconCatalogSearch.focus();}
+    if(mode==='list'){renderIconCatalog();root.querySelector('[data-icon-dialog-close]').focus();}
     if(mode==='automatic')iconDomain.focus();
     if(mode==='custom')root.querySelector('[data-icon-file-pick]').focus();
   }
   root.querySelectorAll('[data-icon-menu-action]').forEach(button=>button.addEventListener('click',()=>openIconDialog(button.dataset.iconMenuAction)));
   function renderIconCatalog(){
-    const filter=iconCatalogSearch.value.trim().toLocaleLowerCase('pl');
     iconCatalogItems.replaceChildren();
-    const entries=[...symbolCatalog.map(([id,label])=>({id:id==='default'?'default':'symbol:'+id,label,group:'Symbol'})),
-      ...serviceCatalog.map(([id,label])=>({id,label,group:'Serwis'}))];
+    // Global alphabetical order, including both symbols and services.
+    // The default icon is available only in the inline shortcuts.
+    const entries=[...symbolCatalog.filter(([id])=>id!=='default').map(([id,label])=>({id:'symbol:'+id,label})),
+      ...serviceCatalog.map(([id,label])=>({id,label}))].sort((a,b)=>a.label.localeCompare(b.label,'pl',{sensitivity:'base'}));
     for(const entry of entries){
-      if(!entry.label.toLocaleLowerCase('pl').includes(filter)&&!entry.group.toLocaleLowerCase('pl').includes(filter))continue;
       const button=document.createElement('button');
-      button.type='button';button.className='np-icon-catalog-entry';
+      button.type='button';
+      button.className='np-icon-catalog-entry';
       button.setAttribute('aria-label',entry.label);
-      button.setAttribute('aria-pressed',String(draftIcon===entry.id));
       const image=document.createElement('span');
       iconVisual(image,entry.id,'');
       const name=document.createElement('span');name.textContent=entry.label;
       button.append(image,name);
       button.addEventListener('click',()=>{
         draftIcon=entry.id;draftImage='';draftDomain='';
-        renderIconCatalog();
+        // No visible selected state; apply the chosen value immediately.
+        chooseAccountIcon(draftIcon,'','');
+        closeIconDialog();
       });
       iconCatalogItems.append(button);
     }
   }
-  iconCatalogSearch.addEventListener('input',renderIconCatalog);
   root.querySelector('[data-icon-dialog-close]').addEventListener('click',closeIconDialog);
   root.querySelector('[data-icon-dialog-cancel]').addEventListener('click',closeIconDialog);
   iconDialog.addEventListener('click',event=>{if(event.target===iconDialog)closeIconDialog()});
