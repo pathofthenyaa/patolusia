@@ -42,6 +42,7 @@
     <symbol id="np-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .4-8A6 6 0 0 0 6 8.5 4.8 4.8 0 0 0 7 18Z"/></symbol>
     <symbol id="np-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
     <symbol id="np-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></symbol>
+    <symbol id="np-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5.5-5 3.5 3 3-3 6 6"/></symbol>
     <symbol id="np-qr" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8 8h2v2H8zM14 8h2v2h-2zM8 14h2v2H8zM14 14h2v2h-2z"/></symbol>
     <symbol id="np-shop" viewBox="0 0 24 24"><path d="M4 9h16l-1 12H5L4 9ZM3 9l2-5h14l2 5M9 9a3 3 0 0 0 6 0"/></symbol>
   </svg>
@@ -464,12 +465,10 @@
                 </div>
                 <div class="np-password-form__field">
                   <label>Ikona serwisu</label>
-                  <div class="np-account-form-icons" data-account-form-icons role="group" aria-label="Ikona serwisu">
-                    <button type="button" class="np-account-form-icon is-selected" data-account-form-icon="default" aria-label="Domyślna ikona" aria-pressed="true" title="Domyślna"><span class="np-service-icon"><svg><use href="#np-globe"/></svg></span></button>
-                    <button type="button" class="np-account-form-icon" data-account-form-icon="google" aria-label="Google" aria-pressed="false" title="Google"><span class="np-service-icon np-service-icon--google">G</span></button>
-                    <button type="button" class="np-account-form-icon" data-account-form-icon="microsoft" aria-label="Microsoft" aria-pressed="false" title="Microsoft"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span></button>
-                    <button type="button" class="np-account-form-icon" data-account-form-icon="github" aria-label="GitHub" aria-pressed="false" title="GitHub"><span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span></button>
-                    <button type="button" class="np-account-form-icon" data-account-form-icon="allegro" aria-label="Allegro" aria-pressed="false" title="Allegro"><span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span></button>
+                  <div class="np-account-form-icon-line">
+                    <span class="np-service-icon" data-account-icon-preview><svg><use href="#np-globe"/></svg></span>
+                    <span class="np-account-form-icon-label" data-account-icon-caption>Ikona domyślna</span>
+                    <button type="button" class="np-account-form-icon-change" data-open-icon-dialog>Zmień</button>
                   </div>
                 </div>
                 <button type="submit" class="np-password-form__save" data-account-form-submit>Zapisz konto</button>
@@ -524,6 +523,43 @@
               <div class="np-action-menu__divider"></div>
               <button type="button" data-attach-existing><svg><use href="#np-archive"/></svg>Przypnij istniejący wpis</button>
             </div>
+          </div>
+
+          <div class="np-dialog-layer np-icon-dialog-layer" data-icon-dialog hidden>
+            <section class="np-dialog np-icon-dialog" role="dialog" aria-modal="true" aria-labelledby="np-icon-dialog-title">
+              <header>
+                <strong id="np-icon-dialog-title">Zmień ikonę</strong>
+                <button type="button" data-icon-dialog-close aria-label="Zamknij"><svg><use href="#np-close"/></svg></button>
+              </header>
+              <div class="np-icon-dialog-preview">
+                <span class="np-service-icon" data-icon-dialog-preview><svg><use href="#np-globe"/></svg></span>
+                <strong data-icon-dialog-preview-label>Ikona domyślna</strong>
+              </div>
+              <div class="np-icon-dialog-options">
+                <button type="button" class="np-icon-dialog-option" data-icon-choice="automatic" aria-pressed="false">
+                  <svg><use href="#np-search"/></svg><span><strong>Rozpoznaj automatycznie</strong><small>Na podstawie domeny serwisu</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
+                </button>
+                <div class="np-icon-dialog-domain" data-icon-domain-panel hidden>
+                  <label for="np-icon-domain">Domena serwisu</label>
+                  <div class="np-icon-dialog-domain-row">
+                    <input id="np-icon-domain" data-icon-domain placeholder="np. google.com" inputmode="url" autocomplete="off" spellcheck="false">
+                    <button type="button" data-icon-resolve>Rozpoznaj</button>
+                  </div>
+                  <small data-icon-domain-result hidden></small>
+                </div>
+                <button type="button" class="np-icon-dialog-option" data-icon-choice="custom" aria-pressed="false">
+                  <svg><use href="#np-image"/></svg><span><strong>Wybierz własną grafikę</strong><small>Z plików urządzenia</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
+                </button>
+                <button type="button" class="np-icon-dialog-option" data-icon-choice="default" aria-pressed="true">
+                  <svg><use href="#np-globe"/></svg><span><strong>Ikona domyślna</strong><small>Bez grafiki serwisu</small></span><svg class="np-icon-dialog-option-check"><use href="#np-check"/></svg>
+                </button>
+              </div>
+              <input type="file" accept="image/png,image/jpeg,image/webp" data-icon-file hidden>
+              <div class="np-dialog-actions">
+                <button type="button" data-icon-dialog-cancel>Anuluj</button>
+                <button type="button" class="np-dialog-primary" data-icon-dialog-apply>Zastosuj</button>
+              </div>
+            </section>
           </div>
 
           <div class="np-dialog-layer" data-attach-dialog hidden>
