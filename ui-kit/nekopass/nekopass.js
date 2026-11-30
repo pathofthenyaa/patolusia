@@ -595,6 +595,9 @@
       img.alt='';
       img.src=image;
       target.append(img);
+    }else if(key==='custom'){
+      // Neutral placeholder only: never decode an imported file in the mockup.
+      target.innerHTML='<svg><use href="#np-image"/></svg>';
     }else if(styles[key]){
       target.innerHTML=styles[key][1];
     }else{
@@ -672,30 +675,23 @@
   root.querySelector('[data-icon-resolve]').addEventListener('click',resolveIconDomain);
   iconDomain.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();resolveIconDomain()}});
   iconDomain.addEventListener('input',()=>{iconDomainResult.hidden=true;draftIcon='default';if(draftChoice==='automatic')refreshDraftIcon();});
-  iconFile.addEventListener('change',async()=>{
+  iconFile.addEventListener('change',()=>{
     const file=iconFile.files?.[0];
     if(!file)return;
     const types=['image/png','image/jpeg','image/webp'];
-    if(!types.includes(file.type)||file.size>1024*1024){
-      showToast('Wybierz PNG, JPG lub WebP do 1 MB');iconFile.value='';return;
+    if(!types.includes(file.type)||file.size>1024*1024||file.size===0){
+      showToast('Wybierz PNG, JPG lub WebP do 1 MB');
+      iconFile.value='';
+      return;
     }
-    try{
-      const bitmap=await createImageBitmap(file);
-      if(bitmap.width>4096||bitmap.height>4096||bitmap.width<1||bitmap.height<1){
-        bitmap.close();throw Error('dimensions');
-      }
-      const canvas=document.createElement('canvas');
-      canvas.width=128;canvas.height=128;
-      const ctx=canvas.getContext('2d');
-      if(!ctx){bitmap.close();throw Error('canvas');}
-      ctx.drawImage(bitmap,0,0,128,128);
-      bitmap.close();
-      draftImage=canvas.toDataURL('image/png');
-      draftIcon='custom';draftChoice='custom';draftDomain='';
-      refreshDraftIcon();
-    }catch{
-      showToast('Nie można odczytać wybranego obrazu');
-    }finally{iconFile.value='';}
+    // UI-only selection. Do not read, decode, or render untrusted file bytes.
+    // The Android app must validate and rasterize in a restricted isolated process.
+    draftImage='';
+    draftIcon='custom';
+    draftChoice='custom';
+    draftDomain='';
+    refreshDraftIcon();
+    iconFile.value='';
   });
   root.querySelector('[data-icon-dialog-apply]').addEventListener('click',()=>{
     if(draftChoice==='automatic'){
