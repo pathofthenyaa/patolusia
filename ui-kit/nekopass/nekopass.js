@@ -53,7 +53,7 @@
     const label=accountLabelToggle?.checked?(accountRow.dataset.passwordLabel||'').trim():'';
     const login=(accountRow.dataset.passwordLogin||'').trim();
     titleNode.textContent=label||login||'Hasło';
-    if(detailNode)detailNode.hidden=true;
+    if(detailNode)detailNode.hidden=false;
   }
   if(accountLabelToggle)accountLabelToggle.addEventListener('change',()=>{
     if(activeAccountRow)renderPasswordIdentity(activeAccountRow);
