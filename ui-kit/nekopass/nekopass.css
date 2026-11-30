@@ -561,6 +561,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   background:var(--surface-solid);
   box-shadow:var(--shadow-lg);
 }
+.np-icon-dialog--catalog header{display:none!important}
 .np-icon-dialog--catalog header{
   display:flex;
   align-items:center;
