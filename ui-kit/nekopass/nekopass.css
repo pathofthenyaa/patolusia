@@ -390,12 +390,12 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-otp-entry:last-of-type{border-bottom:0}
 .np-otp-entry .np-service-icon{width:34px;height:34px;flex:0 0 34px;border-radius:10px}
 .np-otp-content{display:flex;flex-direction:column;justify-content:center;min-width:0}
-.np-otp-identity{display:flex;flex-direction:column;gap:5px;min-width:0}
+.np-otp-identity{display:grid;grid-template-rows:20px 20px;align-items:center;gap:4px;min-width:0}
 .np-otp-name{font-weight:750;font-size:13px;line-height:1.2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-otp-subtitle{font-size:11px;color:var(--text-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
-.np-otp-code-line{display:flex;flex-direction:column-reverse;align-items:flex-end;justify-content:center;align-self:center;gap:4px;min-width:0;transform:translateY(-6px)}
-.np-otp-code{font-variant-numeric:tabular-nums;letter-spacing:.3px;font-size:15px;font-weight:700;line-height:1.15;white-space:nowrap}
-.np-otp-timer{display:inline-flex;align-items:center;gap:5px;color:var(--text-soft);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.np-otp-code-line{display:grid;grid-template-rows:20px 20px;align-items:center;justify-items:end;gap:4px;min-width:0}
+.np-otp-code{grid-row:2;font-variant-numeric:tabular-nums;letter-spacing:.3px;font-size:15px;font-weight:700;line-height:1.15;white-space:nowrap}
+.np-otp-timer{grid-row:1;display:inline-flex;align-items:center;gap:5px;color:var(--text-soft);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .np-otp-timer svg{width:16px;height:16px;color:var(--primary)}
 .np-otp-copy{width:32px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--primary)}
 .np-otp-copy svg{width:18px;height:18px}
