@@ -573,7 +573,12 @@
                 <button type="button" data-icon-dialog-close aria-label="Zamknij"><svg><use href="#np-close"/></svg></button>
               </header>
               <div class="np-icon-dialog-catalog" data-icon-catalog hidden>
-                <div class="np-icon-dialog-catalog-grid" data-icon-catalog-items></div>
+                <div class="np-icon-catalog-tabs" role="tablist" aria-label="Kategorie ikon">
+                  <button type="button" class="is-active" role="tab" data-icon-catalog-tab="services" aria-selected="true">Serwisy</button>
+                  <button type="button" role="tab" data-icon-catalog-tab="letters" aria-selected="false">Alfabet</button>
+                  <button type="button" role="tab" data-icon-catalog-tab="symbols" aria-selected="false">Symbole</button>
+                </div>
+                <div class="np-icon-dialog-catalog-grid" data-icon-catalog-items role="tabpanel" aria-label="Serwisy"></div>
               </div>
               <div class="np-icon-dialog-upload" data-icon-upload hidden>
                 <button type="button" class="np-icon-dialog-preview np-icon-dialog-file-area" data-icon-file-pick><span class="np-service-icon"><svg><use href="#np-image"/></svg></span><strong data-icon-file-name>Wybierz plik grafiki</strong></button>
