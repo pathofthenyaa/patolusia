@@ -727,9 +727,8 @@
       const name=document.createElement('span');name.textContent=entry.label;
       button.append(image,name);
       button.addEventListener('click',()=>{
-        draftIcon=entry.id;draftImage='';draftDomain='';
-        // Keep choice pending until the existing Wybierz confirmation.
-        renderIconCatalog();
+        chooseAccountIcon(entry.id,'','');
+        closeIconDialog();
       });
       iconCatalogItems.append(button);
     }
