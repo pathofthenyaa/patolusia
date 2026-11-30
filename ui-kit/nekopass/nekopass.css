@@ -175,7 +175,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 /* Accounts: list and detail mockup screens */
 .np-module-view{position:absolute;z-index:14;inset:0;display:flex;flex-direction:column;background:var(--surface-solid);color:var(--text)}
 .np-module-view[hidden]{display:none!important}
-.np-module-header{position:absolute;inset:0 0 auto;z-index:20;height:58px;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:0;background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.np-module-header{position:absolute;inset:0 0 auto;z-index:20;height:50px;min-height:50px;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:0;background:color-mix(in srgb,var(--surface-solid) 68%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .np-module-header>strong{flex:1;min-width:0;font-size:16px;font-weight:750;letter-spacing:-.02em}
 .np-module-header-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto}
 .np-module-header .np-icon-action{width:32px;height:32px;flex:0 0 32px;border-radius:9px}
@@ -188,7 +188,7 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-icon-action--primary svg{width:23px;height:23px;stroke-width:1.9}
 .np-module-header [data-delete-account]{color:var(--primary)}
 .np-module-header [data-delete-account] svg{width:20px;height:20px}
-.np-module-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:70px 14px 28px;scrollbar-width:none}
+.np-module-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:62px 14px 28px;scrollbar-width:none}
 .np-module-scroll::-webkit-scrollbar{display:none}
 .np-module-intro{display:flex;flex-direction:column;gap:4px;margin:0 2px 16px}
 .np-module-intro strong{font-size:21px;line-height:1.2;letter-spacing:-.03em}
@@ -276,8 +276,8 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-attach-list small{font-size:9px;color:var(--text-soft)}
 .np-attach-list b{color:var(--primary);font-size:9px}
 @media(max-width:380px){
-  .np-module-header{height:54px;min-height:54px}
-  .np-module-scroll{padding:64px 11px 24px}
+  .np-module-header{height:50px;min-height:50px}
+  .np-module-scroll{padding:60px 11px 24px}
   .np-account-row{gap:8px;padding-left:9px;padding-right:9px}
   .np-service-icon{width:38px;height:38px;flex-basis:38px}
   .np-service-icon--large{width:32px;height:32px;flex-basis:32px;font-size:16px}
