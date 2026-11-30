@@ -42,14 +42,58 @@
   const passwordTile=root.querySelector('[data-open-passwords]');
   const passwordList=root.querySelector('[data-password-list]');
   const passwordSearch=root.querySelector('[data-password-search]');
-  const passwordSort=root.querySelector('[data-password-sort]');
+  const passwordSortTrigger=root.querySelector('[data-password-sort-trigger]');
+  const passwordSortMenu=root.querySelector('[data-password-sort-menu]');
+  const passwordSortLabel=root.querySelector('[data-password-sort-label]');
+  const passwordSortOptions=[...root.querySelectorAll('[data-password-sort-value]')];
+  let passwordSortValue='name';
+  function closePasswordSort(restoreFocus=false){
+    passwordSortMenu.hidden=true;
+    passwordSortTrigger.setAttribute('aria-expanded','false');
+    if(restoreFocus)passwordSortTrigger.focus();
+  }
+  function openPasswordSort(){
+    passwordSortMenu.hidden=false;
+    passwordSortTrigger.setAttribute('aria-expanded','true');
+    (passwordSortOptions.find(b=>b.dataset.passwordSortValue===passwordSortValue)||passwordSortOptions[0]).focus();
+  }
+  passwordSortTrigger.addEventListener('click',()=>passwordSortMenu.hidden?openPasswordSort():closePasswordSort(true));
+  passwordSortTrigger.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();openPasswordSort();
+      if(e.key==='ArrowUp')passwordSortOptions[passwordSortOptions.length-1].focus();
+    }
+  });
+  passwordSortOptions.forEach((button,index)=>{
+    button.addEventListener('click',()=>{
+      passwordSortValue=button.dataset.passwordSortValue;
+      passwordSortLabel.textContent=button.textContent;
+      passwordSortOptions.forEach(option=>option.setAttribute('aria-checked',String(option===button)));
+      closePasswordSort(true);
+      renderPasswordList();
+    });
+    button.addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Home'||e.key==='End'){
+        e.preventDefault();
+        const next=e.key==='Home'?0:e.key==='End'?passwordSortOptions.length-1:
+          (index+(e.key==='ArrowDown'?1:-1)+passwordSortOptions.length)%passwordSortOptions.length;
+        passwordSortOptions[next].focus();
+      }
+    });
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!passwordSortMenu.hidden&&!e.target.closest('[data-password-sort]'))closePasswordSort();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!passwordSortMenu.hidden){e.preventDefault();closePasswordSort(true);}
+  });
   const passwordEmpty=root.querySelector('[data-password-empty]');
   const passwordRows=[...root.querySelectorAll('[data-password-entry]')];
   const passwordModeButtons=[...root.querySelectorAll('[data-password-mode]')];
   function renderPasswordList(){
     const query=(passwordSearch.value||'').trim().toLocaleLowerCase('pl');
     const showLabel=!!root.querySelector('[data-show-account-label]')?.checked;
-    const sort=passwordSort.value;
+    const sort=passwordSortValue;
     const sorted=[...passwordRows].sort((a,b)=>sort==='name'
       ?a.dataset.passwordName.localeCompare(b.dataset.passwordName,'pl')
       :sort==='newest'?b.dataset.passwordDate.localeCompare(a.dataset.passwordDate)
@@ -67,7 +111,7 @@
     if(!editing&&!e.target.closest('[data-add]')){renderPasswordList();showScreen('passwords');}
   });
   passwordSearch?.addEventListener('input',renderPasswordList);
-  passwordSort?.addEventListener('change',renderPasswordList);
+
   root.querySelector('[data-show-account-label]')?.addEventListener('change',renderPasswordList);
   passwordModeButtons.forEach(button=>button.addEventListener('click',()=>{
     const compact=button.dataset.passwordMode==='compact';
