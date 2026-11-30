@@ -63,6 +63,7 @@
           <button type="button" data-screen="password-detail">Szczegóły hasła</button>
           <button type="button" data-screen="password-form">Formularz hasła</button>
           <button type="button" data-screen="account-detail">Szczegóły</button>
+          <button type="button" data-screen="account-form">Formularz konta</button>
         </div>
         <label class="np-toggle"><input type="checkbox" data-quick-access checked><span></span>Quick Access</label>
         <label class="np-toggle"><input type="checkbox" data-show-account-label checked><span></span>Pokazuj etykietę, jeśli wpis ją posiada</label>
@@ -440,6 +441,39 @@
                 </button>
                 <div class="np-account-empty" data-account-empty hidden>Nie znaleziono kont.</div>
               </div>
+            </div>
+          </div>
+
+          <div class="np-module-view" data-view="account-form" hidden>
+            <header class="np-module-header">
+              <button type="button" class="np-icon-action" data-account-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
+              <strong data-account-form-title>Dodaj konto</strong>
+              <div class="np-module-header-actions">
+                <button type="button" class="np-icon-action np-icon-action--primary" data-account-form-save-header aria-label="Zapisz konto" title="Zapisz"><svg><use href="#np-check"/></svg></button>
+              </div>
+            </header>
+            <div class="np-module-scroll">
+              <form class="np-password-form np-account-form" data-account-form autocomplete="off">
+                <div class="np-password-form__field">
+                  <label for="np-account-form-name">Nazwa konta *</label>
+                  <input id="np-account-form-name" data-account-form-name maxlength="80" required placeholder="np. Google">
+                </div>
+                <div class="np-password-form__field">
+                  <label for="np-account-form-label">Etykieta</label>
+                  <input id="np-account-form-label" data-account-form-label maxlength="80" placeholder="np. Prywatne">
+                </div>
+                <div class="np-password-form__field">
+                  <label>Ikona serwisu</label>
+                  <div class="np-account-form-icons" data-account-form-icons role="group" aria-label="Ikona serwisu">
+                    <button type="button" class="np-account-form-icon is-selected" data-account-form-icon="default" aria-label="Domyślna ikona" aria-pressed="true" title="Domyślna"><span class="np-service-icon"><svg><use href="#np-globe"/></svg></span></button>
+                    <button type="button" class="np-account-form-icon" data-account-form-icon="google" aria-label="Google" aria-pressed="false" title="Google"><span class="np-service-icon np-service-icon--google">G</span></button>
+                    <button type="button" class="np-account-form-icon" data-account-form-icon="microsoft" aria-label="Microsoft" aria-pressed="false" title="Microsoft"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span></button>
+                    <button type="button" class="np-account-form-icon" data-account-form-icon="github" aria-label="GitHub" aria-pressed="false" title="GitHub"><span class="np-service-icon np-service-icon--github"><svg><use href="#np-code"/></svg></span></button>
+                    <button type="button" class="np-account-form-icon" data-account-form-icon="allegro" aria-label="Allegro" aria-pressed="false" title="Allegro"><span class="np-service-icon np-service-icon--allegro"><svg><use href="#np-shop"/></svg></span></button>
+                  </div>
+                </div>
+                <button type="submit" class="np-password-form__save" data-account-form-submit>Zapisz konto</button>
+              </form>
             </div>
           </div>
 
