@@ -300,3 +300,27 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 .np-related-heading>button.np-unlink-icon{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--primary);padding:0}
 .np-related-heading>button.np-unlink-icon .np-material-icon{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-feature-settings:'liga';-webkit-font-feature-settings:'liga';-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20}
 .np-related-heading>button.np-unlink-icon:hover{background:var(--primary-soft);color:var(--primary)}
+
+
+/* Password list prototype: same neutral surfaces and header language as Accounts. */
+.np-password-tools{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:-3px 0 12px}
+.np-password-tools label{font-size:10px;color:var(--text-soft);font-weight:650}
+.np-password-controls{display:flex;align-items:center;gap:5px}
+.np-password-controls select{min-height:30px;max-width:118px;padding:0 7px;border:1px solid var(--line);border-radius:9px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:10px}
+.np-password-mode{display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:9px}
+.np-password-mode button{min-width:30px;height:26px;border:0;border-radius:7px;background:transparent;color:var(--text-soft);display:grid;place-items:center}
+.np-password-mode button[aria-pressed="true"]{background:var(--surface-soft);color:var(--primary)}
+.np-password-mode svg{width:16px;height:16px}
+.np-password-list{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface-solid)}
+.np-password-row{min-height:72px;width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);text-align:left}
+.np-password-row:last-of-type{border-bottom:0}
+.np-password-row:hover{background:var(--surface-soft)}
+.np-password-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.np-password-text strong{font-size:13px;line-height:1.25}
+.np-password-text small{font-size:10px;color:var(--text-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-password-list.is-compact .np-password-row{min-height:53px;padding-top:7px;padding-bottom:7px}
+.np-password-list.is-compact .np-password-text small{display:none}
+.np-password-list.is-compact .np-service-icon{width:32px;height:32px;flex-basis:32px;border-radius:9px;font-size:16px}
+.np-password-list.is-compact .np-service-icon svg{width:17px;height:17px}
+.np-password-empty{padding:26px 12px;text-align:center;color:var(--text-soft);font-size:11px}
+@media(max-width:380px){.np-password-tools{gap:5px}.np-password-controls select{max-width:99px}.np-password-row{gap:8px;padding-left:9px;padding-right:9px}}
