@@ -217,8 +217,7 @@
   });
   root.querySelector('[data-password-form-generate]').addEventListener('click',()=>{
     formValue.value=exampleSecret;
-    formMessage.textContent='Wstawiono przykładowe hasło (makieta — nie jest to rzeczywisty generator).';
-    formMessage.hidden=false;
+    formMessage.hidden=true;
   });
   function exitPasswordForm(){formAccountMenu.hidden=true;showScreen(formReturn);}
   root.querySelector('[data-password-form-back]').addEventListener('click',exitPasswordForm);
