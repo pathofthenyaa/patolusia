@@ -473,7 +473,7 @@
                       <button type="button" class="np-account-form-quick" data-quick-icon="microsoft" aria-label="Microsoft" aria-pressed="false" title="Microsoft"><span class="np-service-icon np-service-icon--microsoft"><svg><use href="#np-cloud"/></svg></span></button>
                     </div>
                     <div class="np-account-icon-menu-wrap" data-icon-menu-wrap>
-                      <button type="button" class="np-account-form-icon-change" data-open-icon-menu aria-expanded="false" aria-haspopup="menu" aria-controls="np-account-icon-menu">Ikona <svg><use href="#np-chevron-down"/></svg></button>
+                      <button type="button" class="np-account-form-icon-change" data-open-icon-menu aria-label="Wybór ikony" aria-expanded="false" aria-haspopup="menu" aria-controls="np-account-icon-menu"><span class="np-icon-trigger-visual np-service-icon" data-icon-trigger-preview><svg><use href="#np-globe"/></svg></span><span class="np-icon-trigger-chevron"><svg><use href="#np-chevron-down"/></svg></span></button>
                       <div class="context-menu neko-app-dropdown np-account-icon-dropdown" id="np-account-icon-menu" data-icon-menu role="menu" aria-label="Wybór ikony" hidden>
                         <button type="button" role="menuitem" data-icon-menu-action="list"><svg><use href="#np-list-normal"/></svg>Wybierz z listy</button>
                         <button type="button" role="menuitem" data-icon-menu-action="custom"><svg><use href="#np-image"/></svg>Wybierz własną</button>
@@ -540,24 +540,18 @@
           <div class="np-dialog-layer np-icon-dialog-layer" data-icon-dialog hidden>
             <section class="np-dialog np-icon-dialog" role="dialog" aria-modal="true" aria-labelledby="np-icon-dialog-title">
               <header>
-                <strong id="np-icon-dialog-title" data-icon-dialog-title>Wybierz z listy</strong>
+                <strong id="np-icon-dialog-title" data-icon-dialog-title></strong>
                 <button type="button" data-icon-dialog-close aria-label="Zamknij"><svg><use href="#np-close"/></svg></button>
               </header>
               <div class="np-icon-dialog-catalog" data-icon-catalog hidden>
-                <label for="np-icon-catalog-search">Szukaj ikony</label>
                 <input id="np-icon-catalog-search" type="search" data-icon-catalog-search placeholder="Nazwa serwisu lub symbol" autocomplete="off">
                 <div class="np-icon-dialog-catalog-grid" data-icon-catalog-items></div>
               </div>
               <div class="np-icon-dialog-upload" data-icon-upload hidden>
-                <div class="np-icon-dialog-preview">
-                  <span class="np-service-icon"><svg><use href="#np-image"/></svg></span>
-                  <strong data-icon-file-name>Nie wybrano pliku</strong>
-                </div>
-                <button type="button" class="np-icon-dialog-file-button" data-icon-file-pick>Wybierz plik</button>
+                <button type="button" class="np-icon-dialog-preview np-icon-dialog-file-area" data-icon-file-pick><span class="np-service-icon"><svg><use href="#np-image"/></svg></span><strong data-icon-file-name>Wybierz plik grafiki</strong></button>
               </div>
               <div class="np-icon-dialog-domain" data-icon-domain-panel hidden>
-                <label for="np-icon-domain">Domena serwisu</label>
-                <input id="np-icon-domain" data-icon-domain placeholder="np. google.com" inputmode="url" autocomplete="off" spellcheck="false">
+                <input id="np-icon-domain" data-icon-domain aria-label="Domena serwisu" placeholder="Domena serwisu, np. google.com" inputmode="url" autocomplete="off" spellcheck="false">
                 <small data-icon-domain-result hidden></small>
               </div>
               <input type="file" accept="image/png,image/jpeg,image/webp" data-icon-file hidden>
