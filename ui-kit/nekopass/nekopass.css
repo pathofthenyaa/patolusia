@@ -355,3 +355,29 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
 
 .np-password-detail-icon .np-material-icon{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}
 .np-password-detail-icon:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+
+
+/* Password creation / editing mockup */
+.np-password-form{display:flex;flex-direction:column;gap:13px;padding:2px 1px 20px}
+.np-password-form__field{display:flex;flex-direction:column;gap:6px}
+.np-password-form__field>label{font-size:11px;font-weight:700;color:var(--text-soft)}
+.np-password-form__field input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:13px;outline:none}
+.np-password-form__field input:focus{border-color:var(--primary)}
+.np-password-form__field input::placeholder{color:var(--text-faint)}
+.np-password-form__field small{font-size:10px;color:var(--text-faint)}
+.np-password-form__input-actions{display:flex;align-items:center;gap:5px}
+.np-password-form__input-actions input{min-width:0;flex:1}
+.np-password-form__action{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--primary)}
+.np-password-form__action svg{width:19px;height:19px}
+.np-password-form__action:hover{background:var(--primary-soft)}
+.np-password-form__account-trigger{min-height:42px;display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:12px;text-align:left}
+.np-password-form__account-trigger svg{width:17px;height:17px;color:var(--primary)}
+.np-password-form__account{position:relative}
+.np-password-form__account-menu.context-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:50;width:100%;max-height:245px}
+.np-password-form__account-menu[hidden]{display:none!important}
+.np-password-form__account-menu .neko-app-dropdown__check{width:16px;height:16px}
+.np-password-form__account-menu button{font-size:12px}
+.np-password-form__message{font-size:11px;color:var(--text-soft)}
+.np-password-form__message[hidden]{display:none!important}
+.np-password-form__save{min-height:42px;width:100%;display:grid;place-items:center;margin-top:4px;border:1px solid var(--primary);border-radius:12px;background:var(--primary);color:white;font:inherit;font-size:12px;font-weight:750}
+.np-password-form__save:disabled{opacity:.45}
