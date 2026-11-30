@@ -701,8 +701,8 @@
     iconUpload.hidden=mode!=='custom';
     iconDomainPanel.hidden=mode!=='automatic';
     iconDialogTitle.textContent=mode==='list'?'Wybór ikony':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę';
-    iconDialogClose.setAttribute('aria-label',mode==='list'?'Wstecz':'Zamknij');
-    iconDialogClose.querySelector('use').setAttribute('href',mode==='list'?'#np-back':'#np-close');
+    iconDialogClose.setAttribute('aria-label','Zamknij');
+    iconDialogClose.querySelector('use').setAttribute('href','#np-close');
     iconDialog.setAttribute('aria-label',mode==='list'?'Wybierz ikonę z listy':mode==='custom'?'Wybierz własną grafikę':'Rozpoznaj ikonę');
     iconDialog.setAttribute('aria-labelledby','np-icon-dialog-title');
     iconDialog.classList.toggle('np-icon-dialog--catalog',mode==='list');
