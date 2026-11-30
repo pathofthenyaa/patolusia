@@ -132,6 +132,7 @@
     if(activePasswordRow)copyDemo(activePasswordRow.dataset.passwordLogin,'login');
   });
   root.querySelector('[data-copy-password-value]').addEventListener('click',()=>copyDemo(demoPassword,'hasło'));
+  root.querySelector('[data-copy-password-url]').addEventListener('click',()=>copyDemo(passwordDetailUrl.href,'adres URL'));
   root.querySelector('[data-open-password-url]').addEventListener('click',()=>{
     if(passwordDetailUrl.href)window.open(passwordDetailUrl.href,'_blank','noopener,noreferrer');
   });
