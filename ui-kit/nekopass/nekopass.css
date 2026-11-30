@@ -542,8 +542,8 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   justify-content:center;
   padding:15px;
   background:rgba(16,25,44,.24);
-  backdrop-filter:none;
-  -webkit-backdrop-filter:none;
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
 }
 .np-icon-dialog-layer.is-catalog-open>.np-icon-dialog--catalog{
   width:min(100%,360px);
@@ -568,11 +568,11 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   width:100%;
   height:auto;
   min-height:31px;
-  padding:0 2px 8px;
-  border-bottom:1px solid var(--line);
+  padding:0 2px 2px;
+  border-bottom:0;
 }
 .np-icon-dialog--catalog header strong{display:block;font-size:13px;font-weight:750}
-.np-icon-dialog--catalog header [data-icon-dialog-close]{display:none}
+.np-icon-dialog--catalog header [data-icon-dialog-close]{display:grid;place-items:center;margin-left:auto}
 .np-icon-dialog--catalog .np-icon-dialog-catalog{
   display:flex;
   flex:0 1 auto;
@@ -644,8 +644,8 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   justify-content:flex-end;
   align-items:center;
   margin:0;
-  padding:9px 0 0;
-  border-top:1px solid var(--line);
+  padding:4px 0 0;
+  border-top:0;
 }
 .np-icon-dialog--catalog [data-icon-dialog-apply]{display:none!important}
 @media(max-width:380px){
@@ -655,5 +655,3 @@ html[data-theme="dark"] .np-brand-neko{color:var(--text)}
   .np-icon-dialog--catalog .np-icon-catalog-entry{height:70px;min-height:70px}
   .np-icon-dialog--catalog .np-icon-catalog-entry>.np-service-icon{width:40px;height:40px;flex-basis:40px}
 }
-/* Catalog picker has no title header; other dialogs retain theirs. */
-.np-icon-dialog--catalog header{display:none!important}
