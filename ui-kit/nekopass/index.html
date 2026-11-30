@@ -14,6 +14,7 @@
     <symbol id="np-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M10 20h4"/></symbol>
     <symbol id="np-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
     <symbol id="np-list-compact" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h1M3 12h1M3 18h1" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="np-list-normal" viewBox="0 0 24 24"><path d="M8 7h13M8 17h13"/><path d="M3 7h1M3 17h1" stroke-width="2.5" stroke-linecap="round"/></symbol>
     <symbol id="np-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5v-3l-2.1-.7a7 7 0 0 0-.8-1.9l1-2-2.1-2.1-2 1a7 7 0 0 0-2-.8L10.5 2h-3L7 4.1a7 7 0 0 0-1.9.8l-2-1L1 6l1 2a7 7 0 0 0-.8 2L-1 10.5v3l2.1.5a7 7 0 0 0 .8 2l-1 2L3 20.1l2-1a7 7 0 0 0 2 .8l.5 2.1h3l.5-2.1a7 7 0 0 0 2-.8l2 1 2.1-2.1-1-2a7 7 0 0 0 .8-2Z" transform="translate(2 0) scale(.83)"/></symbol>
     <symbol id="np-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/></symbol>
     <symbol id="np-otp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
@@ -175,7 +176,7 @@
                 <div class="np-password-controls">
                   <select id="np-password-sort" data-password-sort aria-label="Sortowanie haseł"><option value="name">Nazwa A–Z</option><option value="newest">Najnowsze</option><option value="oldest">Najstarsze</option></select>
                   <div class="np-password-mode" role="group" aria-label="Tryb listy">
-                    <button type="button" data-password-mode="normal" aria-pressed="true" aria-label="Widok normalny"><svg><use href="#np-grid"/></svg></button>
+                    <button type="button" data-password-mode="normal" aria-pressed="true" aria-label="Widok normalny"><svg><use href="#np-list-normal"/></svg></button>
                     <button type="button" data-password-mode="compact" aria-pressed="false" aria-label="Widok kompaktowy"><svg><use href="#np-list-compact"/></svg></button>
                   </div>
                 </div>
