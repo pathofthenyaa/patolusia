@@ -519,7 +519,7 @@
   });
   root.querySelectorAll('[data-back-dashboard]').forEach(b=>b.addEventListener('click',()=>showScreen('dashboard')));
   root.querySelectorAll('[data-back-accounts]').forEach(b=>b.addEventListener('click',()=>showScreen('accounts')));
-  accountRows.forEach(row=>row.addEventListener('click',()=>{
+  function openAccountDetail(row){
     const title=row.querySelector('.np-account-copy strong')?.textContent?.trim()||'Konto';
     const count=Number(row.dataset.accountCount||0);
     const types=new Set((row.dataset.accountTypes||'').split(' ').filter(Boolean));
@@ -546,7 +546,8 @@
     root.querySelector('[data-delete-count]').textContent=String(count);
     root.querySelector('[data-delete-confirm-title]').textContent='Usunąć również '+count+' wpis'+(count===1?'?':count>=2&&count<=4?'y?':'ów?');
     showScreen('account-detail');
-  }));
+  }
+  accountRows.forEach(row=>row.addEventListener('click',()=>openAccountDetail(row)));
   if(accountSearch)accountSearch.addEventListener('input',()=>{
     const query=accountSearch.value.trim().toLocaleLowerCase('pl');
     let visible=0;
@@ -556,8 +557,101 @@
     });
     accountEmpty.hidden=visible!==0;
   });
-  root.querySelector('[data-add-account]').addEventListener('click',()=>showToast('Makieta: otwórz formularz nowego konta'));
-  root.querySelector('[data-edit-account]').addEventListener('click',()=>showToast('Makieta: edycja danych konta'));
+  // Account add/edit shares the existing password/OTP form vocabulary.
+  const accountForm=root.querySelector('[data-account-form]');
+  const accountFormName=root.querySelector('[data-account-form-name]');
+  const accountFormLabel=root.querySelector('[data-account-form-label]');
+  const accountFormTitle=root.querySelector('[data-account-form-title]');
+  const accountFormSubmit=root.querySelector('[data-account-form-submit]');
+  const accountFormIcons=[...root.querySelectorAll('[data-account-form-icon]')];
+  let accountFormMode='add',accountFormReturn='accounts',accountFormIcon='default';
+  function chooseAccountIcon(value){
+    const selected=accountFormIcons.find(button=>button.dataset.accountFormIcon===value)||accountFormIcons[0];
+    accountFormIcon=selected.dataset.accountFormIcon;
+    accountFormIcons.forEach(button=>{
+      button.classList.toggle('is-selected',button===selected);
+      button.setAttribute('aria-pressed',String(button===selected));
+    });
+  }
+  function inferAccountIcon(row){
+    if(row.dataset.accountIcon)return row.dataset.accountIcon;
+    const icon=row.querySelector('.np-service-icon');
+    for(const name of ['google','microsoft','github','allegro']){
+      if(icon?.classList.contains('np-service-icon--'+name))return name;
+    }
+    return 'default';
+  }
+  function openAccountForm(mode,origin='accounts'){
+    accountFormMode=mode;accountFormReturn=origin;
+    accountForm.reset();
+    accountFormTitle.textContent=mode==='edit'?'Edytuj konto':'Dodaj konto';
+    accountFormSubmit.textContent=mode==='edit'?'Zapisz zmiany':'Zapisz konto';
+    if(mode==='edit'&&activeAccountRow){
+      accountFormName.value=activeAccountRow.querySelector('.np-account-copy strong')?.textContent?.trim()||'';
+      accountFormLabel.value=activeAccountRow.dataset.accountLabel||'';
+      chooseAccountIcon(inferAccountIcon(activeAccountRow));
+    }else{
+      chooseAccountIcon('default');
+    }
+    showScreen('account-form');
+  }
+  function updateAccountIcon(row){
+    const source=accountFormIcons.find(button=>button.dataset.accountFormIcon===accountFormIcon).querySelector('.np-service-icon');
+    const target=row.querySelector('.np-service-icon');
+    target.className=source.className;
+    target.innerHTML=source.innerHTML;
+  }
+  function saveAccountForm(){
+    if(!accountForm.reportValidity())return;
+    const name=accountFormName.value.trim();
+    if(!name){accountFormName.focus();return;}
+    const label=accountFormLabel.value.trim();
+    let row=activeAccountRow;
+    if(accountFormMode!=='edit'||!row){
+      row=document.createElement('button');
+      row.type='button';
+      row.className='np-account-row';
+      row.setAttribute('data-open-account','');
+      row.dataset.accountCount='0';
+      row.dataset.accountTypes='';
+      const icon=document.createElement('span');icon.className='np-service-icon';
+      const copy=document.createElement('span');copy.className='np-account-copy';
+      const title=document.createElement('strong');copy.append(title);
+      const date=document.createElement('span');
+      date.className='np-account-date';
+      date.title='Data utworzenia konta';
+      date.textContent='Utworzono '+new Date().toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric'});
+      const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      chevron.setAttribute('class','np-chevron');
+      const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+      use.setAttribute('href','#np-back');chevron.append(use);
+      row.append(icon,copy,date,chevron);
+      row.addEventListener('click',()=>openAccountDetail(row));
+      root.querySelector('[data-account-list]').insertBefore(row,accountEmpty);
+      accountRows.push(row);
+    }
+    row.querySelector('.np-account-copy strong').textContent=name;
+    row.dataset.accountLabel=label;
+    row.dataset.accountIcon=accountFormIcon;
+    row.dataset.accountSearchText=(name+' '+label).toLocaleLowerCase('pl');
+    updateAccountIcon(row);
+    if(accountSearch)accountSearch.dispatchEvent(new Event('input'));
+    if(row.hidden){
+      accountSearch.value='';
+      accountSearch.dispatchEvent(new Event('input'));
+    }
+    openAccountDetail(row);
+  }
+  accountFormIcons.forEach(button=>button.addEventListener('click',()=>chooseAccountIcon(button.dataset.accountFormIcon)));
+  root.querySelector('[data-add-account]').addEventListener('click',()=>openAccountForm('add'));
+  root.querySelector('[data-edit-account]').addEventListener('click',()=>openAccountForm('edit','account-detail'));
+  root.querySelector('[data-account-form-back]').addEventListener('click',()=>showScreen(accountFormReturn));
+  accountForm.addEventListener('submit',event=>{event.preventDefault();saveAccountForm();});
+  root.querySelector('[data-account-form-save-header]').addEventListener('click',saveAccountForm);
+  grid.addEventListener('click',event=>{
+    const button=event.target.closest('[data-add="accounts"]');
+    if(button&&!editing){event.preventDefault();event.stopImmediatePropagation();openAccountForm('add');}
+  },true);
   root.querySelectorAll('[data-related-toast]').forEach(b=>b.addEventListener('click',()=>showToast('Makieta: szczegóły — '+b.dataset.relatedToast)));
   root.querySelector('[data-add-related-menu]').addEventListener('click',()=>{relatedMenu.hidden=!relatedMenu.hidden});
   root.querySelectorAll('[data-new-related]').forEach(b=>b.addEventListener('click',()=>{
