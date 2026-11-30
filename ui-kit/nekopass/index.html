@@ -195,7 +195,7 @@
 
           <div class="np-sheet-layer" data-sheet hidden>
             <section class="np-sheet" role="dialog" aria-modal="true" aria-label="Widoczność kafli">
-              <header><strong>Widoczność kafli</strong><button type="button" data-close-sheet aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
+              <header><strong>Widoczność kafli</strong><button class="np-close-action" type="button" data-close-sheet aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
               <div class="np-visibility-list" data-visibility-list></div>
             </section>
           </div>
@@ -294,7 +294,7 @@
               <button type="button" class="np-icon-action" data-password-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
               <strong data-password-form-title>Dodaj hasło</strong>
               <div class="np-module-header-actions">
-                <button type="button" class="np-icon-action" data-password-form-cancel-header aria-label="Anuluj edycję hasła" title="Anuluj"><svg><use href="#np-close"/></svg></button>
+                <button type="button" class="np-icon-action np-close-action" data-password-form-cancel-header aria-label="Anuluj edycję hasła" title="Anuluj"><svg><use href="#np-close"/></svg></button>
               </div>
             </header>
             <div class="np-module-scroll">
@@ -379,7 +379,7 @@
               <button type="button" class="np-icon-action" data-otp-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
               <strong data-otp-form-title>Dodaj OTP</strong>
               <div class="np-module-header-actions">
-                <button type="button" class="np-icon-action" data-otp-form-cancel-header aria-label="Anuluj edycję OTP" title="Anuluj"><svg><use href="#np-close"/></svg></button>
+                <button type="button" class="np-icon-action np-close-action" data-otp-form-cancel-header aria-label="Anuluj edycję OTP" title="Anuluj"><svg><use href="#np-close"/></svg></button>
               </div>
             </header>
             <div class="np-module-scroll">
@@ -505,7 +505,7 @@
               <button type="button" class="np-icon-action" data-account-form-back aria-label="Wstecz" title="Wstecz"><svg><use href="#np-back"/></svg></button>
               <strong data-account-form-title>Dodaj konto</strong>
               <div class="np-module-header-actions">
-                <button type="button" class="np-icon-action" data-account-form-cancel-header aria-label="Anuluj edycję konta" title="Anuluj"><svg><use href="#np-close"/></svg></button>
+                <button type="button" class="np-icon-action np-close-action" data-account-form-cancel-header aria-label="Anuluj edycję konta" title="Anuluj"><svg><use href="#np-close"/></svg></button>
               </div>
             </header>
             <div class="np-module-scroll">
@@ -589,7 +589,7 @@
             <section class="np-dialog np-icon-dialog" role="dialog" aria-modal="true" aria-labelledby="np-icon-dialog-title">
               <header>
                 <strong id="np-icon-dialog-title" data-icon-dialog-title></strong>
-                <button type="button" data-icon-dialog-close aria-label="Zamknij"><svg><use href="#np-close"/></svg></button>
+                <button class="np-close-action" type="button" data-icon-dialog-close aria-label="Zamknij"><svg><use href="#np-close"/></svg></button>
               </header>
               <div class="np-icon-dialog-catalog" data-icon-catalog hidden>
                 <div class="np-icon-catalog-tabs" role="tablist" aria-label="Kategorie ikon">
@@ -616,7 +616,7 @@
 
           <div class="np-dialog-layer" data-attach-dialog hidden>
             <section class="np-dialog" role="dialog" aria-modal="true" aria-label="Przypnij istniejący wpis">
-              <header><strong>Przypnij istniejący wpis</strong><button type="button" data-close-attach aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
+              <header><strong>Przypnij istniejący wpis</strong><button class="np-close-action" type="button" data-close-attach aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
               <p>Wybierz samodzielny wpis, który chcesz powiązać z tym kontem. Wpis nie zostanie skopiowany.</p>
               <div class="np-attach-list">
                 <button type="button" data-attach-item><span class="np-related-icon"><svg><use href="#np-key"/></svg></span><span><strong>Hasło — Panel klienta</strong><small>Bez przypisanego konta</small></span><b>Przypnij</b></button>
@@ -628,7 +628,7 @@
 
           <div class="np-dialog-layer" data-delete-dialog hidden>
             <section class="np-dialog" role="dialog" aria-modal="true" aria-label="Usuń konto">
-              <header><strong data-delete-title>Usunąć konto?</strong><button type="button" data-close-delete aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
+              <header><strong data-delete-title>Usunąć konto?</strong><button class="np-close-action" type="button" data-close-delete aria-label="Zamknij"><svg><use href="#np-close"/></svg></button></header>
               <p>Konto ma <strong data-delete-count>4</strong> powiązane elementy. Co zrobić z powiązanymi danymi?</p>
               <button type="button" class="np-choice is-selected" data-delete-choice="preserve" aria-pressed="true"><span class="np-choice__radio"></span><span><strong>Zachowaj powiązane dane</strong><small>Konto zostanie usunięte, a wpisy staną się samodzielne.</small></span></button>
               <button type="button" class="np-choice" data-delete-choice="all" aria-pressed="false"><span class="np-choice__radio"></span><span><strong>Usuń konto i powiązane dane</strong><small>Konto oraz wpisy zostaną przeniesione do Kosza.</small></span></button>
