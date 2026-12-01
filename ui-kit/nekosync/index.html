@@ -312,8 +312,8 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-dashboard .dh-quick-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--primary);font-size:19px;flex:0 0 30px}
 #screen-dashboard .dh-quick-plus{font-size:20px;color:var(--primary);margin-left:auto;font-weight:500}
 #screen-dashboard .dh-nearest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#screen-dashboard .dh-nearest{padding:12px 11px}
-#screen-dashboard .dh-nearest .dh-card-heading{margin-bottom:10px}
+#screen-dashboard .dh-nearest{padding:10px 11px;display:flex;flex-direction:column;justify-content:center;min-height:91px}
+#screen-dashboard .dh-nearest .dh-card-heading{margin-bottom:7px}
 #screen-dashboard .dh-nearest .dh-card-heading>strong{font-size:11px}
 #screen-dashboard .dh-nearest .dh-link{font-size:10px}
 #screen-dashboard .dh-inline-icon{color:var(--primary);font-size:15px}
@@ -397,8 +397,8 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <button class="dh-quick-button" type="button" data-action="dashboard-new-backup"><span class="dh-quick-icon">▣</span><span>Nowy Backup</span><span class="dh-quick-plus">＋</span></button>
 </div>
 <div class="dh-nearest-grid">
-<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">↻</span> Synchronizacja</strong><button class="dh-link" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div><div class="dh-subline">Następny Sync</div></section>
-<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">▣</span> Backup</strong><button class="dh-link" type="button" data-screen="backup">Wszystkie ›</button></div><div class="dh-nearest-name">Zdjęcia</div><div class="dh-nearest-date">Dzisiaj · 22:00</div><div class="dh-subline">Następny Backup</div></section>
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">↻</span> Synchronizacja</strong><button class="dh-link" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div></section>
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">▣</span> Backup</strong><button class="dh-link" type="button" data-screen="backup">Wszystkie ›</button></div><div class="dh-nearest-name">Zdjęcia</div><div class="dh-nearest-date">Dzisiaj · 22:00</div></section>
 </div>
 <section class="dh-card dh-events" aria-label="Harmonogram i historia">
 <div class="dh-events-header"><div class="dh-switch" role="tablist" aria-label="Podgląd harmonogramu i historii"><button type="button" class="dh-switch-btn active" data-dash-tab="plan" role="tab" aria-selected="true" aria-controls="dh-plan">Harmonogram</button><button type="button" class="dh-switch-btn" data-dash-tab="history" role="tab" aria-selected="false" aria-controls="dh-history">Historia</button></div><button type="button" class="dh-link" id="dh-events-all" data-screen="schedule">Więcej ›</button></div>
