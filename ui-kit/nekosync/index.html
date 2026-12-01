@@ -358,6 +358,21 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-schedule .schedule-tabs{display:none}
 #screen-schedule .screen-intro{display:none}
 #screen-settings>.screen-intro{display:none}
+
+/* Compact execution card: controls are real buttons, in the same row as progress info. */
+#screen-dashboard .dh-current{padding:11px 12px!important;margin:0!important;background:var(--surface)!important}
+#screen-dashboard .dh-current .dh-card-heading{margin-bottom:7px}
+#screen-dashboard .dh-current .dashboard-task-heading{gap:8px;margin-bottom:6px}
+#screen-dashboard .dh-current .dashboard-work-icon{width:29px;height:29px;flex-basis:29px;font-size:19px}
+#screen-dashboard .dh-current .dashboard-task-name{gap:2px}
+#screen-dashboard .dh-current .dashboard-progress{margin:8px 0 3px;height:6px;background:var(--surface-soft)}
+#screen-dashboard .dh-current-bottom{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:32px}
+#screen-dashboard #dashboard-progress-text{font-size:10px;line-height:1.3;flex:1;min-width:0}
+#screen-dashboard .dh-demo-controls{display:flex;flex:0 0 auto;align-items:center;gap:6px;margin:0}
+#screen-dashboard .dh-demo-controls button{min-width:55px;min-height:32px;border:1px solid var(--primary-border);border-radius:9px;background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:750;padding:6px 9px;white-space:nowrap;line-height:1}
+#screen-dashboard .dh-demo-controls #dashboard-cancel{border-color:var(--line);background:var(--surface-soft);color:var(--text)}
+#screen-dashboard .dh-demo-controls button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:350px){#screen-dashboard .dh-demo-controls button{padding:6px;min-width:48px;font-size:11px}#screen-dashboard #dashboard-progress-text{font-size:9px}}
 </style>
 </head>
 <body>
@@ -372,11 +387,10 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <section class="screen active" id="screen-dashboard">
 <div class="dh-stack">
 <section class="dh-card dh-current" aria-label="Aktualne zadanie">
-<div class="dh-card-heading"><strong>Aktualne zadanie</strong><span class="dh-live-pill" id="dh-live-label">W toku</span></div>
+<div class="dh-card-heading"><strong>Aktualne zadanie</strong><button type="button" class="dh-link" data-action="dashboard-details">Szczegóły ›</button></div>
 <div class="dashboard-task-heading"><span class="dashboard-work-icon" aria-hidden="true">↻</span><span class="dashboard-task-name"><strong>Sync: Zdjęcia</strong><small id="dashboard-status">W toku · Przesyłanie plików</small></span><span class="dashboard-percent" id="dashboard-percent">72%</span></div>
 <div class="dashboard-progress" role="progressbar" aria-label="Postęp zadania Zdjęcia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="dashboard-progress-wrap"><span id="dashboard-progress" style="width:72%"></span></div>
-<div class="dh-current-bottom"><span id="dashboard-progress-text">1,8 GB / 2,5 GB · 3 min</span><button type="button" class="dh-link" data-action="dashboard-details">Szczegóły ›</button></div>
-<div class="dh-demo-controls"><button type="button" id="dashboard-pause" data-action="pause-demo">Pauza</button><button type="button" id="dashboard-cancel" data-action="cancel-demo">Anuluj</button></div>
+<div class="dh-current-bottom"><span id="dashboard-progress-text">1,8 GB / 2,5 GB · 3 min</span><div class="dh-demo-controls"><button type="button" id="dashboard-pause" data-action="pause-demo">Pauza</button><button type="button" id="dashboard-cancel" data-action="cancel-demo">Anuluj</button></div></div>
 </section>
 <div class="dh-quick" aria-label="Nowe zadania">
 <button class="dh-quick-button" type="button" data-action="dashboard-new-sync"><span class="dh-quick-icon">↻</span><span>Nowy Sync</span><span class="dh-quick-plus">＋</span></button>
@@ -533,7 +547,7 @@ function openSchedule(id){const row=$('[data-schedule-id="'+id+'"]');if(!row)ret
 function saveSchedule(){if(!scheduleEditing)return;const mode=$("#schedule-mode").value,days=$$(".schedule-weekdays input:checked").map(e=>Number(e.value));if(mode==="days"&&!days.length){toast("Wybierz przynajmniej jeden dzień");return}const v={mode,time:$("#schedule-time").value||"02:00",days,interval:$("#schedule-interval").value,wifi:$("#schedule-wifi").checked,charge:$("#schedule-charge").checked,roaming:$("#schedule-roaming").checked};try{localStorage.setItem("nekosync.mock.schedule."+scheduleEditing,JSON.stringify(v))}catch(_){}updateScheduleList();$("#schedule-editor").hidden=true;scheduleEditing=null;toast("Harmonogram zapisany w makiecie")}
 
 function updateQueue(){updateDashboardQueue()}
-function updateDashboardQueue(){const pct=$("#dashboard-percent"),bar=$("#dashboard-progress"),wrap=$("#dashboard-progress-wrap"),state=$("#dashboard-status"),meta=$("#dashboard-progress-text"),pauseBtn=$("#dashboard-pause"),cancelBtn=$("#dashboard-cancel");if(!pct)return;const p=72+Math.round(count*7);pct.textContent=p+"%";bar.style.width=p+"%";wrap.setAttribute("aria-valuenow",String(p));state.textContent=count>=4?"Zakończono · Zweryfikowano":paused?"Wstrzymano":timer?"W toku · Przesyłanie plików":"W toku · Oczekuje na uruchomienie";meta.textContent=(1.8+count*.175).toFixed(1).replace(".",",")+" GB / 2,5 GB · "+(paused?"wstrzymano":count>=4?"zakończono":"3 min");pauseBtn.textContent=paused?"Wznów":"Pauza";pauseBtn.disabled=count>=4;cancelBtn.disabled=count>=4;const live=$("#dh-live-label");if(live)live.textContent=count>=4?"Zakończono":paused?"Wstrzymano":timer?"W toku":"Oczekuje"}
+function updateDashboardQueue(){const pct=$("#dashboard-percent"),bar=$("#dashboard-progress"),wrap=$("#dashboard-progress-wrap"),state=$("#dashboard-status"),meta=$("#dashboard-progress-text"),pauseBtn=$("#dashboard-pause"),cancelBtn=$("#dashboard-cancel");if(!pct)return;const p=72+Math.round(count*7);pct.textContent=p+"%";bar.style.width=p+"%";wrap.setAttribute("aria-valuenow",String(p));state.textContent=count>=4?"Zakończono · Zweryfikowano":paused?"Wstrzymano":timer?"W toku · Przesyłanie plików":"W toku · Oczekuje na uruchomienie";meta.textContent=(1.8+count*.175).toFixed(1).replace(".",",")+" GB / 2,5 GB · "+(paused?"wstrzymano":count>=4?"zakończono":"3 min");pauseBtn.textContent=paused?"Wznów":"Pauza";pauseBtn.disabled=count>=4;cancelBtn.disabled=count>=4;}
 function stopQueue(){if(timer){clearInterval(timer);timer=null}}
 function executeDemo(){if(count>=4){count=0}paused=false;stopQueue();timer=setInterval(()=>{count++;if(count>=4){count=4;stopQueue();toast("Operacja zakończona")}updateQueue()},1200);updateQueue()}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-screen],[data-action],[data-qfilter],[data-debug],[data-schedule-tab],[data-job-tab],[data-task-filter],[data-dash-tab]");if(!el)return;
