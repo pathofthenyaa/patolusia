@@ -243,6 +243,55 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-sync .ns-list-heading--actions .ns-add--inline:focus-visible{filter:brightness(.95)}
 #screen-sync .ns-job-tabs{margin-top:0;margin-bottom:10px}
 #screen-sync #ns-backup-panel>.sectionhead:first-child{margin-top:0;margin-bottom:10px}
+
+/* Refreshed task cards inspired by the approved reference */
+#screen-sync .ns-job-tabs{margin-bottom:13px}
+#screen-sync .neo-filters{display:flex;gap:6px;overflow-x:auto;padding:0 0 3px;margin:0 0 14px;scrollbar-width:none}
+#screen-sync .neo-filters::-webkit-scrollbar{display:none}
+#screen-sync .neo-filter{border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-weight:650;font-size:11px;white-space:nowrap;min-height:34px;padding:7px 10px;cursor:pointer}
+#screen-sync .neo-filter.active{border-color:var(--primary-border);background:var(--primary-soft);color:var(--primary)}
+#screen-sync .neo-task-list{display:grid;gap:10px}
+#screen-sync .neo-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 11px;box-shadow:var(--shadow-sm);min-width:0}
+#screen-sync .neo-card[hidden]{display:none!important}
+#screen-sync .neo-card-head{display:flex;align-items:center;gap:9px;min-width:0;margin-bottom:10px}
+#screen-sync .neo-folder{display:grid;place-items:center;flex:0 0 32px;width:32px;height:29px;color:var(--primary)}
+#screen-sync .neo-folder svg{width:30px;height:26px;stroke:currentColor;fill:var(--primary-soft);stroke-width:1.55;stroke-linejoin:round}
+#screen-sync .neo-card-name{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#screen-sync .neo-state{font-size:10px;font-weight:700;white-space:nowrap;padding:5px 9px;border-radius:20px;margin-left:auto}
+#screen-sync .neo-state--complete{background:var(--green-soft);color:var(--green)}
+#screen-sync .neo-state--active{background:var(--primary-soft);color:var(--primary)}
+#screen-sync .neo-state--attention{background:var(--surface-soft);color:var(--text)}
+#screen-sync .neo-state--neutral{background:var(--surface-soft);color:var(--text-soft)}
+#screen-sync .neo-menu{border:0;background:transparent;color:var(--text-soft);width:24px;min-width:24px;height:30px;padding:0;font-size:23px;line-height:1;cursor:pointer}
+#screen-sync .neo-paths{display:grid;gap:5px;padding:0 0 9px 5px}
+#screen-sync .neo-paths>div{display:flex;align-items:baseline;gap:6px;min-width:0;font-size:11px;color:var(--text);line-height:1.35}
+#screen-sync .neo-paths>div>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-sync .neo-path-icon{color:var(--text-soft);font-size:14px;min-width:16px}
+#screen-sync .neo-tags{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}
+#screen-sync .neo-tag{padding:5px 7px;border-radius:7px;background:var(--surface-soft);font-size:10px;color:var(--text-soft);font-weight:650}
+#screen-sync .neo-bottom{display:flex;gap:10px;align-items:center;min-height:30px}
+#screen-sync .neo-progress-area{flex:1;min-width:0}
+#screen-sync .neo-progress-copy{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:6px;font-size:11px}
+#screen-sync .neo-progress-copy small{color:var(--text-soft);font-size:10px;white-space:nowrap}
+#screen-sync .neo-progress-copy strong{color:var(--primary)}
+#screen-sync .neo-progress{height:6px;background:var(--surface-soft);border-radius:8px;overflow:hidden}
+#screen-sync .neo-progress>span{display:block;height:100%;background:var(--primary);border-radius:8px}
+#screen-sync .neo-secondary{font-size:10px;color:var(--text-soft)}
+#screen-sync .neo-card-action{border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary);font-size:15px;font-weight:800;border-radius:12px;width:36px;height:32px;cursor:pointer}
+#screen-sync .neo-backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+#screen-sync .neo-backup-actions .btn{min-width:0;padding:10px 6px;font-size:11px;text-align:center;justify-content:center;white-space:nowrap}
+#screen-sync .neo-backup-title{margin:0 0 10px}
+#screen-sync .neo-count{font-size:11px;color:var(--text-soft)}
+#screen-sync .neo-backup-card .neo-card-head{margin-bottom:9px}
+#screen-sync .neo-backup-data{display:grid;gap:6px;margin-left:4px}
+#screen-sync .neo-backup-data>div{display:flex;gap:8px;font-size:11px;align-items:start;line-height:1.25;color:var(--text-soft)}
+#screen-sync .neo-backup-data i{width:15px;min-width:15px;font-style:normal;color:var(--primary);text-align:center}
+#screen-sync .neo-backup-data b{font-weight:650;color:var(--text)}
+#screen-sync .neo-backup-foot{margin:10px 0 0 27px;font-size:10px;color:var(--text-soft)}
+#screen-sync .neo-advanced{margin:17px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+#screen-sync .neo-advanced summary{cursor:pointer;color:var(--text-soft);font-size:12px;font-weight:700}
+#screen-sync .neo-advanced-content{padding-top:8px}
+@media(max-width:370px){#screen-sync .neo-card{padding:11px}#screen-sync .neo-state{font-size:9px;padding:4px 6px}#screen-sync .neo-card-head{gap:6px}#screen-sync .neo-backup-actions .btn{font-size:10px}}
 </style>
 </head>
 <body>
@@ -289,65 +338,20 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
   <button type="button" class="ns-job-tab" id="ns-job-tab-backup" data-job-tab="backup" role="tab" aria-selected="false" aria-controls="ns-backup-panel">Backup</button>
 </div>
 <div id="ns-sync-panel" class="ns-job-panel" role="tabpanel" aria-labelledby="ns-job-tab-sync">
-<div class="ns-list-heading ns-list-heading--actions"><h2>Zadania</h2><span>3</span><button type="button" class="ns-add ns-add--inline" data-action="new-sync" aria-label="Nowe zadanie synchronizacji" title="Nowe zadanie">+</button></div>
-<div class="ns-tasks">
-<article class="ns-task ns-task--overview" data-sync-task="docs">
-  <div class="ns-overview-head">
-    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span>
-    <div class="ns-overview-identity"><strong>Dokumenty</strong><span class="ns-status success"><i></i>Zsynchronizowano</span></div>
-    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Dokumenty" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
-  </div>
-  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
-    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
-    <span class="ns-overview-chip ns-overview-chip--safe">Konflikty: Bez nadpisywania</span>
-  </div>
-  <div class="ns-overview-paths">
-    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / Dokumenty</strong></div>
-    <div><span class="ns-path-label">Cel B</span><strong>Archiwum / Dokumenty</strong></div>
-  </div>
-  <div class="ns-overview-footer"><span>3 pliki zweryfikowane</span><time>Dzisiaj, 12:31</time></div>
-</article>
-<article class="ns-task ns-task--overview" data-sync-task="photos">
-  <div class="ns-overview-head">
-    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></span>
-    <div class="ns-overview-identity"><strong>Zdjęcia</strong><span class="ns-status warning"><i></i>Wymaga uwagi</span></div>
-    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Zdjęcia" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
-  </div>
-  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
-    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
-    <span class="ns-overview-chip ns-overview-chip--attention">Konflikty: Pytaj</span>
-  </div>
-  <div class="ns-overview-paths">
-    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / DCIM</strong></div>
-    <div><span class="ns-path-label">Cel B</span><strong>Kopie / Zdjęcia</strong></div>
-  </div>
-  <div class="ns-overview-footer"><span>Różnica zawartości · cel bez zmian</span><time>Dzisiaj, 12:28</time></div>
-</article>
-<article class="ns-task ns-task--overview" data-sync-task="project">
-  <div class="ns-overview-head">
-    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg></span>
-    <div class="ns-overview-identity"><strong>Projekty</strong><span class="ns-status neutral"><i></i>Gotowe do skanu</span></div>
-    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Projekty" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
-  </div>
-  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
-    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
-    <span class="ns-overview-chip ns-overview-chip--copy">Konflikty: Zachowaj obie</span>
-  </div>
-  <div class="ns-overview-paths">
-    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / Projekty</strong></div>
-    <div><span class="ns-path-label">Cel B</span><strong>Archiwum / Projekty</strong></div>
-  </div>
-  <div class="ns-overview-footer"><span>Oczekuje na ręczny skan</span><time>Wczoraj, 20:14</time></div>
-</article>
-</div>
+<div class="neo-filters" role="group" aria-label="Filtry synchronizacji"><button class="neo-filter active" type="button" data-task-filter="all" aria-pressed="true">Wszystkie (3)</button><button class="neo-filter" type="button" data-task-filter="active" aria-pressed="false">W toku (1)</button><button class="neo-filter" type="button" data-task-filter="attention" aria-pressed="false">Wymagają uwagi (1)</button></div><div class="ns-list-heading ns-list-heading--actions"><h2>Zadania</h2><span>3</span><button type="button" class="ns-add ns-add--inline" data-action="new-sync" aria-label="Nowe zadanie synchronizacji" title="Nowe zadanie">+</button></div><div class="ns-tasks neo-task-list"><article class="neo-card" data-sync-task="docs" data-task-state="complete"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Dokumenty</strong><span class="neo-state neo-state--complete">Gotowe</span><button class="neo-menu" type="button" data-action="sync-detail" title="Ustawienia zadania" aria-label="Ustawienia: Dokumenty">⋮</button></div><div class="neo-paths"><div><span class="neo-path-icon">▱</span><b>Źródło:</b><span>Telefon / Dokumenty</span></div><div><span class="neo-path-icon">▱</span><b>Cel:</b><span>Archiwum / Dokumenty</span></div></div><div class="neo-tags"><span class="neo-tag">A → B · Jednokierunkowo</span><span class="neo-tag">Konflikty: Bez nadpisywania</span></div><div class="neo-bottom"><div class="neo-progress-area"><span class="neo-secondary">Ostatnio: dzisiaj, 12:31</span></div><button class="neo-card-action" data-action="task-demo-action" type="button" title="Sprawdź / uruchom">▶</button></div></article>
+<article class="neo-card" data-sync-task="photos" data-task-state="attention"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Zdjęcia</strong><span class="neo-state neo-state--attention">Wymaga uwagi</span><button class="neo-menu" type="button" data-action="sync-detail" title="Ustawienia zadania" aria-label="Ustawienia: Zdjęcia">⋮</button></div><div class="neo-paths"><div><span class="neo-path-icon">▱</span><b>Źródło:</b><span>Telefon / DCIM</span></div><div><span class="neo-path-icon">▱</span><b>Cel:</b><span>Kopie / Zdjęcia</span></div></div><div class="neo-tags"><span class="neo-tag">A → B · Jednokierunkowo</span><span class="neo-tag">Konflikty: Pytaj</span></div><div class="neo-bottom"><div class="neo-progress-area"><span class="neo-secondary">Różnica zawartości · cel bez zmian</span></div><button class="neo-card-action" data-action="recovery-preview" type="button" title="Sprawdź / uruchom">!</button></div></article>
+<article class="neo-card" data-sync-task="project" data-task-state="active"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Projekty</strong><span class="neo-state neo-state--active">W toku</span><button class="neo-menu" type="button" data-action="sync-detail" title="Ustawienia zadania" aria-label="Ustawienia: Projekty">⋮</button></div><div class="neo-paths"><div><span class="neo-path-icon">▱</span><b>Źródło:</b><span>Telefon / Projekty</span></div><div><span class="neo-path-icon">▱</span><b>Cel:</b><span>Archiwum / Projekty</span></div></div><div class="neo-tags"><span class="neo-tag">A → B · Jednokierunkowo</span><span class="neo-tag">Konflikty: Zachowaj obie</span></div><div class="neo-bottom"><div class="neo-progress-area"><div class="neo-progress-copy"><span>Synchronizowanie… <strong>72%</strong></span><small>1,8 GB z 2,5 GB</small></div><div class="neo-progress" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"><span style="width:72%"></span></div></div><button class="neo-card-action" data-action="task-demo-action" type="button" title="Wstrzymaj">Ⅱ</button></div></article></div>
 <div id="sync-config" hidden><div class="ns-list-heading"><h2>Ustawienia zadania</h2><button class="textbutton" type="button" data-action="close-config">Zamknij</button></div>
 <div class="card"><div class="field"><label>Nazwa zadania</label><input id="sync-name" value="Dokumenty"></div><div class="field"><label>Źródło A</label><input id="sync-source" value="Telefon / Dokumenty" readonly></div><div class="field"><label>Cel B</label><input id="sync-target" value="Archiwum / Dokumenty" readonly></div><div class="mock-feature"><div class="mock-feature-title"><strong>Lokalizacje</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-destination"><button type="button" data-action="choose-source">▤ <span>Źródło A</span><strong id="sync-source-label">Telefon / Dokumenty</strong> ›</button><button type="button" data-action="choose-target">▣ <span>Cel B</span><strong id="sync-target-label">Archiwum / Dokumenty</strong> ›</button></div></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Szyfrowanie zadania</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-switchline"><span>Włącz szyfrowanie dla tego zadania<small>Opcjonalne i niezależne od innych zadań</small></span><input type="checkbox" id="sync-encryption"></label><p class="mock-hint" id="sync-encryption-note">Wyłączone: pliki i nazwy mogą być widoczne w miejscu docelowym.</p></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Uruchamianie i warunki</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-field">Harmonogram<select id="sync-schedule"><option>Ręcznie</option><option>Co określony czas</option><option>Wybrane dni i godziny</option><option>Po wykryciu zmian (jeśli dostępne)</option></select></label><div class="mock-checks"><label><input type="checkbox" checked> Tylko Wi-Fi</label><label><input type="checkbox"> Tylko podczas ładowania</label><label><input type="checkbox" checked> Bez roamingu</label></div><p class="mock-hint">Harmonogramy są makietą. Android może opóźniać wykonania w tle.</p></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Bezpieczne usuwanie</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-switchline"><span>Kosz bezpieczeństwa<small>Jeżeli dostawca go obsługuje</small></span><input type="checkbox" checked></label><p class="mock-hint">Tryb lustrzany i dwukierunkowy: wymagaj potwierdzenia po osiągnięciu 10% lub 50 plików (co wcześniej). Nie usuwaj po niekompletnym skanie.</p><button class="mock-action" type="button" data-action="deletion-approval">Zobacz przykładowe potwierdzenie ›</button></div><div class="field"><label>Konflikty</label><div class="radiolist" id="policies"><label class="radiooption"><input type="radio" name="policy" value="skip"><span><b>Bez nadpisywania</b><small>Pozostaw istniejącą wersję docelową.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="both" checked><span><b>Zachowaj obie</b><small>Zachowaj obie wersje pliku.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="replace"><span><b>Nadpisuj</b><small>Zastąp plik docelowy po zabezpieczeniu.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="ask"><span><b>Pytaj</b><small>Rozstrzygnij konflikt ręcznie.</small></span></label></div></div><p class="mock-hint">To wyłącznie formularz demonstracyjny; zapis nie tworzy ani nie uruchamia zadania.</p><button class="btn primary block" type="button" data-action="save-policy">Zapisz wersję demonstracyjną</button></div></div>
 </div>
-<div id="ns-backup-panel" class="ns-job-panel" role="tabpanel" aria-labelledby="ns-job-tab-backup" hidden><div class="sectionhead ns-list-heading--actions"><strong>Zadania</strong><button type="button" class="ns-add ns-add--inline" data-action="new-backup" aria-label="Nowe zadanie Backup" title="Nowe zadanie Backup">+</button></div><div class="card"><div class="taskhead"><div class="taskicon">▣</div><div class="tasktext"><strong>Dokumenty — kopia dzienna</strong><small>Telefon → Archiwum</small></div><span class="pill">Ręcznie</span></div><div class="taskmeta">Ostatnia kopia: 28.11.2026 · 124 pliki</div><div class="cardactions"><button class="btn primary small" data-action="backup-details">Szczegóły</button><button class="btn small" data-action="restore-details">Przywróć</button></div></div><div class="sectionhead"><strong>Zarządzanie</strong></div><div class="card"><div class="listrow"><span class="symbol">▧</span><div class="grow"><strong>Zadania Backup</strong><small>Źródło, cel, harmonogram, szyfrowanie</small></div><span>›</span></div><div class="listrow"><span class="symbol">▣</span><div class="grow"><strong>Punkty odtworzenia</strong><small>Manifesty, weryfikacja, retencja</small></div><span>›</span></div><div class="listrow"><span class="symbol">↶</span><div class="grow"><strong>Restore</strong><small>Plik, folder lub cały punkt</small></div><span>›</span></div></div><div class="mock-feature"><div class="mock-feature-title"><strong>Odtwarzanie i wersje</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="restore-file">↶ <span>Przywróć plik</span> ›</button><button type="button" data-action="restore-folder">↶ <span>Przywróć folder</span> ›</button><button type="button" data-action="restore-point">▣ <span>Przywróć cały punkt</span> ›</button></div><p class="mock-hint">Przywracanie z wybranego historycznego punktu wymaga weryfikacji; funkcja planowana.</p></div>
+<div id="ns-backup-panel" class="ns-job-panel" role="tabpanel" aria-labelledby="ns-job-tab-backup" hidden><div class="neo-backup-actions"><button type="button" class="btn primary" data-action="new-backup">+ Nowy plan backup</button><button type="button" class="btn" data-action="restore-details">↶ Przywróć dane</button></div><div class="sectionhead neo-backup-title"><strong>Plany backup</strong><span class="neo-count">3</span></div><div class="neo-task-list"><article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Dokumenty</strong><span class="neo-state neo-state--complete">Aktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Dokumenty">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Google Drive / Dokumenty</b></span></div><div><i>▣</i><span>Ostatni backup: <b>Dzisiaj, 09:02</b></span></div><div><i>▤</i><span>Wersje: <b>30</b></span></div><div><i>◷</i><span>Przechowywanie: <b>90 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Jutro, 09:00</div></article>
+<article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Zdjęcia</strong><span class="neo-state neo-state--complete">Aktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Zdjęcia">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Google Drive / Zdjęcia</b></span></div><div><i>▣</i><span>Ostatni backup: <b>Wczoraj, 22:18</b></span></div><div><i>▤</i><span>Wersje: <b>20</b></span></div><div><i>◷</i><span>Przechowywanie: <b>180 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Dzisiaj, 22:00</div></article>
+<article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Projekty</strong><span class="neo-state neo-state--neutral">Nieaktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Projekty">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Pamięć urządzenia / Backup</b></span></div><div><i>▣</i><span>Ostatni backup: <b>12.01.2025, 14:37</b></span></div><div><i>▤</i><span>Wersje: <b>10</b></span></div><div><i>◷</i><span>Przechowywanie: <b>30 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Nie zaplanowano</div></article></div><details class="neo-advanced"><summary>Opcje zaawansowane i przywracanie</summary><div class="neo-advanced-content"><div class="mock-feature"><div class="mock-feature-title"><strong>Odtwarzanie i wersje</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="restore-file">↶ <span>Przywróć plik</span> ›</button><button type="button" data-action="restore-folder">↶ <span>Przywróć folder</span> ›</button><button type="button" data-action="restore-point">▣ <span>Przywróć cały punkt</span> ›</button></div><p class="mock-hint">Przywracanie z wybranego historycznego punktu wymaga weryfikacji; funkcja planowana.</p></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Bezpieczeństwo kopii</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="backup-retention">◴ <span>Retencja: bez limitu</span> ›</button><button type="button" data-action="backup-encryption">🔒 <span>Szyfrowanie: wyłączone</span> ›</button><button type="button" data-action="backup-verification">✓ <span>Weryfikacja i test odtworzenia</span> ›</button></div><p class="mock-hint">Ostatni zweryfikowany punkt jest chroniony. Sukces kopii wymaga weryfikacji oraz sprawdzenia odtwarzania.</p></div>
+</div></details>
 <div id="backup-config" hidden><div class="sectionhead"><strong>Nowe zadanie Backup</strong><button class="textbutton" type="button" data-action="close-backup-config">Zamknij</button></div><div class="card"><div class="field"><label>Nazwa</label><input placeholder="Np. Archiwum dokumentów"></div><div class="mock-destination"><button type="button" data-action="choose-source">▤ <span>Źródło</span><strong>Wybierz folder lub pliki</strong> ›</button><button type="button" data-action="choose-target">▣ <span>Cel</span><strong>Telefon, SAF, USB lub chmura</strong> ›</button></div><label class="mock-field">Retencja<select><option>Bez limitu (domyślnie)</option><option>Maksymalna liczba wersji</option><option>Wiek kopii</option></select></label><label class="mock-field">Harmonogram<select><option>Ręcznie</option><option>Cyklicznie</option><option>Wybrane dni i godziny</option></select></label><label class="mock-switchline"><span>Szyfrowanie zadania<small>Odzyskiwanie na nowym telefonie wymaga przenośnego sekretu</small></span><input type="checkbox"></label><p class="mock-hint">Projekt formularza. Nie tworzy rzeczywistych punktów odtworzenia.</p><button class="btn primary block" type="button" data-action="mock-save-backup">Zapisz wersję demonstracyjną</button></div></div>
 </div>
 </section>
@@ -465,13 +469,15 @@ function updateQueue(){updateDashboardQueue()}
 function updateDashboardQueue(){const pct=$("#dashboard-percent"),bar=$("#dashboard-progress"),wrap=$("#dashboard-progress-wrap"),state=$("#dashboard-status"),meta=$("#dashboard-progress-text"),pauseBtn=$("#dashboard-pause"),cancelBtn=$("#dashboard-cancel");if(!pct)return;const p=72+Math.round(count*7);pct.textContent=p+"%";bar.style.width=p+"%";wrap.setAttribute("aria-valuenow",String(p));state.textContent=count>=4?"Zakończono · Zweryfikowano":paused?"Wstrzymano":timer?"W toku · Przesyłanie plików":"W toku · Oczekuje na uruchomienie";meta.textContent=(1.8+count*.175).toFixed(1).replace(".",",")+" GB / 2,5 GB · "+(paused?"wstrzymano":count>=4?"zakończono":"3 min");pauseBtn.textContent=paused?"Wznów":"Pauza";pauseBtn.disabled=count>=4;cancelBtn.disabled=count>=4}
 function stopQueue(){if(timer){clearInterval(timer);timer=null}}
 function executeDemo(){if(count>=4){count=0}paused=false;stopQueue();timer=setInterval(()=>{count++;if(count>=4){count=4;stopQueue();toast("Operacja zakończona")}updateQueue()},1200);updateQueue()}
-document.addEventListener("click",e=>{const el=e.target.closest("[data-screen],[data-action],[data-qfilter],[data-debug],[data-schedule-tab],[data-job-tab]");if(!el)return;
+document.addEventListener("click",e=>{const el=e.target.closest("[data-screen],[data-action],[data-qfilter],[data-debug],[data-schedule-tab],[data-job-tab],[data-task-filter]");if(!el)return;
 if(el.dataset.jobTab){setJobTab(el.dataset.jobTab);location.hash=el.dataset.jobTab==="backup"?"backup":"sync";return}
+if(el.dataset.taskFilter){const filter=el.dataset.taskFilter;$("[data-task-filter]").forEach(b=>{const selected=b.dataset.taskFilter===filter;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});$("[data-sync-task]").forEach(c=>c.hidden=filter!=="all"&&c.dataset.taskState!==filter);return}
 if(el.dataset.scheduleTab){setScheduleTab(el.dataset.scheduleTab);return}
 if(el.dataset.screen){if(el.dataset.screen==="schedule")setScheduleTab("plan");screen(el.dataset.screen);return}
 
 if(el.dataset.debug){$$("[data-debug]").forEach(b=>b.classList.toggle("active",b===el));$$(".debugpanel").forEach(p=>p.classList.toggle("active",p.id==="debug-"+el.dataset.debug));return}
 switch(el.dataset.action){
+case "task-demo-action":toast("Sterowanie zadaniem — podgląd makiety");break;
 case "schedule-edit":openSchedule(el.dataset.id);break;
 case "schedule-close":$("#schedule-editor").hidden=true;scheduleEditing=null;break;
 case "schedule-save":saveSchedule();break;
