@@ -292,6 +292,59 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-sync .neo-advanced summary{cursor:pointer;color:var(--text-soft);font-size:12px;font-weight:700}
 #screen-sync .neo-advanced-content{padding-top:8px}
 @media(max-width:370px){#screen-sync .neo-card{padding:11px}#screen-sync .neo-state{font-size:9px;padding:4px 6px}#screen-sync .neo-card-head{gap:6px}#screen-sync .neo-backup-actions .btn{font-size:10px}}
+
+/* Dashboard first layout */
+#screen-dashboard .dh-stack{display:grid;gap:11px;padding:3px 0 15px}
+#screen-dashboard .dh-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:13px;box-shadow:var(--shadow-sm);min-width:0}
+#screen-dashboard .dh-card-heading{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
+#screen-dashboard .dh-card-heading>strong{font-size:13px;line-height:1.3;font-weight:800}
+#screen-dashboard .dh-live-pill{color:var(--primary);background:var(--primary-soft);border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750}
+#screen-dashboard .dh-link{border:0;background:transparent;color:var(--primary);font-size:11px;font-weight:750;padding:4px 0;white-space:nowrap;cursor:pointer}
+#screen-dashboard .dh-current .dashboard-task-heading{margin-bottom:10px}
+#screen-dashboard .dh-current .dashboard-task-name strong{font-size:13px}
+#screen-dashboard .dh-current .dashboard-task-name small{font-size:10px}
+#screen-dashboard .dh-current-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+#screen-dashboard #dashboard-progress-text{font-size:10px;color:var(--text-soft)}
+#screen-dashboard .dh-demo-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:3px}
+#screen-dashboard .dh-demo-controls button{border:0;background:transparent;color:var(--text-soft);font-size:10px;padding:3px 0}
+#screen-dashboard .dh-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#screen-dashboard .dh-quick-button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--primary-soft);color:var(--text);border:1px solid var(--primary-border);border-radius:13px;min-height:54px;padding:9px;font-size:12px;font-weight:800}
+#screen-dashboard .dh-quick-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--primary);font-size:19px;flex:0 0 30px}
+#screen-dashboard .dh-quick-plus{font-size:20px;color:var(--primary);margin-left:auto;font-weight:500}
+#screen-dashboard .dh-nearest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#screen-dashboard .dh-nearest{padding:12px 11px}
+#screen-dashboard .dh-nearest .dh-card-heading{margin-bottom:10px}
+#screen-dashboard .dh-nearest .dh-card-heading>strong{font-size:11px}
+#screen-dashboard .dh-nearest .dh-link{font-size:10px}
+#screen-dashboard .dh-inline-icon{color:var(--primary);font-size:15px}
+#screen-dashboard .dh-nearest-name{font-size:14px;font-weight:800;line-height:1.3}
+#screen-dashboard .dh-nearest-date{font-size:11px;color:var(--text);margin-top:3px}
+#screen-dashboard .dh-subline{font-size:10px;color:var(--text-soft);margin-top:8px}
+#screen-dashboard .dh-events{padding:10px 12px}
+#screen-dashboard .dh-events-header{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+#screen-dashboard .dh-switch{display:flex;gap:3px;background:var(--surface-soft);padding:3px;border-radius:11px;min-width:0}
+#screen-dashboard .dh-switch-btn{background:transparent;border:0;color:var(--text-soft);padding:7px 9px;border-radius:9px;font-size:11px;font-weight:750;white-space:nowrap}
+#screen-dashboard .dh-switch-btn.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
+#screen-dashboard .dh-events-list[hidden]{display:none}
+#screen-dashboard .dh-event-row{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px 1px;color:var(--text)}
+#screen-dashboard .dh-event-row:last-child{border-bottom:0}
+#screen-dashboard .dh-event-icon{width:23px;flex:0 0 23px;text-align:center;color:var(--primary);font-size:16px}
+#screen-dashboard .dh-event-icon.success{color:var(--green)}
+#screen-dashboard .dh-event-row>span:nth-child(2){min-width:0;flex:1}
+#screen-dashboard .dh-event-row strong{display:block;font-size:12px;line-height:1.2}
+#screen-dashboard .dh-event-row small{display:block;font-size:10px;color:var(--text-soft);margin-top:3px}
+#screen-dashboard .dh-chevron{font-size:20px;color:var(--text-faint)}
+#screen-dashboard .dh-storage{padding:12px 13px}
+#screen-dashboard .dh-storage .dh-card-heading{margin-bottom:10px}
+#screen-dashboard .dh-muted{font-size:10px;color:var(--text-soft)}
+#screen-dashboard .dh-storage-entry+.dh-storage-entry{margin-top:12px}
+#screen-dashboard .dh-storage-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;margin-bottom:7px}
+#screen-dashboard .dh-storage-top strong{font-size:11px}
+#screen-dashboard .dh-storage-top>span{font-size:10px;color:var(--text-soft)}
+#screen-dashboard .dh-storage-track{height:6px;overflow:hidden;background:var(--surface-soft);border-radius:9px}
+#screen-dashboard .dh-storage-track span{height:100%;display:block;background:var(--primary);border-radius:9px}
+#screen-dashboard .dh-storage-note{margin:9px 0 0;color:var(--text-faint);font-size:9px}
+@media(max-width:350px){#screen-dashboard .dh-nearest-grid{grid-template-columns:1fr}#screen-dashboard .dh-switch-btn{padding:6px}#screen-dashboard .dh-card{padding:10px}}
 </style>
 </head>
 <body>
@@ -302,36 +355,41 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
  <header class="apphead"><div class="brand"><div class="brandmark"><svg viewBox="0 0 108 108" width="32" height="32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><clipPath id="nekosync-brand-clip"><rect x="4" y="4" width="100" height="100" rx="17"/></clipPath><path id="nekosync-brand-cat" d="M183,55 L139,116 L122,156 L114,199 L116,229 L125,273 L142,318 L127,349 L120,382 L114,387 L116,389 L113,395 L116,398 L102,420 L88,429 L87,438 L67,483 L58,521 L60,540 L73,546 L83,543 L91,501 L105,480 L122,473 L155,470 L170,505 L196,537 L214,545 L242,546 L250,541 L247,532 L239,525 L223,524 L212,513 L208,505 L210,493 L238,464 L248,461 L273,465 L327,464 L371,458 L386,453 L389,459 L385,467 L384,486 L374,516 L374,535 L383,548 L404,550 L414,546 L416,542 L408,531 L401,529 L402,522 L416,495 L447,455 L458,448 L466,447 L478,453 L555,537 L569,543 L592,542 L595,536 L592,529 L574,523 L568,516 L537,449 L525,410 L526,373 L537,350 L567,321 L578,315 L600,309 L610,292 L610,280 L596,269 L587,254 L560,238 L557,214 L554,213 L549,218 L544,217 L528,239 L486,284 L466,295 L444,302 L346,302 L219,289 L186,283 L176,273 L164,240 L161,216 L162,177 L170,149 L202,96 L212,75 L214,63 L208,54 L202,52 L190,52 Z"/></defs><g clip-path="url(#nekosync-brand-clip)"><g transform="rotate(45 54 54)"><rect x="-60" y="-80" width="228" height="134" fill="#28D7CB"/><rect x="-60" y="54" width="228" height="134" fill="#1687F8"/><use href="#nekosync-brand-cat" transform="translate(29 7) scale(.089) translate(-58 -52)" fill="#1687F8"/><use href="#nekosync-brand-cat" transform="translate(79 101) scale(-.089 -.089) translate(-58 -52)" fill="#FFFFFF"/></g></g></svg></div><div class="brandname"><span class="brand-fixed">Neko</span><span class="brand-accent">Sync</span></div></div><div class="headbuttons"></div></header>
 
  <main class="screens" id="screens">
- <section class="screen active" id="screen-dashboard">
-<div class="sectionhead"><strong>Zadania</strong></div>
-<section class="dashboard-work" aria-label="Wykonywane i oczekujące zadania">
-<div class="dashboard-current">
+ 
+<section class="screen active" id="screen-dashboard">
+<div class="dh-stack">
+<section class="dh-card dh-current" aria-label="Aktualne zadanie">
+<div class="dh-card-heading"><strong>Aktualne zadanie</strong><span class="dh-live-pill" id="dh-live-label">W toku</span></div>
 <div class="dashboard-task-heading"><span class="dashboard-work-icon" aria-hidden="true">↻</span><span class="dashboard-task-name"><strong>Sync: Zdjęcia</strong><small id="dashboard-status">W toku · Przesyłanie plików</small></span><span class="dashboard-percent" id="dashboard-percent">72%</span></div>
 <div class="dashboard-progress" role="progressbar" aria-label="Postęp zadania Zdjęcia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="dashboard-progress-wrap"><span id="dashboard-progress" style="width:72%"></span></div>
-<div class="dashboard-progress-copy" id="dashboard-progress-text">1,8 GB / 2,5 GB · 3 min</div>
-<div class="dashboard-task-actions"><button type="button" class="btn small" id="dashboard-pause" data-action="pause-demo">Pauza</button><button type="button" class="btn small danger" id="dashboard-cancel" data-action="cancel-demo">Anuluj</button><button type="button" class="btn small" data-action="dashboard-details">Szczegóły</button></div>
-</div>
-<div class="dashboard-waiting-title">Najbliższe</div>
-<div class="dashboard-waiting-list">
-<div class="dashboard-waiting-row"><span class="dashboard-work-icon backup" aria-hidden="true">▣</span><span class="dashboard-wait-copy"><strong>Backup: Dokumenty</strong><small>Oczekuje na zwolnienie silnika</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
-<div class="dashboard-waiting-row"><span class="dashboard-work-icon" aria-hidden="true">↻</span><span class="dashboard-wait-copy"><strong>Sync: Projekty</strong><small>W kolejności wykonywania</small></span><span class="dashboard-wait-label">Oczekuje</span></div>
-</div>
-<div class="dashboard-history"><div class="dashboard-history-heading"><strong>Historia</strong></div><div class="dashboard-history-entries"><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Sync: Dokumenty</strong><small>12:31 · Zakończono</small></span></div><div class="feed-line"><span class="feed-icon ongoing">↻</span><span><strong>Sync: Zdjęcia</strong><small>12:28 · W toku</small></span></div><div class="feed-line"><span class="feed-icon success">✓</span><span><strong>Backup: Projekty</strong><small>11:47 · Zakończono</small></span></div></div></div>
+<div class="dh-current-bottom"><span id="dashboard-progress-text">1,8 GB / 2,5 GB · 3 min</span><button type="button" class="dh-link" data-action="dashboard-details">Szczegóły ›</button></div>
+<div class="dh-demo-controls"><button type="button" id="dashboard-pause" data-action="pause-demo">Pauza</button><button type="button" id="dashboard-cancel" data-action="cancel-demo">Anuluj</button></div>
 </section>
-<div class="sectionhead"><strong>Pamięć</strong></div>
-<section class="storage-section" aria-label="Wykorzystanie pamięci"><div class="storage-grid">
-  <article class="storage-tile">
-    <div class="storage-row"><div class="storage-title"><span class="storage-icon" aria-hidden="true">▣</span><strong>Pamięć telefonu</strong></div><strong class="storage-number">68%</strong></div>
-    <div class="storage-detail"><div class="storage-track" role="progressbar" aria-label="Pamięć telefonu, 68 procent zajęte" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><span class="storage-fill" style="width:68%"></span></div><span class="storage-meta">174 GB z 256 GB</span></div>
-  </article>
-  <article class="storage-tile">
-    <div class="storage-row"><div class="storage-title"><span class="storage-icon" aria-hidden="true">☁</span><strong>Google Drive</strong></div><strong class="storage-number">42%</strong></div>
-    <div class="storage-detail"><div class="storage-track" role="progressbar" aria-label="Google Drive, 42 procent zajęte" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><span class="storage-fill" style="width:42%"></span></div><span class="storage-meta">6,3 GB z 15 GB</span></div>
-  </article>
+<div class="dh-quick" aria-label="Nowe zadania">
+<button class="dh-quick-button" type="button" data-action="dashboard-new-sync"><span class="dh-quick-icon">↻</span><span>Nowy Sync</span><span class="dh-quick-plus">＋</span></button>
+<button class="dh-quick-button" type="button" data-action="dashboard-new-backup"><span class="dh-quick-icon">▣</span><span>Nowy Backup</span><span class="dh-quick-plus">＋</span></button>
+</div>
+<div class="dh-nearest-grid">
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">↻</span> Synchronizacja</strong><button class="dh-link" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div><div class="dh-subline">Następny Sync</div></section>
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">▣</span> Backup</strong><button class="dh-link" type="button" data-screen="backup">Wszystkie ›</button></div><div class="dh-nearest-name">Zdjęcia</div><div class="dh-nearest-date">Dzisiaj · 22:00</div><div class="dh-subline">Następny Backup</div></section>
+</div>
+<section class="dh-card dh-events" aria-label="Harmonogram i historia">
+<div class="dh-events-header"><div class="dh-switch" role="tablist" aria-label="Podgląd harmonogramu i historii"><button type="button" class="dh-switch-btn active" data-dash-tab="plan" role="tab" aria-selected="true" aria-controls="dh-plan">Harmonogram</button><button type="button" class="dh-switch-btn" data-dash-tab="history" role="tab" aria-selected="false" aria-controls="dh-history">Historia</button></div><button type="button" class="dh-link" id="dh-events-all" data-screen="schedule">Więcej ›</button></div>
+<div class="dh-events-list" id="dh-plan" role="tabpanel">
+<button type="button" class="dh-event-row" data-screen="schedule"><span class="dh-event-icon">↻</span><span><strong>Dokumenty</strong><small>Sync · Dzisiaj, 21:00</small></span><span class="dh-chevron">›</span></button>
+<button type="button" class="dh-event-row" data-screen="schedule"><span class="dh-event-icon">▣</span><span><strong>Zdjęcia</strong><small>Backup · Dzisiaj, 22:00</small></span><span class="dh-chevron">›</span></button>
+<button type="button" class="dh-event-row" data-screen="schedule"><span class="dh-event-icon">↻</span><span><strong>Projekty</strong><small>Sync · Jutro, 08:00</small></span><span class="dh-chevron">›</span></button>
+</div>
+<div class="dh-events-list" id="dh-history" role="tabpanel" hidden>
+<button type="button" class="dh-event-row" data-screen="history"><span class="dh-event-icon success">✓</span><span><strong>Dokumenty</strong><small>Sync · Dzisiaj, 12:31</small></span><span class="dh-chevron">›</span></button>
+<button type="button" class="dh-event-row" data-screen="history"><span class="dh-event-icon success">✓</span><span><strong>Projekty</strong><small>Backup · Wczoraj, 20:14</small></span><span class="dh-chevron">›</span></button>
+<button type="button" class="dh-event-row" data-screen="history"><span class="dh-event-icon">!</span><span><strong>Zdjęcia</strong><small>Sync · Wczoraj, 19:20</small></span><span class="dh-chevron">›</span></button>
 </div></section>
-
-
-</section>
+<section class="dh-card dh-storage" aria-label="Wykorzystanie pamięci"><div class="dh-card-heading"><strong>Pamięć</strong><span class="dh-muted">Urządzenia i chmury</span></div>
+<div class="dh-storage-entry"><div class="dh-storage-top"><strong>▣ Telefon</strong><span>174 / 256 GB</span></div><div class="dh-storage-track" role="progressbar" aria-label="Telefon 68 procent" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100"><span style="width:68%"></span></div></div>
+<div class="dh-storage-entry"><div class="dh-storage-top"><strong>☁ Google Drive</strong><span>6,3 / 15 GB</span></div><div class="dh-storage-track" role="progressbar" aria-label="Google Drive 42 procent" aria-valuenow="42" aria-valuemin="0" aria-valuemax="100"><span style="width:42%"></span></div></div>
+<p class="dh-storage-note">Dane demonstracyjne · inne źródła po podłączeniu</p></section>
+</div></section>
 <section class="screen" id="screen-sync">
 <div class="ns-job-tabs" role="tablist" aria-label="Synchronizacja i Backup">
   <button type="button" class="ns-job-tab active" id="ns-job-tab-sync" data-job-tab="sync" role="tab" aria-selected="true" aria-controls="ns-sync-panel">Synchronizacja</button>
