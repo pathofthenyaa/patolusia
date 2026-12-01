@@ -196,6 +196,30 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-schedule .mock-field input[type="time"]{border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--text);font-size:12px;width:100%}
 #screen-schedule [hidden]{display:none!important}
 .settings-btn{display:grid;place-items:center;padding:0;line-height:0}.settings-btn svg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
+
+/* Sync: complete at-a-glance cards, without disclosure panels. */
+#screen-sync .ns-task--overview{padding:12px 13px 10px}
+#screen-sync .ns-overview-head{display:flex;align-items:center;gap:10px;min-width:0}
+#screen-sync .ns-overview-head .ns-task-icon{flex:0 0 38px;width:38px;height:38px;border-radius:12px}
+#screen-sync .ns-overview-identity{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#screen-sync .ns-overview-identity>strong{font-size:14px;line-height:1.2;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#screen-sync .ns-overview-identity .ns-status{font-size:10px}
+#screen-sync .ns-overview-edit{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);color:var(--text-soft);display:grid;place-items:center;cursor:pointer}
+#screen-sync .ns-overview-edit svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#screen-sync .ns-overview-edit:hover,#screen-sync .ns-overview-edit:focus-visible{color:var(--primary);background:var(--primary-soft)}
+#screen-sync .ns-overview-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#screen-sync .ns-overview-chip{display:inline-flex;align-items:center;min-height:25px;padding:4px 9px;border-radius:9px;font-size:10px;line-height:1.3;font-weight:700;max-width:100%;overflow-wrap:anywhere;background:var(--surface-soft);color:var(--text-soft);border:1px solid var(--line)}
+#screen-sync .ns-overview-chip--mode{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-border)}
+#screen-sync .ns-overview-chip--attention{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--surface));border-color:color-mix(in srgb,var(--danger) 22%,var(--line))}
+#screen-sync .ns-overview-chip--copy{color:var(--text);background:var(--surface-soft)}
+#screen-sync .ns-overview-paths{display:grid;gap:7px;margin-top:11px;padding:10px 11px;background:var(--surface-soft);border-radius:12px}
+#screen-sync .ns-overview-paths>div{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:baseline;gap:8px;min-width:0}
+#screen-sync .ns-path-label{font-size:10px;color:var(--text-faint);white-space:nowrap}
+#screen-sync .ns-overview-paths strong{font-size:11px;font-weight:650;line-height:1.35;min-width:0;overflow-wrap:anywhere}
+#screen-sync .ns-overview-footer{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:10px;font-size:10px;line-height:1.4;color:var(--text-soft)}
+#screen-sync .ns-overview-footer time{color:var(--text-faint);white-space:nowrap}
+@media(max-width:350px){#screen-sync .ns-overview-paths>div{grid-template-columns:49px minmax(0,1fr);gap:6px}}
+
 </style>
 </head>
 <body>
@@ -239,18 +263,56 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <section class="screen" id="screen-sync">
 <div class="ns-top"><div><h1>Synchronizacja</h1><p>3 zadania <span aria-hidden="true">·</span> 1 wymaga uwagi</p></div><button type="button" class="ns-add" data-action="new-sync" aria-label="Nowe zadanie">+</button></div>
 <div class="ns-list-heading"><h2>Zadania</h2><span>3</span></div>
-<div class="ns-tasks"><article class="ns-task" data-sync-task="docs">
-<button class="ns-task-select" type="button" data-action="sync-select" data-task="docs" aria-expanded="false"><span class="ns-task-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><span class="ns-task-copy"><strong>Dokumenty</strong><small>Telefon / Dokumenty</small><small class="ns-destination">→ Archiwum / Dokumenty</small></span><span class="ns-chevron">›</span></button>
-<div class="ns-task-bottom"><span class="ns-status success"><i></i>Zsynchronizowano</span><span class="ns-last">Dzisiaj, 12:31</span></div>
-<div class="ns-task-detail" hidden><div class="ns-detail-line"><span>Kierunek</span><strong>Jednokierunkowo · A → B</strong></div><div class="ns-detail-line"><span>Konflikty</span><strong>Bez nadpisywania</strong></div><p>Ostatnie wykonanie zakończone. Trzy pliki zostały zweryfikowane.</p><div class="ns-card-actions"><button type="button" class="btn small" data-action="sync-detail">Ustawienia</button><button type="button" class="btn small" data-action="sync-to-queue">Dashboard</button></div></div></article>
-<article class="ns-task" data-sync-task="photos">
-<button class="ns-task-select" type="button" data-action="sync-select" data-task="photos" aria-expanded="false"><span class="ns-task-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></span><span class="ns-task-copy"><strong>Zdjęcia</strong><small>Telefon / DCIM</small><small class="ns-destination">→ Kopie / Zdjęcia</small></span><span class="ns-chevron">›</span></button>
-<div class="ns-task-bottom"><span class="ns-status warning"><i></i>Wymaga uwagi</span><span class="ns-last">Dzisiaj, 12:28</span></div>
-<div class="ns-task-detail" hidden><div class="ns-detail-line"><span>Kierunek</span><strong>Jednokierunkowo · A → B</strong></div><div class="ns-detail-line"><span>Konflikty</span><strong>Pytaj</strong></div><p>Wykryto różnicę zawartości. Plik docelowy pozostaje bez zmian.</p><div class="ns-card-actions"><button type="button" class="btn small" data-action="sync-detail">Ustawienia</button><button type="button" class="btn small" data-action="sync-to-queue">Dashboard</button></div></div></article>
-<article class="ns-task" data-sync-task="project">
-<button class="ns-task-select" type="button" data-action="sync-select" data-task="project" aria-expanded="false"><span class="ns-task-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg></span><span class="ns-task-copy"><strong>Projekty</strong><small>Telefon / Projekty</small><small class="ns-destination">→ Archiwum / Projekty</small></span><span class="ns-chevron">›</span></button>
-<div class="ns-task-bottom"><span class="ns-status neutral"><i></i>Gotowe do skanu</span><span class="ns-last">Ostatnio: wczoraj, 20:14</span></div>
-<div class="ns-task-detail" hidden><div class="ns-detail-line"><span>Kierunek</span><strong>Jednokierunkowo · A → B</strong></div><div class="ns-detail-line"><span>Konflikty</span><strong>Zachowaj obie</strong></div><p>Zadanie oczekuje na ręczne skanowanie obu lokalizacji.</p><div class="ns-card-actions"><button type="button" class="btn small" data-action="sync-detail">Ustawienia</button><button type="button" class="btn small" data-action="sync-to-queue">Dashboard</button></div></div></article></div>
+<div class="ns-tasks">
+<article class="ns-task ns-task--overview" data-sync-task="docs">
+  <div class="ns-overview-head">
+    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span>
+    <div class="ns-overview-identity"><strong>Dokumenty</strong><span class="ns-status success"><i></i>Zsynchronizowano</span></div>
+    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Dokumenty" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
+  </div>
+  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
+    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
+    <span class="ns-overview-chip ns-overview-chip--safe">Konflikty: Bez nadpisywania</span>
+  </div>
+  <div class="ns-overview-paths">
+    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / Dokumenty</strong></div>
+    <div><span class="ns-path-label">Cel B</span><strong>Archiwum / Dokumenty</strong></div>
+  </div>
+  <div class="ns-overview-footer"><span>3 pliki zweryfikowane</span><time>Dzisiaj, 12:31</time></div>
+</article>
+<article class="ns-task ns-task--overview" data-sync-task="photos">
+  <div class="ns-overview-head">
+    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 6-6 4 4 3-3 4 4"/></svg></span>
+    <div class="ns-overview-identity"><strong>Zdjęcia</strong><span class="ns-status warning"><i></i>Wymaga uwagi</span></div>
+    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Zdjęcia" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
+  </div>
+  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
+    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
+    <span class="ns-overview-chip ns-overview-chip--attention">Konflikty: Pytaj</span>
+  </div>
+  <div class="ns-overview-paths">
+    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / DCIM</strong></div>
+    <div><span class="ns-path-label">Cel B</span><strong>Kopie / Zdjęcia</strong></div>
+  </div>
+  <div class="ns-overview-footer"><span>Różnica zawartości · cel bez zmian</span><time>Dzisiaj, 12:28</time></div>
+</article>
+<article class="ns-task ns-task--overview" data-sync-task="project">
+  <div class="ns-overview-head">
+    <span class="ns-task-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg></span>
+    <div class="ns-overview-identity"><strong>Projekty</strong><span class="ns-status neutral"><i></i>Gotowe do skanu</span></div>
+    <button class="ns-overview-edit" type="button" data-action="sync-detail" aria-label="Ustawienia zadania Projekty" title="Ustawienia zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M15 5l4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16z"/></svg></button>
+  </div>
+  <div class="ns-overview-chips" aria-label="Tryb synchronizacji i polityka konfliktów">
+    <span class="ns-overview-chip ns-overview-chip--mode">A → B · Jednokierunkowo</span>
+    <span class="ns-overview-chip ns-overview-chip--copy">Konflikty: Zachowaj obie</span>
+  </div>
+  <div class="ns-overview-paths">
+    <div><span class="ns-path-label">Źródło A</span><strong>Telefon / Projekty</strong></div>
+    <div><span class="ns-path-label">Cel B</span><strong>Archiwum / Projekty</strong></div>
+  </div>
+  <div class="ns-overview-footer"><span>Oczekuje na ręczny skan</span><time>Wczoraj, 20:14</time></div>
+</article>
+</div>
 <div id="sync-config" hidden><div class="ns-list-heading"><h2>Ustawienia zadania</h2><button class="textbutton" type="button" data-action="close-config">Zamknij</button></div>
 <div class="card"><div class="field"><label>Nazwa zadania</label><input id="sync-name" value="Dokumenty"></div><div class="field"><label>Źródło A</label><input id="sync-source" value="Telefon / Dokumenty" readonly></div><div class="field"><label>Cel B</label><input id="sync-target" value="Archiwum / Dokumenty" readonly></div><div class="mock-feature"><div class="mock-feature-title"><strong>Lokalizacje</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-destination"><button type="button" data-action="choose-source">▤ <span>Źródło A</span><strong id="sync-source-label">Telefon / Dokumenty</strong> ›</button><button type="button" data-action="choose-target">▣ <span>Cel B</span><strong id="sync-target-label">Archiwum / Dokumenty</strong> ›</button></div></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Szyfrowanie zadania</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-switchline"><span>Włącz szyfrowanie dla tego zadania<small>Opcjonalne i niezależne od innych zadań</small></span><input type="checkbox" id="sync-encryption"></label><p class="mock-hint" id="sync-encryption-note">Wyłączone: pliki i nazwy mogą być widoczne w miejscu docelowym.</p></div>
@@ -400,7 +462,6 @@ case "theme-cycle":setTheme(activeTheme==="light"?"dark":"light");break;
 case "accent-picker":$("#accent-sheet-shade").classList.add("open");$("#accent-hue").focus();break;
 case "accent-close":closeAccent();break;
 case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
-case "sync-select":{const card=el.closest("[data-sync-task]");const shown=el.getAttribute("aria-expanded")==="true";$$("#screen-sync .ns-task-detail").forEach(d=>d.hidden=true);$$("#screen-sync .ns-task-select").forEach(b=>b.setAttribute("aria-expanded","false"));card.querySelector(".ns-task-detail").hidden=shown;el.setAttribute("aria-expanded",String(!shown));break}
 case "new-sync":$("#sync-name").value="";$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break;
 case "sync-detail":{const card=el.closest("[data-sync-task]");const key=card?.dataset.syncTask||"docs";const data=[{"id":"docs","name":"Dokumenty","source":"Telefon / Dokumenty","destination":"Archiwum / Dokumenty","policy":"Bez nadpisywania"},{"id":"photos","name":"Zdjęcia","source":"Telefon / DCIM","destination":"Kopie / Zdjęcia","policy":"Pytaj"},{"id":"project","name":"Projekty","source":"Telefon / Projekty","destination":"Archiwum / Projekty","policy":"Zachowaj obie"}];
 const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break}
