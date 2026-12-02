@@ -312,7 +312,9 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-dashboard .dh-nearest-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #screen-dashboard .dh-nearest{width:100%;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;min-height:0;border-radius:12px}
 #screen-dashboard .dh-nearest .dh-card-heading{margin-bottom:5px}
-#screen-dashboard .dh-nearest .dh-card-heading>strong{font-size:12px}
+#screen-dashboard .dh-nearest .dh-card-heading>strong{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;line-height:1.3}
+#screen-dashboard .dh-nearest .dh-inline-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;line-height:1}
+#screen-dashboard .dh-nearest-name,#screen-dashboard .dh-nearest-date{margin-left:34px}
 #screen-dashboard .dh-nearest .dh-link{font-size:10px}
 #screen-dashboard .dh-inline-icon{color:var(--primary);font-size:15px}
 #screen-dashboard .dh-nearest-name{font-size:14px;font-weight:800;line-height:1.3}
@@ -538,8 +540,8 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="dh-quick-double"><button type="button" class="dh-quick-main" data-screen="backup" aria-label="Lista Backup"><span class="dh-quick-icon" aria-hidden="true"><svg aria-hidden="true"><use href="#i-save"/></svg></span><span>Backup</span></button><button type="button" class="dh-quick-add" data-action="dashboard-new-backup" aria-label="Dodaj Backup" title="Nowy Backup"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
 </div>
 <div class="dh-nearest-grid">
-<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span> Synchronizacja</strong><button class="dh-link text-action" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div></section>
-<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon"><svg aria-hidden="true"><use href="#i-save"/></svg></span> Backup</strong><button class="dh-link text-action" type="button" data-screen="backup">Wszystkie ›</button></div><div class="dh-nearest-name">Zdjęcia</div><div class="dh-nearest-date">Dzisiaj · 22:00</div></section>
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon"><svg aria-hidden="true"><use href="#i-refresh"/></svg></span><span>Synchronizacja</span></strong><button class="dh-link text-action" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div></section>
+<section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon"><svg aria-hidden="true"><use href="#i-save"/></svg></span><span>Backup</span></strong><button class="dh-link text-action" type="button" data-screen="backup">Wszystkie ›</button></div><div class="dh-nearest-name">Zdjęcia</div><div class="dh-nearest-date">Dzisiaj · 22:00</div></section>
 </div>
 <section class="dh-card dh-events" aria-label="Harmonogram i historia">
 <div class="dh-events-header"><div class="dh-switch" role="tablist" aria-label="Podgląd harmonogramu i historii"><button type="button" class="dh-switch-btn active" data-dash-tab="plan" role="tab" aria-selected="true" aria-controls="dh-plan">Harmonogram</button><button type="button" class="dh-switch-btn" data-dash-tab="history" role="tab" aria-selected="false" aria-controls="dh-history">Historia</button></div><button type="button" class="dh-link text-action" id="dh-events-all" data-screen="schedule">Więcej ›</button></div>
