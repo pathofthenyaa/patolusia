@@ -549,10 +549,11 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #sync-config #sync-lock-note[hidden]{display:none!important}
 /* A single central lock per immutable section; values remain unobscured. */
 #sync-config .sync-lock-marker[hidden]{display:none!important}
-#sync-config .sync-lock-marker{display:grid;place-items:center;justify-self:center;width:100%;margin:1px 0;pointer-events:none}
+#sync-config .sync-lock-section{position:relative}
+#sync-config .sync-lock-marker{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none}
 #sync-config .sync-lock-badge{display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--primary-border);border-radius:16px;background:var(--surface-solid);color:var(--primary);box-shadow:0 5px 16px rgba(0,0,0,.16),var(--shadow-sm)}
 #sync-config .sync-lock-badge svg{width:28px;height:28px}
-#sync-config.sync-started .sync-lock-section>.sync-lock-marker{margin:10px 0 8px}
+#sync-config.sync-started .sync-lock-section .mock-destination,#sync-config.sync-started .sync-lock-section .mock-switchline{opacity:.75}
 </style>
 </head>
 <body>
