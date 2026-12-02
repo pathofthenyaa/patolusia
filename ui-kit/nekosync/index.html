@@ -416,13 +416,13 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 
 /* Full-width tab bars in the app header on Backup and Schedule / History screens. */
 .apphead-tabs{display:none;align-items:center;flex:1;min-width:0}
-.phone[data-current-screen="backup"] .apphead-tabs,.phone[data-current-screen="schedule"] .apphead-tabs,.phone[data-current-screen="history"] .apphead-tabs{display:flex}
+.phone[data-current-screen="schedule"] .apphead-tabs,.phone[data-current-screen="history"] .apphead-tabs{display:flex}
 
-.apphead-tabs .ns-backup-tabs,.apphead-tabs .schedule-tabs{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;margin:0;width:100%;min-width:0;background:var(--surface-soft);border-radius:11px}
-.phone[data-current-screen="backup"] .apphead-tabs .ns-backup-tabs{display:grid}
+.apphead-tabs .schedule-tabs{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:3px;margin:0;width:100%;min-width:0;background:var(--surface-soft);border-radius:11px}
+
 .phone[data-current-screen="schedule"] .apphead-tabs .schedule-tabs,.phone[data-current-screen="history"] .apphead-tabs .schedule-tabs{display:grid}
-.apphead-tabs .ns-backup-tab,.apphead-tabs .schedule-tab{border:0;border-radius:9px;background:transparent;color:var(--text-soft);font-size:12px;font-weight:750;padding:7px 5px;min-width:0;white-space:nowrap}
-.apphead-tabs .ns-backup-tab.active,.apphead-tabs .schedule-tab.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
+.apphead-tabs .schedule-tab{border:0;border-radius:9px;background:transparent;color:var(--text-soft);font-size:12px;font-weight:750;padding:7px 5px;min-width:0;white-space:nowrap}
+.apphead-tabs .schedule-tab.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
 .phone[data-current-screen="backup"] .apphead,.phone[data-current-screen="schedule"] .apphead,.phone[data-current-screen="history"] .apphead{gap:8px;padding-right:12px}
 
 /* Form dropdowns: shared Neko UI Kit choice/context-menu component. */
@@ -497,7 +497,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 .phone[data-current-screen] .apphead .dh-home-action{display:grid}
 .screenhead{min-height:40px;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:3px 12px 3px 8px;background:var(--bg)}
 .screenhead-title{flex:1;min-width:0;color:var(--text);font-size:16px;font-weight:800;line-height:1.2}
-.phone[data-current-screen="backup"] .screenhead-title,.phone[data-current-screen="schedule"] .screenhead-title,.phone[data-current-screen="history"] .screenhead-title{display:none}
+.phone[data-current-screen="schedule"] .screenhead-title,.phone[data-current-screen="history"] .screenhead-title{display:none}
 .screenhead .dh-back{flex:0 0 32px;width:32px;height:34px}
 .phone .modalshade,.phone .accent-sheet-shade{top:var(--app-header-height)}
 
@@ -651,7 +651,7 @@ function screen(name){
  if(requested==="backup")setBackupTab("list");
  closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+shown));
  $(".phone").dataset.currentScreen=requested;
- const names={dashboard:"NekoSync",sync:"Synchronizacja",backup:"Backup",schedule:"Harmonogram / Historia",history:"Harmonogram / Historia",settings:"Ustawienia",debug:"Debug Room","sync-create":syncCreating?"Nowa synchronizacja":"Ustawienia zadania","schedule-edit":"Edycja harmonogramu","backup-create":"Nowy Backup"};
+ const names={dashboard:"NekoSync",sync:"Synchronizacja",backup:"Kopia zapasowa",schedule:"Harmonogram / Historia",history:"Harmonogram / Historia",settings:"Ustawienia",debug:"Debug Room","sync-create":syncCreating?"Nowa synchronizacja":"Ustawienia zadania","schedule-edit":"Edycja harmonogramu","backup-create":"Nowy Backup"};
  const title=names[requested]||"NekoSync";$("#screenhead-title").textContent=title;$("#screenhead").hidden=requested==="dashboard";
  syncFormChoices();$("#screens").scrollTop=0;if(location.hash.slice(1)!==requested)location.hash=requested;
 }
@@ -794,7 +794,7 @@ window.addEventListener("scroll",event=>{if(activeChoice&&(!(event.target instan
 
 // Reuse existing forms instead of duplicating DOM ids or actions.
 $("#screen-backup").appendChild($("#ns-backup-panel"));$("#ns-backup-panel").hidden=false;
-$("#apphead-tabs").appendChild($(".ns-backup-tabs"));$("#apphead-tabs").appendChild($(".schedule-tabs"));
+$("#apphead-tabs").appendChild($(".schedule-tabs"));
 $("#screen-sync-create").appendChild($("#sync-config"));$("#screen-backup-create").appendChild($("#backup-config"));
 resetSyncForm();$("#backup-config").hidden=false;setBackupTab("list");mountFormChoices();
 updateHead();setTheme(stored("nekosync.theme")||"light");setAccent(stored("nekosync.accent")||DEFAULT_ACCENT);updateQueue();updateScheduleList();const initial=location.hash.slice(1);screen(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create","schedule-edit"].includes(initial)?initial:"dashboard");window.addEventListener("hashchange",()=>{const dest=location.hash.slice(1);if(dest!==$(".phone").dataset.currentScreen&&["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create","schedule-edit"].includes(dest)){if(dest==="sync-create"){syncCreating=true;syncReturnScreen="sync";resetSyncForm()}screen(dest)}});
