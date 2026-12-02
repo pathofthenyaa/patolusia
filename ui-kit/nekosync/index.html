@@ -179,28 +179,20 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-schedule .schedule-info>strong{font-size:12px}
 #screen-schedule .schedule-info small{font-size:10px;line-height:1.35;color:var(--text-soft)}
 #screen-schedule .schedule-edit{flex:0 0 auto;padding:8px 9px;border-radius:10px;background:var(--primary-soft);border:0;color:var(--primary);font-size:11px;font-weight:750}
-#schedule-modal .schedule-editor{max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line)}
-.phone:has(#schedule-modal.show,#sync-modal.show) .toast{z-index:33;pointer-events:none}
-#sync-modal .sync-dialog{display:flex;flex-direction:column;max-height:100%;min-height:0;border:1px solid var(--line);overflow:hidden}
-#sync-modal .sync-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain}
-#sync-modal #sync-config>.ns-list-heading,#sync-modal #sync-config [data-action="save-policy"]{display:none}
-#sync-modal #sync-config>.card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
-#sync-modal .modalactions{flex-shrink:0}
-.phone:has(#sync-modal.show) #modalshade{z-index:32}
-#schedule-modal .schedule-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:8px}
-#schedule-modal .schedule-editor-head h3{margin:0}
-#schedule-modal .schedule-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:9px 0 14px}
-#schedule-modal .schedule-weekdays label{display:block;position:relative}
-#schedule-modal .schedule-weekdays input{position:absolute;opacity:0;width:1px;height:1px}
-#schedule-modal .schedule-weekdays span{display:grid;place-items:center;height:35px;border:1px solid var(--line);border-radius:10px;color:var(--text-soft);font-size:10px;font-weight:750}
-#schedule-modal .schedule-weekdays input:checked+span{background:var(--primary);border-color:var(--primary);color:white}
-#schedule-modal .schedule-weekdays input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
-#schedule-modal .schedule-form-caption{font-size:11px;font-weight:750;margin:15px 0 6px}
-#schedule-modal .schedule-conditions{display:grid;gap:10px;font-size:12px}
-#schedule-modal .schedule-conditions input{accent-color:var(--primary)}
-#schedule-modal .modalactions{margin-top:18px}
-#schedule-modal .mock-field input[type="time"]{border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--text);font-size:12px;width:100%}
-#screen-schedule [hidden],#schedule-modal [hidden]{display:none!important}
+#screen-schedule-edit .schedule-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:8px}
+#screen-schedule-edit .schedule-editor-head h3{margin:0;font-size:15px}
+#screen-schedule-edit .schedule-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:9px 0 14px}
+#screen-schedule-edit .schedule-weekdays label{display:block;position:relative}
+#screen-schedule-edit .schedule-weekdays input{position:absolute;opacity:0;width:1px;height:1px}
+#screen-schedule-edit .schedule-weekdays span{display:grid;place-items:center;height:35px;border:1px solid var(--line);border-radius:10px;color:var(--text-soft);font-size:10px;font-weight:750}
+#screen-schedule-edit .schedule-weekdays input:checked+span{background:var(--primary);border-color:var(--primary);color:white}
+#screen-schedule-edit .schedule-weekdays input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+#screen-schedule-edit .schedule-form-caption{font-size:11px;font-weight:750;margin:15px 0 6px}
+#screen-schedule-edit .schedule-conditions{display:grid;gap:10px;font-size:12px}
+#screen-schedule-edit .schedule-conditions input{accent-color:var(--primary)}
+#screen-schedule-edit .modalactions{margin-top:18px}
+#screen-schedule-edit .mock-field input[type="time"]{border:1px solid var(--line);border-radius:9px;padding:9px;background:var(--surface);color:var(--text);font-size:12px;width:100%}
+#screen-schedule [hidden],#screen-schedule-edit [hidden]{display:none!important}
 .settings-btn{display:grid;place-items:center;padding:0;line-height:0}.settings-btn svg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
 
 /* Sync: complete at-a-glance cards, without disclosure panels. */
@@ -399,6 +391,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-sync-create #sync-config,#screen-backup-create #backup-config{display:block}
 #screen-sync-create #sync-config>.ns-list-heading,#screen-backup-create #backup-config>.sectionhead{display:none}
 #screen-sync-create .card,#screen-backup-create .card{margin-top:8px}
+#screen-sync-create #sync-config>.card,#screen-schedule-edit .schedule-editor{margin:0;padding:4px 0 0;border:0;background:transparent;box-shadow:none}
 #screen-schedule .schedule-tabs{display:flex}
 #screen-schedule .screen-intro{display:none}
 
@@ -519,6 +512,18 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 </div>
 <div class="schedule-tab-panel" id="schedule-history-panel" role="tabpanel" aria-labelledby="schedule-tab-history" hidden><div class="card"><div class="listrow"><span class="symbol">✓</span><div class="grow"><strong>Dokumenty → Archiwum</strong><small>29.11 · 3/3 · 1 nierozstrzygnięta różnica</small></div><span class="pill ok">Sukces</span></div><div class="listrow"><span class="symbol">✓</span><div class="grow"><strong>Kopia testowa SAF</strong><small>28.11 · 12/12 · SHA-256 zgodny</small></div><span class="pill ok">Sukces</span></div><div class="listrow"><span class="symbol">!</span><div class="grow"><strong>Folder A → A</strong><small>27.11 · nakładające się rooty</small></div><span class="pill warn">Odmowa</span></div></div><div class="mock-feature"><div class="mock-feature-title"><strong>Szczegóły historii</strong><span class="mock-flag">Podgląd UI</span></div><p class="mock-hint">Wybierz wpis, aby zobaczyć liczniki, czas wykonania, przyczynę wyniku i etap weryfikacji. Historia jest niezmienna: ponowienie tworzy nowe wykonanie.</p><div class="mock-list"><button type="button" data-action="history-detail">☷ <span>Przykładowy raport wykonania</span> ›</button><button type="button" data-action="history-error">! <span>Przykładowy błąd uprawnień</span> ›</button></div></div></div>
 </section>
+<section class="screen" id="screen-schedule-edit"><div class="schedule-editor" id="schedule-editor">
+<div class="schedule-editor-head"><h3 id="schedule-edit-title">Harmonogram zadania</h3></div>
+<div class="mock-flag">Podgląd UI — bez rzeczywistego planowania</div>
+<label class="mock-field">Sposób uruchamiania<select id="schedule-mode"><option value="manual">Ręcznie</option><option value="daily">Codziennie</option><option value="days">Wybrane dni tygodnia</option><option value="interval">Co określony czas</option><option value="changes">Po wykryciu zmian (jeśli obsługiwane)</option></select></label>
+<div id="schedule-days-block" hidden><div class="schedule-form-caption">Dni tygodnia</div><div class="schedule-weekdays" role="group" aria-label="Dni tygodnia"><label><input type="checkbox" value="1"><span>Pn</span></label><label><input type="checkbox" value="2"><span>Wt</span></label><label><input type="checkbox" value="3"><span>Śr</span></label><label><input type="checkbox" value="4"><span>Cz</span></label><label><input type="checkbox" value="5"><span>Pt</span></label><label><input type="checkbox" value="6"><span>Sb</span></label><label><input type="checkbox" value="0"><span>Nd</span></label></div></div>
+<div id="schedule-time-block"><label class="mock-field">Godzina uruchomienia<input type="time" id="schedule-time" value="02:00"></label></div>
+<div id="schedule-interval-block" hidden><label class="mock-field">Częstotliwość<select id="schedule-interval"><option value="1">Co godzinę</option><option value="3">Co 3 godziny</option><option value="6">Co 6 godzin</option><option value="12">Co 12 godzin</option><option value="24">Co 24 godziny</option></select></label></div>
+<div class="schedule-form-caption">Warunki uruchomienia</div>
+<div class="schedule-conditions"><label><input id="schedule-wifi" type="checkbox" checked> Tylko Wi-Fi</label><label><input id="schedule-charge" type="checkbox"> Tylko podczas ładowania</label><label><input id="schedule-roaming" type="checkbox" checked> Bez roamingu</label></div>
+<p class="mock-hint">Działanie w tle jest zależne od ograniczeń Androida. Godzina oznacza plan, nie gwarantowany moment startu.</p>
+<div class="modalactions"><button class="btn" type="button" data-action="schedule-close">Anuluj</button><button class="btn primary" type="button" data-action="schedule-save">Zapisz</button></div>
+</div></section>
  <section class="screen" id="screen-settings"><div class="screen-intro"><h1>Ustawienia</h1></div><div class="card appearance-list">
 <button type="button" class="appearance-row" data-action="theme-cycle"><span class="appearance-icon">◐</span><span class="appearance-copy"><strong>Motyw aplikacji</strong><small id="theme-label">Jasny</small></span><span class="appearance-value">Zmień</span></button>
 <button type="button" class="appearance-row" data-action="accent-picker"><span class="appearance-icon">◉</span><span class="appearance-copy"><strong>Kolor akcentu</strong><small id="accent-label">#1687F8</small></span><span class="accent-setting-value" aria-hidden="true"></span></button></div><div class="card"><div class="listrow"><span class="symbol">☷</span><div class="grow"><strong>Język aplikacji</strong><small>Polski · pozostałe języki do ustalenia</small></div></div><button class="listrow" data-screen="debug" style="border:0;background:none;color:var(--text);width:100%;text-align:left"><span class="symbol">⌘</span><div class="grow"><strong>Debug Room</strong><small>Diagnoza i eksport raportu</small></div><span>›</span></button></div><div class="mock-feature"><div class="mock-feature-title"><strong>Lokalizacje i chmury</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="cloud-drive">☁ <span>Google Drive — planowany adapter</span> ›</button><button type="button" data-action="cloud-more">☷ <span>Inni dostawcy chmur</span> ›</button><button type="button" data-action="local-access">▣ <span>SAF i nośniki USB / OTG</span> ›</button></div><p class="mock-hint">Telefon jest centrum operacji; bez transferów telefon ↔ telefon i chmura ↔ chmura.</p></div><div class="mock-feature"><div class="mock-feature-title"><strong>Reguły wykonania</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="scheduling-info">◴ <span>Harmonogram i praca w tle</span> ›</button><button type="button" data-action="queue-policy">☷ <span>Kolejka i bezpieczne ponawianie</span> ›</button></div></div><div class="card"><strong style="font-size:13px">O NekoSync</strong><p class="infotext">NekoSync</p></div></section>
@@ -536,19 +541,6 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 
  </main>
  
- <div class="modalshade" id="sync-modal" role="presentation"><div class="modal sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title"><h3 id="sync-modal-title" tabindex="-1">Nowa synchronizacja</h3><div class="sync-dialog-body" id="sync-modal-body"></div><div class="modalactions"><button type="button" class="btn" data-action="close-config">Anuluj</button><button type="button" class="btn primary" data-action="save-policy">Zapisz</button></div></div></div>
- <div class="modalshade" id="schedule-modal" role="presentation"><div class="modal schedule-editor" id="schedule-editor" role="dialog" aria-modal="true" aria-labelledby="schedule-edit-title">
-<div class="schedule-editor-head"><h3 id="schedule-edit-title">Harmonogram zadania</h3></div>
-<div class="mock-flag">Podgląd UI — bez rzeczywistego planowania</div>
-<label class="mock-field">Sposób uruchamiania<select id="schedule-mode"><option value="manual">Ręcznie</option><option value="daily">Codziennie</option><option value="days">Wybrane dni tygodnia</option><option value="interval">Co określony czas</option><option value="changes">Po wykryciu zmian (jeśli obsługiwane)</option></select></label>
-<div id="schedule-days-block" hidden><div class="schedule-form-caption">Dni tygodnia</div><div class="schedule-weekdays" role="group" aria-label="Dni tygodnia"><label><input type="checkbox" value="1"><span>Pn</span></label><label><input type="checkbox" value="2"><span>Wt</span></label><label><input type="checkbox" value="3"><span>Śr</span></label><label><input type="checkbox" value="4"><span>Cz</span></label><label><input type="checkbox" value="5"><span>Pt</span></label><label><input type="checkbox" value="6"><span>Sb</span></label><label><input type="checkbox" value="0"><span>Nd</span></label></div></div>
-<div id="schedule-time-block"><label class="mock-field">Godzina uruchomienia<input type="time" id="schedule-time" value="02:00"></label></div>
-<div id="schedule-interval-block" hidden><label class="mock-field">Częstotliwość<select id="schedule-interval"><option value="1">Co godzinę</option><option value="3">Co 3 godziny</option><option value="6">Co 6 godzin</option><option value="12">Co 12 godzin</option><option value="24">Co 24 godziny</option></select></label></div>
-<div class="schedule-form-caption">Warunki uruchomienia</div>
-<div class="schedule-conditions"><label><input id="schedule-wifi" type="checkbox" checked> Tylko Wi-Fi</label><label><input id="schedule-charge" type="checkbox"> Tylko podczas ładowania</label><label><input id="schedule-roaming" type="checkbox" checked> Bez roamingu</label></div>
-<p class="mock-hint">Działanie w tle jest zależne od ograniczeń Androida. Godzina oznacza plan, nie gwarantowany moment startu.</p>
-<div class="modalactions"><button class="btn" type="button" data-action="schedule-close">Anuluj</button><button class="btn primary" type="button" data-action="schedule-save">Zapisz</button></div>
-</div></div>
  <div class="accent-sheet-shade" id="accent-sheet-shade"><div class="accent-sheet" role="dialog" aria-modal="true" aria-labelledby="accent-sheet-title"><header class="accent-sheet-heading"><h3 id="accent-sheet-title">Kolor akcentu</h3><button type="button" class="accent-close" data-action="accent-close" aria-label="Zamknij">×</button></header><div class="accent-picker"><div class="accent-preview-panel"><div class="accent-preview" aria-hidden="true"></div><span><strong id="accent-preview-value">#1687F8</strong><small>Podgląd całego interfejsu aktualizuje się na żywo</small></span></div><label class="accent-control"><span>Barwa <output id="accent-hue-value">208°</output></span><input class="accent-hue" type="range" min="0" max="359" step="1" value="208" id="accent-hue"></label><label class="accent-control"><span>Dokładny kolor HEX</span><span class="accent-hex-field"><b>#</b><input id="accent-hex" type="text" inputmode="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" value="1687F8" aria-label="Kolor akcentu w formacie HEX"></span></label><div class="accent-control"><span>Szybkie propozycje</span><div class="accent-presets"><button class="accent-preset" type="button" data-accent-preset="#1687F8" style="--preset:#1687F8" aria-label="Niebieski" aria-pressed="false"></button><button class="accent-preset" type="button" data-accent-preset="#0F8465" style="--preset:#0F8465" aria-label="Zielony" aria-pressed="false"></button><button class="accent-preset" type="button" data-accent-preset="#6C5BD7" style="--preset:#6C5BD7" aria-label="Fioletowy" aria-pressed="false"></button><button class="accent-preset" type="button" data-accent-preset="#B34D72" style="--preset:#B34D72" aria-label="Różany" aria-pressed="false"></button><button class="accent-preset" type="button" data-accent-preset="#A45B08" style="--preset:#A45B08" aria-label="Bursztynowy" aria-pressed="false"></button></div></div></div><div class="accent-sheet-footer"><button class="btn primary" data-action="accent-close">Gotowe</button></div></div></div>
  <div class="toast" id="toast" role="status" aria-live="polite"></div><div class="modalshade" id="modalshade" role="presentation"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><h3 id="modal-title">Informacja</h3><p id="modal-body"></p><div class="modalactions"><button class="btn primary" data-action="close-modal">Gotowe</button></div></div></div>
  </div>
@@ -565,27 +557,25 @@ function setScheduleTab(tab){const history=tab==="history";$("#schedule-plan-pan
 function setJobTab(tab){const backup=tab==="backup";$("#ns-sync-panel").hidden=backup;$("#ns-backup-panel").hidden=!backup;$$("[data-job-tab]").forEach(b=>{const selected=b.dataset.jobTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});$("#screens").scrollTop=0;}
 
 function setBackupTab(tab){const restore=tab==="restore";$("#ns-backup-list").hidden=restore;$("#ns-backup-restore").hidden=!restore;$$("[data-backup-tab]").forEach(b=>{const selected=b.dataset.backupTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});}
-let syncReturnFocus=null,syncNestedFocus=null;
-function syncModalOpen(){return $("#sync-modal").classList.contains("show")}
-function openSyncModal(trigger){const config=$("#sync-config");syncReturnFocus=trigger||document.activeElement;for(const input of config.querySelectorAll("input")){if(input.type==="checkbox"||input.type==="radio")input.checked=input.defaultChecked;else input.value=input.defaultValue}for(const select of config.querySelectorAll("select")){const selected=Array.from(select.options).findIndex(option=>option.defaultSelected);select.selectedIndex=selected<0?0:selected;}$("#sync-name").value="";$("#sync-source-label").textContent=$("#sync-source-label").dataset.default;$("#sync-target-label").textContent=$("#sync-target-label").dataset.default;$("#sync-modal-body").appendChild(config);config.hidden=false;$("#sync-modal").classList.add("show");$(".apphead").inert=true;$("#screens").inert=true;$("#sync-modal-body").scrollTop=0;$("#sync-modal-title").focus({preventScroll:true});}
-function closeSyncModal(){if(!syncModalOpen())return;closeInfoModal();$("#sync-modal").classList.remove("show");$("#screen-sync-create").appendChild($("#sync-config"));$(".apphead").inert=false;$("#screens").inert=false;const trigger=syncReturnFocus;syncReturnFocus=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});}
-function routeCreation(kind,trigger){if(kind==="sync"){openSyncModal(trigger);return}$("#backup-config").hidden=false;screen("backup-create");}
+let syncReturnScreen="sync",syncCreating=true;
+function resetSyncForm(){const config=$("#sync-config");for(const input of config.querySelectorAll("input")){if(input.type==="checkbox"||input.type==="radio")input.checked=input.defaultChecked;else input.value=input.defaultValue}for(const select of config.querySelectorAll("select")){const selected=Array.from(select.options).findIndex(option=>option.defaultSelected);select.selectedIndex=selected<0?0:selected;}$("#sync-name").value="";$("#sync-source-label").textContent=$("#sync-source-label").dataset.default;$("#sync-target-label").textContent=$("#sync-target-label").dataset.default;config.hidden=false;}
+function routeCreation(kind){if(kind==="sync"){syncReturnScreen=$(".phone").dataset.currentScreen==="dashboard"?"dashboard":"sync";syncCreating=true;resetSyncForm();screen("sync-create");return}$("#backup-config").hidden=false;screen("backup-create");}
 function screen(name){
- if(scheduleEditing!==null)closeSchedule();
- if(syncModalOpen())closeSyncModal();
- const requested=name==="more"?"settings":name==="queue"?"dashboard":name;
+ const requested=name==="schedule-edit"&&!scheduleEditing?"schedule":name==="more"?"settings":name==="queue"?"dashboard":name;
+ if(requested!=="schedule-edit")scheduleEditing=null;
+ if(requested!=="sync-create"){syncCreating=true;syncReturnScreen="sync";}
  const shown=requested==="history"?"schedule":requested;
  if(requested==="history")setScheduleTab("history");else if(requested==="schedule")setScheduleTab("plan");
  if(requested==="backup")setBackupTab("list");
  closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+shown));
  $(".phone").dataset.currentScreen=requested;
- const names={dashboard:"NekoSync",sync:"Synchronizacja",backup:"Backup",schedule:"Harmonogram / Historia",history:"Harmonogram / Historia",settings:"Ustawienia",debug:"Debug Room","sync-create":"Nowa synchronizacja","backup-create":"Nowy Backup"};
+ const names={dashboard:"NekoSync",sync:"Synchronizacja",backup:"Backup",schedule:"Harmonogram / Historia",history:"Harmonogram / Historia",settings:"Ustawienia",debug:"Debug Room","sync-create":syncCreating?"Nowa synchronizacja":"Ustawienia zadania","schedule-edit":"Edycja harmonogramu","backup-create":"Nowy Backup"};
  const title=names[requested]||"NekoSync";$(".brand-fixed").textContent=requested==="dashboard"?"Neko":"";$(".brand-accent").textContent=requested==="dashboard"?"Sync":title;
  $("#screens").scrollTop=0;if(location.hash.slice(1)!==requested)location.hash=requested;
 }
 
-function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show");if(syncModalOpen()){syncNestedFocus=document.activeElement;$("#sync-modal").inert=true;$("#modalshade button").focus({preventScroll:true})}}
-function closeInfoModal(){$("#modalshade").classList.remove("show");if(syncModalOpen()){$("#sync-modal").inert=false;const trigger=syncNestedFocus;syncNestedFocus=null;if(trigger?.isConnected)trigger.focus({preventScroll:true})}}
+function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
+function closeInfoModal(){$("#modalshade").classList.remove("show")}
 
 let activeTheme='light',activeAccent=DEFAULT_ACCENT;
 function stored(key){try{return localStorage.getItem(key)}catch(_){return null}}
@@ -624,13 +614,13 @@ documents:{mode:"days",time:"23:00",days:[1,5],interval:"6",wifi:true,charge:tru
 projects:{mode:"interval",time:"12:00",days:[],interval:"6",wifi:true,charge:false,roaming:true},
 archive:{mode:"manual",time:"02:00",days:[],interval:"6",wifi:false,charge:false,roaming:true}};
 const weekLabel={"0":"Nd","1":"Pn","2":"Wt","3":"Śr","4":"Cz","5":"Pt","6":"Sb"};
-let scheduleEditing=null,scheduleReturnFocus=null;
-function closeSchedule(){if(scheduleEditing===null)return;$("#schedule-modal").classList.remove("show");$(".apphead").inert=false;$("#screens").inert=false;scheduleEditing=null;const trigger=scheduleReturnFocus;scheduleReturnFocus=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});}
+let scheduleEditing=null;
+function closeSchedule(){scheduleEditing=null;screen("schedule");}
 function getSchedule(id){const fallback=scheduleDefaults[id];if(!fallback)return null;try{const data=JSON.parse(localStorage.getItem("nekosync.mock.schedule."+id));if(data&&["manual","daily","days","interval","changes"].includes(data.mode))return {...fallback,...data}}catch(_){}return {...fallback}}
 function scheduleDesc(v){if(v.mode==="daily")return"Codziennie · "+v.time;if(v.mode==="days")return v.days.map(d=>weekLabel[String(d)]).join(", ")+" · "+v.time;if(v.mode==="interval")return"Co "+v.interval+(v.interval==="1"?" godzinę":" godzin");if(v.mode==="changes")return"Po wykryciu zmian";return"Ręcznie"}
 function updateScheduleList(){$$("[data-schedule-id]").forEach(row=>{const v=getSchedule(row.dataset.scheduleId);row.querySelector("[data-schedule-description]").textContent=scheduleDesc(v);row.querySelector("[data-schedule-next]").textContent=v.mode==="manual"?"Automatyczne uruchamianie wyłączone":v.mode==="changes"?"Gdy dostawca obsługuje wykrywanie zmian":"Automatyczne uruchamianie";});}
 function updateScheduleEditor(){const mode=$("#schedule-mode").value;$("#schedule-days-block").hidden=mode!=="days";$("#schedule-time-block").hidden=!["daily","days"].includes(mode);$("#schedule-interval-block").hidden=mode!=="interval";}
-function openSchedule(id){const row=$('[data-schedule-id="'+id+'"]');if(!row)return;const v=getSchedule(id);scheduleEditing=id;$("#schedule-edit-title").textContent="Harmonogram: "+row.querySelector(".schedule-info strong").textContent;$("#schedule-mode").value=v.mode;$("#schedule-time").value=v.time;$("#schedule-interval").value=v.interval;$$('.schedule-weekdays input').forEach(input=>input.checked=v.days.includes(Number(input.value)));$("#schedule-wifi").checked=v.wifi;$("#schedule-charge").checked=v.charge;$("#schedule-roaming").checked=v.roaming;updateScheduleEditor();scheduleReturnFocus=row.querySelector("[data-action=schedule-edit]");$("#schedule-modal").classList.add("show");$(".apphead").inert=true;$("#screens").inert=true;$("#schedule-editor").scrollTop=0;$("#schedule-mode").focus({preventScroll:true});}
+function openSchedule(id){const row=$('[data-schedule-id="'+id+'"]');if(!row)return;const v=getSchedule(id);scheduleEditing=id;$("#schedule-edit-title").textContent="Harmonogram: "+row.querySelector(".schedule-info strong").textContent;$("#schedule-mode").value=v.mode;$("#schedule-time").value=v.time;$("#schedule-interval").value=v.interval;$$('.schedule-weekdays input').forEach(input=>input.checked=v.days.includes(Number(input.value)));$("#schedule-wifi").checked=v.wifi;$("#schedule-charge").checked=v.charge;$("#schedule-roaming").checked=v.roaming;updateScheduleEditor();screen("schedule-edit");}
 function saveSchedule(){if(!scheduleEditing)return;const mode=$("#schedule-mode").value,days=$$(".schedule-weekdays input:checked").map(e=>Number(e.value));if(mode==="days"&&!days.length){toast("Wybierz przynajmniej jeden dzień");return}const v={mode,time:$("#schedule-time").value||"02:00",days,interval:$("#schedule-interval").value,wifi:$("#schedule-wifi").checked,charge:$("#schedule-charge").checked,roaming:$("#schedule-roaming").checked};try{localStorage.setItem("nekosync.mock.schedule."+scheduleEditing,JSON.stringify(v))}catch(_){}updateScheduleList();closeSchedule();toast("Harmonogram zapisany w makiecie")}
 
 function updateQueue(){updateDashboardQueue()}
@@ -648,8 +638,8 @@ if(el.dataset.screen){screen(el.dataset.screen);return}
 if(el.dataset.debug){$$("[data-debug]").forEach(b=>b.classList.toggle("active",b===el));$$(".debugpanel").forEach(p=>p.classList.toggle("active",p.id==="debug-"+el.dataset.debug));return}
 switch(el.dataset.action){
 case "task-demo-action":toast("Sterowanie zadaniem — podgląd makiety");break;
-case "navigation-back":{const current=location.hash.slice(1);screen(current==="debug"?"settings":current==="backup-create"?"backup":current==="sync-create"?"sync":"dashboard");break}
-case "dashboard-new-sync":routeCreation("sync",el);break;
+case "navigation-back":{const current=location.hash.slice(1);screen(current==="debug"?"settings":current==="backup-create"?"backup":current==="sync-create"?syncReturnScreen:current==="schedule-edit"?"schedule":"dashboard");break}
+case "dashboard-new-sync":routeCreation("sync");break;
 case "dashboard-new-backup":routeCreation("backup");break;
 case "schedule-edit":openSchedule(el.dataset.id);break;
 case "schedule-close":closeSchedule();break;
@@ -677,12 +667,12 @@ case "theme-cycle":setTheme(activeTheme==="light"?"dark":"light");break;
 case "accent-picker":$("#accent-sheet-shade").classList.add("open");$("#accent-hue").focus();break;
 case "accent-close":closeAccent();break;
 case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
-case "new-sync":routeCreation("sync",el);break;
+case "new-sync":routeCreation("sync");break;
 case "sync-detail":{const card=el.closest("[data-sync-task]");const key=card?.dataset.syncTask||"docs";const data=[{"id":"docs","name":"Dokumenty","source":"Telefon / Dokumenty","destination":"Archiwum / Dokumenty","policy":"Bez nadpisywania"},{"id":"photos","name":"Zdjęcia","source":"Telefon / DCIM","destination":"Kopie / Zdjęcia","policy":"Pytaj"},{"id":"project","name":"Projekty","source":"Telefon / Projekty","destination":"Archiwum / Projekty","policy":"Zachowaj obie"}];
-const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source-label").textContent=task.source;$("#sync-target-label").textContent=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$("#policies").value=map[task.policy]||"both";$("#sync-config").hidden=false;screen("sync-create");break}
+const task=data.find(t=>t.id===key)||data[0];syncCreating=false;syncReturnScreen="sync";resetSyncForm();$("#sync-name").value=task.name;$("#sync-source-label").textContent=task.source;$("#sync-target-label").textContent=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$("#policies").value=map[task.policy]||"both";$("#sync-config").hidden=false;screen("sync-create");break}
 case "sync-to-queue":screen("dashboard");break;
-case "close-config":if(syncModalOpen())closeSyncModal();else screen("sync");break;
-case "save-policy":if(syncModalOpen())closeSyncModal();toast("Podgląd zapisany tylko w makiecie");break;
+case "close-config":screen(syncReturnScreen);break;
+case "save-policy":if(syncCreating)screen(syncReturnScreen);toast("Podgląd zapisany tylko w makiecie");break;
 case "sync-plan":modal("Podgląd planu Sync A → B","Przykładowa klasyfikacja: 3 nowe pliki (bezpieczne dodatki), 1 zmieniony plik (wymaga decyzji), 1 plik tylko w celu (zachowaj), 0 usunięć. Planer VH-4A nie wykonuje transferu ani nadpisania.");break;
 case "new-backup":routeCreation("backup");break;
 case "backup-details":modal("Szczegóły kopii","Ostatnia kopia: 28.11.2026 · 124 pliki.");break;
@@ -695,23 +685,21 @@ case "export-demo":{const content="NekoSync / raport diagnostyczny\nBrak tokenó
 case "close-modal":closeInfoModal();break;
 }});
 $("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")closeInfoModal()});
-$("#sync-modal").addEventListener("click",e=>{if(e.target.id==="sync-modal")closeSyncModal()});
 $("#accent-hue").addEventListener("input",e=>setAccent(hslToHex(Number(e.target.value),72,50)));
 $("#accent-hex").addEventListener("input",e=>{const hex=normalizeHex(e.target.value);if(hex)setAccent(hex)});
 $("#accent-hex").addEventListener("blur",()=>{$("#accent-hex").value=activeAccent.slice(1)});
 $$("[data-accent-preset]").forEach(b=>b.addEventListener("click",()=>setAccent(b.dataset.accentPreset)));
 $("#accent-sheet-shade").addEventListener("click",e=>{if(e.target.id==="accent-sheet-shade")closeAccent()});
 $("#schedule-mode").addEventListener("change",updateScheduleEditor);
-$("#schedule-modal").addEventListener("click",e=>{if(e.target.id==="schedule-modal")closeSchedule()});
-document.addEventListener("keydown",e=>{if(syncModalOpen()){if($("#modalshade").classList.contains("show")){if(e.key==="Escape"){e.preventDefault();closeInfoModal()}else if(e.key==="Tab"){e.preventDefault();$("#modalshade button").focus()}return}if(e.key==="Escape"){e.preventDefault();closeSyncModal();return}if(e.key==="Tab"){const controls=$("#sync-modal button,#sync-modal input,#sync-modal select").filter(el=>!el.disabled&&el.getClientRects().length&&!(el.type==="radio"&&!el.checked));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$("#sync-modal-title"))){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}return}if(scheduleEditing!==null){if(e.key==="Escape"){e.preventDefault();closeSchedule();return}if(e.key==="Tab"){const controls=$("#schedule-editor button,#schedule-editor input,#schedule-editor select").filter(el=>!el.disabled&&!el.closest("[hidden]"));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}if(e.key==="Escape"){closeAccent();closeHeaderMenu()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#modalshade").classList.contains("show")){closeInfoModal();return}closeAccent();closeHeaderMenu()}});
 document.addEventListener("click",e=>{if(!e.target.closest(".headbuttons"))closeHeaderMenu()});
 async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
 // Reuse existing forms instead of duplicating DOM ids or actions.
 $("#screen-backup").appendChild($("#ns-backup-panel"));$("#ns-backup-panel").hidden=false;
 $("#apphead-tabs").appendChild($(".ns-backup-tabs"));$("#apphead-tabs").appendChild($(".schedule-tabs"));
 $("#screen-sync-create").appendChild($("#sync-config"));$("#screen-backup-create").appendChild($("#backup-config"));
-$("#sync-config").hidden=false;$("#backup-config").hidden=false;setBackupTab("list");
-updateHead();setTheme(stored("nekosync.theme")||"light");setAccent(stored("nekosync.accent")||DEFAULT_ACCENT);updateQueue();updateScheduleList();const initial=location.hash.slice(1);screen(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create"].includes(initial)?initial:"dashboard");window.addEventListener("hashchange",()=>{const dest=location.hash.slice(1);if(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create"].includes(dest))screen(dest)});
+resetSyncForm();$("#backup-config").hidden=false;setBackupTab("list");
+updateHead();setTheme(stored("nekosync.theme")||"light");setAccent(stored("nekosync.accent")||DEFAULT_ACCENT);updateQueue();updateScheduleList();const initial=location.hash.slice(1);screen(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create","schedule-edit"].includes(initial)?initial:"dashboard");window.addEventListener("hashchange",()=>{const dest=location.hash.slice(1);if(dest!==$(".phone").dataset.currentScreen&&["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create","schedule-edit"].includes(dest)){if(dest==="sync-create"){syncCreating=true;syncReturnScreen="sync";resetSyncForm()}screen(dest)}});
 })();
 </script>
 </body></html>
