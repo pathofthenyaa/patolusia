@@ -554,6 +554,16 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #sync-config .sync-lock-badge{display:grid;place-items:center;width:54px;height:54px;border:1px solid var(--primary-border);border-radius:16px;background:var(--surface-solid);color:var(--primary);box-shadow:0 5px 16px rgba(0,0,0,.16),var(--shadow-sm)}
 #sync-config .sync-lock-badge svg{width:28px;height:28px}
 #sync-config.sync-started .sync-lock-section .mock-destination,#sync-config.sync-started .sync-lock-section .mock-switchline{opacity:.75}
+/* History details use the same single-surface Neko UI list as Restore. */
+#screen-schedule .ns-history-details{margin:15px 0 19px}
+#screen-schedule .ns-history-details .mock-feature-title{margin:0 3px 8px}
+#screen-schedule .ns-history-details>.mock-hint{margin:0 3px 10px}
+#screen-schedule .ns-history-options{margin:0}
+#screen-schedule .ns-history-options .file-row{grid-template-columns:minmax(0,1fr);padding:6px 9px}
+#screen-schedule .ns-history-option{width:100%;grid-template-columns:24px minmax(0,1fr) 16px;gap:11px;color:var(--text);min-height:51px}
+#screen-schedule .ns-history-option>svg:first-child{width:23px;height:23px}
+#screen-schedule .ns-history-option>.tiny-chevron{width:16px;height:16px;color:var(--text-faint)}
+#screen-schedule .ns-history-option strong{font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -641,7 +651,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 </div>
 
 </div>
-<div class="schedule-tab-panel" id="schedule-history-panel" role="tabpanel" aria-labelledby="schedule-tab-history" hidden><div class="card"><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div class="grow"><strong>Dokumenty → Archiwum</strong><small>29.11 · 3/3 · 1 nierozstrzygnięta różnica</small></div><span class="pill state-chip ok">Sukces</span></div><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div class="grow"><strong>Kopia testowa SAF</strong><small>28.11 · 12/12 · SHA-256 zgodny</small></div><span class="pill state-chip ok">Sukces</span></div><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-info"/></svg></span><div class="grow"><strong>Folder A → A</strong><small>27.11 · nakładające się rooty</small></div><span class="pill state-chip warn error">Odmowa</span></div></div><div class="mock-feature"><div class="mock-feature-title"><strong>Szczegóły historii</strong><span class="mock-flag">Podgląd UI</span></div><p class="mock-hint">Wybierz wpis, aby zobaczyć liczniki, czas wykonania, przyczynę wyniku i etap weryfikacji. Historia jest niezmienna: ponowienie tworzy nowe wykonanie.</p><div class="mock-list"><button type="button" data-action="history-detail">☷ <span>Przykładowy raport wykonania</span> ›</button><button type="button" data-action="history-error">! <span>Przykładowy błąd uprawnień</span> ›</button></div></div></div>
+<div class="schedule-tab-panel" id="schedule-history-panel" role="tabpanel" aria-labelledby="schedule-tab-history" hidden><div class="card"><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div class="grow"><strong>Dokumenty → Archiwum</strong><small>29.11 · 3/3 · 1 nierozstrzygnięta różnica</small></div><span class="pill state-chip ok">Sukces</span></div><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div class="grow"><strong>Kopia testowa SAF</strong><small>28.11 · 12/12 · SHA-256 zgodny</small></div><span class="pill state-chip ok">Sukces</span></div><div class="listrow"><span class="symbol"><svg aria-hidden="true"><use href="#i-info"/></svg></span><div class="grow"><strong>Folder A → A</strong><small>27.11 · nakładające się rooty</small></div><span class="pill state-chip warn error">Odmowa</span></div></div><div class="ns-history-details"><div class="mock-feature-title"><strong>Szczegóły historii</strong><span class="mock-flag">Podgląd UI</span></div><p class="mock-hint">Wybierz wpis, aby zobaczyć liczniki, czas wykonania, przyczynę wyniku i etap weryfikacji. Historia jest niezmienna: ponowienie tworzy nowe wykonanie.</p><div class="file-list ns-history-options"><div class="file-row"><button class="file-row__main ns-history-option" type="button" data-action="history-detail"><svg aria-hidden="true"><use href="#i-file"/></svg><span><strong>Przykładowy raport wykonania</strong></span><svg class="tiny-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button></div><div class="file-row"><button class="file-row__main ns-history-option" type="button" data-action="history-error"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Przykładowy błąd uprawnień</strong></span><svg class="tiny-chevron" aria-hidden="true"><use href="#i-chevron"/></svg></button></div></div></div></div>
 </section>
 <section class="screen" id="screen-schedule-edit"><div class="schedule-editor" id="schedule-editor">
 <div class="schedule-editor-head"><h3 id="schedule-edit-title">Harmonogram zadania</h3></div>
