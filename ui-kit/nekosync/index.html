@@ -373,6 +373,28 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-dashboard .dh-demo-controls #dashboard-cancel{border-color:var(--line);background:var(--surface-soft);color:var(--text)}
 #screen-dashboard .dh-demo-controls button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:350px){#screen-dashboard .dh-demo-controls button{padding:6px;min-width:48px;font-size:11px}#screen-dashboard #dashboard-progress-text{font-size:9px}}
+
+#screen-dashboard .dh-quick-double{display:flex;align-items:stretch;min-width:0;background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:13px;overflow:hidden;min-height:54px}
+#screen-dashboard .dh-quick-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--text);font-size:11px;font-weight:800;padding:8px 7px}
+#screen-dashboard .dh-quick-main span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen-dashboard .dh-quick-main .dh-quick-icon{width:26px;height:26px;flex:0 0 26px;font-size:17px}
+#screen-dashboard .dh-quick-add{display:grid;place-items:center;flex:0 0 40px;min-width:40px;border:0;border-left:1px solid var(--primary-border);background:var(--surface);color:var(--primary);font-size:24px;font-weight:500;line-height:1}
+#screen-dashboard .dh-quick-double button:focus-visible,#screen-dashboard .dh-quick-double button:hover{background:var(--primary-soft)}
+#screen-backup .ns-backup-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--surface-soft);border-radius:12px;margin:6px 0 12px}
+#screen-backup .ns-backup-tab{border:0;background:transparent;color:var(--text-soft);border-radius:9px;padding:10px;font-size:12px;font-weight:750}
+#screen-backup .ns-backup-tab.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
+#screen-backup #ns-backup-list[hidden],#screen-backup #ns-backup-restore[hidden]{display:none}
+#screen-backup .ns-backup-list-toolbar{display:flex;justify-content:space-between;align-items:center;padding:1px 3px 4px;gap:8px;font-size:13px;font-weight:800}
+#screen-backup .ns-backup-list-toolbar .ns-add{width:32px;height:32px;min-width:32px}
+#screen-backup .neo-backup-title{margin:2px 0 7px}
+#screen-backup .ns-restore-title{display:grid;gap:5px;margin-bottom:12px}
+#screen-backup .ns-restore-title strong{font-size:15px}
+#screen-backup .ns-restore-title small{font-size:11px;color:var(--text-soft)}
+#screen-sync-create #sync-config,#screen-backup-create #backup-config{display:block}
+#screen-sync-create #sync-config>.ns-list-heading,#screen-backup-create #backup-config>.sectionhead{display:none}
+#screen-sync-create .card,#screen-backup-create .card{margin-top:8px}
+#screen-schedule .schedule-tabs{display:flex}
+#screen-schedule .screen-intro{display:none}
 </style>
 </head>
 <body>
@@ -392,9 +414,9 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="dashboard-progress" role="progressbar" aria-label="Postęp zadania Zdjęcia" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" id="dashboard-progress-wrap"><span id="dashboard-progress" style="width:72%"></span></div>
 <div class="dh-current-bottom"><span id="dashboard-progress-text">1,8 GB / 2,5 GB · 3 min</span><div class="dh-demo-controls"><button type="button" id="dashboard-cancel" data-action="cancel-demo">Anuluj</button><button type="button" id="dashboard-pause" data-action="pause-demo">Pauza</button></div></div>
 </section>
-<div class="dh-quick" aria-label="Nowe zadania">
-<button class="dh-quick-button" type="button" data-action="dashboard-new-sync"><span class="dh-quick-icon">↻</span><span>Nowy Sync</span><span class="dh-quick-plus">＋</span></button>
-<button class="dh-quick-button" type="button" data-action="dashboard-new-backup"><span class="dh-quick-icon">▣</span><span>Nowy Backup</span><span class="dh-quick-plus">＋</span></button>
+<div class="dh-quick" aria-label="Synchronizacja i Backup">
+<div class="dh-quick-double"><button type="button" class="dh-quick-main" data-screen="sync" aria-label="Lista synchronizacji"><span class="dh-quick-icon" aria-hidden="true">↻</span><span>Synchronizacja</span></button><button type="button" class="dh-quick-add" data-action="dashboard-new-sync" aria-label="Dodaj synchronizację" title="Nowa synchronizacja">+</button></div>
+<div class="dh-quick-double"><button type="button" class="dh-quick-main" data-screen="backup" aria-label="Lista Backup"><span class="dh-quick-icon" aria-hidden="true">▣</span><span>Backup</span></button><button type="button" class="dh-quick-add" data-action="dashboard-new-backup" aria-label="Dodaj Backup" title="Nowy Backup">+</button></div>
 </div>
 <div class="dh-nearest-grid">
 <section class="dh-card dh-nearest"><div class="dh-card-heading"><strong><span class="dh-inline-icon">↻</span> Synchronizacja</strong><button class="dh-link" type="button" data-screen="sync">Wszystkie ›</button></div><div class="dh-nearest-name">Dokumenty</div><div class="dh-nearest-date">Dzisiaj · 21:00</div></section>
@@ -432,16 +454,21 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 <div class="mock-feature"><div class="mock-feature-title"><strong>Uruchamianie i warunki</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-field">Harmonogram<select id="sync-schedule"><option>Ręcznie</option><option>Co określony czas</option><option>Wybrane dni i godziny</option><option>Po wykryciu zmian (jeśli dostępne)</option></select></label><div class="mock-checks"><label><input type="checkbox" checked> Tylko Wi-Fi</label><label><input type="checkbox"> Tylko podczas ładowania</label><label><input type="checkbox" checked> Bez roamingu</label></div><p class="mock-hint">Harmonogramy są makietą. Android może opóźniać wykonania w tle.</p></div>
 <div class="mock-feature"><div class="mock-feature-title"><strong>Bezpieczne usuwanie</strong><span class="mock-flag">Podgląd UI</span></div><label class="mock-switchline"><span>Kosz bezpieczeństwa<small>Jeżeli dostawca go obsługuje</small></span><input type="checkbox" checked></label><p class="mock-hint">Tryb lustrzany i dwukierunkowy: wymagaj potwierdzenia po osiągnięciu 10% lub 50 plików (co wcześniej). Nie usuwaj po niekompletnym skanie.</p><button class="mock-action" type="button" data-action="deletion-approval">Zobacz przykładowe potwierdzenie ›</button></div><div class="field"><label>Konflikty</label><div class="radiolist" id="policies"><label class="radiooption"><input type="radio" name="policy" value="skip"><span><b>Bez nadpisywania</b><small>Pozostaw istniejącą wersję docelową.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="both" checked><span><b>Zachowaj obie</b><small>Zachowaj obie wersje pliku.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="replace"><span><b>Nadpisuj</b><small>Zastąp plik docelowy po zabezpieczeniu.</small></span></label><label class="radiooption"><input type="radio" name="policy" value="ask"><span><b>Pytaj</b><small>Rozstrzygnij konflikt ręcznie.</small></span></label></div></div><p class="mock-hint">To wyłącznie formularz demonstracyjny; zapis nie tworzy ani nie uruchamia zadania.</p><button class="btn primary block" type="button" data-action="save-policy">Zapisz wersję demonstracyjną</button></div></div>
 </div>
-<div id="ns-backup-panel" class="ns-job-panel" role="tabpanel" aria-labelledby="ns-job-tab-backup" hidden><div class="neo-backup-actions"><button type="button" class="btn primary" data-action="new-backup">+ Nowy plan backup</button><button type="button" class="btn" data-action="restore-details">↶ Przywróć dane</button></div><details class="neo-advanced"><summary>Opcje zaawansowane i przywracanie</summary><div class="neo-advanced-content"><div class="mock-feature"><div class="mock-feature-title"><strong>Odtwarzanie i wersje</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="restore-file">↶ <span>Przywróć plik</span> ›</button><button type="button" data-action="restore-folder">↶ <span>Przywróć folder</span> ›</button><button type="button" data-action="restore-point">▣ <span>Przywróć cały punkt</span> ›</button></div><p class="mock-hint">Przywracanie z wybranego historycznego punktu wymaga weryfikacji; funkcja planowana.</p></div>
-<div class="mock-feature"><div class="mock-feature-title"><strong>Bezpieczeństwo kopii</strong><span class="mock-flag">Podgląd UI</span></div><div class="mock-list"><button type="button" data-action="backup-retention">◴ <span>Retencja: bez limitu</span> ›</button><button type="button" data-action="backup-encryption">🔒 <span>Szyfrowanie: wyłączone</span> ›</button><button type="button" data-action="backup-verification">✓ <span>Weryfikacja i test odtworzenia</span> ›</button></div><p class="mock-hint">Ostatni zweryfikowany punkt jest chroniony. Sukces kopii wymaga weryfikacji oraz sprawdzenia odtwarzania.</p></div>
-</div></details>
+<div id="ns-backup-panel" class="ns-job-panel" role="tabpanel" aria-labelledby="ns-job-tab-backup" hidden>
+<div class="ns-backup-tabs" role="tablist" aria-label="Widoki Backup"><button type="button" class="ns-backup-tab active" data-backup-tab="list" aria-selected="true" aria-controls="ns-backup-list" role="tab">Lista</button><button type="button" class="ns-backup-tab" data-backup-tab="restore" aria-selected="false" aria-controls="ns-backup-restore" role="tab">Przywróć</button></div>
+<div id="ns-backup-list" role="tabpanel"><div class="ns-backup-list-toolbar"><span>Twoje plany</span><button type="button" class="ns-add" data-action="new-backup" title="Nowy Backup" aria-label="Dodaj zadanie Backup">+</button></div>
 <div class="sectionhead neo-backup-title"><strong>Plany backup</strong><span class="neo-count">3</span></div><div class="neo-task-list"><article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Dokumenty</strong><span class="neo-state neo-state--complete">Aktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Dokumenty">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Google Drive / Dokumenty</b></span></div><div><i>▣</i><span>Ostatni backup: <b>Dzisiaj, 09:02</b></span></div><div><i>▤</i><span>Wersje: <b>30</b></span></div><div><i>◷</i><span>Przechowywanie: <b>90 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Jutro, 09:00</div></article>
 <article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Zdjęcia</strong><span class="neo-state neo-state--complete">Aktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Zdjęcia">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Google Drive / Zdjęcia</b></span></div><div><i>▣</i><span>Ostatni backup: <b>Wczoraj, 22:18</b></span></div><div><i>▤</i><span>Wersje: <b>20</b></span></div><div><i>◷</i><span>Przechowywanie: <b>180 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Dzisiaj, 22:00</div></article>
 <article class="neo-card neo-backup-card"><div class="neo-card-head"><span class="neo-folder" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/></svg></span><strong class="neo-card-name">Projekty</strong><span class="neo-state neo-state--neutral">Nieaktywny</span><button class="neo-menu" type="button" data-action="backup-details" title="Szczegóły planu" aria-label="Szczegóły: Projekty">⋮</button></div><div class="neo-backup-data"><div><i>☁</i><span>Miejsce docelowe: <b>Pamięć urządzenia / Backup</b></span></div><div><i>▣</i><span>Ostatni backup: <b>12.01.2025, 14:37</b></span></div><div><i>▤</i><span>Wersje: <b>10</b></span></div><div><i>◷</i><span>Przechowywanie: <b>30 dni</b></span></div></div><div class="neo-backup-foot">Następne wykonanie: Nie zaplanowano</div></article></div>
+</div><div id="ns-backup-restore" role="tabpanel" hidden>
+<div class="card ns-restore-card"><div class="ns-restore-title"><strong>Przywróć dane</strong><small>Wybierz zakres odtwarzania z kopii zapasowej</small></div>
+<div class="mock-list"><button type="button" data-action="restore-file">↶ <span>Przywróć plik</span> ›</button><button type="button" data-action="restore-folder">↶ <span>Przywróć folder</span> ›</button><button type="button" data-action="restore-point">▣ <span>Przywróć cały punkt</span> ›</button></div>
+<p class="mock-hint">Podgląd makiety: rzeczywiste odtwarzanie wymaga wyboru zweryfikowanego punktu i świadomego zatwierdzenia.</p>
+</div></div>
 <div id="backup-config" hidden><div class="sectionhead"><strong>Nowe zadanie Backup</strong><button class="textbutton" type="button" data-action="close-backup-config">Zamknij</button></div><div class="card"><div class="field"><label>Nazwa</label><input placeholder="Np. Archiwum dokumentów"></div><div class="mock-destination"><button type="button" data-action="choose-source">▤ <span>Źródło</span><strong>Wybierz folder lub pliki</strong> ›</button><button type="button" data-action="choose-target">▣ <span>Cel</span><strong>Telefon, SAF, USB lub chmura</strong> ›</button></div><label class="mock-field">Retencja<select><option>Bez limitu (domyślnie)</option><option>Maksymalna liczba wersji</option><option>Wiek kopii</option></select></label><label class="mock-field">Harmonogram<select><option>Ręcznie</option><option>Cyklicznie</option><option>Wybrane dni i godziny</option></select></label><label class="mock-switchline"><span>Szyfrowanie zadania<small>Odzyskiwanie na nowym telefonie wymaga przenośnego sekretu</small></span><input type="checkbox"></label><p class="mock-hint">Projekt formularza. Nie tworzy rzeczywistych punktów odtworzenia.</p><button class="btn primary block" type="button" data-action="mock-save-backup">Zapisz wersję demonstracyjną</button></div></div>
 </div>
 </section>
- <section class="screen" id="screen-schedule">
+ <section class="screen" id="screen-backup"></section><section class="screen" id="screen-sync-create"></section><section class="screen" id="screen-backup-create"></section><section class="screen" id="screen-schedule">
 <div class="screen-intro"><h1>Harmonogram</h1><p>Terminy uruchamiania zadań Sync i Backup</p></div>
 <div class="schedule-tabs" role="tablist" aria-label="Harmonogram i historia"><button type="button" class="schedule-tab active" role="tab" id="schedule-tab-plan" aria-selected="true" aria-controls="schedule-plan-panel" data-schedule-tab="plan">Harmonogram</button><button type="button" class="schedule-tab" role="tab" id="schedule-tab-history" aria-selected="false" aria-controls="schedule-history-panel" data-schedule-tab="history">Historia</button></div>
 <div class="schedule-tab-panel" id="schedule-plan-panel" role="tabpanel" aria-labelledby="schedule-tab-plan">
@@ -498,7 +525,21 @@ function toast(message){const el=$("#toast");el.textContent=message;el.classList
 function closeHeaderMenu(){}
 function setScheduleTab(tab){const history=tab==="history";$("#schedule-plan-panel").hidden=history;$("#schedule-history-panel").hidden=!history;$$("[data-schedule-tab]").forEach(b=>{const selected=b.dataset.scheduleTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});$("#screens").scrollTop=0;}
 function setJobTab(tab){const backup=tab==="backup";$("#ns-sync-panel").hidden=backup;$("#ns-backup-panel").hidden=!backup;$$("[data-job-tab]").forEach(b=>{const selected=b.dataset.jobTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});$("#screens").scrollTop=0;}
-function screen(name){const requested=name;if(name==="more")name="settings";if(name==="queue")name="dashboard";if(name==="history"){name="schedule";setScheduleTab("history")}else if(name==="schedule")setScheduleTab("plan");if(name==="backup"){name="sync";setJobTab("backup")}else if(name==="sync")setJobTab("sync");closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+name));$(".phone").dataset.currentScreen=requested==="backup"?"backup":requested;const labels={dashboard:["Neko","Sync"],sync:["","Synchronizacja"],backup:["","Backup"],schedule:["","Harmonogram"],history:["","Historia"],settings:["","Ustawienia"],debug:["","Debug Room"]};const label=labels[requested]||labels.dashboard;$(".brand-fixed").textContent=label[0];$(".brand-accent").textContent=label[1];$("#screens").scrollTop=0;if(location.hash.slice(1)!==requested)location.hash=requested;}
+
+function setBackupTab(tab){const restore=tab==="restore";$("#ns-backup-list").hidden=restore;$("#ns-backup-restore").hidden=!restore;$$("[data-backup-tab]").forEach(b=>{const selected=b.dataset.backupTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});}
+function routeCreation(kind){const isBackup=kind==="backup";const id=isBackup?"backup-config":"sync-config";if(!isBackup)$("#sync-name").value="";$("#"+id).hidden=false;screen(isBackup?"backup-create":"sync-create");}
+function screen(name){
+ const requested=name==="more"?"settings":name==="queue"?"dashboard":name;
+ const shown=requested==="history"?"schedule":requested;
+ if(requested==="history")setScheduleTab("history");else if(requested==="schedule")setScheduleTab("plan");
+ if(requested==="backup")setBackupTab("list");
+ closeHeaderMenu();$$(".screen").forEach(el=>el.classList.toggle("active",el.id==="screen-"+shown));
+ $(".phone").dataset.currentScreen=requested;
+ const names={dashboard:"NekoSync",sync:"Synchronizacja",backup:"Backup",schedule:"Harmonogram / Historia",history:"Harmonogram / Historia",settings:"Ustawienia",debug:"Debug Room","sync-create":"Nowa synchronizacja","backup-create":"Nowy Backup"};
+ const title=names[requested]||"NekoSync";$(".brand-fixed").textContent=requested==="dashboard"?"Neko":"";$(".brand-accent").textContent=requested==="dashboard"?"Sync":title;
+ $("#screens").scrollTop=0;if(location.hash.slice(1)!==requested)location.hash=requested;
+}
+
 function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
 
 let activeTheme='light',activeAccent=DEFAULT_ACCENT;
@@ -550,8 +591,9 @@ function updateQueue(){updateDashboardQueue()}
 function updateDashboardQueue(){const pct=$("#dashboard-percent"),bar=$("#dashboard-progress"),wrap=$("#dashboard-progress-wrap"),state=$("#dashboard-status"),meta=$("#dashboard-progress-text"),pauseBtn=$("#dashboard-pause"),cancelBtn=$("#dashboard-cancel");if(!pct)return;const p=72+Math.round(count*7);pct.textContent=p+"%";bar.style.width=p+"%";wrap.setAttribute("aria-valuenow",String(p));state.textContent=count>=4?"Zakończono · Zweryfikowano":paused?"Wstrzymano":timer?"W toku · Przesyłanie plików":"W toku · Oczekuje na uruchomienie";meta.textContent=(1.8+count*.175).toFixed(1).replace(".",",")+" GB / 2,5 GB · "+(paused?"wstrzymano":count>=4?"zakończono":"3 min");pauseBtn.textContent=paused?"Wznów":"Pauza";pauseBtn.disabled=count>=4;cancelBtn.disabled=count>=4;}
 function stopQueue(){if(timer){clearInterval(timer);timer=null}}
 function executeDemo(){if(count>=4){count=0}paused=false;stopQueue();timer=setInterval(()=>{count++;if(count>=4){count=4;stopQueue();toast("Operacja zakończona")}updateQueue()},1200);updateQueue()}
-document.addEventListener("click",e=>{const el=e.target.closest("[data-screen],[data-action],[data-qfilter],[data-debug],[data-schedule-tab],[data-job-tab],[data-task-filter],[data-dash-tab]");if(!el)return;
-if(el.dataset.jobTab){setJobTab(el.dataset.jobTab);location.hash=el.dataset.jobTab==="backup"?"backup":"sync";return}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-screen],[data-action],[data-qfilter],[data-debug],[data-schedule-tab],[data-job-tab],[data-task-filter],[data-dash-tab],[data-backup-tab]");if(!el)return;
+if(el.dataset.jobTab){screen(el.dataset.jobTab==="backup"?"backup":"sync");return}
+if(el.dataset.backupTab){setBackupTab(el.dataset.backupTab);return}
 if(el.dataset.dashTab){const hist=el.dataset.dashTab==="history";$("#dh-plan").hidden=hist;$("#dh-history").hidden=!hist;$$("[data-dash-tab]").forEach(b=>{const selected=b.dataset.dashTab===el.dataset.dashTab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected))});$("#dh-events-all").dataset.screen=hist?"history":"schedule";return}
 if(el.dataset.taskFilter){const filter=el.dataset.taskFilter;$("[data-task-filter]").forEach(b=>{const selected=b.dataset.taskFilter===filter;b.classList.toggle("active",selected);b.setAttribute("aria-pressed",String(selected))});$("[data-sync-task]").forEach(c=>c.hidden=filter!=="all"&&c.dataset.taskState!==filter);return}
 if(el.dataset.scheduleTab){setScheduleTab(el.dataset.scheduleTab);return}
@@ -560,14 +602,14 @@ if(el.dataset.screen){screen(el.dataset.screen);return}
 if(el.dataset.debug){$$("[data-debug]").forEach(b=>b.classList.toggle("active",b===el));$$(".debugpanel").forEach(p=>p.classList.toggle("active",p.id==="debug-"+el.dataset.debug));return}
 switch(el.dataset.action){
 case "task-demo-action":toast("Sterowanie zadaniem — podgląd makiety");break;
-case "navigation-back":screen(location.hash.slice(1)==="debug"?"settings":"dashboard");break;
-case "dashboard-new-sync":screen("sync");$("#sync-name").value="";$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({block:"start"});break;
-case "dashboard-new-backup":screen("backup");$("#backup-config").hidden=false;$("#backup-config").scrollIntoView({block:"start"});break;
+case "navigation-back":{const current=location.hash.slice(1);screen(current==="debug"?"settings":current==="backup-create"?"backup":current==="sync-create"?"sync":"dashboard");break}
+case "dashboard-new-sync":routeCreation("sync");break;
+case "dashboard-new-backup":routeCreation("backup");break;
 case "schedule-edit":openSchedule(el.dataset.id);break;
 case "schedule-close":$("#schedule-editor").hidden=true;scheduleEditing=null;break;
 case "schedule-save":saveSchedule();break;
-case "close-backup-config":$("#backup-config").hidden=true;break;
-case "mock-save-backup":toast("Podgląd zapisany tylko w makiecie");$("#backup-config").hidden=true;break;
+case "close-backup-config":screen("backup");break;
+case "mock-save-backup":toast("Podgląd zapisany tylko w makiecie");screen("backup");break;
 case "choose-source":modal("Wybór źródła — makieta","Docelowo: wybór pliku lub folderu przez Android SAF; dostępny lokalny folder, nośnik USB/OTG lub wspierany adapter.");break;
 case "choose-target":modal("Wybór celu — makieta","Docelowo: folder SAF, pamięć lokalna, nośnik USB/OTG lub Google Drive po wdrożeniu adaptera.");break;
 case "deletion-approval":modal("Wymagana zgoda na usunięcia","Makieta potwierdzenia: 60 z 300 plików (20%). Operacja zostaje wstrzymana. Najpierw pełny skan, kontrola uprawnień i świadoma decyzja użytkownika.");break;
@@ -589,14 +631,14 @@ case "theme-cycle":setTheme(activeTheme==="light"?"dark":"light");break;
 case "accent-picker":$("#accent-sheet-shade").classList.add("open");$("#accent-hue").focus();break;
 case "accent-close":closeAccent();break;
 case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
-case "new-sync":$("#sync-name").value="";$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break;
+case "new-sync":routeCreation("sync");break;
 case "sync-detail":{const card=el.closest("[data-sync-task]");const key=card?.dataset.syncTask||"docs";const data=[{"id":"docs","name":"Dokumenty","source":"Telefon / Dokumenty","destination":"Archiwum / Dokumenty","policy":"Bez nadpisywania"},{"id":"photos","name":"Zdjęcia","source":"Telefon / DCIM","destination":"Kopie / Zdjęcia","policy":"Pytaj"},{"id":"project","name":"Projekty","source":"Telefon / Projekty","destination":"Archiwum / Projekty","policy":"Zachowaj obie"}];
-const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;$("#sync-config").scrollIntoView({behavior:"smooth",block:"start"});break}
+const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;screen("sync-create");break}
 case "sync-to-queue":screen("dashboard");break;
-case "close-config":$("#sync-config").hidden=true;break;
+case "close-config":screen("sync");break;
 case "save-policy":toast("Podgląd zapisany tylko w makiecie");break;
 case "sync-plan":modal("Podgląd planu Sync A → B","Przykładowa klasyfikacja: 3 nowe pliki (bezpieczne dodatki), 1 zmieniony plik (wymaga decyzji), 1 plik tylko w celu (zachowaj), 0 usunięć. Planer VH-4A nie wykonuje transferu ani nadpisania.");break;
-case "new-backup":$("#backup-config").hidden=false;$("#backup-config").scrollIntoView({behavior:"smooth",block:"start"});break;
+case "new-backup":routeCreation("backup");break;
 case "backup-details":modal("Szczegóły kopii","Ostatnia kopia: 28.11.2026 · 124 pliki.");break;
 case "restore-details":modal("Przywracanie","Wybierz pliki lub foldery do przywrócenia.");break;
 case "run-demo":executeDemo();break;
@@ -616,7 +658,11 @@ $("#schedule-mode").addEventListener("change",updateScheduleEditor);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAccent();closeHeaderMenu()}});
 document.addEventListener("click",e=>{if(!e.target.closest(".headbuttons"))closeHeaderMenu()});
 async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
-updateHead();setTheme(stored("nekosync.theme")||"light");setAccent(stored("nekosync.accent")||DEFAULT_ACCENT);updateQueue();updateScheduleList();const initial=location.hash.slice(1);screen(["dashboard","sync","backup","schedule","queue","history","settings","debug","more"].includes(initial)?initial:"dashboard");window.addEventListener("hashchange",()=>{const dest=location.hash.slice(1);if(["dashboard","sync","backup","schedule","queue","history","settings","debug","more"].includes(dest))screen(dest)});
+// Reuse existing forms instead of duplicating DOM ids or actions.
+$("#screen-backup").appendChild($("#ns-backup-panel"));$("#ns-backup-panel").hidden=false;
+$("#screen-sync-create").appendChild($("#sync-config"));$("#screen-backup-create").appendChild($("#backup-config"));
+$("#sync-config").hidden=false;$("#backup-config").hidden=false;setBackupTab("list");
+updateHead();setTheme(stored("nekosync.theme")||"light");setAccent(stored("nekosync.accent")||DEFAULT_ACCENT);updateQueue();updateScheduleList();const initial=location.hash.slice(1);screen(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create"].includes(initial)?initial:"dashboard");window.addEventListener("hashchange",()=>{const dest=location.hash.slice(1);if(["dashboard","sync","backup","schedule","queue","history","settings","debug","more","sync-create","backup-create"].includes(dest))screen(dest)});
 })();
 </script>
 </body></html>
