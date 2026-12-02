@@ -395,6 +395,25 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-sync-create .card,#screen-backup-create .card{margin-top:8px}
 #screen-schedule .schedule-tabs{display:flex}
 #screen-schedule .screen-intro{display:none}
+
+/* Preserve existing Backup card styling after moving it to a dedicated screen. */
+#screen-backup .neo-task-list{display:grid;gap:10px}
+#screen-backup .neo-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 13px 11px;box-shadow:var(--shadow-sm);min-width:0}
+#screen-backup .neo-card[hidden]{display:none!important}
+#screen-backup .neo-card-head{display:flex;align-items:center;gap:9px;min-width:0;margin-bottom:10px}
+#screen-backup .neo-folder{display:grid;place-items:center;flex:0 0 32px;width:32px;height:29px;color:var(--primary)}
+#screen-backup .neo-folder svg{width:30px;height:26px;stroke:currentColor;fill:var(--primary-soft);stroke-width:1.55;stroke-linejoin:round}
+#screen-backup .neo-card-name{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#screen-backup .neo-card-action{border:1px solid var(--primary-border);background:var(--primary-soft);color:var(--primary);font-size:15px;font-weight:800;border-radius:12px;width:36px;height:32px;cursor:pointer}
+#screen-backup .neo-backup-title{margin:0 0 10px}
+#screen-backup .neo-backup-card .neo-card-head{margin-bottom:9px}
+#screen-backup .neo-backup-data{display:grid;gap:6px;margin-left:4px}
+#screen-backup .neo-backup-data>div{display:flex;gap:8px;font-size:11px;align-items:start;line-height:1.25;color:var(--text-soft)}
+#screen-backup .neo-backup-data i{width:15px;min-width:15px;font-style:normal;color:var(--primary);text-align:center}
+#screen-backup .neo-backup-data b{font-weight:650;color:var(--text)}
+#screen-backup .neo-backup-foot{margin:10px 0 0 27px;font-size:10px;color:var(--text-soft)}
+#screen-backup .ns-job-panel{display:block}
+#screen-sync .ns-job-tabs{display:none}
 </style>
 </head>
 <body>
