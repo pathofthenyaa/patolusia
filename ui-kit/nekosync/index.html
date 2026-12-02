@@ -180,7 +180,13 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-schedule .schedule-info small{font-size:10px;line-height:1.35;color:var(--text-soft)}
 #screen-schedule .schedule-edit{flex:0 0 auto;padding:8px 9px;border-radius:10px;background:var(--primary-soft);border:0;color:var(--primary);font-size:11px;font-weight:750}
 #schedule-modal .schedule-editor{max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line)}
-.phone:has(#schedule-modal.show) .toast{z-index:31;pointer-events:none}
+.phone:has(#schedule-modal.show,#sync-modal.show) .toast{z-index:33;pointer-events:none}
+#sync-modal .sync-dialog{display:flex;flex-direction:column;max-height:100%;min-height:0;border:1px solid var(--line);overflow:hidden}
+#sync-modal .sync-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+#sync-modal #sync-config>.ns-list-heading,#sync-modal #sync-config [data-action="save-policy"]{display:none}
+#sync-modal #sync-config>.card{margin:0;padding:0;border:0;background:transparent;box-shadow:none}
+#sync-modal .modalactions{flex-shrink:0}
+.phone:has(#sync-modal.show) #modalshade{z-index:32}
 #schedule-modal .schedule-editor-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:8px}
 #schedule-modal .schedule-editor-head h3{margin:0}
 #schedule-modal .schedule-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:9px 0 14px}
@@ -530,6 +536,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 
  </main>
  
+ <div class="modalshade" id="sync-modal" role="presentation"><div class="modal sync-dialog" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title"><h3 id="sync-modal-title" tabindex="-1">Nowa synchronizacja</h3><div class="sync-dialog-body" id="sync-modal-body"></div><div class="modalactions"><button type="button" class="btn" data-action="close-config">Anuluj</button><button type="button" class="btn primary" data-action="save-policy">Zapisz</button></div></div></div>
  <div class="modalshade" id="schedule-modal" role="presentation"><div class="modal schedule-editor" id="schedule-editor" role="dialog" aria-modal="true" aria-labelledby="schedule-edit-title">
 <div class="schedule-editor-head"><h3 id="schedule-edit-title">Harmonogram zadania</h3></div>
 <div class="mock-flag">Podgląd UI — bez rzeczywistego planowania</div>
@@ -558,9 +565,14 @@ function setScheduleTab(tab){const history=tab==="history";$("#schedule-plan-pan
 function setJobTab(tab){const backup=tab==="backup";$("#ns-sync-panel").hidden=backup;$("#ns-backup-panel").hidden=!backup;$$("[data-job-tab]").forEach(b=>{const selected=b.dataset.jobTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});$("#screens").scrollTop=0;}
 
 function setBackupTab(tab){const restore=tab==="restore";$("#ns-backup-list").hidden=restore;$("#ns-backup-restore").hidden=!restore;$$("[data-backup-tab]").forEach(b=>{const selected=b.dataset.backupTab===tab;b.classList.toggle("active",selected);b.setAttribute("aria-selected",String(selected));});}
-function routeCreation(kind){const isBackup=kind==="backup";const id=isBackup?"backup-config":"sync-config";if(!isBackup)$("#sync-name").value="";$("#"+id).hidden=false;screen(isBackup?"backup-create":"sync-create");}
+let syncReturnFocus=null,syncNestedFocus=null;
+function syncModalOpen(){return $("#sync-modal").classList.contains("show")}
+function openSyncModal(trigger){const config=$("#sync-config");syncReturnFocus=trigger||document.activeElement;for(const input of config.querySelectorAll("input")){if(input.type==="checkbox"||input.type==="radio")input.checked=input.defaultChecked;else input.value=input.defaultValue}for(const select of config.querySelectorAll("select"))select.selectedIndex=0;$("#sync-name").value="";$("#sync-source-label").textContent=$("#sync-source").value;$("#sync-target-label").textContent=$("#sync-target").value;$("#sync-modal-body").appendChild(config);config.hidden=false;$("#sync-modal").classList.add("show");$(".apphead").inert=true;$("#screens").inert=true;$("#sync-modal-body").scrollTop=0;$("#sync-modal-title").focus({preventScroll:true});}
+function closeSyncModal(){if(!syncModalOpen())return;closeInfoModal();$("#sync-modal").classList.remove("show");$("#screen-sync-create").appendChild($("#sync-config"));$(".apphead").inert=false;$("#screens").inert=false;const trigger=syncReturnFocus;syncReturnFocus=null;if(trigger?.isConnected)trigger.focus({preventScroll:true});}
+function routeCreation(kind,trigger){if(kind==="sync"){openSyncModal(trigger);return}$("#backup-config").hidden=false;screen("backup-create");}
 function screen(name){
  if(scheduleEditing!==null)closeSchedule();
+ if(syncModalOpen())closeSyncModal();
  const requested=name==="more"?"settings":name==="queue"?"dashboard":name;
  const shown=requested==="history"?"schedule":requested;
  if(requested==="history")setScheduleTab("history");else if(requested==="schedule")setScheduleTab("plan");
@@ -572,7 +584,8 @@ function screen(name){
  $("#screens").scrollTop=0;if(location.hash.slice(1)!==requested)location.hash=requested;
 }
 
-function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show")}
+function modal(title,message){$("#modal-title").textContent=title;$("#modal-body").textContent=message;$("#modalshade").classList.add("show");if(syncModalOpen()){syncNestedFocus=document.activeElement;$("#sync-modal").inert=true;$("#modalshade button").focus({preventScroll:true})}}
+function closeInfoModal(){$("#modalshade").classList.remove("show");if(syncModalOpen()){$("#sync-modal").inert=false;const trigger=syncNestedFocus;syncNestedFocus=null;if(trigger?.isConnected)trigger.focus({preventScroll:true})}}
 
 let activeTheme='light',activeAccent=DEFAULT_ACCENT;
 function stored(key){try{return localStorage.getItem(key)}catch(_){return null}}
@@ -636,7 +649,7 @@ if(el.dataset.debug){$$("[data-debug]").forEach(b=>b.classList.toggle("active",b
 switch(el.dataset.action){
 case "task-demo-action":toast("Sterowanie zadaniem — podgląd makiety");break;
 case "navigation-back":{const current=location.hash.slice(1);screen(current==="debug"?"settings":current==="backup-create"?"backup":current==="sync-create"?"sync":"dashboard");break}
-case "dashboard-new-sync":routeCreation("sync");break;
+case "dashboard-new-sync":routeCreation("sync",el);break;
 case "dashboard-new-backup":routeCreation("backup");break;
 case "schedule-edit":openSchedule(el.dataset.id);break;
 case "schedule-close":closeSchedule();break;
@@ -664,12 +677,12 @@ case "theme-cycle":setTheme(activeTheme==="light"?"dark":"light");break;
 case "accent-picker":$("#accent-sheet-shade").classList.add("open");$("#accent-hue").focus();break;
 case "accent-close":closeAccent();break;
 case "notifications":modal("Powiadomienia","Jedna operacja oczekuje na uruchomienie w kolejce.");break;
-case "new-sync":routeCreation("sync");break;
+case "new-sync":routeCreation("sync",el);break;
 case "sync-detail":{const card=el.closest("[data-sync-task]");const key=card?.dataset.syncTask||"docs";const data=[{"id":"docs","name":"Dokumenty","source":"Telefon / Dokumenty","destination":"Archiwum / Dokumenty","policy":"Bez nadpisywania"},{"id":"photos","name":"Zdjęcia","source":"Telefon / DCIM","destination":"Kopie / Zdjęcia","policy":"Pytaj"},{"id":"project","name":"Projekty","source":"Telefon / Projekty","destination":"Archiwum / Projekty","policy":"Zachowaj obie"}];
 const task=data.find(t=>t.id===key)||data[0];$("#sync-name").value=task.name;$("#sync-source").value=task.source;$("#sync-target").value=task.destination;const map={"Bez nadpisywania":"skip","Zachowaj obie":"both","Pytaj":"ask","Nadpisuj":"replace"};$$("#policies input").forEach(r=>r.checked=r.value===map[task.policy]);$("#sync-config").hidden=false;screen("sync-create");break}
 case "sync-to-queue":screen("dashboard");break;
-case "close-config":screen("sync");break;
-case "save-policy":toast("Podgląd zapisany tylko w makiecie");break;
+case "close-config":if(syncModalOpen())closeSyncModal();else screen("sync");break;
+case "save-policy":if(syncModalOpen())closeSyncModal();toast("Podgląd zapisany tylko w makiecie");break;
 case "sync-plan":modal("Podgląd planu Sync A → B","Przykładowa klasyfikacja: 3 nowe pliki (bezpieczne dodatki), 1 zmieniony plik (wymaga decyzji), 1 plik tylko w celu (zachowaj), 0 usunięć. Planer VH-4A nie wykonuje transferu ani nadpisania.");break;
 case "new-backup":routeCreation("backup");break;
 case "backup-details":modal("Szczegóły kopii","Ostatnia kopia: 28.11.2026 · 124 pliki.");break;
@@ -679,9 +692,10 @@ case "pause-demo":if(!paused){stopQueue();paused=true}else{executeDemo()}updateQ
 case "cancel-demo":stopQueue();count=0;paused=false;updateQueue();toast("Operacja anulowana");break;
 case "clear-logs":$("#debug-log").textContent="Brak wpisów.";break;
 case "export-demo":{const content="NekoSync / raport diagnostyczny\nBrak tokenów, sekretów i prywatnych URI.\nProvider: com.android.externalstorage.documents\nQueue: QUEUED 1\n";const link=document.createElement("a");const blob=new Blob([content],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);link.href=url;link.download="nekosync-diagnostics.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast("Raport wyeksportowany");break}
-case "close-modal":$("#modalshade").classList.remove("show");break;
+case "close-modal":closeInfoModal();break;
 }});
-$("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")e.currentTarget.classList.remove("show")});
+$("#modalshade").addEventListener("click",e=>{if(e.target.id==="modalshade")closeInfoModal()});
+$("#sync-modal").addEventListener("click",e=>{if(e.target.id==="sync-modal")closeSyncModal()});
 $("#accent-hue").addEventListener("input",e=>setAccent(hslToHex(Number(e.target.value),72,50)));
 $("#accent-hex").addEventListener("input",e=>{const hex=normalizeHex(e.target.value);if(hex)setAccent(hex)});
 $("#accent-hex").addEventListener("blur",()=>{$("#accent-hex").value=activeAccent.slice(1)});
@@ -689,7 +703,7 @@ $$("[data-accent-preset]").forEach(b=>b.addEventListener("click",()=>setAccent(b
 $("#accent-sheet-shade").addEventListener("click",e=>{if(e.target.id==="accent-sheet-shade")closeAccent()});
 $("#schedule-mode").addEventListener("change",updateScheduleEditor);
 $("#schedule-modal").addEventListener("click",e=>{if(e.target.id==="schedule-modal")closeSchedule()});
-document.addEventListener("keydown",e=>{if(scheduleEditing!==null){if(e.key==="Escape"){e.preventDefault();closeSchedule();return}if(e.key==="Tab"){const controls=$("#schedule-editor button,#schedule-editor input,#schedule-editor select").filter(el=>!el.disabled&&!el.closest("[hidden]"));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}if(e.key==="Escape"){closeAccent();closeHeaderMenu()}});
+document.addEventListener("keydown",e=>{if(syncModalOpen()){if($("#modalshade").classList.contains("show")){if(e.key==="Escape"){e.preventDefault();closeInfoModal()}else if(e.key==="Tab"){e.preventDefault();$("#modalshade button").focus()}return}if(e.key==="Escape"){e.preventDefault();closeSyncModal();return}if(e.key==="Tab"){const controls=$("#sync-modal button,#sync-modal input,#sync-modal select").filter(el=>!el.disabled&&el.getClientRects().length&&!(el.type==="radio"&&!el.checked));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$("#sync-modal-title"))){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}return}if(scheduleEditing!==null){if(e.key==="Escape"){e.preventDefault();closeSchedule();return}if(e.key==="Tab"){const controls=$("#schedule-editor button,#schedule-editor input,#schedule-editor select").filter(el=>!el.disabled&&!el.closest("[hidden]"));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}}if(e.key==="Escape"){closeAccent();closeHeaderMenu()}});
 document.addEventListener("click",e=>{if(!e.target.closest(".headbuttons"))closeHeaderMenu()});
 async function updateHead(){try{const res=await fetch("https://api.github.com/repos/pathofthenyaa/patolusia/commits/main",{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!res.ok)return;const data=await res.json();if(!/^[a-f0-9]{40}$/.test(data.sha))return;$("#head-short").textContent=data.sha.slice(0,6);$("#head-link").href="https://github.com/pathofthenyaa/patolusia/commit/"+data.sha;}catch(_){/* Offline fallback: HEAD of first published mockup. */}}
 // Reuse existing forms instead of duplicating DOM ids or actions.
