@@ -305,7 +305,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 #screen-dashboard #dashboard-progress-text{font-size:10px;color:var(--text-soft)}
 #screen-dashboard .dh-demo-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:3px}
 #screen-dashboard .dh-demo-controls button{border:0;background:transparent;color:var(--text-soft);font-size:10px;padding:3px 0}
-#screen-dashboard .dh-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#screen-dashboard .dh-quick{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #screen-dashboard .dh-quick-button{display:flex;align-items:center;gap:8px;text-align:left;background:var(--primary-soft);color:var(--text);border:1px solid var(--primary-border);border-radius:13px;min-height:54px;padding:9px;font-size:12px;font-weight:800}
 #screen-dashboard .dh-quick-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--primary);font-size:19px;flex:0 0 30px}
 #screen-dashboard .dh-quick-plus{font-size:20px;color:var(--primary);margin-left:auto;font-weight:500}
@@ -373,7 +373,7 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 @media(max-width:350px){#screen-dashboard .dh-demo-controls button{padding:6px;min-width:48px;font-size:11px}#screen-dashboard #dashboard-progress-text{font-size:9px}}
 
 #screen-dashboard .dh-quick-double{display:flex;align-items:stretch;min-width:0;background:var(--primary-soft);border:1px solid var(--primary-border);border-radius:13px;overflow:hidden;min-height:54px}
-#screen-dashboard .dh-quick-main{display:flex;align-items:center;gap:7px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--text);font-size:11px;font-weight:800;padding:8px 7px}
+#screen-dashboard .dh-quick-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;border:0;background:transparent;color:var(--text);font-size:13px;font-weight:750;padding:8px 12px}
 #screen-dashboard .dh-quick-main span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #screen-dashboard .dh-quick-main .dh-quick-icon{width:26px;height:26px;flex:0 0 26px;font-size:17px}
 #screen-dashboard .dh-quick-add{display:grid;place-items:center;flex:0 0 40px;min-width:40px;border:0;border-left:1px solid var(--primary-border);background:var(--surface);color:var(--primary);font-size:24px;font-weight:500;line-height:1}
@@ -477,9 +477,9 @@ button,select{font:inherit}button{cursor:pointer}button:focus-visible,select:foc
 .dh-back svg,.iconbtn svg{width:23px;height:23px}
 .dh-quick-icon svg,.dh-event-icon svg,.schedule-item-icon svg,.appearance-icon svg,.listrow .symbol svg{width:21px;height:21px}
 .neo-path-icon svg{width:14px;height:14px}.dh-quick-add svg{width:21px;height:21px}
-#screen-dashboard .dh-quick-double{border-radius:var(--radius);background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-sm)}
-#screen-dashboard .dh-quick-icon{background:var(--primary-soft)}
-#screen-dashboard .dh-quick-add{border-left-color:var(--line)}
+#screen-dashboard .dh-quick-double{width:100%;min-height:48px;border-radius:12px;background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-sm)}
+#screen-dashboard .dh-quick-icon,#screen-dashboard .dh-current .dashboard-work-icon,#screen-dashboard .dashboard-current .dashboard-work-icon{background:transparent;box-shadow:none;border:0}
+#screen-dashboard .dh-quick-add{flex:0 0 48px;min-width:48px;background:transparent;border-left-color:var(--line)}
 #screen-dashboard .dh-demo-controls button{border-radius:13px;border-color:var(--line);background:var(--surface-solid);color:var(--text-soft)}
 #screen-dashboard .dashboard-progress,#screen-dashboard .dh-current .dashboard-progress,#screen-sync .neo-progress,.progress{height:7px;background:var(--surface-soft);border-radius:999px}
 #screen-dashboard .dashboard-progress span,#screen-sync .neo-progress>span,.progress span{background:linear-gradient(90deg,var(--primary),var(--accent-gradient-end));border-radius:inherit}
