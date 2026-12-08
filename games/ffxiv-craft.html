@@ -73,8 +73,23 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-offer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:12px}
 .execution-offer:last-child{border-bottom:0}
 .execution-offer strong{text-align:right}
+.execution-map-area{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,#168e8c 5%,var(--card))}
+.execution-map-thumb{display:grid;place-items:center;aspect-ratio:1;width:104px;max-width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:color-mix(in srgb,#168e8c 10%,var(--card));color:var(--text);cursor:pointer}
+.execution-map-thumb img{width:100%;height:100%;object-fit:cover}
+.execution-map-details{display:grid;gap:6px;min-width:0;font-size:12px}
+.execution-map-details strong{font-size:13px}
+.execution-map-details a{color:var(--accent);overflow-wrap:anywhere}
+.execution-map-fallback{font-size:12px;opacity:.72;padding:7px;line-height:1.45}
+.execution-sources{display:grid;gap:5px;font-size:12px}
+.execution-sources p{margin:0}
 .execution-subitems{padding:10px;border-radius:10px;background:color-mix(in srgb,#168e8c 7%,var(--card));display:grid;gap:8px}
+.execution-subitems summary{font-size:13px;font-weight:800;cursor:pointer}
 .execution-subitems h4{margin:0;font-size:13px}
+.execution-map-dialog{width:min(94vw,800px);max-height:92dvh;border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--card);color:var(--text)}
+.execution-map-dialog::backdrop{background:rgba(0,0,0,.7)}
+.execution-map-dialog img{display:block;width:100%;max-height:75dvh;object-fit:contain}
+.execution-map-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:8px}
+.execution-map-dialog-header button{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit;padding:5px 10px;cursor:pointer}
 .execution-subtask{display:flex;align-items:center;gap:9px;font-size:13px}
 .execution-subtask span{flex:1}
 .execution-subtask.done span{text-decoration:line-through;opacity:.6}
@@ -111,6 +126,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
  <div id="executionMarket" class="execution-group hidden"></div>
  <div class="status" id="executionStatus" aria-live="polite"></div>
 </section></main>
+<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
 <div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
@@ -120,14 +136,14 @@ const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("pl-PL"),gil=n
 const marketKey="patolusia.ffxivMarket.market",taxKey="patolusia.ffxivMarket.includeTax";
 let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("tax").checked=localStorage.getItem(taxKey)==="true";}catch(e){}
 let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),done=new Set(),quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
-let executionId=0,executionTab="craft",executionMode=false,executionDone=new Set(),executionSubs=new Map(),executionOffers=new Map();
+let executionId=0,executionTab="craft",executionMode=false,executionDone=new Set(),executionSubs=new Map(),executionOffers=new Map(),executionSources=new Map();
 const executionStorageKey="patolusia.ffxivExecution.v1";
 function saveExecution(){
  if(!chosen)return;
  const data={item:chosen.id,craft:[...craft],market:[...buy],done:[...executionDone],subs:[...executionSubs].map(([id,v])=>[id,v])};
  try{localStorage.setItem(executionStorageKey,JSON.stringify(data));}catch(e){}
 }
-function resetExecution(){executionId++;executionMode=false;executionDone.clear();executionSubs.clear();executionOffers.clear();$("executionBox").classList.add("hidden");}
+function resetExecution(){executionId++;executionMode=false;executionDone.clear();executionSubs.clear();executionOffers.clear();executionSources.clear();$("executionBox").classList.add("hidden");}
 
 const goodId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
 let loadingSequence=0,activeLoading=0;
@@ -343,6 +359,99 @@ function setExecutionTab(next){
  $("executionCraft").classList.toggle("hidden",next!=="craft");
  $("executionMarket").classList.toggle("hidden",next!=="market");
 }
+function openExecutionMap(url,title){
+ const dialog=$("executionMapDialog");
+ $("executionMapTitle").textContent=title;
+ $("executionMapLarge").src=url;$("executionMapLarge").alt="Mapa: "+title;
+ if(typeof dialog.showModal==="function")dialog.showModal();
+ else window.open(url,"_blank","noopener");
+}
+function mapIdFromData(value){
+ const val=typeof value==="string"?value:"";
+ const match=val.match(/^([a-z][0-9][a-z][0-9])\/([0-9]{2})$/i);
+ return match?match[1]+"/"+match[2]:null;
+}
+function executionMapPanel(source,item){
+ const panel=document.createElement("div");panel.className="execution-map-area";
+ const thumb=document.createElement("button");thumb.type="button";thumb.className="execution-map-thumb";
+ const summary=document.createElement("div");summary.className="execution-map-details";
+ const title=document.createElement("strong");title.textContent="Mapa i lokalizacja";
+ summary.append(title);
+ const nodes=source?.nodes||[];
+ if(nodes.length){
+  const node=nodes[0];
+  const where=document.createElement("div");
+  where.textContent=(node.name||"Węzeł zbieracki")+(node.level?" · poziom "+node.level:"")+(node.zoneName?" · "+node.zoneName:"");
+  summary.append(where);
+ }
+ if(source?.mapUrl){
+  const img=document.createElement("img");img.src=source.mapUrl;img.alt="Miniatura mapy";
+  img.loading="lazy";
+  img.onerror=()=>{img.remove();thumb.disabled=true;const info=document.createElement("span");info.className="execution-map-fallback";info.textContent="Mapa niedostępna";thumb.append(info);};
+  thumb.append(img);
+  thumb.title="Powiększ mapę";
+  thumb.onclick=()=>openExecutionMap(source.mapUrl,source.zoneName||item.name);
+ }else{
+  thumb.disabled=true;
+  const empty=document.createElement("span");empty.className="execution-map-fallback";empty.textContent=source===undefined?"Pobieranie mapy…":"Brak potwierdzonej mapy";
+  thumb.append(empty);
+ }
+ const link=itemReference(item.id);link.textContent="Zobacz lokalizacje w Teamcraft ↗";
+ summary.append(link);panel.append(thumb,summary);return panel;
+}
+function renderSourceDetails(item,source){
+ const section=document.createElement("div");section.className="execution-sources";
+ if(source===undefined){
+  const loading=document.createElement("p");loading.textContent="Sprawdzam miejsca pozyskania…";section.append(loading);return section;
+ }
+ if(source?.error){
+  const error=document.createElement("p");error.textContent="Nie udało się pobrać lokalizacji: "+source.error;section.append(error);return section;
+ }
+ const list=source?.nodes||[];
+ if(list.length){
+  for(const node of list.slice(0,6)){
+   const line=document.createElement("p");
+   line.textContent="⛏ "+(node.name||"Węzeł zbieracki")+(node.zoneName?" · "+node.zoneName:"")+(node.level?" (poz. "+node.level+")":"");
+   section.append(line);
+  }
+ }else{
+  const empty=document.createElement("p");empty.textContent="Nie znaleziono węzłów zbierackich dla tego przedmiotu.";section.append(empty);
+ }
+ if(source?.vendors?.length){
+  const vendors=document.createElement("p");vendors.textContent="Sprzedawcy NPC: "+source.vendors.slice(0,5).join(", ");
+  section.append(vendors);
+ }
+ return section;
+}
+async function fetchExecutionSources(item){
+ const url="https://www.garlandtools.org/db/doc/item/en/3/"+item.id+".json";
+ const data=await request(url,6000);
+ const entity=data?.item||{},partials=Array.isArray(data?.partials)?data.partials:[];
+ const nodeIds=Array.isArray(entity.nodes)?entity.nodes:[];
+ const nodes=nodeIds.map(id=>{
+  const partial=partials.find(x=>x.type==="node"&&Number(x.id)===Number(id))?.obj;
+  return {id:Number(id),name:partial?.n||"Węzeł #"+id,zone:Number(partial?.z)||0,level:Number(partial?.l)||0,zoneName:""};
+ });
+ const vendors=Array.isArray(entity.vendors)?entity.vendors.map(id=>{
+  const partial=partials.find(x=>x.type==="npc"&&Number(x.id)===Number(id))?.obj;
+  return partial?.n||"NPC #"+id;
+ }):[];
+ let mapUrl=null,zoneName="";
+ // Request a territory map only if a real gathering-node zone ID is present.
+ const zone=nodes.find(x=>x.zone>0)?.zone;
+ if(zone){
+  try{
+   const u=new URL("https://v2.xivapi.com/api/sheet/TerritoryType/"+zone);
+   u.searchParams.set("fields","Map.Id,PlaceName.Name");u.searchParams.set("language","en");
+   const territory=await request(u,6000),fields=territory?.fields||{};
+   zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
+   const id=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
+   if(id)mapUrl="https://v2.xivapi.com/api/asset/map/"+id;
+  }catch(error){/* TerritoryType may not correspond to Garland zone IDs. */}
+ }
+ for(const node of nodes)if(node.zone===zone)node.zoneName=zoneName;
+ return {nodes,vendors,mapUrl,zoneName};
+}
 function itemReference(id){
  const a=document.createElement("a");
  a.href="https://ffxivteamcraft.com/db/en/item/"+encodeURIComponent(id);
@@ -395,14 +504,15 @@ function newExecutionRow(item,method){
   }
  }else{
   const sub=executionSubs.get(item.id);
-  const reference=document.createElement("div");reference.className="execution-source";
-  reference.append("Gdzie zdobyć: ",itemReference(item.id));body.append(reference);
+  const source=executionSources.get(item.id);
+  body.append(executionMapPanel(source,item));
+  body.append(renderSourceDetails(item,source));
   if(!sub){const wait=document.createElement("p");wait.className="execution-note";wait.textContent="Sprawdzam recepturę podproduktu…";body.append(wait);}
   else if(sub.error){const fail=document.createElement("p");fail.className="execution-note";fail.textContent="Nie udało się sprawdzić receptury: "+sub.error;body.append(fail);}
   else if(!sub.parts.length){const note=document.createElement("p");note.className="execution-note";note.textContent="Brak receptury podproduktu w XIVAPI. Sprawdź źródło pozyskania i ewentualną mapę w Teamcraft.";body.append(note);}
   else{
-   const box=document.createElement("div");box.className="execution-subitems";
-   const h=document.createElement("h4");h.textContent="Podprodukty i surowce (1 poziom)";box.append(h);
+   const box=document.createElement("details");box.className="execution-subitems";
+   const h=document.createElement("summary");h.textContent="Podprodukty i surowce ("+sub.parts.length+")";box.append(h);
    for(const ingredient of sub.parts){
     const key="sub:"+item.id+":"+ingredient.id;
     const label=document.createElement("label");label.className="execution-subtask"+(executionDone.has(key)?" done":"");
@@ -485,8 +595,11 @@ async function loadExecutionDetails(token){
    await Promise.allSettled(tasks.slice(i,i+3).map(async item=>{
     const method=craft.has(item.id)?"craft":"market";
     try{
-     if(method==="craft")executionSubs.set(item.id,await fetchSubRecipe(item));
-     else executionOffers.set(item.id,await fetchExecutionOffers(item));
+     if(method==="craft"){
+      const [sub,source]=await Promise.allSettled([fetchSubRecipe(item),fetchExecutionSources(item)]);
+      executionSubs.set(item.id,sub.status==="fulfilled"?sub.value:{error:sub.reason?.message||"Brak odpowiedzi"});
+      executionSources.set(item.id,source.status==="fulfilled"?source.value:{error:source.reason?.message||"Brak odpowiedzi"});
+     }else executionOffers.set(item.id,await fetchExecutionOffers(item));
     }catch(error){
      const data={error:error?.message||"Brak odpowiedzi"};
      if(method==="craft")executionSubs.set(item.id,data);else executionOffers.set(item.id,data);
@@ -505,7 +618,7 @@ async function loadExecutionDetails(token){
 function goExecution(){
  if(!chosen||!(craft.size||buy.size))return;
  executionId++;const token=executionId;
- executionMode=true;executionOffers.clear();executionSubs.clear();
+ executionMode=true;executionOffers.clear();executionSubs.clear();executionSources.clear();
  // Preserve completion marks already set in My List.
  for(const id of done)executionDone.add(executionTaskKey(id));
  $("planBox").classList.add("hidden");$("executionBox").classList.remove("hidden");
@@ -608,6 +721,8 @@ for(let i=0;i<ids.length;i+=4){const rows=await Promise.allSettled(ids.slice(i,i
 if(token===priceId)status("priceStatus",errors?"Nie udało się pobrać "+errors+" cen.":"Ceny orientacyjne: "+scope+" · "+new Date().toLocaleTimeString("pl-PL"),errors>0);}finally{if(!parentLoading)endLoading(loading);}}
 $("goExecution").addEventListener("click",goExecution);
 $("executionBack").addEventListener("click",backToPlan);
+$("executionMapClose").addEventListener("click",()=>{$("executionMapDialog").close();$("executionMapLarge").removeAttribute("src");});
+$("executionMapDialog").addEventListener("close",()=>{$("executionMapLarge").removeAttribute("src");});
 for(const button of document.querySelectorAll("[data-exec-tab]"))button.addEventListener("click",()=>setExecutionTab(button.dataset.execTab));
 $("searchForm").addEventListener("submit",search);$("backBtn").onclick=back;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));document.querySelectorAll("[data-group]").forEach(g=>g.onclick=e=>{const a=e.target.closest("[data-act]");if(a)action(g.dataset.group,a.dataset.act);});$("refreshBtn").onclick=()=>loadPrices();
 $("optsBtn").onclick=()=>{const hidden=$("options").classList.toggle("hidden");$("optsBtn").textContent=hidden?"Opcje ▾":"Opcje ▴";};
