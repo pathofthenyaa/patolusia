@@ -31,7 +31,7 @@
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.33</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.34</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -50,8 +50,8 @@
 </div>
 
 <section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
-<h2 id="teamcraftDebugTitle">Teamcraft API — Royal Damask</h2>
-<p>Test na żywo: Royal Damask (ID <strong>45579</strong>). Odczytujemy źródła, następnie nazwy instancji wskazanych przez Teamcraft. Pokazujemy też surowe odpowiedzi.</p>
+<h2 id="teamcraftDebugTitle">Teamcraft API — test źródeł</h2>
+<p>Royal Damask sprawdza instancje, a Fire Shard — zbieractwo. Pokażemy komplet zwróconych danych, bez obcinania miejsc i współrzędnych.</p><label for="teamcraftDebugItem">Przedmiot: </label> <select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
 <div class="tc-url" id="teamcraftDebugUrl"></div><p id="teamcraftDebugResolved" aria-live="polite">Źródło pozyskania: sprawdzanie…</p>
 <div class="tc-actions">
 <button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
@@ -85,7 +85,7 @@ document.getElementById("updateApp").addEventListener("click",async()=>{
 });
 
 const teamcraftDebug={
- itemId:45579,
+ itemId:2,
  extractsHash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
  instancesHash:"1b7aaa5866b466abec9e1dd3c711bfbf145d990b",
  base:"https://api.ffxivteamcraft.com"
@@ -96,7 +96,9 @@ async function fetchTeamcraftDebug(){
  const status=document.getElementById("teamcraftDebugStatus");
  const output=document.getElementById("teamcraftDebugJson");
  const resolved=document.getElementById("teamcraftDebugResolved");
- const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+teamcraftDebug.itemId;
+ const selectedId=Number(document.getElementById("teamcraftDebugItem").value);
+ const selectedName=selectedId===2?"Fire Shard":"Royal Damask";
+ const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+selectedId;
  document.getElementById("teamcraftDebugUrl").textContent=url;
  run.disabled=true;
  status.textContent="Łączenie z Teamcraft API…";
@@ -120,28 +122,38 @@ async function fetchTeamcraftDebug(){
  }
  try{
   const extracts=await readJson(url,"ETAP 1: Źródła pozyskania");
-  const item=extracts?.[String(teamcraftDebug.itemId)];
+  const item=extracts?.[String(selectedId)];
   const types=Array.isArray(item?.sources)?item.sources:[];
-  const instances=types.find(source=>Number(source.type)===6);
-  const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
-  if(!ids.length){
-   resolved.textContent="Teamcraft nie zwrócił źródła INSTANCES (typ 6) dla tego przedmiotu.";
+  if(selectedId===2){
+   const labels={1:"Craft",2:"Wymiana NPC",3:"Sprzedawcy NPC",4:"Redukcja",5:"Desynteza",6:"Instancje",7:"Zbieractwo",8:"Ogrodnictwo",9:"Wyprawy",10:"Łupy",11:"Alarmy",12:"Masterbook",13:"Skarby",14:"FATE",15:"Retainer ventures",18:"Zadania"};
+   const summaries=types.map(source=>{
+    const data=source.data;
+    const size=Array.isArray(data)?data.length:(data&&typeof data==="object"?Object.keys(data).length:0);
+    return (labels[source.type]||"Typ "+source.type)+" (type "+source.type+"): "+(Array.isArray(data)?"tablica "+size+" pozycji":data&&typeof data==="object"?"obiekt "+size+" pól":typeof data);
+   });
+   resolved.textContent=selectedName+" → "+(summaries.join(" · ")||"Brak źródeł w odpowiedzi")+". Szczegóły wszystkich lokalizacji są w surowym JSON poniżej.";
   }else{
-   const names=[];
-   for(const id of ids){
-    const instanceUrl=teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id;
-    const data=await readJson(instanceUrl,"ETAP 2: Instancja "+id);
-    const record=data?.[String(id)]||null;
-    const name=typeof record?.en==="string"&&record.en.trim()?record.en:null;
-    names.push(name?name+" (ID "+id+")":"ID "+id+" — brak nazwy w odpowiedzi");
+   const instances=types.find(source=>Number(source.type)===6);
+   const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
+   if(!ids.length){
+    resolved.textContent="Teamcraft nie zwrócił źródła INSTANCES (typ 6) dla tego przedmiotu.";
+   }else{
+    const names=[];
+    for(const id of ids){
+     const instanceUrl=teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id;
+     const data=await readJson(instanceUrl,"ETAP 2: Instancja "+id);
+     const record=data?.[String(id)]||null;
+     const name=typeof record?.en==="string"&&record.en.trim()?record.en:null;
+     names.push(name?name+" (ID "+id+")":"ID "+id+" — brak nazwy w odpowiedzi");
+    }
+    resolved.textContent="Royal Damask → Instancje → "+names.join(", ");
    }
-   resolved.textContent="Royal Damask → Instancje → "+names.join(", ");
   }
   status.textContent="Test zakończony · "+Math.round(performance.now()-started)+" ms · "+records.length+" odpowiedzi";
  }catch(error){
   const info=error.name==="AbortError"?"Przekroczono limit 15 sekund.":error.message;
   records.push("BŁĄD: "+error.name+" — "+info+"\nBłąd TypeError może oznaczać CORS, DNS lub połączenie.");
-  resolved.textContent="Nie udało się potwierdzić nazwy instancji: "+info;
+  resolved.textContent="Nie udało się odczytać źródeł: "+info;
   status.textContent="Test częściowo wykonany · "+Math.round(performance.now()-started)+" ms";
  }finally{
   clearTimeout(timeout);
@@ -151,6 +163,7 @@ async function fetchTeamcraftDebug(){
  }
 }
 document.getElementById("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
+document.getElementById("teamcraftDebugItem").addEventListener("change",fetchTeamcraftDebug);
 document.getElementById("teamcraftDebugCopy").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(teamcraftDebugRaw||"Brak wyniku");}
  catch(error){document.getElementById("teamcraftDebugStatus").textContent="Kopiowanie zablokowane przez przeglądarkę.";}
