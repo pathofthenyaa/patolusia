@@ -16,13 +16,17 @@
 .ffxiv-tile h2{margin:12px 0 6px;font-size:clamp(18px,5vw,24px)}
 .ffxiv-tile p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
 .ffxiv-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ffxiv-update-status{position:fixed;z-index:51;top:66px;right:12px;max-width:min(360px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px}
+.ffxiv-update-status[hidden]{display:none}
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.2</div><div class="spacer"></div>
+<button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
+<div class="ffxiv-update-status" id="updateStatus" role="status" aria-live="polite" hidden></div>
 <main class="ffxiv-shell">
 <p class="ffxiv-intro">Narzędzia do sprawdzania cen oraz planowania craftingu w Final Fantasy XIV.</p>
 <div class="ffxiv-grid">
@@ -37,5 +41,27 @@
 </div>
 </main>
 <script src="../js/app.js"></script>
+<script>
+document.getElementById("updateApp").addEventListener("click",async()=>{
+ const button=document.getElementById("updateApp"),status=document.getElementById("updateStatus");
+ button.disabled=true;button.textContent="⟳";button.setAttribute("aria-label","Aktualizuję aplikację");
+ status.hidden=false;status.textContent="Usuwam stary cache…";
+ try{
+  if("serviceWorker" in navigator){
+   const registrations=await navigator.serviceWorker.getRegistrations();
+   await Promise.all(registrations.filter(r=>new URL(r.scope).pathname.startsWith(new URL("../",location.href).pathname)).map(r=>r.unregister()));
+  }
+  if("caches" in window){
+   const keys=await caches.keys();
+   await Promise.all(keys.filter(k=>k.startsWith("mini-gry-")).map(k=>caches.delete(k)));
+  }
+  status.textContent="Pobieram świeżą wersję…";
+  location.replace("./?refresh="+Date.now());
+ }catch(error){
+  status.textContent="Nie udało się automatycznie. Odśwież stronę.";
+  button.disabled=false;button.textContent="↻";button.setAttribute("aria-label","Pobierz aktualizację");
+ }
+});
+</script>
 </body>
 </html>
