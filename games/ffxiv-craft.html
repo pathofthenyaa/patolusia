@@ -15,7 +15,6 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .entry .checkbox-opposite{position:absolute;inset:1px;display:grid;place-items:center;pointer-events:none;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:14px;line-height:1}
 #craftTab .checkbox-opposite{border-color:#b47b25}
 #marketTab .checkbox-opposite{border-color:#168e8c}
-.entry .checkbox-slot.is-checked .checkbox-opposite{inset:auto;top:-6px;right:-7px;width:13px;height:13px;border-radius:4px;font-size:9px}
 .entry .info{flex:1;min-width:0}.entry .name{font-size:14px;font-weight:700;overflow-wrap:anywhere}.entry .qty{font-size:12px;opacity:.72;margin-top:3px}.entry .price{max-width:120px;font-size:13px;font-weight:700;text-align:right}
 #marketTab .entry{display:grid;grid-template-columns:20px 42px minmax(0,1fr);grid-template-rows:auto auto;row-gap:6px;column-gap:16px}
 #marketTab .entry>.checkbox-slot{grid-column:1;grid-row:1/3}
@@ -364,14 +363,15 @@ function entry(item,type){
  const qty=document.createElement("div");qty.className="qty";
  qty.textContent="×"+fmt.format(item.qty)+(type==="craft"?" · crafting, poziom 1":"");
  info.append(name,qty);
- const checkboxSlot=document.createElement("span");checkboxSlot.className="checkbox-slot"+(chk.checked?" is-checked":"");
+ const checkboxSlot=document.createElement("span");checkboxSlot.className="checkbox-slot";
  checkboxSlot.append(chk);
- if(opposite){
+ if(opposite&&!chk.checked){
   const destination=type==="craft"?"Zakupy":"Craft";
+  chk.setAttribute("aria-label","Przenieś do "+(type==="craft"?"Craft":"Zakupów")+"; obecnie: "+destination);
   const indicator=document.createElement("span");indicator.className="checkbox-opposite";
   indicator.textContent=type==="craft"?"🛒":"⚒";
   indicator.setAttribute("aria-hidden","true");
-  checkboxSlot.title="Zaznaczono również w: "+destination;
+  checkboxSlot.title="Wybrano w "+destination+" — kliknij, aby przenieść";
   checkboxSlot.append(indicator);
  }
  label.append(checkboxSlot,image(item),info);
