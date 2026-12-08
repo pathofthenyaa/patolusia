@@ -21,6 +21,8 @@
 .pick-name{flex:1;min-width:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
 .item-icon{display:block;width:44px;height:44px;object-fit:contain;flex:none;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
 .icon-fallback{display:grid;place-items:center;font-size:22px}
+.back-results{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer;padding:7px 0;margin:0 0 12px}
+.back-results:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .selected-item{display:flex;align-items:center;gap:15px;margin-bottom:14px;min-width:0;padding-right:44px}
 #resultSection{position:relative}
 .refresh-icon{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
@@ -59,7 +61,7 @@
 <label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
 </div>
 <main class="market">
-<section class="card cardblock">
+<section class="card cardblock" id="searchSection">
 <h2>Znajdź przedmiot</h2>
 
 <form id="searchForm">
@@ -72,6 +74,7 @@
 <div id="matches" class="picklist"></div>
 </section>
 <section class="card cardblock hidden" id="resultSection">
+<button class="back-results" id="backToMatches" type="button" aria-label="Wróć do znalezionych przedmiotów">‹ Wstecz do wyników</button>
 <div class="selected-item">
 <div id="selectedIcon" aria-hidden="true"></div>
 <div class="selected-info"><h2 id="itemName">Wyniki</h2></div>
@@ -175,8 +178,16 @@ function pickItem(item){
  selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot"),fields:{Icon:item.fields?.Icon}};
  $("itemName").textContent=selectedItem.name;
  $("selectedIcon").replaceChildren(createItemIcon(selectedItem));
- $("matches").replaceChildren();$("resultSection").classList.remove("hidden");
+ $("searchSection").classList.add("hidden");$("resultSection").classList.remove("hidden");
  resetPrices();loadPrices();
+ $("resultSection").scrollIntoView({block:"start"});
+}
+function backToMatches(){
+ resetPrices();
+ selectedItem=null;
+ $("resultSection").classList.add("hidden");
+ $("searchSection").classList.remove("hidden");
+ $("searchSection").scrollIntoView({block:"start"});
 }
 async function findItems(ev){
  ev.preventDefault();const query=$("query").value.trim();
@@ -261,6 +272,7 @@ $("region").addEventListener("change",()=>{savedMarket={};fillCenters();});
 $("dc").addEventListener("change",()=>{savedMarket={};fillWorlds();});
 $("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();resetPrices();if(selectedItem)loadPrices();});
 $("searchForm").addEventListener("submit",findItems);
+$("backToMatches").addEventListener("click",backToMatches);
 $("refreshBtn").addEventListener("click",loadPrices);
 $("includeTax").addEventListener("change",()=>{
  try{localStorage.setItem(TAX_PREFS_KEY,String($("includeTax").checked));}catch(error){}
