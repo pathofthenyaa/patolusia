@@ -124,7 +124,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
 <main><section class="card block" id="searchBox"><h2>Wybierz mebel</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
-<section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><h2 id="itemName"></h2><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena mebla: pobieranie…</div></div></div>
+<section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><h2 id="itemName"></h2><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena przedmiotu: pobieranie…</div></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="craft" aria-selected="true">Craft</button><button role="tab" data-tab="market" aria-selected="false">Zakupy</button><button role="tab" data-tab="list" aria-selected="false">Moja lista</button></div>
 <div id="craftTab"><div class="toolbar" data-group="craft"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button></div><div id="craftRows"></div></div>
 <div id="marketTab" class="hidden"><div class="toolbar" data-group="market"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button><button type="button" id="refreshBtn">↻ Odśwież ceny</button></div><div id="priceStatus" class="status"></div><div id="marketRows"></div><div id="marketSum" class="market-summary" aria-live="polite"></div></div>
@@ -336,7 +336,7 @@ async function choose(item){
   }
  }finally{endLoading(loading);}
 }
-function back(){if((craft.size||buy.size)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();resetExecution();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
+function back(){if((craft.size||buy.size)&&!confirm("Zmiana przedmiotu usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();resetExecution();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
 function showTab(next){tab=next;for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===next));for(const name of ["craft","market","list"])$(name+"Tab").classList.toggle("hidden",name!==next);}
 function select(type,id,checked){
  const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;
@@ -716,8 +716,8 @@ function render(){
  if(!parts.length){const empty=document.createElement("p");empty.className="muted";empty.textContent=recipe?"Brak składników w recepturze.":"Nie znaleziono składników receptury."; $("craftRows").append(empty);}
  const furniture=quotes.get(chosen.id);
  $("furniturePrice").textContent=furniture&&Number.isFinite(furniture.unit)
-  ?"Gotowy mebel od "+gil(cost(chosen.id,1))+" · "+(furniture.world||selectedMarketScope())
-  :"Gotowy mebel: brak dostępnej ceny";
+  ?"Gotowy przedmiot od "+gil(cost(chosen.id,1))+" · "+(furniture.world||selectedMarketScope())
+  :"Gotowy przedmiot: brak dostępnej ceny";
  let ingredientsTotal=0,allKnown=parts.length>0,unknown=0;
  for(const p of parts){const value=cost(p.id,p.qty);if(value===null){unknown++;allKnown=false;}else ingredientsTotal+=value;}
  const marketSum=$("marketSum");marketSum.replaceChildren();
@@ -726,7 +726,7 @@ function render(){
  const detail=document.createElement("div");detail.className="muted";
  const finished=cost(chosen.id,1);
  detail.textContent=allKnown&&finished!==null
-  ?(finished>=ingredientsTotal?"Kupno materiałów tańsze o "+gil(finished-ingredientsTotal):"Gotowy mebel tańszy o "+gil(ingredientsTotal-finished))
+  ?(finished>=ingredientsTotal?"Kupno materiałów tańsze o "+gil(finished-ingredientsTotal):"Gotowy przedmiot tańszy o "+gil(ingredientsTotal-finished))
   :"Porównanie możliwe po pobraniu wszystkich cen.";
  marketSum.append(sumTitle,detail);
  let total=0,unpriced=false,missing=0;
