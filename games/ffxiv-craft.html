@@ -78,6 +78,8 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-item-title{display:flex;align-items:center;gap:10px;min-width:0}
 .execution-item-title input,.execution-subtask input{width:22px;height:22px;accent-color:#228451;flex:none;cursor:pointer}
 .execution-item-title .name{min-width:0;flex:1;font-weight:800;overflow-wrap:anywhere}
+.execution-item-title .ico{width:36px;height:36px;flex:none}
+.execution-subtask .ico{width:30px;height:30px;flex:none}
 .execution-item-title .qty{font-size:12px;opacity:.72}
 .execution-item.done .execution-item-title .name{text-decoration:line-through;opacity:.68}
 .execution-item-body{margin:10px 0 0 32px;display:grid;gap:9px}
@@ -626,7 +628,7 @@ function newExecutionRow(item,method){
  checked.onchange=()=>executionCheck(executionTaskKey(item.id),checked.checked);
  const name=document.createElement("span");name.className="name";name.textContent=item.name;
  const qty=document.createElement("span");qty.className="qty";qty.textContent="×"+fmt.format(item.qty);
- head.append(checked,name,qty);shell.append(head);
+ head.append(checked,image(item),name,qty);shell.append(head);
  const body=document.createElement("div");body.className="execution-item-body";
  shell.append(body);
  if(method==="market"){
@@ -685,7 +687,7 @@ function newExecutionRow(item,method){
     const cb=document.createElement("input");cb.type="checkbox";cb.checked=executionDone.has(key);
     cb.onchange=()=>executionCheck(key,cb.checked);
     const txt=document.createElement("span");txt.textContent=ingredient.name+" ×"+fmt.format(ingredient.qty);
-    label.append(cb,txt);box.append(label);
+    label.append(cb,image(ingredient),txt);box.append(label);
    }
    body.append(box);
   }
@@ -725,14 +727,14 @@ function parseSubRecipe(row,itemId,quantity){
   if(!goodId(id)||!Number.isFinite(amount)||amount<=0)continue;
   const previous=items.get(id);
   if(previous)previous.qty+=amount*multiplier;
-  else items.set(id,{id,name:ingredients[i]?.fields?.Name||"Przedmiot #"+id,qty:amount*multiplier});
+  else items.set(id,{id,name:ingredients[i]?.fields?.Name||"Przedmiot #"+id,qty:amount*multiplier,fields:{Icon:ingredients[i]?.fields?.Icon}});
  }
  return {parts:[...items.values()]};
 }
 async function fetchSubRecipe(item){
  const url=new URL("https://v2.xivapi.com/api/search");
  url.searchParams.set("sheets","Recipe");
- url.searchParams.set("fields","ItemResult.Name,AmountResult,AmountIngredient[],Ingredient[].Name");
+ url.searchParams.set("fields","ItemResult.Name,AmountResult,AmountIngredient[],Ingredient[].Name,Ingredient[].Icon");
  url.searchParams.set("language","en");url.searchParams.set("limit","100");
  url.searchParams.set("query","ItemResult="+item.id);
  const data=await request(url,6000);
