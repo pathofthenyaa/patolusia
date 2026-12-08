@@ -10,7 +10,17 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin:16px 0}.tabs button{padding:11px 2px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}.tabs button[aria-selected="true"]{background:var(--card);outline:1px solid var(--line)}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.toolbar button{font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);cursor:pointer}
 .options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(420px,calc(100vw - 28px));padding:14px;max-height:calc(100dvh - 78px);overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.13);background:var(--card);z-index:10}.options label{display:block;font-size:13px;margin:8px 0}.options select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}
-.summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.summary strong{text-align:right}.footer{font-size:12px;opacity:.72;margin-top:15px;line-height:1.6}
+.summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.summary strong{text-align:right}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
+.task-mark{width:26px;height:26px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none;font-weight:900;color:transparent}
+.task.done .task-mark{background:#228451;border-color:#228451;color:#fff}
+.task-info{flex:1;min-width:0}.task-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.task.done .task-name{text-decoration:line-through;opacity:.65}
+.task-info .muted{margin-top:4px}.task-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;max-width:132px;flex:none}
+.task-actions button{padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:650;cursor:pointer;min-height:34px}
+.task-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:390px){.task{gap:7px}.task-actions{max-width:112px}.task-actions button{font-size:11px;padding:7px 5px}}
+.footer{font-size:12px;opacity:.72;margin-top:15px;line-height:1.6}
 </style></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../index.html" aria-label="Wróć do narzędzi">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label><input id="tax" type="checkbox"> Ceny z podatkiem +5%</label><div class="status" id="worldStatus"></div></div>
@@ -26,7 +36,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("pl-PL"),gil=n=>fmt.format(n)+" gil";
 const marketKey="patolusia.ffxivMarket.market",taxKey="patolusia.ffxivMarket.includeTax";
 let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("tax").checked=localStorage.getItem(taxKey)==="true";}catch(e){}
-let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),whole=false,quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
+let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),done=new Set(),whole=false,quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
 const goodId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
 function status(id,s,error=false){$(id).textContent=s;$(id).classList.toggle("error",error);}
 async function request(url){const r=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
@@ -46,23 +56,77 @@ for(let i=0;i<Math.max(refs.length,nums.length);i++){const id=refId(refs[i]),n=N
 async function findRecipe(id){for(const query of ["ItemResult="+id,"ItemResult.row_id="+id]){try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("sheets","Recipe");u.searchParams.set("fields","ItemResult,AmountResult,AmountIngredient,Ingredient,CraftType.Name");u.searchParams.set("language","en");u.searchParams.set("limit","30");u.searchParams.set("query",query);const r=await request(u);const found=(r.results||[]).map(parseRecipe).filter(Boolean);if(found.length)return found.find(x=>x.parts.length)||found[0];}catch(e){/* druga postać zapytania */}}return null;}
 async function details(id){const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");return request(u);}
 function invalidate(){priceId++;quotes.clear();if(chosen){status("priceStatus","Ceny wymagają odświeżenia.");render();}}
-async function choose(item){planId++;invalidate();const token=planId;chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};recipe=null;parts=[];craft.clear();buy.clear();whole=false;$("itemName").textContent=chosen.name;$("itemIcon").replaceChildren(image(chosen,true));$("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");status("recipeStatus","Pobieram recepturę…");showTab("craft");render();window.scrollTo(0,0);loadPrices();
+async function choose(item){planId++;invalidate();const token=planId;chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};recipe=null;parts=[];craft.clear();buy.clear();done.clear();whole=false;$("itemName").textContent=chosen.name;$("itemIcon").replaceChildren(image(chosen,true));$("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");status("recipeStatus","Pobieram recepturę…");showTab("craft");render();window.scrollTo(0,0);loadPrices();
 try{recipe=await findRecipe(chosen.id);if(token!==planId)return;if(!recipe){status("recipeStatus","Nie znaleziono receptury. Możesz kupić gotowy przedmiot.");render();return;}parts=recipe.parts;const rows=await Promise.allSettled(parts.map(x=>details(x.id)));if(token!==planId)return;rows.forEach((v,i)=>{if(v.status==="fulfilled"){parts[i].name=String(v.value.fields?.Name||parts[i].name||"Przedmiot #"+parts[i].id);parts[i].fields.Icon=v.value.fields?.Icon;}else if(!parts[i].name)parts[i].name="Przedmiot #"+parts[i].id;});status("recipeStatus",(recipe.job?recipe.job+" · ":"")+"Poziom 1 · "+parts.length+" składników"+(recipe.count>1?" · wynik ×"+recipe.count:""));render();loadPrices();}
 catch(e){if(token===planId){status("recipeStatus","Błąd pobierania receptury.",true);render();}}}
-function back(){if((craft.size||buy.size||whole)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();whole=false;$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
+function back(){if((craft.size||buy.size||whole)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();whole=false;$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
 function showTab(next){tab=next;for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===next));for(const name of ["craft","market","list"])$(name+"Tab").classList.toggle("hidden",name!==next);}
-function select(type,id,checked){if(checked&&whole)whole=false;const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;if(checked){own.add(id);other.delete(id);}else own.delete(id);render();}
-function changeWhole(checked){whole=checked;if(checked){craft.clear();buy.clear();}render();}
-function action(type,act){const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;if(type==="market"&&whole)whole=false;if(type==="craft"&&whole&&act!=="clear")whole=false;if(act==="clear")own.clear();if(act==="all")for(const x of parts){own.add(x.id);other.delete(x.id);}if(act==="missing")for(const x of parts)if(!other.has(x.id))own.add(x.id);render();}
+function select(type,id,checked){if(checked&&whole)whole=false;const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;if(checked){own.add(id);other.delete(id);}else{own.delete(id);done.delete(id);}render();}
+function changeWhole(checked){whole=checked;if(checked){craft.clear();buy.clear();done.clear();}else done.delete(chosen.id);render();}
+function action(type,act){const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;if(type==="market"&&whole)whole=false;if(type==="craft"&&whole&&act!=="clear")whole=false;if(act==="clear"){for(const id of own)done.delete(id);own.clear();}if(act==="all")for(const x of parts){own.add(x.id);other.delete(x.id);}if(act==="missing")for(const x of parts)if(!other.has(x.id))own.add(x.id);render();}
 function cost(id,qty){const unit=quotes.get(id);if(!Number.isFinite(unit))return null;const raw=unit*qty;return $("tax").checked?Math.floor(raw*1.05):raw;}
 function entry(item,type,isWhole=false){const label=document.createElement("label");label.className="entry";const chk=document.createElement("input");chk.type="checkbox";chk.checked=isWhole?whole:type==="craft"?craft.has(item.id):buy.has(item.id);chk.disabled=type==="craft"&&whole;chk.onchange=()=>isWhole?changeWhole(chk.checked):select(type,item.id,chk.checked);
 const info=document.createElement("span");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=item.name;const qty=document.createElement("div");qty.className="qty";qty.textContent="×"+fmt.format(item.qty)+(isWhole?" · kup gotowy mebel":type==="craft"?" · crafting, poziom 1":"");info.append(name,qty);label.append(chk,image(item),info);if(type==="market"){const p=document.createElement("span");p.className="price";const c=cost(item.id,item.qty);p.textContent=c===null?"brak ceny":gil(c);label.append(p);}return label;}
 function line(title,right){const el=document.createElement("div");el.className="summary",left=document.createElement("span"),r=document.createElement("strong");left.textContent=title;r.textContent=right;el.append(left,r);return el;}
-function render(){if(!chosen)return;$("craftRows").replaceChildren();$("marketRows").replaceChildren(entry({...chosen,qty:1},"market",true));if(!parts.length){const p=document.createElement("p");p.className="muted";p.textContent="Brak bezpośrednich składników."; $("craftRows").append(p);}for(const p of parts){$("craftRows").append(entry(p,"craft"));$("marketRows").append(entry(p,"market"));}
-let total=0,unknown=false,missing=0;$("listRows").replaceChildren();const intro=document.createElement("p");intro.className="muted";intro.textContent=whole?"Kupujesz gotowy mebel.":"Mebel wykonasz samodzielnie. Decyzje dla jego składników:";$("listRows").append(intro);
-if(whole){const c=cost(chosen.id,1);$("listRows").append(line(chosen.name+" ×1","Kup · "+(c===null?"brak ceny":gil(c))));if(c===null)unknown=true;else total+=c;}
-else{if(!recipe)missing++;for(const p of parts){const method=craft.has(p.id)?"Craft":buy.has(p.id)?"Kup":"Nie wybrano",c=method==="Kup"?cost(p.id,p.qty):null;$("listRows").append(line(p.name+" ×"+fmt.format(p.qty),method+(method==="Kup"?" · "+(c===null?"brak ceny":gil(c)):"")));if(method==="Nie wybrano")missing++;if(method==="Kup"){if(c===null)unknown=true;else total+=c;}}}
-$("total").replaceChildren(line("Szacowany koszt zakupów",gil(total)+(unknown?" + brak cen":"")));const note=document.createElement("p");note.className="muted";note.textContent=missing?"Niekompletny plan: "+missing+" pozycji bez decyzji.":"Wszystkie pozycje mają przypisaną metodę."; $("total").append(note);}
+function toggleDone(id){if(done.has(id))done.delete(id);else done.add(id);render();}
+function switchTask(id){
+ if(whole&&chosen&&id===chosen.id){
+  if(!recipe){status("recipeStatus","Brak receptury: nie można przełączyć gotowego mebla na Craft.",true);return;}
+  whole=false;done.delete(chosen.id);render();return;
+ }
+ if(craft.has(id)){craft.delete(id);buy.add(id);}
+ else if(buy.has(id)){buy.delete(id);craft.add(id);}
+ render();
+}
+function taskRow(item,method,isWhole=false){
+ const el=document.createElement("div");el.className="task"+(done.has(item.id)?" done":"");
+ const mark=document.createElement("span");mark.className="task-mark";mark.textContent="✓";mark.setAttribute("aria-hidden","true");
+ const info=document.createElement("div");info.className="task-info";
+ const title=document.createElement("div");title.className="task-name";title.textContent=item.name+" ×"+fmt.format(item.qty);
+ const detail=document.createElement("div");detail.className="muted";
+ const price=method==="market"?cost(item.id,item.qty):null;
+ detail.textContent=(method==="market"?"Market · "+(price===null?"brak ceny":gil(price)):"Craft")+(done.has(item.id)?" · ukończone":"");
+ info.append(title,detail);
+ const actions=document.createElement("div");actions.className="task-actions";
+ const toggle=document.createElement("button");toggle.type="button";toggle.textContent=done.has(item.id)?"Do zrobienia":"Zrobione";
+ toggle.setAttribute("aria-label",(done.has(item.id)?"Oznacz jako do zrobienia: ":"Oznacz jako zrobione: ")+item.name);
+ toggle.onclick=()=>toggleDone(item.id);
+ const move=document.createElement("button");move.type="button";move.textContent="Zmień listę";
+ move.title=method==="craft"?"Przenieś do Market":"Przenieś do Craft";
+ move.setAttribute("aria-label","Zmień listę: "+item.name+" z "+(method==="craft"?"Craft na Market":"Market na Craft"));
+ if(isWhole&&!recipe){move.disabled=true;move.title="Brak receptury mebla";}else move.onclick=()=>switchTask(item.id);
+ actions.append(toggle,move);el.append(mark,info,actions);return el;
+}
+function render(){
+ if(!chosen)return;
+ $("craftRows").replaceChildren();$("marketRows").replaceChildren(entry({...chosen,qty:1},"market",true));
+ if(!parts.length){const p=document.createElement("p");p.className="muted";p.textContent="Brak bezpośrednich składników.";$("craftRows").append(p);}
+ for(const p of parts){$("craftRows").append(entry(p,"craft"));$("marketRows").append(entry(p,"market"));}
+ let total=0,unknown=false,missing=0;
+ const list=$("listRows");list.replaceChildren();
+ const intro=document.createElement("p");intro.className="muted";
+ intro.textContent=whole?"Kupujesz gotowy mebel.":"Zadania wybrane w zakładkach Craft i Market:";
+ list.append(intro);
+ if(whole){
+  list.append(taskRow({...chosen,qty:1},"market",true));
+  const price=cost(chosen.id,1);if(price===null)unknown=true;else total+=price;
+ }else{
+  if(!recipe)missing++;
+  for(const p of parts){
+   const method=craft.has(p.id)?"craft":buy.has(p.id)?"market":null;
+   if(!method){missing++;continue;}
+   list.append(taskRow(p,method));
+   if(method==="market"){const price=cost(p.id,p.qty);if(price===null)unknown=true;else total+=price;}
+  }
+  if(!craft.size&&!buy.size){const empty=document.createElement("p");empty.className="muted";empty.textContent="Lista jest pusta. Zaznacz pozycje w Craft lub Market.";list.append(empty);}
+ }
+ $("total").replaceChildren(line("Szacowany koszt zakupów",gil(total)+(unknown?" + brak cen":"")));
+ const completed=whole?(done.has(chosen.id)?1:0):[...craft,...buy].filter(id=>done.has(id)).length;
+ const count=whole?1:craft.size+buy.size;
+ const note=document.createElement("p");note.className="muted";
+ note.textContent="Zrobione: "+completed+" / "+count+"."+(missing?" Pozostało "+missing+" pozycji bez wyboru Craft / Market.":"");
+ $("total").append(note);
+}
 async function loadPrices(){if(!chosen)return;const scope=$("world").value||$("dc").value;if(!scope){status("priceStatus","Wybierz centrum danych w Opcjach.",true);return;}const token=++priceId;quotes.clear();render();status("priceStatus","Pobieram ceny…");const ids=[...new Set([chosen.id,...parts.map(x=>x.id)])];let errors=0;
 for(let i=0;i<ids.length;i+=4){const rows=await Promise.allSettled(ids.slice(i,i+4).map(async id=>{const u=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+id);u.searchParams.set("listings","50");const r=await request(u);const vals=(Array.isArray(r.listings)?r.listings:[]).filter(x=>Number(x.quantity)>0).map(x=>Number(x.pricePerUnit)).filter(x=>Number.isFinite(x)&&x>=0);return {id,unit:vals.length?Math.min(...vals):null};}));if(token!==priceId)return;rows.forEach(r=>{if(r.status==="fulfilled")quotes.set(r.value.id,r.value.unit);else errors++;});render();}
 if(token===priceId)status("priceStatus",errors?"Nie udało się pobrać "+errors+" cen.":"Ceny orientacyjne: "+scope+" · "+new Date().toLocaleTimeString("pl-PL"),errors>0);}
