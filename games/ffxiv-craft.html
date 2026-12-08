@@ -11,6 +11,11 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.toolbar button{font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);cursor:pointer}
 .options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(420px,calc(100vw - 28px));padding:14px;max-height:calc(100dvh - 78px);overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.13);background:var(--card);z-index:10}.options label{display:block;font-size:13px;margin:8px 0}.options select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}.tax-option{display:flex!important;align-items:center;gap:10px;margin-top:12px!important;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:inherit!important}.tax-option input{width:18px;height:18px;accent-color:#3478f6;flex:none;margin:0}
 .summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.summary strong{text-align:right}
+.list-group{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.list-group h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 5px;font-size:16px;font-weight:800}
+.list-group-count{font-size:12px;font-weight:600;opacity:.7}
+.list-group .task:last-child{border-bottom:0}
+.list-group-empty{font-size:13px;opacity:.65;padding:10px 0 4px;margin:0}
 .task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
 .task-mark{width:26px;height:26px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none;font-weight:900;color:transparent}
 .task.done .task-mark{background:#228451;border-color:#228451;color:#fff}
@@ -268,15 +273,31 @@ function render(){
  marketSum.append(sumTitle,detail);
  let total=0,unpriced=false,missing=0;
  const list=$("listRows");list.replaceChildren();
- 
+ const sections={craft:document.createElement("section"),market:document.createElement("section")};
+ const counts={craft:0,market:0};
+ for(const method of ["craft","market"]){
+  const section=sections[method];section.className="list-group";
+  section.setAttribute("aria-label",method==="craft"?"Do wykonania: Craft":"Do kupienia: Market");
+  const heading=document.createElement("h3");
+  const label=document.createElement("span");label.textContent=method==="craft"?"Craft":"Market";
+  const count=document.createElement("span");count.className="list-group-count";count.textContent="0 pozycji";
+  heading.append(label,count);section.append(heading);section._countLabel=count;
+  list.append(section);
+ }
  if(!recipe)missing++;
  for(const p of parts){
   const method=craft.has(p.id)?"craft":buy.has(p.id)?"market":null;
   if(!method){missing++;continue;}
-  list.append(taskRow(p,method));
+  sections[method].append(taskRow(p,method));counts[method]++;
   if(method==="market"){const price=cost(p.id,p.qty);if(price===null)unpriced=true;else total+=price;}
  }
- if(!craft.size&&!buy.size){const empty=document.createElement("p");empty.className="muted";empty.textContent="Lista jest pusta. Zaznacz pozycje w Craft lub Market.";list.append(empty);}
+ for(const method of ["craft","market"]){
+  sections[method]._countLabel.textContent=counts[method]+" "+(counts[method]===1?"pozycja":counts[method]>=2&&counts[method]<=4?"pozycje":"pozycji");
+  if(!counts[method]){
+   const empty=document.createElement("p");empty.className="list-group-empty";empty.textContent=method==="craft"?"Brak pozycji do wykonania.":"Brak pozycji do kupienia.";
+   sections[method].append(empty);
+  }
+ }
  $("total").replaceChildren(line("Szacowany koszt zakupów",gil(total)+(unpriced?" + brak cen":"")));
  const completed=[...craft,...buy].filter(id=>done.has(id)).length,count=craft.size+buy.size;
  const note=document.createElement("p");note.className="muted";
