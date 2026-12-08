@@ -94,6 +94,11 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-map-thumb img{width:100%;height:100%;object-fit:cover}
 .execution-map-details{display:grid;gap:6px;min-width:0;font-size:12px}
 .execution-map-details strong{font-size:13px}
+.execution-map-location{grid-column:1/-1;display:grid;gap:3px;min-width:0;font-size:12px}
+.execution-map-location strong{font-size:13px;overflow-wrap:anywhere}
+.execution-map-location .coordinates{font-weight:700;font-variant-numeric:tabular-nums}
+.execution-map-dialog-location{margin:0 0 10px;display:grid;gap:3px;font-size:13px}
+.execution-map-dialog-location strong{font-size:15px}
 .execution-map-details a{color:var(--accent);overflow-wrap:anywhere}
 .execution-map-fallback{font-size:12px;opacity:.72;padding:7px;line-height:1.45}
 .execution-sources{display:grid;gap:5px;font-size:12px}
@@ -142,7 +147,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
  <div id="executionMarket" class="execution-group hidden"></div>
  <div class="status" id="executionStatus" aria-live="polite"></div>
 </section></main>
-<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
+<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
 <div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
@@ -414,10 +419,12 @@ function setExecutionTab(next){
  $("executionCraft").classList.toggle("hidden",next!=="craft");
  $("executionMarket").classList.toggle("hidden",next!=="market");
 }
-function openExecutionMap(url,title){
+function openExecutionMap(url,title,zone,coordinates){
  const dialog=$("executionMapDialog");
  $("executionMapTitle").textContent=title;
- $("executionMapLarge").src=url;$("executionMapLarge").alt="Mapa: "+title;
+ $("executionMapZone").textContent=zone||"Lokalizacja nieustalona";
+ $("executionMapCoordinates").textContent=coordinates||"Współrzędne X/Y niedostępne";
+ $("executionMapLarge").src=url;$("executionMapLarge").alt="Mapa: "+(zone||title);
  if(typeof dialog.showModal==="function")dialog.showModal();
  else window.open(url,"_blank","noopener");
 }
@@ -426,17 +433,29 @@ function mapIdFromData(value){
  const match=val.match(/^([a-z][0-9][a-z][0-9])\/([0-9]{2})$/i);
  return match?match[1]+"/"+match[2]:null;
 }
+function mapCoordinates(node){
+ if(!node||!Number.isFinite(node.x)||!Number.isFinite(node.y))return "";
+ if(node.x<0||node.y<0||node.x>100||node.y>100)return "";
+ const one=n=>Number(n).toFixed(1);
+ return "X: "+one(node.x)+" · Y: "+one(node.y);
+}
 function executionMapPanel(source,item){
  const panel=document.createElement("div");panel.className="execution-map-area";
+ const nodes=source?.nodes||[];
+ const node=nodes.find(x=>x.zone===source?.mapZone)||nodes[0];
+ const zone=node?.zoneName||source?.zoneName||"Lokalizacja nieustalona";
+ const coords=mapCoordinates(node);
+ const header=document.createElement("div");header.className="execution-map-location";
+ const heading=document.createElement("strong");heading.textContent=zone;
+ const xy=document.createElement("span");xy.className="coordinates";xy.textContent=coords||"Współrzędne X/Y niedostępne";
+ header.append(heading,xy);panel.append(header);
  const thumb=document.createElement("button");thumb.type="button";thumb.className="execution-map-thumb";
  const summary=document.createElement("div");summary.className="execution-map-details";
  const title=document.createElement("strong");title.textContent="Mapa i lokalizacja";
  summary.append(title);
- const nodes=source?.nodes||[];
- if(nodes.length){
-  const node=nodes[0];
+ if(node){
   const where=document.createElement("div");
-  where.textContent=(node.name||"Węzeł zbieracki")+(node.level?" · poziom "+node.level:"")+(node.zoneName?" · "+node.zoneName:"");
+  where.textContent=(node.name||"Węzeł zbieracki")+(node.level?" · poziom "+node.level:"");
   summary.append(where);
  }
  if(source?.mapUrl){
@@ -445,14 +464,14 @@ function executionMapPanel(source,item){
   img.onerror=()=>{img.remove();thumb.disabled=true;const info=document.createElement("span");info.className="execution-map-fallback";info.textContent="Mapa niedostępna";thumb.append(info);};
   thumb.append(img);
   thumb.title="Powiększ mapę";
-  thumb.onclick=()=>openExecutionMap(source.mapUrl,source.zoneName||item.name);
+  thumb.onclick=()=>openExecutionMap(source.mapUrl,item.name,zone,coords);
  }else{
   thumb.disabled=true;
-  const empty=document.createElement("span");empty.className="execution-map-fallback";empty.textContent=source===undefined?"Pobieranie mapy…":"Brak potwierdzonej mapy";
+  const empty=document.createElement("span");empty.className="execution-map-fallback";
+  empty.textContent=source===undefined?"Pobieranie mapy…":"Brak potwierdzonej mapy";
   thumb.append(empty);
  }
- const link=itemReference(item.id);link.textContent="Zobacz lokalizacje w Teamcraft ↗";
- summary.append(link);panel.append(thumb,summary);return panel;
+ panel.append(thumb,summary);return panel;
 }
 function renderSourceDetails(item,source){
  const section=document.createElement("div");section.className="execution-sources";
@@ -485,13 +504,17 @@ async function fetchExecutionSources(item){
  const nodeIds=Array.isArray(entity.nodes)?entity.nodes:[];
  const nodes=nodeIds.map(id=>{
   const partial=partials.find(x=>x.type==="node"&&Number(x.id)===Number(id))?.obj;
-  return {id:Number(id),name:partial?.n||"Węzeł #"+id,zone:Number(partial?.z)||0,level:Number(partial?.l)||0,zoneName:""};
+  const coord=Array.isArray(partial?.c)?partial.c:Array.isArray(partial?.coords)?partial.coords:null;
+  // Coordinate fields may be absent from Garland node partials. Do not infer them.
+  const x=coord?.[0]??partial?.x,y=coord?.[1]??partial?.y;
+  return {id:Number(id),name:partial?.n||"Węzeł #"+id,zone:Number(partial?.z)||0,level:Number(partial?.l)||0,
+   x:x===null||x===undefined?null:Number(x),y:y===null||y===undefined?null:Number(y),zoneName:""};
  });
  const vendors=Array.isArray(entity.vendors)?entity.vendors.map(id=>{
   const partial=partials.find(x=>x.type==="npc"&&Number(x.id)===Number(id))?.obj;
   return partial?.n||"NPC #"+id;
  }):[];
- let mapUrl=null,zoneName="";
+ let mapUrl=null,zoneName="",mapZone=null;
  // Garland node.z is a PlaceName ID, NOT a TerritoryType row ID.
  // Find a TerritoryType whose PlaceName reference matches that ID.
  const zoneIds=[...new Set(nodes.map(x=>x.zone).filter(x=>Number.isSafeInteger(x)&&x>0))];
@@ -511,7 +534,7 @@ async function fetchExecutionSources(item){
     if(Number(fields.PlaceName?.value??fields.PlaceName?.row_id)!==zoneId)continue;
     const candidate=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
     if(!candidate)continue;
-    mapUrl="https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png";
+    mapUrl="https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png";mapZone=zoneId;
     zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
     for(const node of nodes)if(node.zone===zoneId)node.zoneName=zoneName;
     break;
@@ -519,14 +542,7 @@ async function fetchExecutionSources(item){
    if(mapUrl)break;
   }catch(error){/* Unknown or unmapped zone: try another known gathering location. */}
  }
- return {nodes,vendors,mapUrl,zoneName};
-}
-function itemReference(id){
- const a=document.createElement("a");
- a.href="https://ffxivteamcraft.com/db/en/item/"+encodeURIComponent(id);
- a.target="_blank";a.rel="noopener noreferrer";
- a.textContent="Lokalizacje, źródła i mapy w Teamcraft ↗";
- return a;
+ return {nodes,vendors,mapUrl,zoneName,mapZone};
 }
 function newExecutionRow(item,method){
  const shell=document.createElement("article");
