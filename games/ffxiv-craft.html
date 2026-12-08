@@ -438,11 +438,12 @@ function showExecutionMapAt(index){
  $("executionMapTitle").textContent=currentMapItemName||"Mapa";
  $("executionMapZone").textContent=map.zoneName||"Lokalizacja nieustalona";
  $("executionMapCoordinates").textContent=map.coordinates.length?map.coordinates.join(" · "):"Współrzędne X/Y niedostępne";
- $("executionMapLarge").src=map.url;
+ if(map.url){$("executionMapLarge").src=map.url;$("executionMapLarge").hidden=false;}
+ else{$("executionMapLarge").removeAttribute("src");$("executionMapLarge").hidden=true;}
  $("executionMapLarge").alt="Mapa: "+(map.zoneName||currentMapItemName);
  const many=currentMapList.length>1;
  $("executionMapNav").hidden=!many;
- $("executionMapCounter").textContent=(index+1)+" / "+currentMapList.length;
+ $("executionMapCounter").textContent="Punkt "+(index+1)+" / "+currentMapList.length;
  $("executionMapPrevious").disabled=index===0;
  $("executionMapNext").disabled=index===currentMapList.length-1;
 }
@@ -475,12 +476,12 @@ function executionMapPanel(source,item){
  }else{
   maps.forEach((map,index)=>{
    const choice=document.createElement("button");choice.type="button";choice.className="execution-map-choice";
-   const thumb=document.createElement("img");thumb.src=map.url;thumb.alt="";thumb.loading="lazy";
+   const thumb=document.createElement("img");if(map.url)thumb.src=map.url;else thumb.hidden=true;thumb.alt="";thumb.loading="lazy";
    thumb.onerror=()=>{thumb.alt="Mapa niedostępna";};
    const details=document.createElement("span");details.className="execution-map-choice-text";
    const zone=document.createElement("strong");zone.textContent=map.zoneName||"Lokalizacja nieustalona";
    const coords=document.createElement("span");coords.textContent=map.coordinates.length?map.coordinates.join(" · "):"Współrzędne X/Y niedostępne";
-   const subtitle=document.createElement("span");subtitle.textContent=maps.length>1?"Mapa "+(index+1)+" z "+maps.length:"Powiększ mapę";
+   const subtitle=document.createElement("span");subtitle.textContent=(map.detail?map.detail+" · ":"")+(maps.length>1?"Punkt "+(index+1)+" z "+maps.length:"Powiększ mapę");
    details.append(zone,coords,subtitle);
    choice.append(thumb,details);
    choice.onclick=()=>openExecutionMap(maps,index,item.name);
@@ -513,9 +514,52 @@ function renderSourceDetails(item,source){
  }
  return section;
 }
+// Verified gathering points for Fire Shard (item #2), not merely distinct territory maps.
+// Source: ffxiv.consolegameswiki.com/wiki/Crystal_Gathering_Node_Locations
+// TerritoryType: Middle La Noscea=134, Western Thanalan=140, Eastern Thanalan=145.
+const FIRE_SHARD_POINTS=[
+ [140,"Western Thanalan","Hammerlea",5,"Mineral Deposit",26.7,25.7],
+ [145,"Eastern Thanalan","Drybone",20,"Mineral Deposit",18.1,20.5],
+ [145,"Eastern Thanalan","Wellwick Wood",30,"Mineral Deposit",24.3,19.6],
+ [145,"Eastern Thanalan","Drybone",45,"Mineral Deposit",12.7,19.1],
+ [134,"Middle La Noscea","Three-malm Bend",20,"Rocky Outcrop",15.6,9.9],
+ [145,"Eastern Thanalan","Wellwick Wood",30,"Rocky Outcrop",26.4,16.7],
+ [134,"Middle La Noscea","Three-malm Bend",30,"Mature Tree",16.8,13.7],
+ [134,"Middle La Noscea","Summerford",50,"Mature Tree",20.1,21.4],
+ [134,"Middle La Noscea","Summerford",15,"Lush Vegetation",22.7,19.1],
+ [145,"Eastern Thanalan","Sandgate",20,"Lush Vegetation",16.2,27.1],
+ [145,"Eastern Thanalan","Drybone",25,"Lush Vegetation",14.8,20.8]
+];
+async function fireShardMaps(){
+ const territories=[...new Set(FIRE_SHARD_POINTS.map(point=>point[0]))];
+ const images=new Map();
+ await Promise.all(territories.map(async territory=>{
+  try{
+   const url=new URL("https://v2.xivapi.com/api/sheet/TerritoryType/"+territory);
+   url.searchParams.set("fields","Map.Id,PlaceName.Name");
+   const result=await request(url,6000);
+   const fields=result?.fields||{};
+   const mapId=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
+   if(mapId)images.set(territory,"https://v2.xivapi.com/api/asset/map/"+mapId+"?format=png");
+  }catch(error){/* Keep verified gathering points even if the image is unavailable. */}
+ }));
+ return FIRE_SHARD_POINTS.map(([territory,zone,area,level,kind,x,y])=>({
+  url:images.get(territory)||"",
+  zoneName:zone+" · "+area,
+  coordinates:["X: "+x.toFixed(1)+" · Y: "+y.toFixed(1)],
+  detail:kind+" · poziom "+level,
+  x,y
+ }));
+}
+
 async function fetchExecutionSources(item){
+ const verifiedFireShard=item.id===2?await fireShardMaps():null;
  const url="https://www.garlandtools.org/db/doc/item/en/3/"+item.id+".json";
- const data=await request(url,6000);
+ let data;
+ try{data=await request(url,6000);}catch(error){
+  if(verifiedFireShard)return {nodes:[],vendors:[],maps:verifiedFireShard};
+  throw error;
+ }
  const entity=data?.item||{},partials=Array.isArray(data?.partials)?data.partials:[];
  const nodeIds=Array.isArray(entity.nodes)?entity.nodes:[];
  const nodes=nodeIds.map(id=>{
@@ -561,10 +605,13 @@ async function fetchExecutionSources(item){
   if(!found)continue;
   const zoneNodes=nodes.filter(n=>n.zone===zoneId);
   for(const node of zoneNodes)node.zoneName=found.zoneName;
-  const coordinates=[...new Set(zoneNodes.map(mapCoordinates).filter(Boolean))];
-  maps.push({url:found.url,zoneName:found.zoneName,coordinates});
+  const mapped=zoneNodes.map(node=>({url:found.url,zoneName:found.zoneName,
+   coordinates:mapCoordinates(node)?[mapCoordinates(node)]:[],detail:node.name}));
+  // A territory is one image, but can contain many independent gathering points.
+  if(mapped.some(entry=>entry.coordinates.length))maps.push(...mapped);
+  else maps.push({url:found.url,zoneName:found.zoneName,coordinates:[]});
  }
- return {nodes,vendors,maps};
+ return {nodes,vendors,maps:verifiedFireShard||maps};
 }
 function newExecutionRow(item,method){
  const shell=document.createElement("article");
