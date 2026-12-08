@@ -34,9 +34,9 @@
 .tc-map-card p{margin:5px 0}
 .tc-map-canvas{position:relative;width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:rgba(127,127,127,.13)}
 .tc-map-canvas img{width:100%;height:100%;object-fit:fill;display:block}
-.tc-map-pin{position:absolute;z-index:2;transform:translate(-50%,-90%);display:flex;align-items:center;justify-content:center;width:12px;height:14px;border-radius:7px 7px 7px 0;background:#facc15;color:#151515;border:1px solid #222;box-shadow:0 1px 3px #000b;font-size:8px;font-weight:800;cursor:pointer;touch-action:manipulation}
-.tc-map-pin:focus-visible{outline:3px solid #16a34a;outline-offset:3px}
-.tc-map-pin.active{background:#ff7143;z-index:3;transform:translate(-50%,-90%) scale(1.35)}
+.tc-map-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);display:block;width:8px;height:8px;box-sizing:border-box;padding:0;border-radius:50%;background:#facc15;color:transparent;border:1px solid #222;box-shadow:0 1px 2px #0008;font-size:0;line-height:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.tc-map-pin:focus-visible{outline:2px solid #16a34a;outline-offset:2px}
+.tc-map-pin.active{background:#ff7143;z-index:3;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff,0 0 0 4px #ff7143}
 .tc-map-points{display:grid;gap:0;padding-top:4px}
 .tc-map-point{width:100%;display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:9px 3px;font:inherit;font-size:13px;cursor:pointer}.tc-map-point span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
 .tc-map-point.active{font-weight:700;color:var(--accent)}
@@ -45,7 +45,7 @@
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.37</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.38</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -134,8 +134,9 @@ function renderTeamcraftMapPreview(mapIds,mapData,places,nodes,container){
    const x=pct(point.x),y=pct(point.y);
    const local=places?.[String(point.zoneId)]?.en||"Podobszar ID "+point.zoneId;
    const pin=document.createElement("button");
-   pin.type="button";pin.className="tc-map-pin";pin.textContent=String(index+1);
+   pin.type="button";pin.className="tc-map-pin";
    pin.title=local+" · X "+point.x+" Y "+point.y+" · poziom "+point.level;
+   pin.setAttribute("aria-label","Punkt "+(index+1)+": "+pin.title);
    pin.style.left=x+"%";pin.style.top=y+"%";
    const entry=document.createElement("button");
    entry.type="button";entry.className="tc-map-point";
