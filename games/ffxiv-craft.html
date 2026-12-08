@@ -124,7 +124,15 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-subitems h4{margin:0;font-size:13px}
 .execution-map-dialog{width:min(94vw,800px);max-height:92dvh;border:1px solid var(--line);border-radius:15px;padding:12px;background:var(--card);color:var(--text)}
 .execution-map-dialog::backdrop{background:rgba(0,0,0,.7)}
-.execution-map-dialog img{display:block;width:100%;max-height:75dvh;object-fit:contain}
+.execution-map-dialog img{display:block;width:100%;height:100%;object-fit:fill}
+.execution-map-canvas{position:relative;width:min(100%,66dvh);aspect-ratio:1;margin:0 auto;overflow:hidden;border-radius:10px;background:var(--line)}
+.execution-map-canvas[hidden]{display:none}
+.execution-map-pins{position:absolute;inset:0;pointer-events:none}
+.execution-map-pin{position:absolute;display:grid;place-items:center;width:22px;height:22px;padding:0;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;background:#c94729;color:white;font-size:10px;font-weight:800;box-shadow:0 1px 5px #000b;pointer-events:auto;cursor:pointer}
+.execution-map-pin.active{background:#087e4d;z-index:2;outline:2px solid white;outline-offset:1px}
+.execution-map-pin:focus-visible{outline:3px solid #fff}
+.execution-map-point-details{display:block;margin:7px 0 0;text-align:center;font-size:12px}
+
 .execution-map-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:8px}
 .execution-map-dialog-header button{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit;padding:5px 10px;cursor:pointer}
 .execution-subtask{display:flex;align-items:center;gap:9px;font-size:13px}
@@ -163,7 +171,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
  <div id="executionMarket" class="execution-group hidden"></div>
  <div class="status" id="executionStatus" aria-live="polite"></div>
 </section></main>
-<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><div class="execution-map-nav" id="executionMapNav" hidden><button type="button" id="executionMapPrevious" aria-label="Poprzednia mapa">‹</button><span id="executionMapCounter"></span><button type="button" id="executionMapNext" aria-label="Następna mapa">›</button></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
+<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><div class="execution-map-nav" id="executionMapNav" hidden><button type="button" id="executionMapPrevious" aria-label="Poprzednia mapa">‹</button><span id="executionMapCounter"></span><button type="button" id="executionMapNext" aria-label="Następna mapa">›</button></div><div class="execution-map-canvas" id="executionMapCanvas"><img id="executionMapLarge" alt="Mapa obszaru"><div id="executionMapPins" class="execution-map-pins"></div></div><div class="execution-map-point-details" id="executionMapPointDetails" aria-live="polite"></div></dialog>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
 <div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
@@ -435,30 +443,89 @@ function setExecutionTab(next){
  $("executionCraft").classList.toggle("hidden",next!=="craft");
  $("executionMarket").classList.toggle("hidden",next!=="market");
 }
-let currentMapList=[],currentMapIndex=0,currentMapItemName="";
+let currentMapList=[],currentMapIndex=0,currentMapItemName="",currentMapSelectedPoint=0;
+function mapPinPercent(coord,sizeFactor){
+ // XIVAPI MapCoordinates: pixel=(gameMapCoordinate-1)*SizeFactor/2, source texture 2048px.
+ if(!Number.isFinite(coord)||!Number.isFinite(sizeFactor)||sizeFactor<=0)return null;
+ const percentage=(coord-1)*sizeFactor/4096*100;
+ return percentage>=0&&percentage<=100?percentage:null;
+}
+function groupGatheringMaps(maps){
+ const groups=[],lookup=new Map();
+ for(const entry of maps){
+  // The same map texture stays unchanged. All coordinates for its territory are markers.
+  const key=entry.url||"missing:"+(entry.zoneName||groups.length);
+  let group=lookup.get(key);
+  if(!group){
+   group={url:entry.url,zoneName:(entry.zoneName||"Lokalizacja nieustalona").split(" · ")[0],
+    sizeFactor:Number(entry.sizeFactor)||null,points:[]};
+   lookup.set(key,group);groups.push(group);
+  }
+  if(!group.sizeFactor&&Number(entry.sizeFactor)>0)group.sizeFactor=Number(entry.sizeFactor);
+  if(Number.isFinite(entry.x)&&Number.isFinite(entry.y)){
+   const id=entry.x+":"+entry.y+":"+(entry.detail||"");
+   if(!group.points.some(point=>point.id===id))group.points.push({id,x:entry.x,y:entry.y,detail:entry.detail||entry.zoneName||""});
+  }
+ }
+ return groups;
+}
+function selectExecutionMapPoint(index){
+ const map=currentMapList[currentMapIndex],point=map?.points[index];
+ if(!point)return;
+ currentMapSelectedPoint=index;
+ const text="X: "+point.x.toFixed(1)+" · Y: "+point.y.toFixed(1)+(point.detail?" · "+point.detail:"");
+ $("executionMapCoordinates").textContent=text;
+ $("executionMapPointDetails").textContent=map.points.length+" punktów na tej mapie · wybrany: "+(index+1);
+ for(const [i,pin] of [...$("executionMapPins").children].entries())pin.classList.toggle("active",i===index);
+}
 function showExecutionMapAt(index){
  if(index<0||index>=currentMapList.length)return;
- currentMapIndex=index;
+ currentMapIndex=index;currentMapSelectedPoint=0;
  const map=currentMapList[index];
  $("executionMapTitle").textContent=currentMapItemName||"Mapa";
- $("executionMapZone").textContent=(map.zoneName||"Lokalizacja nieustalona")+(map.detail?" · "+map.detail:"");
- $("executionMapCoordinates").textContent=map.coordinates.length?map.coordinates.join(" · "):"Współrzędne X/Y niedostępne";
- if(map.url){$("executionMapLarge").src=map.url;$("executionMapLarge").hidden=false;}
- else{$("executionMapLarge").removeAttribute("src");$("executionMapLarge").hidden=true;}
- $("executionMapLarge").alt="Mapa: "+(map.zoneName||currentMapItemName);
+ $("executionMapZone").textContent=map.zoneName;
+ $("executionMapCoordinates").textContent=map.points.length?"":"Współrzędne X/Y niedostępne";
+ const canvas=$("executionMapCanvas"),img=$("executionMapLarge"),pins=$("executionMapPins");
+ canvas.hidden=!map.url;
+ pins.replaceChildren();
+ if(map.url){img.src=map.url;img.alt="Mapa: "+map.zoneName;}
+ else img.removeAttribute("src");
+ if(map.url&&map.sizeFactor){
+  for(const [i,point] of map.points.entries()){
+   const x=mapPinPercent(point.x,map.sizeFactor),y=mapPinPercent(point.y,map.sizeFactor);
+   if(x===null||y===null)continue;
+   const pin=document.createElement("button");pin.type="button";pin.className="execution-map-pin";
+   pin.style.left=x+"%";pin.style.top=y+"%";
+   pin.textContent=String(i+1);pin.title="X: "+point.x.toFixed(1)+" Y: "+point.y.toFixed(1);
+   pin.setAttribute("aria-label","Punkt "+(i+1)+": "+pin.title);
+   pin.onclick=()=>selectExecutionMapPoint(i);
+   pins.append(pin);
+  }
+ }
+ if(map.points.length){
+  // Most points are visible as pins; coordinates remain accessible if metadata lacks scale.
+  const first=map.points[0];
+  $("executionMapCoordinates").textContent="X: "+first.x.toFixed(1)+" · Y: "+first.y.toFixed(1)+(first.detail?" · "+first.detail:"");
+  $("executionMapPointDetails").textContent=map.sizeFactor&&pins.children.length
+   ?map.points.length+" punktów — tapnij znacznik, aby zobaczyć X/Y"
+   :"Współrzędne dostępne; brak skali mapy potrzebnej do ustawienia znaczników";
+ }else $("executionMapPointDetails").textContent="Brak współrzędnych punktów zbierania";
  const many=currentMapList.length>1;
  $("executionMapNav").hidden=!many;
- $("executionMapCounter").textContent="Punkt "+(index+1)+" / "+currentMapList.length;
+ $("executionMapCounter").textContent="Mapa "+(index+1)+" / "+currentMapList.length;
  $("executionMapPrevious").disabled=index===0;
  $("executionMapNext").disabled=index===currentMapList.length-1;
 }
 function openExecutionMap(maps,index,title){
  if(!maps.length)return;
- currentMapList=maps;currentMapItemName=title;
- showExecutionMapAt(index);
+ const groups=groupGatheringMaps(maps);
+ currentMapList=groups;currentMapItemName=title;
+ const chosen=maps[Math.max(0,Math.min(index,maps.length-1))];
+ const initial=Math.max(0,groups.findIndex(group=>group.url===chosen?.url));
+ showExecutionMapAt(initial);
  const dialog=$("executionMapDialog");
  if(typeof dialog.showModal==="function")dialog.showModal();
- else window.open(maps[index].url,"_blank","noopener");
+ else if(groups[initial]?.url)window.open(groups[initial].url,"_blank","noopener");
 }
 function mapIdFromData(value){
  const val=typeof value==="string"?value:"";
@@ -541,15 +608,16 @@ async function fireShardMaps(){
  await Promise.all(territories.map(async territory=>{
   try{
    const url=new URL("https://v2.xivapi.com/api/sheet/TerritoryType/"+territory);
-   url.searchParams.set("fields","Map.Id,PlaceName.Name");
+   url.searchParams.set("fields","Map.Id,Map.SizeFactor,PlaceName.Name");
    const result=await request(url,6000);
    const fields=result?.fields||{};
    const mapId=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
-   if(mapId)images.set(territory,"https://v2.xivapi.com/api/asset/map/"+mapId+"?format=png");
+   if(mapId)images.set(territory,{url:"https://v2.xivapi.com/api/asset/map/"+mapId+"?format=png",
+    sizeFactor:Number(fields.Map?.fields?.SizeFactor)||null});
   }catch(error){/* Keep verified gathering points even if the image is unavailable. */}
  }));
  return FIRE_SHARD_POINTS.map(([territory,zone,area,level,kind,x,y])=>({
-  url:images.get(territory)||"",
+  url:images.get(territory)?.url||"",sizeFactor:images.get(territory)?.sizeFactor||null,
   zoneName:zone+" · "+area,
   coordinates:["X: "+x.toFixed(1)+" · Y: "+y.toFixed(1)],
   detail:kind+" · poziom "+level,
@@ -587,7 +655,7 @@ async function fetchExecutionSources(item){
    try{
     const url=new URL("https://v2.xivapi.com/api/search");
     url.searchParams.set("sheets","TerritoryType");
-    url.searchParams.set("fields","PlaceName.Name,Map.Id");
+    url.searchParams.set("fields","PlaceName.Name,Map.Id,Map.SizeFactor");
     url.searchParams.set("language","en");
     url.searchParams.set("limit","100");
     url.searchParams.set("query","PlaceName="+zoneId);
@@ -598,7 +666,8 @@ async function fetchExecutionSources(item){
      const candidate=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
      if(!candidate)continue;
      const zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
-     mapByZone.set(zoneId,{url:"https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png",zoneName});
+     mapByZone.set(zoneId,{url:"https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png",zoneName,
+      sizeFactor:Number(fields.Map?.fields?.SizeFactor)||null});
      break;
     }
    }catch(error){/* One missing zone must not suppress the other maps. */}
@@ -610,11 +679,11 @@ async function fetchExecutionSources(item){
   if(!found)continue;
   const zoneNodes=nodes.filter(n=>n.zone===zoneId);
   for(const node of zoneNodes)node.zoneName=found.zoneName;
-  const mapped=zoneNodes.map(node=>({url:found.url,zoneName:found.zoneName,
-   coordinates:mapCoordinates(node)?[mapCoordinates(node)]:[],detail:node.name}));
+  const mapped=zoneNodes.map(node=>({url:found.url,zoneName:found.zoneName,sizeFactor:found.sizeFactor,
+   coordinates:mapCoordinates(node)?[mapCoordinates(node)]:[],x:node.x,y:node.y,detail:node.name}));
   // A territory is one image, but can contain many independent gathering points.
   if(mapped.some(entry=>entry.coordinates.length))maps.push(...mapped);
-  else maps.push({url:found.url,zoneName:found.zoneName,coordinates:[]});
+  else maps.push({url:found.url,zoneName:found.zoneName,coordinates:[],sizeFactor:found.sizeFactor});
  }
  return {nodes,vendors,maps:verifiedFireShard||maps};
 }
