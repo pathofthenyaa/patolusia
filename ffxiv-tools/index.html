@@ -41,11 +41,18 @@
 .tc-map-point{width:100%;display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:9px 3px;font:inherit;font-size:13px;cursor:pointer}.tc-map-point span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
 .tc-map-point.active{font-weight:700;color:var(--accent)}
 .tc-map-note{font-size:12px;color:var(--muted)}
+.tc-debug input,.tc-debug select{min-width:0;max-width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--card)}
+#tcQuery{flex:1;min-width:120px}
+.tc-source{border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+.tc-source summary{cursor:pointer;overflow-wrap:anywhere}
+.tc-source pre{max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+.tc-catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:5px;font-size:12px}
+.tc-catalog-list span{padding:5px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.39</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.40</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -65,8 +72,19 @@
 
 <section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
 <h2 id="teamcraftDebugTitle">Teamcraft API — test źródeł</h2>
-<p>Royal Damask sprawdza instancje. Fire Shard wyświetla 3 mapy z punktami zbieractwa oraz pełne odpowiedzi API.</p><label for="teamcraftDebugItem">Przedmiot: </label> <select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
-<div class="tc-url" id="teamcraftDebugUrl"></div><p id="teamcraftDebugResolved" aria-live="polite">Źródło pozyskania: sprawdzanie…</p><div id="teamcraftMapPreview" class="tc-maps" aria-label="Mapy punktów zbieractwa Fire Shard"></div>
+<p>Sprawdź dowolny przedmiot: wpisz angielską nazwę lub ID. Katalog pokazuje typy zwrócone przez Teamcraft, a szczegóły i odpowiedzi JSON służą do weryfikacji.</p>
+<form id="tcSearchForm" class="tc-actions">
+<label for="tcQuery">Nazwa / ID:</label><input id="tcQuery" type="search" placeholder="np. Iron Ore lub 2" required>
+<button id="tcSearchButton" type="submit">Szukaj</button>
+</form>
+<label for="teamcraftDebugItem">Przedmiot: </label>
+<select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
+<div class="tc-url" id="teamcraftDebugUrl"></div>
+<p id="teamcraftDebugResolved" aria-live="polite">Źródła pozyskania: sprawdzanie…</p>
+<p id="tcMarketStatus"></p>
+<div id="tcSourceCatalog"></div>
+<div id="teamcraftMapPreview" class="tc-maps" aria-label="Mapy punktów zbieractwa"></div>
+<div id="tcInstancePreview"></div>
 <div class="tc-actions">
 <button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
 <button type="button" id="teamcraftDebugCopy">Kopiuj wynik</button>
@@ -160,126 +178,174 @@ function renderTeamcraftMapPreview(mapIds,mapData,places,nodes,container){
 }
 
 const teamcraftDebug={
- itemId:2,
  extractsHash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
  instancesHash:"1b7aaa5866b466abec9e1dd3c711bfbf145d990b",
  mapsHash:"549d620570fbd7887c7b953c7951ee1640766dee",
  placesHash:"eb5acbff5886a9e9a09d936a5882c6674e26bad4",
  base:"https://api.ffxivteamcraft.com"
 };
-let teamcraftDebugRaw="";
-async function fetchTeamcraftDebug(){
- const run=document.getElementById("teamcraftDebugReload");
- const status=document.getElementById("teamcraftDebugStatus");
- const output=document.getElementById("teamcraftDebugJson");
- const mapPreview=document.getElementById("teamcraftMapPreview");
- mapPreview.replaceChildren();
- const resolved=document.getElementById("teamcraftDebugResolved");
- const selectedId=Number(document.getElementById("teamcraftDebugItem").value);
- const selectedName=selectedId===2?"Fire Shard":"Royal Damask";
- const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+selectedId;
- document.getElementById("teamcraftDebugUrl").textContent=url;
- run.disabled=true;
- status.textContent="Łączenie z Teamcraft API…";
- resolved.textContent="Źródło pozyskania: pobieranie…";
- output.textContent="Pobieranie…";
- const controller=new AbortController();
+const tcCatalog=[
+ [-1,"DEPRECATED","Przestarzałe",false],[0,"NONE","Brak typu",false],
+ [1,"CRAFTED_BY","Craft",true],[2,"TRADE_SOURCES","Wymiana",true],
+ [3,"VENDORS","NPC",true],[4,"REDUCED_FROM","Aetherial Reduction",true],
+ [5,"DESYNTHS","Desynthesis",true],[6,"INSTANCES","Instancje",true],
+ [7,"GATHERED_BY","Zbieractwo",true],[8,"GARDENING","Ogrodnictwo",true],
+ [9,"VOYAGES","Ekspedycje",true],[10,"DROPS","Potwory",true],
+ [11,"ALARMS","Alarmy",false],[12,"MASTERBOOKS","Księgi receptur / folklor",false],
+ [13,"TREASURES","Skarby",true],[14,"FATES","FATE",true],[15,"VENTURES","Retainer",true],
+ [16,"TRIPLE_TRIAD_DUELS","Triple Triad – pojedynki",true],
+ [17,"TRIPLE_TRIAD_PACK","Triple Triad – paczki",true],
+ [18,"QUESTS","Zadania",true],[19,"ACHIEVEMENTS","Osiągnięcia",true],
+ [20,"REQUIREMENTS","Wymagania",false],[21,"MOGSTATION","Mog Station",true],
+ [22,"ISLAND_PASTURE","Island Sanctuary – zwierzęta",true],
+ [23,"ISLAND_CROP","Island Sanctuary – uprawy",true]
+];
+const tcById=new Map(tcCatalog.map(row=>[row[0],row]));
+const tcEl=id=>document.getElementById(id);
+const tcGoodId=id=>Number.isSafeInteger(Number(id))&&Number(id)>0;
+const tcIds=values=>[...new Set(values.filter(tcGoodId).map(Number))];
+let teamcraftDebugRaw="",tcBusy=false;
+function tcLock(busy){
+ tcBusy=busy;
+ for(const id of ["teamcraftDebugReload","teamcraftDebugItem","tcSearchButton","tcQuery"])tcEl(id).disabled=busy;
+}
+async function tcRead(url,records,label){
+ const start=performance.now(),controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),15000);
- const started=performance.now();
- const records=[];
- async function readJson(address,label){
-  const before=performance.now();
-  const response=await fetch(address,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
+ try{
+  const response=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
   const body=await response.text();
-  let payload;
-  try{payload=JSON.parse(body);}catch(error){payload=null;}
-  const ms=Math.round(performance.now()-before);
-  records.push(label+"\nURL: "+address+"\nHTTP: "+response.status+" "+response.statusText+"\nCzas: "+ms+" ms\n\n"+(payload!==null?JSON.stringify(payload,null,2):body));
-  if(!response.ok)throw Error(label+": HTTP "+response.status);
-  if(payload===null)throw Error(label+": odpowiedź nie jest JSON");
+  let payload;try{payload=JSON.parse(body);}catch(_){payload=null;}
+  records.push(label+"\nURL: "+url+"\nHTTP: "+response.status+"\nCzas: "+Math.round(performance.now()-start)+" ms\n\n"+(payload===null?body:JSON.stringify(payload,null,2)));
+  if(!response.ok)throw Error("HTTP "+response.status);
+  if(payload===null)throw Error("Odpowiedź nie jest JSON");
   return payload;
+ }catch(error){
+  if(error.name==="AbortError")throw Error("Timeout 15 s");
+  throw error;
+ }finally{clearTimeout(timeout);}
+}
+function tcLine(container,message){const p=document.createElement("p");p.textContent=message;container.append(p);}
+function tcRenderCatalog(sources){
+ const root=tcEl("tcSourceCatalog");root.replaceChildren();
+ const returned=new Set(sources.filter(s=>s&&s.type!==null&&s.type!==undefined).map(s=>Number(s.type)));
+ for(const source of sources){
+  if(!source||typeof source!=="object")continue;
+  const row=source.type===null||source.type===undefined?null:tcById.get(Number(source.type)),data=source.data;
+  const el=document.createElement("details");el.className="tc-source";
+  const title=document.createElement("summary");
+  const size=Array.isArray(data)?data.length+" pozycji":data&&typeof data==="object"?Object.keys(data).length+" pól":String(data);
+  title.textContent=(row?row[2]:"Nieznany typ")+" · "+String(source.type)+(row?" · "+row[1]+(row[3]?"":" (pomocniczy)"):"")+" · "+size;
+  const pre=document.createElement("pre");pre.textContent=JSON.stringify(data,null,2)??"Brak pola data";
+  el.append(title,pre);root.append(el);
+ }
+ const all=document.createElement("details");all.className="tc-source";
+ const title=document.createElement("summary");title.textContent="Pełny katalog: "+tcCatalog.filter(r=>returned.has(r[0])).length+" / "+tcCatalog.length+" typów zwróconych";
+ const list=document.createElement("div");list.className="tc-catalog-list";
+ for(const [id,key,label,method] of tcCatalog){
+  const span=document.createElement("span");span.textContent=(returned.has(id)?"✓ ":"— ")+id+" · "+label+(method?"":" (pom.)");span.title=key;list.append(span);
+ }
+ all.append(title,list);root.append(all);
+}
+async function tcSearch(event){
+ event.preventDefault();if(tcBusy)return;
+ const query=tcEl("tcQuery").value.trim();if(!query)return;
+ const select=tcEl("teamcraftDebugItem"),status=tcEl("teamcraftDebugStatus");
+ function add(id,name){
+  let option=[...select.options].find(o=>o.value===String(id));
+  if(!option){option=document.createElement("option");option.value=String(id);select.append(option);}
+  option.textContent=name+" (ID "+id+")";
+ }
+ if(/^\d+$/.test(query)){
+  if(!tcGoodId(query)){status.textContent="Nieprawidłowe ID.";return;}
+  add(Number(query),"Przedmiot");select.value=String(Number(query));await fetchTeamcraftDebug();return;
+ }
+ tcLock(true);status.textContent="Wyszukiwanie w XIVAPI…";
+ try{
+  const url=new URL("https://v2.xivapi.com/api/search");
+  url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name");url.searchParams.set("language","en");url.searchParams.set("limit","30");
+  url.searchParams.set("query",'Name~"'+query.replace(/["\\]/g," ")+'"');
+  const records=[],payload=await tcRead(url,records,"XIVAPI — wyszukiwanie");
+  const results=(Array.isArray(payload.results)?payload.results:[]).filter(r=>tcGoodId(r.row_id)&&typeof r.fields?.Name==="string");
+  if(!results.length){status.textContent="Brak wyników wyszukiwania.";return;}
+  for(const item of results)add(item.row_id,item.fields.Name);
+  const exact=results.find(x=>x.fields.Name.toLowerCase()===query.toLowerCase());
+  select.value=String((exact||results[0]).row_id);
+  status.textContent="Wyniki: "+results.length+". Wybierz przedmiot z listy.";
+ }catch(error){status.textContent="Błąd wyszukiwania: "+error.message;return;}
+ finally{tcLock(false);}
+ await fetchTeamcraftDebug();
+}
+async function fetchTeamcraftDebug(){
+ if(tcBusy)return;
+ const status=tcEl("teamcraftDebugStatus"),output=tcEl("teamcraftDebugJson"),resolved=tcEl("teamcraftDebugResolved"),mapPreview=tcEl("teamcraftMapPreview"),instances=tcEl("tcInstancePreview"),market=tcEl("tcMarketStatus");
+ const selectedId=Number(tcEl("teamcraftDebugItem").value);if(!tcGoodId(selectedId))return;
+ const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+selectedId;
+ tcEl("teamcraftDebugUrl").textContent=url;
+ for(const node of [mapPreview,instances,tcEl("tcSourceCatalog")])node.replaceChildren();
+ market.textContent="Market: sprawdzanie flagi handlu w XIVAPI…";
+ resolved.textContent="Źródła pozyskania: pobieranie…";output.textContent="Pobieranie…";
+ teamcraftDebugRaw="";tcLock(true);status.textContent="Łączenie z API…";
+ const records=[],errors=[],started=performance.now();
+ async function stage(label,fn){
+  try{return await fn();}
+  catch(error){const message=label+": "+error.message;errors.push(message);records.push("BŁĄD: "+message);return null;}
  }
  try{
-  const extracts=await readJson(url,"ETAP 1: Źródła pozyskania");
-  const item=extracts?.[String(selectedId)];
-  const types=Array.isArray(item?.sources)?item.sources:[];
-  if(selectedId===2){
-   const gatherSource=types.find(source=>Number(source.type)===7);
-   const nodes=Array.isArray(gatherSource?.data?.nodes)?gatherSource.data.nodes:[];
-   const mapIds=[...new Set(nodes.map(n=>Number(n.map)).filter(n=>Number.isSafeInteger(n)&&n>0))];
-   const zoneIds=[...new Set(nodes.map(n=>Number(n.zoneId)).filter(n=>Number.isSafeInteger(n)&&n>0))];
-   const mapUrl=teamcraftDebug.base+"/data/maps/"+teamcraftDebug.mapsHash+"/"+mapIds.join(",");
-   const placeIds=new Set(zoneIds);
-   let mapData={};
+  const marketTask=stage("XIVAPI — dane przedmiotu",async()=>{
+   const address=new URL("https://v2.xivapi.com/api/sheet/Item/"+selectedId);
+   address.searchParams.set("fields","Name,IsUntradable");address.searchParams.set("language","en");
+   const item=await tcRead(address,records,"XIVAPI — nazwa i możliwość handlu");
+   const name=item?.fields?.Name,flag=item?.fields?.IsUntradable;
+   if(typeof name==="string")tcEl("teamcraftDebugItem").selectedOptions[0].textContent=name+" (ID "+selectedId+")";
+   market.textContent=flag===true?"Market: przedmiot niezbywalny według XIVAPI":flag===false?"Market: flaga IsUntradable = false (nie potwierdza jeszcze ofert)": "Market: brak jednoznacznej flagi handlu w odpowiedzi";
+  }).then(()=>{if(market.textContent.includes("sprawdzanie"))market.textContent="Market: nie udało się potwierdzić możliwości handlu.";});
+  const item=await stage("Teamcraft — źródła",async()=>{
+   const extracts=await tcRead(url,records,"Teamcraft — źródła pozyskania");
+   const row=extracts?.[String(selectedId)];
+   if(!row||!Array.isArray(row.sources))throw Error("Brak rekordu sources dla ID "+selectedId);
+   return row;
+  });
+  if(item){
+   const sources=item.sources;
+   resolved.textContent="Teamcraft: "+sources.length+" wpisów źródeł dla ID "+selectedId+(sources.length?"":" (pusta tablica)");
+   tcRenderCatalog(sources);
+   const nodes=sources.filter(s=>Number(s?.type)===7).flatMap(s=>Array.isArray(s.data?.nodes)?s.data.nodes:[]);
+   const mapIds=tcIds(nodes.map(n=>n?.map));
+   if(nodes.length&&!mapIds.length)tcLine(mapPreview,"Zbieractwo: zwrócono węzły, ale bez prawidłowych ID map.");
    if(mapIds.length){
-    mapData=await readJson(mapUrl,"ETAP 2: Mapy "+mapIds.join(", "));
-    for(const id of mapIds){
-     const record=mapData?.[String(id)];
-     if(record){
-      for(const field of ["placename_id","placename_sub_id","region_id"]){
-       const placeId=Number(record[field]);
-       if(Number.isSafeInteger(placeId)&&placeId>0)placeIds.add(placeId);
-      }
-     }
-    }
+    await stage("Teamcraft — mapy",async()=>{
+     const mapData=await tcRead(teamcraftDebug.base+"/data/maps/"+teamcraftDebug.mapsHash+"/"+mapIds.join(","),records,"Teamcraft — mapy");
+     const placeIds=tcIds([...nodes.map(n=>n?.zoneId),...mapIds.flatMap(id=>{const m=mapData?.[String(id)]||{};return [m.placename_id,m.placename_sub_id,m.region_id];})]);
+     const placeData=placeIds.length?await stage("Teamcraft — miejsca",()=>tcRead(teamcraftDebug.base+"/data/places/"+teamcraftDebug.placesHash+"/"+placeIds.join(","),records,"Teamcraft — nazwy miejsc")):{};
+     renderTeamcraftMapPreview(mapIds,mapData,placeData||{},nodes.filter(n=>n&&n.x!==null&&n.x!==undefined&&n.y!==null&&n.y!==undefined),mapPreview);
+     const missing=mapIds.filter(id=>!mapData?.[String(id)]);
+     if(missing.length)tcLine(mapPreview,"Brak danych map: "+missing.join(", "));
+    });
    }
-   let placeData={};
-   const ids=[...placeIds];
+   const ids=tcIds(sources.filter(s=>Number(s?.type)===6).flatMap(s=>Array.isArray(s.data)?s.data:[]));
    if(ids.length){
-    const placeUrl=teamcraftDebug.base+"/data/places/"+teamcraftDebug.placesHash+"/"+ids.join(",");
-    placeData=await readJson(placeUrl,"ETAP 3: Nazwy miejsc "+ids.join(", "));
-   }
-   renderTeamcraftMapPreview(mapIds,mapData,placeData,nodes,mapPreview);
-   const details=mapIds.map(mapId=>{
-    const map=mapData?.[String(mapId)]||{};
-    const placeId=Number(map.placename_id)||0;
-    const name=placeData?.[String(placeId)]?.en||"brak nazwy";
-    const count=nodes.filter(n=>Number(n.map)===mapId).length;
-    const points=nodes.filter(n=>Number(n.map)===mapId).map(n=>"("+n.x+", "+n.y+")").join(", ");
-    return "Mapa "+mapId+": "+name+" · "+count+" punktów · "+points+" · obraz: "+(map.image||"brak");
-   });
-   const labels={1:"Craft",2:"Wymiana NPC",3:"Sprzedawcy NPC",4:"Redukcja",5:"Desynteza",6:"Instancje",7:"Zbieractwo",8:"Ogrodnictwo",9:"Wyprawy",10:"Łupy",11:"Alarmy",12:"Masterbook",13:"Skarby",14:"FATE",15:"Retainer ventures",18:"Zadania"};
-   const summaries=types.map(source=>{
-    const data=source.data;
-    const size=Array.isArray(data)?data.length:(data&&typeof data==="object"?Object.keys(data).length:0);
-    return (labels[source.type]||"Typ "+source.type)+" (type "+source.type+"): "+(Array.isArray(data)?"tablica "+size+" pozycji":data&&typeof data==="object"?"obiekt "+size+" pól":typeof data);
-   });
-   resolved.textContent=selectedName+" → "+(summaries.join(" · ")||"Brak źródeł w odpowiedzi")+". Mapy: "+(details.join(" | ")||"brak danych map")+". Pełne odpowiedzi API poniżej.";
-  }else{
-   const instances=types.find(source=>Number(source.type)===6);
-   const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
-   if(!ids.length){
-    resolved.textContent="Teamcraft nie zwrócił źródła INSTANCES (typ 6) dla tego przedmiotu.";
-   }else{
-    const names=[];
+    const heading=document.createElement("h3");heading.textContent="Instancje ("+ids.length+")";instances.append(heading);
     for(const id of ids){
-     const instanceUrl=teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id;
-     const data=await readJson(instanceUrl,"ETAP 2: Instancja "+id);
-     const record=data?.[String(id)]||null;
-     const name=typeof record?.en==="string"&&record.en.trim()?record.en:null;
-     names.push(name?name+" (ID "+id+")":"ID "+id+" — brak nazwy w odpowiedzi");
+     const result=await stage("Instancja "+id,()=>tcRead(teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id,records,"Teamcraft — instancja "+id));
+     const name=result?.[String(id)]?.en;tcLine(instances,(typeof name==="string"?name:"Brak potwierdzonej nazwy")+" (ID "+id+")");
     }
-    resolved.textContent="Royal Damask → Instancje → "+names.join(", ");
    }
-  }
-  status.textContent="Test zakończony · "+Math.round(performance.now()-started)+" ms · "+records.length+" odpowiedzi";
- }catch(error){
-  const info=error.name==="AbortError"?"Przekroczono limit 15 sekund.":error.message;
-  records.push("BŁĄD: "+error.name+" — "+info+"\nBłąd TypeError może oznaczać CORS, DNS lub połączenie.");
-  resolved.textContent="Nie udało się odczytać źródeł: "+info;
-  status.textContent="Test częściowo wykonany · "+Math.round(performance.now()-started)+" ms";
- }finally{
-  clearTimeout(timeout);
-  run.disabled=false;
-  teamcraftDebugRaw=records.join("\n\n"+("=".repeat(30))+"\n\n");
-  output.textContent=teamcraftDebugRaw;
+  }else resolved.textContent="Źródła niezweryfikowane — błąd lub brak rekordu. To nie oznacza braku metod pozyskania.";
+  await marketTask;
+  status.textContent=(errors.length?"Zakończono z błędami: "+errors.join(" · "):"Test zakończony")+" · "+Math.round(performance.now()-started)+" ms";
+ }catch(error){records.push("BŁĄD: "+error.message);status.textContent="Błąd testu: "+error.message;}
+ finally{
+  teamcraftDebugRaw=records.join("\n\n"+"=".repeat(30)+"\n\n");
+  output.textContent=teamcraftDebugRaw||"Brak odpowiedzi.";tcLock(false);
  }
 }
-document.getElementById("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
-document.getElementById("teamcraftDebugItem").addEventListener("change",fetchTeamcraftDebug);
-document.getElementById("teamcraftDebugCopy").addEventListener("click",async()=>{
+tcEl("tcSearchForm").addEventListener("submit",tcSearch);
+tcEl("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
+tcEl("teamcraftDebugItem").addEventListener("change",fetchTeamcraftDebug);
+tcEl("teamcraftDebugCopy").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(teamcraftDebugRaw||"Brak wyniku");}
- catch(error){document.getElementById("teamcraftDebugStatus").textContent="Kopiowanie zablokowane przez przeglądarkę.";}
+ catch(error){tcEl("teamcraftDebugStatus").textContent="Kopiowanie zablokowane przez przeglądarkę.";}
 });
 fetchTeamcraftDebug();
 </script>
