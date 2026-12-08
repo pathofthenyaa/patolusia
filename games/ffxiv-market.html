@@ -21,7 +21,12 @@
 .pick-name{flex:1;min-width:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
 .item-icon{display:block;width:44px;height:44px;object-fit:contain;flex:none;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
 .icon-fallback{display:grid;place-items:center;font-size:22px}
-.selected-item{display:flex;align-items:center;gap:15px;margin-bottom:14px;min-width:0}
+.selected-item{display:flex;align-items:center;gap:15px;margin-bottom:14px;min-width:0;padding-right:44px}
+#resultSection{position:relative}
+.refresh-icon{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
+.refresh-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.refresh-icon:disabled{opacity:.5;cursor:wait}
+.refresh-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .selected-item h2{margin:0;font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
 .selected-item .item-icon{width:88px;height:88px;border-radius:16px}
 .selected-info{flex:1;min-width:0}
@@ -71,7 +76,8 @@
 <div id="selectedIcon" aria-hidden="true"></div>
 <div class="selected-info"><h2 id="itemName">Wyniki</h2></div>
 </div>
-<div class="headline"><div class="note" id="taxLabel">Ceny bez podatku</div><button class="btn" id="refreshBtn" type="button">Odśwież</button></div>
+<button class="refresh-icon" id="refreshBtn" type="button" aria-label="Odśwież ceny" title="Odśwież ceny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M16 16h4v4"/></svg></button>
+<div class="headline"><div class="note" id="taxLabel">Ceny bez podatku</div></div>
 <div id="priceStatus" class="status" role="status" aria-live="polite"></div>
 <div id="results" class="hidden">
 <div class="price" id="lowest"></div>
@@ -214,7 +220,7 @@ function renderPrices(){
  $("marketLabel").textContent="Rynek: "+scope;
  $("fetchedAt").textContent="Pobrano: "+receivedAt.toLocaleString("pl-PL")+" · ceny według ostatnich zgłoszeń";
  $("lowest").textContent=rows.length?fmt.format(displayPrice(rows[0].pricePerUnit))+" gil / szt.":"Brak ofert";
- message("priceStatus",rows.length?rows.length+" ofert · uporządkowane według ceny za sztukę":"Universalis nie zwrócił aktywnych ofert.");
+ message("priceStatus",rows.length?"":"Universalis nie zwrócił aktywnych ofert.");
  $("offers").replaceChildren();
  for(const row of rows){
  const line=document.createElement("div");line.className="offer";
