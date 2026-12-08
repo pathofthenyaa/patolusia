@@ -68,7 +68,18 @@ function endLoading(token){
 function cancelLoading(){if(activeLoading)endLoading(activeLoading);}
 
 function status(id,s,error=false){$(id).textContent=s;$(id).classList.toggle("error",error);}
-async function request(url){const r=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);return r.json();}
+async function request(url,timeoutMs=12000){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ try{
+  const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  return await response.json();
+ }catch(error){
+  if(controller.signal.aborted)throw Error("Przekroczono czas odpowiedzi serwera.");
+  throw error;
+ }finally{clearTimeout(timeout);}
+}
 function opt(node,value,label){const el=document.createElement("option");el.value=value;el.textContent=label;node.append(el);}
 function save(){try{localStorage.setItem(marketKey,JSON.stringify({region:$("region").value,dc:$("dc").value,world:$("world").value}));}catch(e){}}
 function regionChange(){const r=[...new Set(centers.map(x=>x.region))].sort();$("region").replaceChildren();r.forEach(x=>opt($("region"),x,x));$("region").value=r.includes(saved.region)?saved.region:r.includes("Europe")?"Europe":r[0]||"";$("region").disabled=false;centerChange();}
@@ -82,17 +93,43 @@ catch(err){if(id===searchId)status("searchStatus","Nie udało się wyszukać prz
 const refId=x=>Number(x?.value??x?.row_id??0);
 function parseRecipe(r){const f=r.fields||{};if(refId(f.ItemResult)!==chosen.id)return null;const arr=[],refs=Array.isArray(f.Ingredient)?f.Ingredient:[],nums=Array.isArray(f.AmountIngredient)?f.AmountIngredient:[];const count=Math.max(1,Number(f.AmountResult)||1),batches=Math.ceil(1/count);
 for(let i=0;i<Math.max(refs.length,nums.length);i++){const id=refId(refs[i]),n=Number(nums[i]);if(!goodId(id)||!Number.isFinite(n)||n<=0)continue;const prev=arr.find(x=>x.id===id);if(prev)prev.qty+=n*batches;else arr.push({id,qty:n*batches,name:refs[i]?.fields?.Name||"",fields:{Icon:refs[i]?.fields?.Icon}});}return {parts:arr,job:f.CraftType?.fields?.Name||"",count};}
-async function findRecipe(id){for(const query of ["ItemResult="+id,"ItemResult.row_id="+id]){try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("sheets","Recipe");u.searchParams.set("fields","ItemResult,AmountResult,AmountIngredient,Ingredient,CraftType.Name");u.searchParams.set("language","en");u.searchParams.set("limit","30");u.searchParams.set("query",query);const r=await request(u);const found=(r.results||[]).map(parseRecipe).filter(Boolean);if(found.length)return found.find(x=>x.parts.length)||found[0];}catch(e){/* druga postać zapytania */}}return null;}
+async function findRecipe(id,loading=null){
+ let failures=0,successful=0,lastError=null;
+ const queries=["ItemResult="+id,"ItemResult.row_id="+id];
+ for(let i=0;i<queries.length;i++){
+  setLoading(loading,"Sprawdzam recepturę — próba "+(i+1)+" z "+queries.length+"…",i,queries.length);
+  const u=new URL("https://v2.xivapi.com/api/search");
+  u.searchParams.set("sheets","Recipe");
+  u.searchParams.set("fields","ItemResult,AmountResult,AmountIngredient,Ingredient,CraftType.Name");
+  u.searchParams.set("language","en");u.searchParams.set("limit","30");
+  u.searchParams.set("query",queries[i]);
+  try{
+   const result=await request(u,9000);successful++;
+   const found=(Array.isArray(result.results)?result.results:[]).map(parseRecipe).filter(Boolean);
+   if(found.length)return found.find(x=>x.parts.length)||found[0];
+   if(i===0)break;
+  }catch(error){failures++;lastError=error;}
+ }
+ if(!successful)throw Error("Nie udało się sprawdzić receptury: "+(lastError?.message||"brak odpowiedzi API"));
+ return null;
+}
 async function details(id){const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");return request(u);}
 function invalidate(){priceId++;quotes.clear();if(chosen){status("priceStatus","Ceny wymagają odświeżenia.");render();}}
 async function choose(item){planId++;invalidate();const token=planId;const loading=beginLoading("Przygotowanie planu","Sprawdzam recepturę przedmiotu…");chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("itemName").textContent=chosen.name;$("itemIcon").replaceChildren(image(chosen,true));$("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");status("recipeStatus","Pobieram recepturę…");showTab("craft");render();window.scrollTo(0,0);
-try{recipe=await findRecipe(chosen.id);if(token!==planId)return;if(!recipe){status("recipeStatus","Nie znaleziono receptury. Możesz kupić gotowy przedmiot.");render();await loadPrices(loading);return;}parts=recipe.parts;const total=parts.length;let completed=0;
+try{recipe=await findRecipe(chosen.id,loading);if(token!==planId)return;if(!recipe){status("recipeStatus","Nie znaleziono receptury dla tego przedmiotu.");render();await loadPrices(loading);return;}parts=recipe.parts;const total=parts.length;let completed=0;
  setLoading(loading,"Pobieram nazwy i ikony składników…",0,total);
  const rows=await Promise.allSettled(parts.map(async x=>{
   try{return await details(x.id);}
   finally{completed++;setLoading(loading,"Składniki: "+completed+" / "+total,completed,total);}
  }));if(token!==planId)return;rows.forEach((v,i)=>{if(v.status==="fulfilled"){parts[i].name=String(v.value.fields?.Name||parts[i].name||"Przedmiot #"+parts[i].id);parts[i].fields.Icon=v.value.fields?.Icon;}else if(!parts[i].name)parts[i].name="Przedmiot #"+parts[i].id;});status("recipeStatus",(recipe.job?recipe.job+" · ":"")+"Poziom 1 · "+parts.length+" składników"+(recipe.count>1?" · wynik ×"+recipe.count:""));render();await loadPrices(loading);}
-catch(e){if(token===planId){status("recipeStatus","Błąd pobierania receptury.",true);render();}}finally{endLoading(loading);}}
+catch(e){
+ if(token===planId){
+  status("recipeStatus",e.message||"Nie udało się sprawdzić receptury.",true);
+  render();
+  setLoading(loading,"Nie udało się sprawdzić receptury. Przechodzę do ceny mebla…",0,1);
+  try{await loadPrices(loading);}catch(error){status("priceStatus","Nie udało się sprawdzić ceny.",true);}
+ }
+}finally{endLoading(loading);}}
 function back(){if((craft.size||buy.size)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
 function showTab(next){tab=next;for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===next));for(const name of ["craft","market","list"])$(name+"Tab").classList.toggle("hidden",name!==next);}
 function select(type,id,checked){
