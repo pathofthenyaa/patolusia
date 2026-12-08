@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="stylesheet" href="../css/app.css">
+<title>FFXIV Market — Patolusia</title>
+<style>
+.market{max-width:760px;margin:0 auto;padding:82px 14px 40px;display:grid;gap:14px}
+.cardblock{padding:18px}.cardblock h2{margin:0 0 12px;font-size:19px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:grid;gap:6px;min-width:0}.field label{font-size:13px;font-weight:650;opacity:.8}
+.field select,.field input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
+.field.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions .btn{flex:1;min-width:120px}.note{font-size:13px;opacity:.75;line-height:1.55}
+.status{min-height:20px;font-size:14px}.status.error{color:#bc3434;opacity:1}
+.picklist{display:grid;gap:8px}.pick{width:100%;padding:12px 14px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:inherit;cursor:pointer}
+.pick small{opacity:.7}.headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.price{font-weight:800;font-size:clamp(23px,6vw,34px);line-height:1.25}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.offer:last-child{border-bottom:0}.offer strong{font-size:17px}.meta{font-size:12px;opacity:.72}
+.tiny{font-size:12px;opacity:.7}.hidden{display:none!important}.back{text-decoration:none}
+@media(min-width:640px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="appbar-inner">
+<a class="back" href="../index.html" aria-label="Wróć do narzędzi">‹</a>
+<div class="app-title">FFXIV Market</div><div class="spacer"></div>
+<button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
+</div></header>
+<main class="market">
+<section class="card cardblock">
+<h2>Wybór rynku</h2>
+<div class="fields">
+<div class="field"><label for="region">Region</label><select id="region" disabled><option>Ładowanie…</option></select></div>
+<div class="field"><label for="dc">Centrum danych</label><select id="dc" disabled><option>—</option></select></div>
+<div class="field"><label for="world">Serwer</label><select id="world" disabled><option value="">Całe centrum danych</option></select></div>
+</div>
+<p class="note">Wybierz cały DC lub jeden serwer. Dane rynkowe pochodzą z Universalis i mogą być starsze od rzeczywistego rynku w grze.</p>
+<div id="worldStatus" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="card cardblock">
+<h2>Znajdź przedmiot</h2>
+<form id="searchForm">
+<div class="field"><label for="query">Nazwa przedmiotu (EN)</label>
+<input id="query" type="search" placeholder="np. Dark Matter" minlength="2" maxlength="80" autocomplete="off" required></div>
+<div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button></div>
+</form>
+<p class="note">Wybierz przedmiot z listy. Każde wyszukanie i odświeżenie ceny pobiera nową odpowiedź API; ceny nie są zapisywane lokalnie.</p>
+<div id="searchStatus" class="status" role="status" aria-live="polite"></div>
+<div id="matches" class="picklist"></div>
+</section>
+<section class="card cardblock hidden" id="resultSection">
+<div class="headline"><h2 id="itemName">Wyniki</h2><button class="btn" id="refreshBtn" type="button">Odśwież</button></div>
+<div id="priceStatus" class="status" role="status" aria-live="polite"></div>
+<div id="results" class="hidden">
+<div class="price" id="lowest"></div>
+<div class="note" id="marketLabel"></div>
+<div class="tiny" id="fetchedAt"></div>
+<h2 style="margin-top:18px">Najtańsze oferty</h2>
+<div id="offers"></div>
+</div>
+</section>
+<p class="note">Źródła: <a href="https://universalis.app/" target="_blank" rel="noopener noreferrer">Universalis</a> (rynek) i <a href="https://v2.xivapi.com/" target="_blank" rel="noopener noreferrer">XIVAPI</a> (nazwy przedmiotów). Zapytania wymagają internetu. Oferty są danymi społecznościowymi, a nie gwarantowanym stanem gry.</p>
+</main>
+<script src="../js/app.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat("pl-PL");
+let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0;
+function message(id,text,error=false){const node=$(id);node.textContent=text;node.classList.toggle("error",error);}
+function opt(parent,value,label){const el=document.createElement("option");el.value=String(value);el.textContent=label;parent.appendChild(el);}
+function clearSelect(node){node.replaceChildren();}
+async function getJSON(url){
+ const response=await fetch(url,{cache:"no-store",headers:{"Accept":"application/json"}});
+ if(!response.ok)throw new Error("HTTP "+response.status);
+ return response.json();
+}
+function resetPrices(){
+ marketRequest++;
+ $("results").classList.add("hidden");$("offers").replaceChildren();$("lowest").textContent="";
+ message("priceStatus","");
+}
+function validCenters(data){return Array.isArray(data)?data.filter(x=>x && typeof x.name==="string" && Array.isArray(x.worlds)):[];}
+function validWorlds(data){return Array.isArray(data)?data.filter(x=>x && Number.isInteger(Number(x.id)) && typeof x.name==="string"):[];}
+function fillRegions(){
+ const regions=[...new Set(centers.map(x=>x.region))].sort();
+ clearSelect($("region"));regions.forEach(x=>opt($("region"),x,x));
+ $("region").value=regions.includes("Europe")?"Europe":regions[0]||"";
+ $("region").disabled=false;fillCenters();
+}
+function fillCenters(){
+ const list=centers.filter(x=>x.region===$("region").value);
+ clearSelect($("dc"));list.forEach(x=>opt($("dc"),x.name,x.name));
+ $("dc").value=list.some(x=>x.name==="Chaos")?"Chaos":list[0]?.name||"";
+ $("dc").disabled=!list.length;fillWorlds();
+}
+function fillWorlds(){
+ const dc=centers.find(x=>x.name===$("dc").value && x.region===$("region").value);
+ clearSelect($("world"));opt($("world"),"","Całe centrum danych");
+ if(dc){worlds.filter(x=>dc.worlds.includes(Number(x.id))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>opt($("world"),x.name,x.name));}
+ $("world").disabled=!dc;resetPrices();
+ if(selectedItem && dc)loadPrices();
+}
+async function loadWorlds(){
+ message("worldStatus","Pobieram listę światów…");
+ try{
+ const [c,w]=await Promise.all([
+  getJSON("https://universalis.app/api/v2/data-centers"),
+  getJSON("https://universalis.app/api/v2/worlds")
+ ]);
+ centers=validCenters(c);worlds=validWorlds(w);
+ if(!centers.length||!worlds.length)throw new Error("Niepoprawna lista serwerów");
+ fillRegions();message("worldStatus","");
+ }catch(error){message("worldStatus","Nie udało się pobrać serwerów. Odśwież stronę, aby spróbować ponownie.",true);}
+}
+function pickItem(item){
+ selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot #"+item.row_id)};
+ $("itemName").textContent=selectedItem.name;
+ $("matches").replaceChildren();$("resultSection").classList.remove("hidden");
+ resetPrices();loadPrices();
+}
+async function findItems(ev){
+ ev.preventDefault();const query=$("query").value.trim();
+ if(query.length<2)return;
+ const token=++searchRequest;selectedItem=null;
+ resetPrices();$("resultSection").classList.add("hidden");$("matches").replaceChildren();
+ message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;
+ try{
+ const url=new URL("https://v2.xivapi.com/api/search");
+ url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name");
+ url.searchParams.set("query",'Name~"'+query.replace(/["\\]/g," ")+'"');
+ url.searchParams.set("limit","30");url.searchParams.set("language","en");
+ const data=await getJSON(url.toString());if(token!==searchRequest)return;
+ const items=(Array.isArray(data.results)?data.results:[]).filter(x=>Number.isInteger(Number(x.row_id)) && typeof x.fields?.Name==="string" && x.fields.Name.trim());
+ items.sort((a,b)=>String(a.fields.Name).localeCompare(String(b.fields.Name),"en"));
+ if(!items.length){message("searchStatus","Brak pasujących przedmiotów.");return;}
+ message("searchStatus","Wybierz przedmiot ("+items.length+" wyników):");
+ for(const item of items){
+ const btn=document.createElement("button");btn.type="button";btn.className="pick";
+ btn.textContent=item.fields.Name+"  ·  ID "+item.row_id;
+ btn.addEventListener("click",()=>pickItem(item));$("matches").appendChild(btn);
+ }
+ }catch(error){if(token===searchRequest)message("searchStatus","Nie udało się wyszukać przedmiotów. Sprawdź połączenie i spróbuj ponownie.",true);}
+ finally{if(token===searchRequest)$("searchBtn").disabled=false;}
+}
+function listingDate(row,data){
+ const seconds=Number(row.lastReviewTime);
+ if(Number.isFinite(seconds)&&seconds>0)return new Date(seconds*1000);
+ const ms=Number(data.lastUploadTime);
+ if(Number.isFinite(ms)&&ms>0)return new Date(ms);
+ return null;
+}
+function ageText(date){if(!date||isNaN(date.getTime()))return "czas nieznany";
+ const mins=Math.max(0,Math.floor((Date.now()-date.getTime())/60000));
+ return mins<1?"przed chwilą":mins<60?mins+" min temu":mins<1440?Math.floor(mins/60)+" godz. temu":Math.floor(mins/1440)+" dni temu";
+}
+async function loadPrices(){
+ if(!selectedItem)return;
+ const scope=$("world").value||$("dc").value;
+ if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
+ const token=++marketRequest;
+ $("results").classList.add("hidden");$("offers").replaceChildren();
+ message("priceStatus","Pobieram najnowszą odpowiedź Universalis…");$("refreshBtn").disabled=true;
+ try{
+ const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+selectedItem.id);
+ url.searchParams.set("listings","20");
+ const data=await getJSON(url.toString());if(token!==marketRequest)return;
+ const rows=(Array.isArray(data.listings)?data.listings:[])
+  .filter(x=>Number.isFinite(Number(x.pricePerUnit)) && Number(x.pricePerUnit)>=0 && Number(x.quantity)>0)
+  .sort((a,b)=>Number(a.pricePerUnit)-Number(b.pricePerUnit)).slice(0,20);
+ $("marketLabel").textContent="Rynek: "+scope+" · ID przedmiotu: "+selectedItem.id;
+ $("fetchedAt").textContent="Pobrano: "+new Date().toLocaleString("pl-PL")+" · ceny według ostatnich zgłoszeń";
+ $("lowest").textContent=rows.length?fmt.format(rows[0].pricePerUnit)+" gil / szt.":"Brak ofert";
+ if(!rows.length){message("priceStatus","Universalis nie zwrócił aktywnych ofert.");}
+ else message("priceStatus",rows.length+" ofert · uporządkowane według ceny za sztukę");
+ for(const row of rows){
+ const line=document.createElement("div");line.className="offer";
+ const left=document.createElement("div"),right=document.createElement("div");
+ const name=document.createElement("div");name.textContent=(row.worldName||scope)+(row.hq?" · HQ":" · NQ");
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="Dane: "+ageText(listingDate(row,data));
+ left.append(name,meta);
+ const price=document.createElement("strong");price.textContent=fmt.format(row.pricePerUnit)+" gil";
+ const qty=document.createElement("div");qty.className="meta";qty.textContent="×"+fmt.format(row.quantity)+" szt.";
+ right.append(price,qty);line.append(left,right);$("offers").appendChild(line);
+ }
+ $("results").classList.remove("hidden");
+ }catch(error){if(token===marketRequest){$("results").classList.add("hidden");message("priceStatus","Nie udało się pobrać ofert. Stare ceny nie są pokazywane. Spróbuj ponownie.",true);}}
+ finally{if(token===marketRequest)$("refreshBtn").disabled=false;}
+}
+$("region").addEventListener("change",fillCenters);
+$("dc").addEventListener("change",fillWorlds);
+$("world").addEventListener("change",()=>{resetPrices();if(selectedItem)loadPrices();});
+$("searchForm").addEventListener("submit",findItems);
+$("refreshBtn").addEventListener("click",loadPrices);
+loadWorlds();
+</script>
+</body></html>
