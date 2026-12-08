@@ -17,8 +17,8 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .list-group .task:last-child{border-bottom:0}
 .list-group-empty{font-size:13px;opacity:.65;padding:10px 0 4px;margin:0}
 .task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);min-width:0}
-.task-mark{width:26px;height:26px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;flex:none;font-weight:900;color:transparent}
-.task.done .task-mark{background:#228451;border-color:#228451;color:#fff}
+.task-mark{width:26px;height:26px;margin:0;flex:none;accent-color:#228451;cursor:pointer}
+.task-mark:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .task-info{flex:1;min-width:0}.task-name{font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .task.done .task-name{text-decoration:line-through;opacity:.65}
 .task-info .muted{margin-top:4px}.task-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch;max-width:132px;flex:none}
@@ -234,7 +234,7 @@ function switchTask(id){
 }
 function taskRow(item,method){
  const el=document.createElement("div");el.className="task"+(done.has(item.id)?" done":"");
- const mark=document.createElement("span");mark.className="task-mark";mark.textContent="✓";mark.setAttribute("aria-hidden","true");
+ const mark=document.createElement("input");mark.className="task-mark";mark.type="checkbox";mark.checked=done.has(item.id);mark.setAttribute("aria-label","Zrobione: "+item.name);mark.onchange=()=>toggleDone(item.id);
  const info=document.createElement("div");info.className="task-info";
  const title=document.createElement("div");title.className="task-name";title.textContent=item.name+" ×"+fmt.format(item.qty);
  const detail=document.createElement("div");detail.className="muted";
@@ -242,14 +242,11 @@ function taskRow(item,method){
  detail.textContent=(method==="market"?"Market · "+(price===null?"brak ceny":gil(price)):"Craft")+(done.has(item.id)?" · ukończone":"");
  info.append(title,detail);
  const actions=document.createElement("div");actions.className="task-actions";
- const toggle=document.createElement("button");toggle.type="button";toggle.textContent=done.has(item.id)?"Do zrobienia":"Zrobione";
- toggle.setAttribute("aria-label",(done.has(item.id)?"Oznacz jako do zrobienia: ":"Oznacz jako zrobione: ")+item.name);
- toggle.onclick=()=>toggleDone(item.id);
  const move=document.createElement("button");move.type="button";move.textContent="Zmień listę";
  move.title=method==="craft"?"Przenieś do Market":"Przenieś do Craft";
  move.setAttribute("aria-label","Zmień listę: "+item.name+" z "+(method==="craft"?"Craft na Market":"Market na Craft"));
  move.onclick=()=>switchTask(item.id);
- actions.append(toggle,move);el.append(mark,info,actions);return el;
+ actions.append(move);el.append(mark,info,actions);return el;
 }
 function render(){
  if(!chosen)return;
