@@ -31,7 +31,7 @@
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.34</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.35</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -51,7 +51,7 @@
 
 <section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
 <h2 id="teamcraftDebugTitle">Teamcraft API — test źródeł</h2>
-<p>Royal Damask sprawdza instancje, a Fire Shard — zbieractwo. Pokażemy komplet zwróconych danych, bez obcinania miejsc i współrzędnych.</p><label for="teamcraftDebugItem">Przedmiot: </label> <select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
+<p>Royal Damask sprawdza instancje, a Fire Shard — zbieractwo, rekordy map i nazwy miejsc. Pokazujemy pełne odpowiedzi API.</p><label for="teamcraftDebugItem">Przedmiot: </label> <select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
 <div class="tc-url" id="teamcraftDebugUrl"></div><p id="teamcraftDebugResolved" aria-live="polite">Źródło pozyskania: sprawdzanie…</p>
 <div class="tc-actions">
 <button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
@@ -88,6 +88,8 @@ const teamcraftDebug={
  itemId:2,
  extractsHash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
  instancesHash:"1b7aaa5866b466abec9e1dd3c711bfbf145d990b",
+ mapsHash:"549d620570fbd7887c7b953c7951ee1640766dee",
+ placesHash:"eb5acbff5886a9e9a09d936a5882c6674e26bad4",
  base:"https://api.ffxivteamcraft.com"
 };
 let teamcraftDebugRaw="";
@@ -125,13 +127,46 @@ async function fetchTeamcraftDebug(){
   const item=extracts?.[String(selectedId)];
   const types=Array.isArray(item?.sources)?item.sources:[];
   if(selectedId===2){
+   const gatherSource=types.find(source=>Number(source.type)===7);
+   const nodes=Array.isArray(gatherSource?.data?.nodes)?gatherSource.data.nodes:[];
+   const mapIds=[...new Set(nodes.map(n=>Number(n.map)).filter(n=>Number.isSafeInteger(n)&&n>0))];
+   const zoneIds=[...new Set(nodes.map(n=>Number(n.zoneId)).filter(n=>Number.isSafeInteger(n)&&n>0))];
+   const mapUrl=teamcraftDebug.base+"/data/maps/"+teamcraftDebug.mapsHash+"/"+mapIds.join(",");
+   const placeIds=new Set(zoneIds);
+   let mapData={};
+   if(mapIds.length){
+    mapData=await readJson(mapUrl,"ETAP 2: Mapy "+mapIds.join(", "));
+    for(const id of mapIds){
+     const record=mapData?.[String(id)];
+     if(record){
+      for(const field of ["placename_id","placename_sub_id","region_id"]){
+       const placeId=Number(record[field]);
+       if(Number.isSafeInteger(placeId)&&placeId>0)placeIds.add(placeId);
+      }
+     }
+    }
+   }
+   let placeData={};
+   const ids=[...placeIds];
+   if(ids.length){
+    const placeUrl=teamcraftDebug.base+"/data/places/"+teamcraftDebug.placesHash+"/"+ids.join(",");
+    placeData=await readJson(placeUrl,"ETAP 3: Nazwy miejsc "+ids.join(", "));
+   }
+   const details=mapIds.map(mapId=>{
+    const map=mapData?.[String(mapId)]||{};
+    const placeId=Number(map.placename_id)||0;
+    const name=placeData?.[String(placeId)]?.en||"brak nazwy";
+    const count=nodes.filter(n=>Number(n.map)===mapId).length;
+    const points=nodes.filter(n=>Number(n.map)===mapId).map(n=>"("+n.x+", "+n.y+")").join(", ");
+    return "Mapa "+mapId+": "+name+" · "+count+" punktów · "+points+" · obraz: "+(map.image||"brak");
+   });
    const labels={1:"Craft",2:"Wymiana NPC",3:"Sprzedawcy NPC",4:"Redukcja",5:"Desynteza",6:"Instancje",7:"Zbieractwo",8:"Ogrodnictwo",9:"Wyprawy",10:"Łupy",11:"Alarmy",12:"Masterbook",13:"Skarby",14:"FATE",15:"Retainer ventures",18:"Zadania"};
    const summaries=types.map(source=>{
     const data=source.data;
     const size=Array.isArray(data)?data.length:(data&&typeof data==="object"?Object.keys(data).length:0);
     return (labels[source.type]||"Typ "+source.type)+" (type "+source.type+"): "+(Array.isArray(data)?"tablica "+size+" pozycji":data&&typeof data==="object"?"obiekt "+size+" pól":typeof data);
    });
-   resolved.textContent=selectedName+" → "+(summaries.join(" · ")||"Brak źródeł w odpowiedzi")+". Szczegóły wszystkich lokalizacji są w surowym JSON poniżej.";
+   resolved.textContent=selectedName+" → "+(summaries.join(" · ")||"Brak źródeł w odpowiedzi")+". Mapy: "+(details.join(" | ")||"brak danych map")+". Pełne odpowiedzi API poniżej.";
   }else{
    const instances=types.find(source=>Number(source.type)===6);
    const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
