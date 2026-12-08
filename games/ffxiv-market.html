@@ -25,6 +25,7 @@
 .back-results:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .selected-item{display:flex;align-items:center;gap:15px;margin-bottom:14px;min-width:0;padding-right:44px}
 #resultSection{position:relative}
+#resultSection,#searchSection{scroll-margin-top:calc(82px + env(safe-area-inset-top, 0px))}
 .refresh-icon{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);cursor:pointer}
 .refresh-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .refresh-icon:disabled{opacity:.5;cursor:wait}
