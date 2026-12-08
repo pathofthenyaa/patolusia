@@ -25,7 +25,7 @@
 .selected-item h2{margin:0;font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
 .selected-item .item-icon{width:88px;height:88px;border-radius:16px}
 .selected-info{flex:1;min-width:0}
-.market-options{position:relative;max-width:760px;margin:64px auto -64px;padding:8px 14px 0;z-index:2;background:var(--card);border-radius:0 0 14px 14px}
+.market-options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(380px,calc(100vw - 28px));padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:10}
 .tax-option{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .tax-option input{width:18px;height:18px;accent-color:#3478f6}
 .pick small{opacity:.7}.headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
