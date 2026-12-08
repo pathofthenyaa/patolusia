@@ -41,6 +41,45 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .task-actions button{padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:650;cursor:pointer;min-height:34px}
 .task-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:390px){.task{gap:7px}.task-actions{max-width:112px}.task-actions button{font-size:11px;padding:7px 5px}}
+
+.execution-start{display:flex;justify-content:center;margin:20px 0 2px}
+.execution-start button{width:100%;padding:14px 18px;font-size:15px;font-weight:800;border:0;border-radius:12px;background:#7760ac;color:white;cursor:pointer}
+.execution-start button:disabled{opacity:.5;cursor:not-allowed}
+.execution-shell{display:grid;gap:14px}
+.execution-head{display:flex;align-items:start;gap:12px}
+.execution-head h2{margin:0 0 5px}
+.execution-progress{padding:14px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,#7760ac 9%,var(--card))}
+.execution-progress p{margin:0 0 9px;font-weight:800}
+.execution-progress progress{width:100%;height:13px;accent-color:#7760ac}
+.execution-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.execution-tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:11px;padding:13px 10px;font:inherit;font-weight:750;cursor:pointer}
+.execution-tabs button[aria-selected="true"][data-exec-tab="craft"]{background:color-mix(in srgb,#168e8c 19%,var(--card));border-color:#168e8c}
+.execution-tabs button[aria-selected="true"][data-exec-tab="market"]{background:color-mix(in srgb,#c48a31 19%,var(--card));border-color:#c48a31}
+.execution-group{display:grid;gap:12px}
+.execution-item{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.execution-item.craft{border-left:4px solid #168e8c}
+.execution-item.market{border-left:4px solid #c48a31}
+.execution-item-title{display:flex;align-items:center;gap:10px;min-width:0}
+.execution-item-title input,.execution-subtask input{width:22px;height:22px;accent-color:#228451;flex:none;cursor:pointer}
+.execution-item-title .name{min-width:0;flex:1;font-weight:800;overflow-wrap:anywhere}
+.execution-item-title .qty{font-size:12px;opacity:.72}
+.execution-item.done .execution-item-title .name{text-decoration:line-through;opacity:.68}
+.execution-item-body{margin:10px 0 0 32px;display:grid;gap:9px}
+.execution-price{font-size:15px;font-weight:800}
+.execution-source{font-size:13px;opacity:.85}
+.execution-source a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.execution-alternatives{border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.execution-alternatives summary{cursor:pointer;font-size:13px;font-weight:750}
+.execution-offer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:12px}
+.execution-offer:last-child{border-bottom:0}
+.execution-offer strong{text-align:right}
+.execution-subitems{padding:10px;border-radius:10px;background:color-mix(in srgb,#168e8c 7%,var(--card));display:grid;gap:8px}
+.execution-subitems h4{margin:0;font-size:13px}
+.execution-subtask{display:flex;align-items:center;gap:9px;font-size:13px}
+.execution-subtask span{flex:1}
+.execution-subtask.done span{text-decoration:line-through;opacity:.6}
+.execution-note{font-size:12px;opacity:.75;line-height:1.55}
+
 .loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.54);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .loading-card{position:relative;width:min(100%,390px);padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 12px 38px rgba(0,0,0,.25)}
 .loading-card h2{margin:0 0 10px;font-size:19px}.loading-detail{min-height:38px;font-size:14px;line-height:1.45;opacity:.8}
@@ -58,7 +97,19 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <div class="tabs" role="tablist"><button role="tab" data-tab="craft" aria-selected="true">Craft</button><button role="tab" data-tab="market" aria-selected="false">Market</button><button role="tab" data-tab="list" aria-selected="false">Moja lista</button></div>
 <div id="craftTab"><div class="toolbar" data-group="craft"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button></div><div id="craftRows"></div></div>
 <div id="marketTab" class="hidden"><p class="muted">Porównaj ceny <strong>tych samych składników co w Craft</strong> i zaznacz te, które kupisz.</p><div class="toolbar" data-group="market"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button><button type="button" id="refreshBtn">↻ Odśwież ceny</button></div><div id="priceStatus" class="status"></div><div id="marketRows"></div><div id="marketSum" class="market-summary" aria-live="polite"></div></div>
-<div id="listTab" class="hidden"><div id="listRows"></div><div id="total"></div></div>
+<div id="listTab" class="hidden"><div id="listRows"></div><div id="total"></div><div class="execution-start"><button id="goExecution" type="button" disabled>Przejdź do realizacji</button></div></div>
+</section>
+<section class="card block execution-shell hidden" id="executionBox">
+ <button id="executionBack" type="button" class="return">‹ Wróć do planowania</button>
+ <div class="execution-head"><div><h2>Realizacja planu</h2><div class="muted" id="executionItemName"></div></div></div>
+ <div class="execution-progress"><p id="executionProgressText">Zrobione 0 z 0</p><progress id="executionProgressBar" value="0" max="1" aria-label="Postęp realizacji"></progress></div>
+ <div class="execution-tabs" role="tablist" aria-label="Realizacja">
+  <button type="button" data-exec-tab="craft" role="tab" aria-selected="true">Craft</button>
+  <button type="button" data-exec-tab="market" role="tab" aria-selected="false">Market</button>
+ </div>
+ <div id="executionCraft" class="execution-group"></div>
+ <div id="executionMarket" class="execution-group hidden"></div>
+ <div class="status" id="executionStatus" aria-live="polite"></div>
 </section></main>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
 <div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
@@ -69,6 +120,15 @@ const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("pl-PL"),gil=n
 const marketKey="patolusia.ffxivMarket.market",taxKey="patolusia.ffxivMarket.includeTax";
 let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("tax").checked=localStorage.getItem(taxKey)==="true";}catch(e){}
 let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),done=new Set(),quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
+let executionId=0,executionTab="craft",executionMode=false,executionDone=new Set(),executionSubs=new Map(),executionOffers=new Map();
+const executionStorageKey="patolusia.ffxivExecution.v1";
+function saveExecution(){
+ if(!chosen)return;
+ const data={item:chosen.id,craft:[...craft],market:[...buy],done:[...executionDone],subs:[...executionSubs].map(([id,v])=>[id,v])};
+ try{localStorage.setItem(executionStorageKey,JSON.stringify(data));}catch(e){}
+}
+function resetExecution(){executionId++;executionMode=false;executionDone.clear();executionSubs.clear();executionOffers.clear();$("executionBox").classList.add("hidden");}
+
 const goodId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
 let loadingSequence=0,activeLoading=0;
 const pendingTimeouts=new Map();let timeoutTicker=null,timeoutSerial=0,preRequestTimer=null;
@@ -186,6 +246,7 @@ async function choose(item){
  const loading=beginLoading("Przygotowanie planu","Sprawdzam recepturę przedmiotu…");
  try{
   setLoading(loading,"Przygotowuję widok przedmiotu…",0,0);
+  resetExecution();
   chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};
   recipe=null;parts=[];craft.clear();buy.clear();done.clear();
   $("itemName").textContent=chosen.name;
@@ -224,7 +285,7 @@ async function choose(item){
   }
  }finally{endLoading(loading);}
 }
-function back(){if((craft.size||buy.size)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
+function back(){if((craft.size||buy.size)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();resetExecution();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
 function showTab(next){tab=next;for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===next));for(const name of ["craft","market","list"])$(name+"Tab").classList.toggle("hidden",name!==next);}
 function select(type,id,checked){
  const own=type==="craft"?craft:buy,other=type==="craft"?buy:craft;
@@ -265,8 +326,204 @@ function entry(item,type){
  }
  return label;
 }
+
+function executionCheck(key,checked){
+ if(checked)executionDone.add(key);else executionDone.delete(key);
+ if(key.startsWith("item:")){
+  const id=Number(key.slice(5));
+  if(checked)done.add(id);else done.delete(id);
+ }
+ saveExecution();renderExecution();render();
+}
+function executionTaskKey(id){return "item:"+id;}
+function getItemById(id){return parts.find(p=>p.id===id);}
+function setExecutionTab(next){
+ executionTab=next;
+ for(const btn of document.querySelectorAll("[data-exec-tab]"))btn.setAttribute("aria-selected",String(btn.dataset.execTab===next));
+ $("executionCraft").classList.toggle("hidden",next!=="craft");
+ $("executionMarket").classList.toggle("hidden",next!=="market");
+}
+function itemReference(id){
+ const a=document.createElement("a");
+ a.href="https://ffxivteamcraft.com/db/en/item/"+encodeURIComponent(id);
+ a.target="_blank";a.rel="noopener noreferrer";
+ a.textContent="Lokalizacje, źródła i mapy w Teamcraft ↗";
+ return a;
+}
+function newExecutionRow(item,method){
+ const shell=document.createElement("article");
+ shell.className="execution-item "+method+(executionDone.has(executionTaskKey(item.id))?" done":"");
+ const head=document.createElement("label");head.className="execution-item-title";
+ const checked=document.createElement("input");checked.type="checkbox";
+ checked.checked=executionDone.has(executionTaskKey(item.id));
+ checked.setAttribute("aria-label","Ukończono: "+item.name);
+ checked.onchange=()=>executionCheck(executionTaskKey(item.id),checked.checked);
+ const name=document.createElement("span");name.className="name";name.textContent=item.name;
+ const qty=document.createElement("span");qty.className="qty";qty.textContent="×"+fmt.format(item.qty);
+ head.append(checked,name,qty);shell.append(head);
+ const body=document.createElement("div");body.className="execution-item-body";
+ shell.append(body);
+ if(method==="market"){
+  const offers=executionOffers.get(item.id);
+  if(!offers){const wait=document.createElement("p");wait.className="execution-note";wait.textContent="Pobieranie ofert…";body.append(wait);}
+  else if(offers.error){const fail=document.createElement("p");fail.className="execution-note";fail.textContent="Nie udało się pobrać ofert: "+offers.error;body.append(fail);}
+  else if(!offers.rows.length){const none=document.createElement("p");none.className="execution-note";none.textContent="Brak aktywnych ofert na wybranym rynku.";body.append(none);}
+  else{
+   const first=offers.rows[0];
+   const price=document.createElement("div");price.className="execution-price";
+   price.textContent="Najtaniej: "+gil(Math.floor(first.pricePerUnit*($("tax").checked?1.05:1)))+" / szt.";
+   const place=document.createElement("div");place.className="execution-source";
+   place.textContent="Serwer: "+(first.worldName||offers.scope)+" · dostępne: "+fmt.format(first.quantity)+" szt.";
+   body.append(price,place);
+   if(first.quantity<item.qty){
+    const warn=document.createElement("div");warn.className="execution-note";
+    warn.textContent="Uwaga: najtańsza oferta zawiera mniej sztuk niż potrzebujesz ("+item.qty+").";
+    body.append(warn);
+   }
+   if(offers.rows.length>1){
+    const box=document.createElement("details");box.className="execution-alternatives";
+    const summary=document.createElement("summary");summary.textContent="Kolejne oferty ("+(offers.rows.length-1)+")";
+    box.append(summary);
+    for(const row of offers.rows.slice(1,11)){
+     const line=document.createElement("div");line.className="execution-offer";
+     const info=document.createElement("span");info.textContent=(row.worldName||offers.scope)+" · "+fmt.format(row.quantity)+" szt.";
+     const value=document.createElement("strong");value.textContent=gil(Math.floor(row.pricePerUnit*($("tax").checked?1.05:1)))+" / szt.";
+     line.append(info,value);box.append(line);
+    }
+    body.append(box);
+   }
+  }
+ }else{
+  const sub=executionSubs.get(item.id);
+  const reference=document.createElement("div");reference.className="execution-source";
+  reference.append("Gdzie zdobyć: ",itemReference(item.id));body.append(reference);
+  if(!sub){const wait=document.createElement("p");wait.className="execution-note";wait.textContent="Sprawdzam recepturę podproduktu…";body.append(wait);}
+  else if(sub.error){const fail=document.createElement("p");fail.className="execution-note";fail.textContent="Nie udało się sprawdzić receptury: "+sub.error;body.append(fail);}
+  else if(!sub.parts.length){const note=document.createElement("p");note.className="execution-note";note.textContent="Brak receptury podproduktu w XIVAPI. Sprawdź źródło pozyskania i ewentualną mapę w Teamcraft.";body.append(note);}
+  else{
+   const box=document.createElement("div");box.className="execution-subitems";
+   const h=document.createElement("h4");h.textContent="Podprodukty i surowce (1 poziom)";box.append(h);
+   for(const ingredient of sub.parts){
+    const key="sub:"+item.id+":"+ingredient.id;
+    const label=document.createElement("label");label.className="execution-subtask"+(executionDone.has(key)?" done":"");
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=executionDone.has(key);
+    cb.onchange=()=>executionCheck(key,cb.checked);
+    const txt=document.createElement("span");txt.textContent=ingredient.name+" ×"+fmt.format(ingredient.qty);
+    label.append(cb,txt);box.append(label);
+   }
+   body.append(box);
+  }
+ }
+ return shell;
+}
+function renderExecution(){
+ if(!executionMode||!chosen)return;
+ $("executionItemName").textContent=chosen.name;
+ const craftBox=$("executionCraft"),marketBox=$("executionMarket");
+ craftBox.replaceChildren();marketBox.replaceChildren();
+ let total=0,complete=0;
+ for(const item of parts){
+  const method=craft.has(item.id)?"craft":buy.has(item.id)?"market":null;
+  if(!method)continue;
+  const key=executionTaskKey(item.id);total++;
+  if(executionDone.has(key))complete++;
+  const sub=executionSubs.get(item.id);
+  if(method==="craft"&&sub&&Array.isArray(sub.parts)){
+   for(const p of sub.parts){total++;if(executionDone.has("sub:"+item.id+":"+p.id))complete++;}
+  }
+  (method==="craft"?craftBox:marketBox).append(newExecutionRow(item,method));
+ }
+ if(!craftBox.children.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Brak pozycji Craft.";craftBox.append(empty);}
+ if(!marketBox.children.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Brak pozycji Market.";marketBox.append(empty);}
+ $("executionProgressText").textContent="Zrobione "+complete+" z "+total;
+ $("executionProgressBar").max=Math.max(1,total);$("executionProgressBar").value=complete;
+}
+function parseSubRecipe(row,itemId,quantity){
+ const fields=row?.fields||{},result=refId(fields.ItemResult);
+ if(result!==itemId)return null;
+ const output=Math.max(1,Number(fields.AmountResult)||1),multiplier=Math.ceil(quantity/output);
+ const ingredients=Array.isArray(fields.Ingredient)?fields.Ingredient:[],
+       amounts=Array.isArray(fields.AmountIngredient)?fields.AmountIngredient:[],items=new Map();
+ for(let i=0;i<Math.max(ingredients.length,amounts.length);i++){
+  const id=refId(ingredients[i]),amount=Number(amounts[i]);
+  if(!goodId(id)||!Number.isFinite(amount)||amount<=0)continue;
+  const previous=items.get(id);
+  if(previous)previous.qty+=amount*multiplier;
+  else items.set(id,{id,name:ingredients[i]?.fields?.Name||"Przedmiot #"+id,qty:amount*multiplier});
+ }
+ return {parts:[...items.values()]};
+}
+async function fetchSubRecipe(item){
+ const url=new URL("https://v2.xivapi.com/api/search");
+ url.searchParams.set("sheets","Recipe");
+ url.searchParams.set("fields","ItemResult.Name,AmountResult,AmountIngredient[],Ingredient[].Name");
+ url.searchParams.set("language","en");url.searchParams.set("limit","100");
+ url.searchParams.set("query","ItemResult="+item.id);
+ const data=await request(url,6000);
+ const matches=(Array.isArray(data.results)?data.results:[]).map(r=>parseSubRecipe(r,item.id,item.qty)).filter(Boolean);
+ return matches.find(x=>x.parts.length)||matches[0]||{parts:[]};
+}
+async function fetchExecutionOffers(item){
+ const scope=$("world").value||$("dc").value;
+ if(!scope)throw Error("Nie wybrano rynku.");
+ const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+item.id);
+ url.searchParams.set("listings","50");
+ const result=await request(url,6000);
+ const rows=(Array.isArray(result.listings)?result.listings:[])
+  .filter(x=>Number.isFinite(Number(x.pricePerUnit))&&Number(x.pricePerUnit)>=0&&Number(x.quantity)>0)
+  .sort((a,b)=>Number(a.pricePerUnit)-Number(b.pricePerUnit)).slice(0,11);
+ return {scope,rows};
+}
+async function loadExecutionDetails(token){
+ const tasks=parts.filter(p=>craft.has(p.id)||buy.has(p.id)),total=tasks.length;
+ const loading=beginLoading("Szczegóły realizacji","Pobieram oferty i receptury…");
+ let completed=0;
+ try{
+  // Limited parallel requests; each operation has its own six-second timeout.
+  for(let i=0;i<tasks.length;i+=3){
+   if(token!==executionId)break;
+   await Promise.allSettled(tasks.slice(i,i+3).map(async item=>{
+    const method=craft.has(item.id)?"craft":"market";
+    try{
+     if(method==="craft")executionSubs.set(item.id,await fetchSubRecipe(item));
+     else executionOffers.set(item.id,await fetchExecutionOffers(item));
+    }catch(error){
+     const data={error:error?.message||"Brak odpowiedzi"};
+     if(method==="craft")executionSubs.set(item.id,data);else executionOffers.set(item.id,data);
+    }finally{
+     completed++;
+     setLoading(loading,"Szczegóły: "+completed+" / "+total,completed,total);
+     if(token===executionId)renderExecution();
+    }
+   }));
+  }
+ }finally{
+  endLoading(loading);
+  if(token===executionId)status("executionStatus","Dane pobrane: "+completed+" / "+total+". Ceny są aktualne na moment sprawdzenia.");
+ }
+}
+function goExecution(){
+ if(!chosen||!(craft.size||buy.size))return;
+ executionId++;const token=executionId;
+ executionMode=true;executionOffers.clear();executionSubs.clear();
+ // Preserve completion marks already set in My List.
+ for(const id of done)executionDone.add(executionTaskKey(id));
+ $("planBox").classList.add("hidden");$("executionBox").classList.remove("hidden");
+ status("executionStatus","Pobieranie szczegółów…");
+ setExecutionTab(craft.size?"craft":"market");
+ renderExecution();window.scrollTo(0,0);
+ loadExecutionDetails(token).catch(error=>{if(token===executionId)status("executionStatus","Błąd pobierania: "+error.message,true);});
+}
+function backToPlan(){
+ executionId++;cancelLoading();executionMode=false;
+ $("executionBox").classList.add("hidden");$("planBox").classList.remove("hidden");
+ for(const id of [...done])if(!executionDone.has(executionTaskKey(id)))done.delete(id);
+ for(const id of [...craft,...buy])if(executionDone.has(executionTaskKey(id)))done.add(id);
+ render();showTab("list");window.scrollTo(0,0);
+}
+
 function line(title,right){const el=document.createElement("div");el.className="summary";const left=document.createElement("span"),r=document.createElement("strong");left.textContent=title;r.textContent=right;el.append(left,r);return el;}
-function toggleDone(id){if(done.has(id))done.delete(id);else done.add(id);render();}
+function toggleDone(id){if(done.has(id))done.delete(id);else done.add(id);const key=executionTaskKey(id);if(done.has(id))executionDone.add(key);else executionDone.delete(key);render();saveExecution();}
 function switchTask(id){
  if(craft.has(id)){craft.delete(id);buy.add(id);}
  else if(buy.has(id)){buy.delete(id);craft.add(id);}
@@ -340,6 +597,7 @@ function render(){
  const note=document.createElement("p");note.className="muted";
  note.textContent="Zrobione: "+completed+" / "+count+"."+(missing?" Pozostało "+missing+" pozycji bez wyboru Craft / Market.":"");
  $("total").append(note);
+ $("goExecution").disabled=!(craft.size||buy.size);
 }
 async function loadPrices(parentLoading=null){if(!chosen)return;const scope=$("world").value||$("dc").value;if(!scope){status("priceStatus","Wybierz centrum danych w Opcjach.",true);return;}const loading=parentLoading||beginLoading("Aktualizacja cen","Pobieram oferty z Universalis…");const token=++priceId;quotes.clear();render();status("priceStatus","Pobieram ceny…");const ids=[...new Set([chosen.id,...parts.map(x=>x.id)])];let errors=0,completed=0;setLoading(loading,"Pobieram ceny z Universalis…",0,ids.length);try{
 for(let i=0;i<ids.length;i+=4){const rows=await Promise.allSettled(ids.slice(i,i+4).map(async id=>{try{const u=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+id);u.searchParams.set("listings","50");const r=await request(u);const offers=(Array.isArray(r.listings)?r.listings:[])
@@ -348,6 +606,9 @@ for(let i=0;i<ids.length;i+=4){const rows=await Promise.allSettled(ids.slice(i,i
  const cheapest=offers[0];
  return {id,unit:cheapest?Number(cheapest.pricePerUnit):null,world:cheapest?.worldName||scope};}finally{completed++;setLoading(loading,"Pobrano ceny: "+completed+" / "+ids.length,completed,ids.length);}}));if(token!==priceId)return;rows.forEach(r=>{if(r.status==="fulfilled")quotes.set(r.value.id,{unit:r.value.unit,world:r.value.world});else errors++;});render();}
 if(token===priceId)status("priceStatus",errors?"Nie udało się pobrać "+errors+" cen.":"Ceny orientacyjne: "+scope+" · "+new Date().toLocaleTimeString("pl-PL"),errors>0);}finally{if(!parentLoading)endLoading(loading);}}
+$("goExecution").addEventListener("click",goExecution);
+$("executionBack").addEventListener("click",backToPlan);
+for(const button of document.querySelectorAll("[data-exec-tab]"))button.addEventListener("click",()=>setExecutionTab(button.dataset.execTab));
 $("searchForm").addEventListener("submit",search);$("backBtn").onclick=back;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));document.querySelectorAll("[data-group]").forEach(g=>g.onclick=e=>{const a=e.target.closest("[data-act]");if(a)action(g.dataset.group,a.dataset.act);});$("refreshBtn").onclick=()=>loadPrices();
 $("optsBtn").onclick=()=>{const hidden=$("options").classList.toggle("hidden");$("optsBtn").textContent=hidden?"Opcje ▾":"Opcje ▴";};
 $("region").onchange=()=>{saved={};centerChange();};$("dc").onchange=()=>{saved={};worldChange();};$("world").onchange=()=>{saved={region:$("region").value,dc:$("dc").value,world:$("world").value};save();invalidate();if(chosen)loadPrices();};
