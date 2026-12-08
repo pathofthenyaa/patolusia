@@ -228,21 +228,28 @@ function fillRegions(){
  $("region").value=regions.includes(savedMarket.region)?savedMarket.region:regions.includes("Europe")?"Europe":regions[0]||"";
  $("region").disabled=false;fillCenters();
 }
+const ALL_CENTERS="__all__";
+function selectedMarketScope(){
+ return $("world").value||($("dc").value===ALL_CENTERS?$("region").value:$("dc").value);
+}
 function fillCenters(){
  const list=centers.filter(x=>x.region===$("region").value);
- clearSelect($("dc"));list.forEach(x=>opt($("dc"),x.name,x.name));
- $("dc").value=list.some(x=>x.name===savedMarket.dc)?savedMarket.dc:list.some(x=>x.name==="Chaos")?"Chaos":list[0]?.name||"";
+ clearSelect($("dc"));opt($("dc"),ALL_CENTERS,"Wszystkie (cały region)");
+ list.forEach(x=>opt($("dc"),x.name,x.name));
+ $("dc").value=savedMarket.dc===ALL_CENTERS?ALL_CENTERS:list.some(x=>x.name===savedMarket.dc)?savedMarket.dc:list.some(x=>x.name==="Chaos")?"Chaos":list[0]?.name||ALL_CENTERS;
  $("dc").disabled=!list.length;fillWorlds();
 }
 function fillWorlds(){
- const dc=centers.find(x=>x.name===$("dc").value && x.region===$("region").value);
- clearSelect($("world"));opt($("world"),"","Całe centrum danych");
- if(dc){worlds.filter(x=>dc.worlds.includes(Number(x.id))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>opt($("world"),x.name,x.name));}
- $("world").disabled=!dc;
- if(dc&&[...$("world").options].some(o=>o.value===savedMarket.world))$("world").value=savedMarket.world||"";
+ const entireRegion=$("dc").value===ALL_CENTERS;
+ const selected=centers.filter(x=>x.region===$("region").value&&(entireRegion||x.name===$("dc").value));
+ const ids=new Set(selected.flatMap(x=>x.worlds.map(Number)));
+ clearSelect($("world"));opt($("world"),"",entireRegion?"Wszystkie serwery regionu":"Całe centrum danych");
+ worlds.filter(x=>ids.has(Number(x.id))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>opt($("world"),x.name,x.name));
+ $("world").disabled=!ids.size;
+ if([...$("world").options].some(o=>o.value===savedMarket.world))$("world").value=savedMarket.world||"";
  savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};
  rememberMarket();resetPrices();
- if(selectedItem && dc)loadPrices();
+ if(selectedItem && ids.size)loadPrices();
 }
 async function loadWorlds(){
  const loading=beginLoading("Wybór rynku","Pobieram regiony i serwery Universalis…");let completed=0;
@@ -335,7 +342,7 @@ function renderPrices(){
 }
 async function loadPrices(){
  if(!selectedItem)return;
- const scope=$("world").value||$("dc").value;
+ const scope=selectedMarketScope();
  if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
  const token=++marketRequest,loading=beginLoading("Pobieranie cen","Sprawdzam oferty Universalis…");
  lastMarketData=null;
