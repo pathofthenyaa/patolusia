@@ -492,19 +492,33 @@ async function fetchExecutionSources(item){
   return partial?.n||"NPC #"+id;
  }):[];
  let mapUrl=null,zoneName="";
- // Request a territory map only if a real gathering-node zone ID is present.
- const zone=nodes.find(x=>x.zone>0)?.zone;
- if(zone){
+ // Garland node.z is a PlaceName ID, NOT a TerritoryType row ID.
+ // Find a TerritoryType whose PlaceName reference matches that ID.
+ const zoneIds=[...new Set(nodes.map(x=>x.zone).filter(x=>Number.isSafeInteger(x)&&x>0))];
+ for(const zoneId of zoneIds.slice(0,5)){
   try{
-   const u=new URL("https://v2.xivapi.com/api/sheet/TerritoryType/"+zone);
-   u.searchParams.set("fields","Map.Id,PlaceName.Name");u.searchParams.set("language","en");
-   const territory=await request(u,6000),fields=territory?.fields||{};
-   zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
-   const id=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
-   if(id)mapUrl="https://v2.xivapi.com/api/asset/map/"+id;
-  }catch(error){/* TerritoryType may not correspond to Garland zone IDs. */}
+   const url=new URL("https://v2.xivapi.com/api/search");
+   url.searchParams.set("sheets","TerritoryType");
+   url.searchParams.set("fields","PlaceName.Name,Map.Id");
+   url.searchParams.set("language","en");
+   url.searchParams.set("limit","100");
+   url.searchParams.set("query","PlaceName="+zoneId);
+   const found=await request(url,6000);
+   const rows=Array.isArray(found?.results)?found.results:[];
+   for(const row of rows){
+    const fields=row?.fields||{};
+    // Confirm the exact foreign-key match; never guess a map from a different zone.
+    if(Number(fields.PlaceName?.value??fields.PlaceName?.row_id)!==zoneId)continue;
+    const candidate=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
+    if(!candidate)continue;
+    mapUrl="https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png";
+    zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
+    for(const node of nodes)if(node.zone===zoneId)node.zoneName=zoneName;
+    break;
+   }
+   if(mapUrl)break;
+  }catch(error){/* Unknown or unmapped zone: try another known gathering location. */}
  }
- for(const node of nodes)if(node.zone===zone)node.zoneName=zoneName;
  return {nodes,vendors,mapUrl,zoneName};
 }
 function itemReference(id){
