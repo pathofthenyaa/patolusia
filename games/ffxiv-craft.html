@@ -564,8 +564,7 @@ function newExecutionRow(item,method){
   body.append(renderSourceDetails(item,source));
   if(!sub){const wait=document.createElement("p");wait.className="execution-note";wait.textContent="Sprawdzam recepturę podproduktu…";body.append(wait);}
   else if(sub.error){const fail=document.createElement("p");fail.className="execution-note";fail.textContent="Nie udało się sprawdzić receptury: "+sub.error;body.append(fail);}
-  else if(!sub.parts.length){const note=document.createElement("p");note.className="execution-note";note.textContent="Brak receptury podproduktu w XIVAPI. Sprawdź źródło pozyskania i ewentualną mapę w Teamcraft.";body.append(note);}
-  else{
+  else if(sub.parts.length){
    const box=document.createElement("details");box.className="execution-subitems";
    const h=document.createElement("summary");h.textContent="Podprodukty i surowce ("+sub.parts.length+")";box.append(h);
    for(const ingredient of sub.parts){
