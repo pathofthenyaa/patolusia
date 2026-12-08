@@ -96,6 +96,8 @@ const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("pl-PL");
 let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0,lastMarketData=null;
 const MARKET_PREFS_KEY="patolusia.ffxivMarket.market";
+const TAX_PREFS_KEY="patolusia.ffxivMarket.includeTax";
+try{$("includeTax").checked=localStorage.getItem(TAX_PREFS_KEY)==="true";}catch(error){}
 let savedMarket={};
 try{savedMarket=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};}catch(error){savedMarket={};}
 function rememberMarket(){
@@ -260,7 +262,10 @@ $("dc").addEventListener("change",()=>{savedMarket={};fillWorlds();});
 $("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();resetPrices();if(selectedItem)loadPrices();});
 $("searchForm").addEventListener("submit",findItems);
 $("refreshBtn").addEventListener("click",loadPrices);
-$("includeTax").addEventListener("change",()=>{if(lastMarketData)renderPrices();});
+$("includeTax").addEventListener("change",()=>{
+ try{localStorage.setItem(TAX_PREFS_KEY,String($("includeTax").checked));}catch(error){}
+ if(lastMarketData)renderPrices();
+});
 $("marketOptionsBtn").addEventListener("click",()=>{
  const panel=$("marketOptions"),isHidden=panel.classList.toggle("hidden");
  $("marketOptionsBtn").setAttribute("aria-expanded",String(!isHidden));
