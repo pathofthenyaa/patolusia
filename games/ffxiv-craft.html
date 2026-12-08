@@ -21,10 +21,14 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .task-actions button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:390px){.task{gap:7px}.task-actions{max-width:112px}.task-actions button{font-size:11px;padding:7px 5px}}
 .loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.54);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.loading-card{width:min(100%,390px);padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 12px 38px rgba(0,0,0,.25)}
+.loading-card{position:relative;width:min(100%,390px);padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 12px 38px rgba(0,0,0,.25)}
 .loading-card h2{margin:0 0 10px;font-size:19px}.loading-detail{min-height:38px;font-size:14px;line-height:1.45;opacity:.8}
 .loading-card progress{display:block;width:100%;height:13px;margin:12px 0 7px;accent-color:#3478f6}
 .loading-count{font-size:12px;opacity:.72;text-align:right}
+.timeout-ring{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;padding:3px;display:grid;place-items:center;background:conic-gradient(var(--accent) 360deg,var(--line) 0deg)}
+.timeout-ring[hidden]{display:none}
+.timeout-ring-label{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--text);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.loading-card h2{padding-right:44px}
 </style></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
@@ -36,7 +40,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <div id="listTab" class="hidden"><div id="listRows"></div><div id="total"></div></div>
 </section></main>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
-<div class="loading-card"><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
+<div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">12</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
 <script src="../js/app.js"></script><script>
 "use strict";
@@ -46,10 +50,37 @@ let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("
 let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),done=new Set(),quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
 const goodId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
 let loadingSequence=0,activeLoading=0;
+const pendingTimeouts=new Map();let timeoutTicker=null,timeoutSerial=0;
+function refreshTimeoutRing(){
+ const ring=$("timeoutRing"),count=$("timeoutSeconds");
+ const pending=[...pendingTimeouts.values()].filter(x=>x.loading===activeLoading);
+ if(!activeLoading||!pending.length){ring.hidden=true;return;}
+ const current=pending.reduce((a,b)=>a.deadline<=b.deadline?a:b);
+ const remaining=Math.max(0,current.deadline-Date.now());
+ const ratio=Math.max(0,Math.min(1,remaining/current.duration));
+ ring.style.background="conic-gradient(var(--accent) "+(ratio*360)+"deg,var(--line) 0deg)";
+ count.textContent=String(Math.ceil(remaining/1000));
+ ring.hidden=false;
+ ring.setAttribute("aria-label","Pozostały czas odpowiedzi serwera: "+Math.ceil(remaining/1000)+" sekund");
+}
+function trackTimeout(duration){
+ if(!activeLoading)return null;
+ const id=++timeoutSerial;
+ pendingTimeouts.set(id,{loading:activeLoading,duration,deadline:Date.now()+duration});
+ if(!timeoutTicker)timeoutTicker=setInterval(refreshTimeoutRing,100);
+ refreshTimeoutRing();
+ return id;
+}
+function untrackTimeout(id){
+ if(id!==null)pendingTimeouts.delete(id);
+ if(!pendingTimeouts.size&&timeoutTicker){clearInterval(timeoutTicker);timeoutTicker=null;}
+ refreshTimeoutRing();
+}
 function beginLoading(title,description){
  const token=++loadingSequence;activeLoading=token;
  $("loadingTitle").textContent=title;
  setLoading(token,description,0,0);
+ refreshTimeoutRing();
  $("loadingOverlay").classList.remove("hidden");
  $("loadingOverlay").setAttribute("aria-hidden","false");
  return token;
@@ -63,13 +94,14 @@ function setLoading(token,description,completed,total){
 }
 function endLoading(token){
  if(token!==activeLoading)return;
- activeLoading=0;$("loadingOverlay").classList.add("hidden");$("loadingOverlay").setAttribute("aria-hidden","true");
+ activeLoading=0;refreshTimeoutRing();$("loadingOverlay").classList.add("hidden");$("loadingOverlay").setAttribute("aria-hidden","true");
 }
 function cancelLoading(){if(activeLoading)endLoading(activeLoading);}
 
 function status(id,s,error=false){$(id).textContent=s;$(id).classList.toggle("error",error);}
 async function request(url,timeoutMs=12000){
  const controller=new AbortController();
+ const tracked=trackTimeout(timeoutMs);
  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
  try{
   const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
@@ -88,7 +120,7 @@ async function request(url,timeoutMs=12000){
  }catch(error){
   if(controller.signal.aborted)throw Error("Przekroczono czas odpowiedzi serwera.");
   throw error;
- }finally{clearTimeout(timeout);}
+ }finally{clearTimeout(timeout);untrackTimeout(tracked);}
 }
 function opt(node,value,label){const el=document.createElement("option");el.value=value;el.textContent=label;node.append(el);}
 function save(){try{localStorage.setItem(marketKey,JSON.stringify({region:$("region").value,dc:$("dc").value,world:$("world").value}));}catch(e){}}
