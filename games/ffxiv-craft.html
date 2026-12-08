@@ -943,10 +943,11 @@ function render(){
   }
  }
  $("total").replaceChildren(line("Szacowany koszt zakupów",gil(total)+(unpriced?" + brak cen":"")));
- const completed=[...craft,...buy].filter(id=>done.has(id)).length,count=craft.size+buy.size;
- const note=document.createElement("p");note.className="muted";
- note.textContent="Zrobione: "+completed+" / "+count+"."+(missing?" Pozostało "+missing+" pozycji bez wyboru Craft / Market.":"");
- $("total").append(note);
+ if(missing){
+  const note=document.createElement("p");note.className="muted";
+  note.textContent="Pozostało "+missing+" pozycji bez wyboru Craft / Zakupy.";
+  $("total").append(note);
+ }
  $("goExecution").disabled=!(craft.size||buy.size);
 }
 async function fetchNpcPrice(id){
