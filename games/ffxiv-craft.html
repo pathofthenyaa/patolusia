@@ -379,7 +379,7 @@ function entry(item,type){
    container.append(symbol,value);
    if(cheap){const tag=document.createElement("span");tag.className="cheap-tag";tag.textContent="🏷️";tag.title="Tańsza opcja";container.append(tag);}
   }
-  offer(npc,"🏪","NPC",npcUnit===null?null:npcUnit*item.qty,npcUnit!==null&&marketUnit!==null&&npcUnit<marketUnit);
+  offer(npc,"👤","NPC",npcUnit===null?null:npcUnit*item.qty,npcUnit!==null&&marketUnit!==null&&npcUnit<marketUnit);
   offer(market,"🛒","Market",cost(item.id,item.qty),npcUnit!==null&&marketUnit!==null&&marketUnit<npcUnit);
   prices.append(npc,market);label.append(prices);
  }
