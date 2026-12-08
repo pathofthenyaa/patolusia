@@ -35,7 +35,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <main><section class="card block" id="searchBox"><h2>Wybierz mebel</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
 <section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><h2 id="itemName"></h2><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena mebla: pobieranie…</div></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-tab="craft" aria-selected="true">Craft</button><button role="tab" data-tab="market" aria-selected="false">Market</button><button role="tab" data-tab="list" aria-selected="false">Moja lista</button></div>
-<div id="craftTab"><p class="muted">Zaznacz składniki, które <strong>wycraftujesz samodzielnie</strong>. Poziom 1 — bez rozpisywania ich własnych receptur.</p><div class="toolbar" data-group="craft"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button></div><div id="craftRows"></div></div>
+<div id="craftTab"><div class="toolbar" data-group="craft"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button></div><div id="craftRows"></div></div>
 <div id="marketTab" class="hidden"><p class="muted">Porównaj ceny <strong>tych samych składników co w Craft</strong> i zaznacz te, które kupisz.</p><div class="toolbar" data-group="market"><button data-act="all">Zaznacz wszystko</button><button data-act="clear">Wyczyść wszystko</button><button data-act="missing">Zaznacz brakujące</button><button type="button" id="refreshBtn">↻ Odśwież ceny</button></div><div id="priceStatus" class="status"></div><div id="marketRows"></div><div id="marketSum" class="market-summary" aria-live="polite"></div></div>
 <div id="listTab" class="hidden"><div id="listRows"></div><div id="total"></div></div>
 </section></main>
@@ -268,7 +268,7 @@ function render(){
  marketSum.append(sumTitle,detail);
  let total=0,unpriced=false,missing=0;
  const list=$("listRows");list.replaceChildren();
- const intro=document.createElement("p");intro.className="muted";intro.textContent="Zadania wybrane w zakładkach Craft i Market:";list.append(intro);
+ 
  if(!recipe)missing++;
  for(const p of parts){
   const method=craft.has(p.id)?"craft":buy.has(p.id)?"market":null;
