@@ -181,14 +181,14 @@ function pickItem(item){
  $("selectedIcon").replaceChildren(createItemIcon(selectedItem));
  $("searchSection").classList.add("hidden");$("resultSection").classList.remove("hidden");
  resetPrices();loadPrices();
- $("resultSection").scrollIntoView({block:"start"});
+ window.scrollTo(0,0);
 }
 function backToMatches(){
  resetPrices();
  selectedItem=null;
  $("resultSection").classList.add("hidden");
  $("searchSection").classList.remove("hidden");
- $("searchSection").scrollIntoView({block:"start"});
+ window.scrollTo(0,0);
 }
 async function findItems(ev){
  ev.preventDefault();const query=$("query").value.trim();
