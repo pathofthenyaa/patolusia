@@ -25,6 +25,7 @@
 .selected-item h2{margin:0;font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
 .selected-item .item-icon{width:88px;height:88px;border-radius:16px}
 .selected-info{flex:1;min-width:0}
+.market-options{position:relative;max-width:760px;margin:64px auto -64px;padding:8px 14px 0;z-index:2;background:var(--card);border-radius:0 0 14px 14px}
 .tax-option{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .tax-option input{width:18px;height:18px;accent-color:#3478f6}
 .pick small{opacity:.7}.headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
@@ -39,8 +40,12 @@
 <header class="appbar"><div class="appbar-inner">
 <a class="back" href="../index.html" aria-label="Wróć do narzędzi">‹</a>
 <div class="app-title">FFXIV Market</div><div class="spacer"></div>
+<button class="btn" id="marketOptionsBtn" type="button" aria-controls="marketOptions" aria-expanded="false">Opcje ▾</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
+<div id="marketOptions" class="market-options hidden">
+<label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
+</div>
 <main class="market">
 <section class="card cardblock">
 <h2>Wybór rynku</h2>
@@ -60,7 +65,6 @@
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button></div>
 </form>
 <p class="note">Wybierz przedmiot z listy. Każde wyszukanie i odświeżenie ceny pobiera nową odpowiedź API; ceny nie są zapisywane lokalnie.</p>
-<label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
 <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
 <div id="matches" class="picklist"></div>
 </section>
@@ -242,6 +246,11 @@ $("world").addEventListener("change",()=>{resetPrices();if(selectedItem)loadPric
 $("searchForm").addEventListener("submit",findItems);
 $("refreshBtn").addEventListener("click",loadPrices);
 $("includeTax").addEventListener("change",()=>{if(lastMarketData)renderPrices();});
+$("marketOptionsBtn").addEventListener("click",()=>{
+ const panel=$("marketOptions"),isHidden=panel.classList.toggle("hidden");
+ $("marketOptionsBtn").setAttribute("aria-expanded",String(!isHidden));
+ $("marketOptionsBtn").textContent=isHidden?"Opcje ▾":"Opcje ▴";
+});
 loadWorlds();
 </script>
 </body></html>
