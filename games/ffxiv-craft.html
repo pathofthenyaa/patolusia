@@ -219,7 +219,7 @@ function action(type,act){
 function cost(id,qty){const quote=quotes.get(id);if(!quote||!Number.isFinite(quote.unit))return null;const raw=quote.unit*qty;return $("tax").checked?Math.floor(raw*1.05):raw;}
 function entry(item,type){const label=document.createElement("label");label.className="entry";const chk=document.createElement("input");chk.type="checkbox";chk.checked=type==="craft"?craft.has(item.id):buy.has(item.id);chk.onchange=()=>select(type,item.id,chk.checked);
 const info=document.createElement("span");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=item.name;const qty=document.createElement("div");qty.className="qty";qty.textContent="×"+fmt.format(item.qty)+(type==="craft"?" · crafting, poziom 1":"");info.append(name,qty);label.append(chk,image(item),info);if(type==="market"){const p=document.createElement("span");p.className="price";const c=cost(item.id,item.qty);p.textContent=c===null?"brak ceny":gil(c);label.append(p);}return label;}
-function line(title,right){const el=document.createElement("div");el.className="summary",left=document.createElement("span"),r=document.createElement("strong");left.textContent=title;r.textContent=right;el.append(left,r);return el;}
+function line(title,right){const el=document.createElement("div");el.className="summary";const left=document.createElement("span"),r=document.createElement("strong");left.textContent=title;r.textContent=right;el.append(left,r);return el;}
 function toggleDone(id){if(done.has(id))done.delete(id);else done.add(id);render();}
 function switchTask(id){
  if(craft.has(id)){craft.delete(id);buy.add(id);}
