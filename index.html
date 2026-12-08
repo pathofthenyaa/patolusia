@@ -1,287 +1,54 @@
-<!doctype html>
-<html lang="pl" data-theme="auto">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fb">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<link rel="stylesheet" href="../css/app.css">
-<title>FFXIV Tools</title>
-<style>
-.ffxiv-shell{width:min(100% - 24px,760px);margin:0 auto;padding:82px 0 34px}
-.ffxiv-intro{margin:0 0 17px;color:var(--muted);font-size:14px;line-height:1.55}
-.ffxiv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.ffxiv-tile{min-width:0;display:block;padding:18px;text-decoration:none;color:var(--text);min-height:184px}
-.ffxiv-tile .artwork{font-size:clamp(34px,9vw,54px);line-height:1.3}
-.ffxiv-tile h2{margin:12px 0 6px;font-size:clamp(18px,5vw,24px)}
-.ffxiv-tile p{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
-.ffxiv-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.ffxiv-update-status{position:fixed;z-index:51;top:66px;right:12px;max-width:min(360px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px}
-.ffxiv-update-status[hidden]{display:none}
-
-.tc-debug{margin-top:20px;padding:15px;overflow:hidden}
-.tc-debug h2{margin:0 0 7px;font-size:18px}
-.tc-debug p{font-size:13px;color:var(--muted);line-height:1.55}
-.tc-debug .tc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
-.tc-debug button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--text);background:var(--card);cursor:pointer}
-.tc-debug button:disabled{opacity:.5}
-.tc-debug .tc-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:58vh;overflow:auto;background:rgba(127,127,127,.09);padding:12px;border:1px solid var(--line);border-radius:9px;font-size:12px;line-height:1.55}
-.tc-debug .tc-url{word-break:break-all;font-family:monospace;font-size:11px}
-
-.tc-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin-top:12px}
-.tc-map-card{border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}
-.tc-map-card h3{margin:0 0 6px;font-size:15px}
-.tc-map-card p{margin:5px 0}
-.tc-map-canvas{position:relative;width:100%;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:rgba(127,127,127,.13)}
-.tc-map-canvas img{width:100%;height:100%;object-fit:fill;display:block}
-.tc-map-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);display:block;width:8px;height:8px;box-sizing:border-box;padding:0;border-radius:50%;background:#facc15;color:transparent;border:1px solid #222;box-shadow:0 1px 2px #0008;font-size:0;line-height:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
-.tc-map-pin:focus-visible{outline:2px solid #16a34a;outline-offset:2px}
-.tc-map-pin.active{background:#ff7143;z-index:3;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #fff,0 0 0 4px #ff7143}
-.tc-map-points{display:grid;gap:0;padding-top:4px}
-.tc-map-point{width:100%;display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:9px 3px;font:inherit;font-size:13px;cursor:pointer}.tc-map-point span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}
-.tc-map-point.active{font-weight:700;color:var(--accent)}
-.tc-map-note{font-size:12px;color:var(--muted)}
-</style>
-</head>
-<body>
-<header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.38</div><div class="spacer"></div>
-<button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
-<button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
-</div></header>
-<div class="ffxiv-update-status" id="updateStatus" role="status" aria-live="polite" hidden></div>
-<main class="ffxiv-shell">
-<p class="ffxiv-intro">Narzędzia do sprawdzania cen oraz planowania craftingu w Final Fantasy XIV.</p>
-<div class="ffxiv-grid">
-<a class="card ffxiv-tile" href="../games/ffxiv-market.html">
-<div class="artwork">⚖️</div><span class="pill">RYNEK</span>
-<h2>FFXIV Market</h2><p>Sprawdź ceny przedmiotów na serwerach Universalis.</p>
-</a>
-<a class="card ffxiv-tile" href="../games/ffxiv-craft.html">
-<div class="artwork">🛠️</div><span class="pill">CRAFTING</span>
-<h2>Craft Planner</h2><p>Porównaj crafting i zakup materiałów oraz ułóż własną listę.</p>
-</a>
-</div>
-
-<section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
-<h2 id="teamcraftDebugTitle">Teamcraft API — test źródeł</h2>
-<p>Royal Damask sprawdza instancje. Fire Shard wyświetla 3 mapy z punktami zbieractwa oraz pełne odpowiedzi API.</p><label for="teamcraftDebugItem">Przedmiot: </label> <select id="teamcraftDebugItem"><option value="2">Fire Shard (ID 2)</option><option value="45579">Royal Damask (ID 45579)</option></select>
-<div class="tc-url" id="teamcraftDebugUrl"></div><p id="teamcraftDebugResolved" aria-live="polite">Źródło pozyskania: sprawdzanie…</p><div id="teamcraftMapPreview" class="tc-maps" aria-label="Mapy punktów zbieractwa Fire Shard"></div>
-<div class="tc-actions">
-<button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
-<button type="button" id="teamcraftDebugCopy">Kopiuj wynik</button>
-</div>
-<p role="status" aria-live="polite" id="teamcraftDebugStatus">Przygotowywanie testu…</p>
-<pre class="tc-result" id="teamcraftDebugJson">Brak odpowiedzi.</pre>
-</section>
-</main>
-<script src="../js/app.js"></script>
-<script>
+<!doctype html><html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6fb"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="css/app.css"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>Mini Gry</title><style>
+.homegrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+.homecard{min-width:0}
+.homecard .homeart{font-size:clamp(30px,10vw,52px)}
+.homecard h2{font-size:clamp(18px,5vw,24px)}
+.homecard p{font-size:13px}
+.update-status{position:fixed;z-index:51;top:66px;right:12px;max-width:min(360px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px}.update-status[hidden]{display:none}.gamesection{margin-bottom:14px}.sectionhead{width:100%;display:flex;align-items:center;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--text);font:inherit;cursor:pointer;text-align:left}.sectionhead strong{font-size:19px}.sectionhead .count{opacity:.55;font-size:12px}.sectionhead .chev{margin-left:auto;font-size:18px}.sectionbody{padding-top:12px}.sectionbody[hidden]{display:none!important}
+</style></head><body>
+<header class="appbar"><div class="appbar-inner"><div class="home-title">Mini Gry v2.9.13</div><div class="spacer"></div><button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header><div class="update-status" id="updateStatus" role="status" aria-live="polite" hidden></div>
+<main class="shell">
+<section class="gamesection">
+<button class="sectionhead" data-section="singleBody"><strong>🎮 Single</strong><span class="count">9 gier i narzędzi</span><span class="chev">▴</span></button>
+<div class="sectionbody" id="singleBody"><div class="homegrid">
+<a class="card homecard" href="games/sudoku.html"><div class="homeart">⑨</div><span class="pill">LOGIKA</span><h2>Sudoku</h2><p>10 poziomów + Extreme</p></a>
+<a class="card homecard" href="games/minesweeper.html"><div class="homeart">💣</div><span class="pill">LOGIKA</span><h2>Saper</h2><p>Oczyść planszę z min</p></a>
+<a class="card homecard" href="games/battleships.html"><div class="homeart">⚓</div><span class="pill">TAKTYKA</span><h2>Statki</h2><p>Ustaw flotę i graj z CPU</p></a>
+<a class="card homecard" href="games/go.html"><div class="homeart">●</div><span class="pill">TAKTYKA</span><h2>Go</h2><p>Przejmuj teren i otaczaj przeciwnika</p></a>
+<a class="card homecard" href="games/memory.html"><div class="homeart">?</div><span class="pill">PAMIĘĆ</span><h2>Memory</h2><p>Znajdź wszystkie pary</p></a>
+<a class="card homecard" href="games/wordsearch.html"><div class="homeart">🔎</div><span class="pill">SŁOWA</span><h2>Wykreślanka</h2><p>Znajdź ukryte wyrazy</p></a>
+<a class="card homecard" href="games/lights-out.html"><div class="homeart">✦</div><span class="pill">PAMIĘĆ</span><h2>Lights Out</h2><p>Zgaś wszystkie światła</p></a>
+<a class="card homecard" href="games/charades.html"><div class="homeart">🎭</div><span class="pill">IMPREZA</span><h2>Kalambury</h2><p>Losuj hasła i zgaduj przed czasem</p></a>
+<a class="card homecard" href="games/randomizer.html"><div class="homeart">🎲</div><span class="pill">NARZĘDZIE</span><h2>Losowanie</h2><p>Litery, liczby i kostki</p></a>
+</div></div></section>
+<section class="gamesection">
+<button class="sectionhead" data-section="multiBody"><strong>🌐 Multi</strong><span class="count">2 gry</span><span class="chev">▾</span></button>
+<div class="sectionbody" id="multiBody" hidden><div class="homegrid">
+<a class="card homecard" href="games/chinczyk.html"><div class="homeart">🎲</div><span class="pill">MULTIPLAYER</span><h2>Chińczyk</h2><p>Gra dla 2–4 telefonów</p></a>
+<a class="card homecard" href="games/battleships-multi.html"><div class="homeart">⚓</div><span class="pill">MULTIPLAYER</span><h2>Statki</h2><p>Pojedynek dla 2 telefonów</p></a>
+</div></div></section>
+<section class="gamesection">
+<button class="sectionhead" data-section="toolsBody"><strong>🛠️ Narzędzia</strong><span class="count">1 narzędzie</span><span class="chev">▴</span></button>
+<div class="sectionbody" id="toolsBody"><div class="homegrid">
+<a class="card homecard" href="games/eugenika-szynszyli.html"><div class="homeart">🐭</div><span class="pill">GENETYKA</span><h2>Eugenika szynszyli</h2><p>Krzyżówki, pokolenia i cel umaszczenia</p></a>
+</div></div></section>
+</main><script src="js/app.js"></script><script>
+document.querySelectorAll("[data-section]").forEach(btn=>btn.addEventListener("click",()=>{const body=document.getElementById(btn.dataset.section);body.hidden=!body.hidden;btn.querySelector(".chev").textContent=body.hidden?"▾":"▴"}));
 document.getElementById("updateApp").addEventListener("click",async()=>{
- const button=document.getElementById("updateApp"),status=document.getElementById("updateStatus");
- button.disabled=true;button.textContent="⟳";button.setAttribute("aria-label","Aktualizuję aplikację");
- status.hidden=false;status.textContent="Usuwam stary cache…";
+ const b=document.getElementById("updateApp"),st=document.getElementById("updateStatus");
+ b.disabled=true;b.textContent="⟳";b.setAttribute("aria-label","Aktualizuję aplikację");st.hidden=false;st.textContent="Usuwam stary cache…";
  try{
-  if("serviceWorker" in navigator){
-   const registrations=await navigator.serviceWorker.getRegistrations();
-   await Promise.all(registrations.filter(r=>new URL(r.scope).pathname.startsWith(new URL("../",location.href).pathname)).map(r=>r.unregister()));
-  }
-  if("caches" in window){
+   if("serviceWorker" in navigator){
+     const regs=await navigator.serviceWorker.getRegistrations();
+     await Promise.all(regs.map(r=>r.unregister()));
+   }
    const keys=await caches.keys();
    await Promise.all(keys.filter(k=>k.startsWith("mini-gry-")).map(k=>caches.delete(k)));
-  }
-  status.textContent="Pobieram świeżą wersję…";
-  location.replace("./?refresh="+Date.now());
- }catch(error){
-  status.textContent="Nie udało się automatycznie. Odśwież stronę.";
-  button.disabled=false;button.textContent="↻";button.setAttribute("aria-label","Pobierz aktualizację");
+   st.textContent="Pobieram świeżą wersję…";
+   location.replace("./?refresh="+Date.now());
+ }catch(e){
+   st.textContent="Nie udało się automatycznie. Odśwież stronę.";
+   b.disabled=false;b.textContent="↻";b.setAttribute("aria-label","Pobierz aktualizację");
  }
 });
-
-
-function renderTeamcraftMapPreview(mapIds,mapData,places,nodes,container){
- const mapCards=[];
- for(const id of mapIds){
-  const map=mapData?.[String(id)]||null;
-  if(!map)continue;
-  const points=nodes.filter(node=>Number(node.map)===id&&Number.isFinite(Number(node.x))&&Number.isFinite(Number(node.y)));
-  const title=places?.[String(map.placename_id)]?.en||"Mapa "+id;
-  const card=document.createElement("article");
-  card.className="tc-map-card";
-  const heading=document.createElement("h3");
-  heading.textContent=title+" · mapa "+id;
-  const subtitle=document.createElement("p");
-  subtitle.className="tc-map-note";
-  subtitle.textContent=points.length+" punktów · size_factor "+map.size_factor;
-  const canvas=document.createElement("div");
-  canvas.className="tc-map-canvas";
-  const img=document.createElement("img");
-  img.src=map.image;img.alt="Mapa "+title;img.loading="lazy";
-  img.onerror=()=>{subtitle.textContent+=" · Nie udało się załadować obrazu mapy";};
-  canvas.append(img);
-  const listTitle=document.createElement("p");
-  listTitle.className="tc-map-note";
-  listTitle.textContent="Lokalizacje i dokładne współrzędne";
-  const list=document.createElement("div");
-  list.className="tc-map-points";
-  const selected=document.createElement("p");
-  selected.className="tc-map-note";
-  selected.textContent="Mapa pokazuje orientacyjne położenie. Dokładne X/Y są na liście poniżej.";
-  const buttons=[];
-  const scale=Number(map.size_factor)/100;
-  const pct=coord=>(Number(coord)-1)*50*scale/20.48;
-  points.forEach((point,index)=>{
-   const x=pct(point.x),y=pct(point.y);
-   const local=places?.[String(point.zoneId)]?.en||"Podobszar ID "+point.zoneId;
-   const pin=document.createElement("button");
-   pin.type="button";pin.className="tc-map-pin";
-   pin.title=local+" · X "+point.x+" Y "+point.y+" · poziom "+point.level;
-   pin.setAttribute("aria-label","Punkt "+(index+1)+": "+pin.title);
-   pin.style.left=x+"%";pin.style.top=y+"%";
-   const entry=document.createElement("button");
-   entry.type="button";entry.className="tc-map-point";
-   const place=document.createElement("span");place.textContent=(index+1)+". "+local+" · Lv "+point.level;
-   const xy=document.createElement("span");xy.textContent="X "+point.x+" Y "+point.y;
-   entry.append(place,xy);
-   const activate=()=>{
-    for(const pair of buttons){pair.pin.classList.remove("active");pair.entry.classList.remove("active");}
-    pin.classList.add("active");entry.classList.add("active");
-    selected.textContent=local+" · X "+point.x+" / Y "+point.y+" · poziom "+point.level+" · węzeł "+point.id;
-   };
-   pin.addEventListener("click",activate);
-   entry.addEventListener("click",activate);
-   buttons.push({pin,entry});
-   canvas.append(pin);list.append(entry);
-  });
-  card.append(heading,subtitle,canvas,selected,listTitle,list);
-  mapCards.push(card);
- }
- container.replaceChildren(...mapCards);
-}
-
-const teamcraftDebug={
- itemId:2,
- extractsHash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
- instancesHash:"1b7aaa5866b466abec9e1dd3c711bfbf145d990b",
- mapsHash:"549d620570fbd7887c7b953c7951ee1640766dee",
- placesHash:"eb5acbff5886a9e9a09d936a5882c6674e26bad4",
- base:"https://api.ffxivteamcraft.com"
-};
-let teamcraftDebugRaw="";
-async function fetchTeamcraftDebug(){
- const run=document.getElementById("teamcraftDebugReload");
- const status=document.getElementById("teamcraftDebugStatus");
- const output=document.getElementById("teamcraftDebugJson");
- const mapPreview=document.getElementById("teamcraftMapPreview");
- mapPreview.replaceChildren();
- const resolved=document.getElementById("teamcraftDebugResolved");
- const selectedId=Number(document.getElementById("teamcraftDebugItem").value);
- const selectedName=selectedId===2?"Fire Shard":"Royal Damask";
- const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+selectedId;
- document.getElementById("teamcraftDebugUrl").textContent=url;
- run.disabled=true;
- status.textContent="Łączenie z Teamcraft API…";
- resolved.textContent="Źródło pozyskania: pobieranie…";
- output.textContent="Pobieranie…";
- const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),15000);
- const started=performance.now();
- const records=[];
- async function readJson(address,label){
-  const before=performance.now();
-  const response=await fetch(address,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
-  const body=await response.text();
-  let payload;
-  try{payload=JSON.parse(body);}catch(error){payload=null;}
-  const ms=Math.round(performance.now()-before);
-  records.push(label+"\nURL: "+address+"\nHTTP: "+response.status+" "+response.statusText+"\nCzas: "+ms+" ms\n\n"+(payload!==null?JSON.stringify(payload,null,2):body));
-  if(!response.ok)throw Error(label+": HTTP "+response.status);
-  if(payload===null)throw Error(label+": odpowiedź nie jest JSON");
-  return payload;
- }
- try{
-  const extracts=await readJson(url,"ETAP 1: Źródła pozyskania");
-  const item=extracts?.[String(selectedId)];
-  const types=Array.isArray(item?.sources)?item.sources:[];
-  if(selectedId===2){
-   const gatherSource=types.find(source=>Number(source.type)===7);
-   const nodes=Array.isArray(gatherSource?.data?.nodes)?gatherSource.data.nodes:[];
-   const mapIds=[...new Set(nodes.map(n=>Number(n.map)).filter(n=>Number.isSafeInteger(n)&&n>0))];
-   const zoneIds=[...new Set(nodes.map(n=>Number(n.zoneId)).filter(n=>Number.isSafeInteger(n)&&n>0))];
-   const mapUrl=teamcraftDebug.base+"/data/maps/"+teamcraftDebug.mapsHash+"/"+mapIds.join(",");
-   const placeIds=new Set(zoneIds);
-   let mapData={};
-   if(mapIds.length){
-    mapData=await readJson(mapUrl,"ETAP 2: Mapy "+mapIds.join(", "));
-    for(const id of mapIds){
-     const record=mapData?.[String(id)];
-     if(record){
-      for(const field of ["placename_id","placename_sub_id","region_id"]){
-       const placeId=Number(record[field]);
-       if(Number.isSafeInteger(placeId)&&placeId>0)placeIds.add(placeId);
-      }
-     }
-    }
-   }
-   let placeData={};
-   const ids=[...placeIds];
-   if(ids.length){
-    const placeUrl=teamcraftDebug.base+"/data/places/"+teamcraftDebug.placesHash+"/"+ids.join(",");
-    placeData=await readJson(placeUrl,"ETAP 3: Nazwy miejsc "+ids.join(", "));
-   }
-   renderTeamcraftMapPreview(mapIds,mapData,placeData,nodes,mapPreview);
-   const details=mapIds.map(mapId=>{
-    const map=mapData?.[String(mapId)]||{};
-    const placeId=Number(map.placename_id)||0;
-    const name=placeData?.[String(placeId)]?.en||"brak nazwy";
-    const count=nodes.filter(n=>Number(n.map)===mapId).length;
-    const points=nodes.filter(n=>Number(n.map)===mapId).map(n=>"("+n.x+", "+n.y+")").join(", ");
-    return "Mapa "+mapId+": "+name+" · "+count+" punktów · "+points+" · obraz: "+(map.image||"brak");
-   });
-   const labels={1:"Craft",2:"Wymiana NPC",3:"Sprzedawcy NPC",4:"Redukcja",5:"Desynteza",6:"Instancje",7:"Zbieractwo",8:"Ogrodnictwo",9:"Wyprawy",10:"Łupy",11:"Alarmy",12:"Masterbook",13:"Skarby",14:"FATE",15:"Retainer ventures",18:"Zadania"};
-   const summaries=types.map(source=>{
-    const data=source.data;
-    const size=Array.isArray(data)?data.length:(data&&typeof data==="object"?Object.keys(data).length:0);
-    return (labels[source.type]||"Typ "+source.type)+" (type "+source.type+"): "+(Array.isArray(data)?"tablica "+size+" pozycji":data&&typeof data==="object"?"obiekt "+size+" pól":typeof data);
-   });
-   resolved.textContent=selectedName+" → "+(summaries.join(" · ")||"Brak źródeł w odpowiedzi")+". Mapy: "+(details.join(" | ")||"brak danych map")+". Pełne odpowiedzi API poniżej.";
-  }else{
-   const instances=types.find(source=>Number(source.type)===6);
-   const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
-   if(!ids.length){
-    resolved.textContent="Teamcraft nie zwrócił źródła INSTANCES (typ 6) dla tego przedmiotu.";
-   }else{
-    const names=[];
-    for(const id of ids){
-     const instanceUrl=teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id;
-     const data=await readJson(instanceUrl,"ETAP 2: Instancja "+id);
-     const record=data?.[String(id)]||null;
-     const name=typeof record?.en==="string"&&record.en.trim()?record.en:null;
-     names.push(name?name+" (ID "+id+")":"ID "+id+" — brak nazwy w odpowiedzi");
-    }
-    resolved.textContent="Royal Damask → Instancje → "+names.join(", ");
-   }
-  }
-  status.textContent="Test zakończony · "+Math.round(performance.now()-started)+" ms · "+records.length+" odpowiedzi";
- }catch(error){
-  const info=error.name==="AbortError"?"Przekroczono limit 15 sekund.":error.message;
-  records.push("BŁĄD: "+error.name+" — "+info+"\nBłąd TypeError może oznaczać CORS, DNS lub połączenie.");
-  resolved.textContent="Nie udało się odczytać źródeł: "+info;
-  status.textContent="Test częściowo wykonany · "+Math.round(performance.now()-started)+" ms";
- }finally{
-  clearTimeout(timeout);
-  run.disabled=false;
-  teamcraftDebugRaw=records.join("\n\n"+("=".repeat(30))+"\n\n");
-  output.textContent=teamcraftDebugRaw;
- }
-}
-document.getElementById("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
-document.getElementById("teamcraftDebugItem").addEventListener("change",fetchTeamcraftDebug);
-document.getElementById("teamcraftDebugCopy").addEventListener("click",async()=>{
- try{await navigator.clipboard.writeText(teamcraftDebugRaw||"Brak wyniku");}
- catch(error){document.getElementById("teamcraftDebugStatus").textContent="Kopiowanie zablokowane przez przeglądarkę.";}
-});
-fetchTeamcraftDebug();
-</script>
-</body>
-</html>
+</script></body></html>
