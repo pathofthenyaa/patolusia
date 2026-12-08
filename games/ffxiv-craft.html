@@ -50,7 +50,7 @@ let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("
 let centers=[],worlds=[],chosen=null,recipe=null,parts=[],craft=new Set(),buy=new Set(),done=new Set(),quotes=new Map(),searchId=0,planId=0,priceId=0,tab="craft";
 const goodId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
 let loadingSequence=0,activeLoading=0;
-const pendingTimeouts=new Map();let timeoutTicker=null,timeoutSerial=0;
+const pendingTimeouts=new Map();let timeoutTicker=null,timeoutSerial=0,preRequestTimer=null;
 function refreshTimeoutRing(){
  const ring=$("timeoutRing"),count=$("timeoutSeconds");
  const pending=[...pendingTimeouts.values()].filter(x=>x.loading===activeLoading);
@@ -77,9 +77,11 @@ function untrackTimeout(id){
  refreshTimeoutRing();
 }
 function beginLoading(title,description){
+ if(activeLoading)endLoading(activeLoading);
  const token=++loadingSequence;activeLoading=token;
  $("loadingTitle").textContent=title;
  setLoading(token,description,0,0);
+ preRequestTimer=trackTimeout(12000);
  refreshTimeoutRing();
  $("loadingOverlay").classList.remove("hidden");
  $("loadingOverlay").setAttribute("aria-hidden","false");
@@ -94,6 +96,9 @@ function setLoading(token,description,completed,total){
 }
 function endLoading(token){
  if(token!==activeLoading)return;
+ for(const [id,item] of pendingTimeouts)if(item.loading===token)pendingTimeouts.delete(id);
+ preRequestTimer=null;
+ if(!pendingTimeouts.size&&timeoutTicker){clearInterval(timeoutTicker);timeoutTicker=null;}
  activeLoading=0;refreshTimeoutRing();$("loadingOverlay").classList.add("hidden");$("loadingOverlay").setAttribute("aria-hidden","true");
 }
 function cancelLoading(){if(activeLoading)endLoading(activeLoading);}
@@ -101,6 +106,7 @@ function cancelLoading(){if(activeLoading)endLoading(activeLoading);}
 function status(id,s,error=false){$(id).textContent=s;$(id).classList.toggle("error",error);}
 async function request(url,timeoutMs=12000){
  const controller=new AbortController();
+ if(preRequestTimer!==null){untrackTimeout(preRequestTimer);preRequestTimer=null;}
  const tracked=trackTimeout(timeoutMs);
  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
  try{
@@ -152,21 +158,50 @@ async function findRecipe(id,loading=null){
 }
 async function details(id){const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");return request(u);}
 function invalidate(){priceId++;quotes.clear();if(chosen){status("priceStatus","Ceny wymagają odświeżenia.");render();}}
-async function choose(item){planId++;invalidate();const token=planId;const loading=beginLoading("Przygotowanie planu","Sprawdzam recepturę przedmiotu…");chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("itemName").textContent=chosen.name;$("itemIcon").replaceChildren(image(chosen,true));$("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");status("recipeStatus","Pobieram recepturę…");showTab("craft");render();window.scrollTo(0,0);
-try{recipe=await findRecipe(chosen.id,loading);if(token!==planId)return;if(!recipe){status("recipeStatus","XIVAPI nie znalazło receptury dla tego przedmiotu.");render();await loadPrices(loading);return;}parts=recipe.parts;const total=parts.length;let completed=0;
- setLoading(loading,"Pobieram nazwy i ikony składników…",0,total);
- const rows=await Promise.allSettled(parts.map(async x=>{
-  try{return await details(x.id);}
-  finally{completed++;setLoading(loading,"Składniki: "+completed+" / "+total,completed,total);}
- }));if(token!==planId)return;rows.forEach((v,i)=>{if(v.status==="fulfilled"){parts[i].name=String(v.value.fields?.Name||parts[i].name||"Przedmiot #"+parts[i].id);parts[i].fields.Icon=v.value.fields?.Icon;}else if(!parts[i].name)parts[i].name="Przedmiot #"+parts[i].id;});status("recipeStatus",(recipe.job?recipe.job+" · ":"")+"Poziom 1 · "+parts.length+" składników"+(recipe.count>1?" · wynik ×"+recipe.count:""));render();await loadPrices(loading);}
-catch(e){
- if(token===planId){
-  status("recipeStatus","Błąd XIVAPI: "+(e.message||"Nie udało się sprawdzić receptury."),true);
-  render();
-  setLoading(loading,"Nie udało się sprawdzić receptury. Przechodzę do ceny mebla…",0,1);
-  try{await loadPrices(loading);}catch(error){status("priceStatus","Nie udało się sprawdzić ceny.",true);}
- }
-}finally{endLoading(loading);}}
+async function choose(item){
+ const token=++planId;
+ invalidate();
+ const loading=beginLoading("Przygotowanie planu","Sprawdzam recepturę przedmiotu…");
+ try{
+  setLoading(loading,"Przygotowuję widok przedmiotu…",0,0);
+  chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};
+  recipe=null;parts=[];craft.clear();buy.clear();done.clear();
+  $("itemName").textContent=chosen.name;
+  $("itemIcon").replaceChildren(image(chosen,true));
+  $("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");
+  status("recipeStatus","Pobieram recepturę…");
+  showTab("craft");render();window.scrollTo(0,0);
+  setLoading(loading,"Wysyłam zapytanie o recepturę do XIVAPI…",0,0);
+  recipe=await findRecipe(chosen.id,loading);
+  if(token!==planId)return;
+  if(!recipe){
+   status("recipeStatus","XIVAPI nie znalazło receptury dla tego przedmiotu.");
+   render();await loadPrices(loading);return;
+  }
+  parts=recipe.parts;const total=parts.length;let completed=0;
+  setLoading(loading,"Pobieram nazwy i ikony składników…",0,total);
+  const rows=await Promise.allSettled(parts.map(async x=>{
+   try{return await details(x.id);}
+   finally{completed++;setLoading(loading,"Składniki: "+completed+" / "+total,completed,total);}
+  }));
+  if(token!==planId)return;
+  rows.forEach((v,i)=>{
+   if(v.status==="fulfilled"){
+    parts[i].name=String(v.value.fields?.Name||parts[i].name||"Przedmiot #"+parts[i].id);
+    parts[i].fields.Icon=v.value.fields?.Icon;
+   }else if(!parts[i].name)parts[i].name="Przedmiot #"+parts[i].id;
+  });
+  status("recipeStatus",(recipe.job?recipe.job+" · ":"")+"Poziom 1 · "+parts.length+" składników"+(recipe.count>1?" · wynik ×"+recipe.count:""));
+  render();await loadPrices(loading);
+ }catch(error){
+  if(token===planId){
+   const message=error?.message||String(error);
+   status("recipeStatus","Błąd przygotowania planu: "+message,true);
+   setLoading(loading,"Błąd: "+message,0,1);
+   console.error("FFXIV Craft Planner: choose()",error);
+  }
+ }finally{endLoading(loading);}
+}
 function back(){if((craft.size||buy.size)&&!confirm("Zmiana mebla usunie zaznaczenia. Wrócić?"))return;planId++;cancelLoading();invalidate();chosen=null;recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");window.scrollTo(0,0);}
 function showTab(next){tab=next;for(const b of document.querySelectorAll("[data-tab]"))b.setAttribute("aria-selected",String(b.dataset.tab===next));for(const name of ["craft","market","list"])$(name+"Tab").classList.toggle("hidden",name!==next);}
 function select(type,id,checked){
