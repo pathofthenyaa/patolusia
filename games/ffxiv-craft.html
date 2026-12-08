@@ -5,13 +5,29 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .status{margin:10px 0;font-size:13px;min-height:18px}.error{color:#c0392b}.muted{font-size:13px;opacity:.76;line-height:1.55}.tiny{font-size:12px;opacity:.7}
 .pick,.entry{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.pick{width:100%;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
 .ico{width:42px;height:42px;object-fit:contain;flex:none;border-radius:9px;background:color-mix(in srgb,currentColor 6%,transparent)}.ico.big{width:66px;height:66px}.fallback{display:grid;place-items:center}
+.entry{border-radius:10px;padding:12px 8px;gap:8px;transition:background .15s ease}
+#craftTab .entry:nth-child(odd){background:color-mix(in srgb,#168e8c 5%,transparent)}
+#marketTab .entry:nth-child(odd){background:color-mix(in srgb,#b47b25 6%,transparent)}
+.entry.opposite-selected{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .entry input{width:20px;height:20px;flex:none;accent-color:#3478f6}.entry .info{flex:1;min-width:0}.entry .name{font-size:14px;font-weight:700;overflow-wrap:anywhere}.entry .qty{font-size:12px;opacity:.72;margin-top:3px}.entry .price{max-width:120px;font-size:13px;font-weight:700;text-align:right}
+.opposite-indicator{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:28px;padding:5px 7px;border-radius:8px;font-size:11px;font-weight:800;white-space:nowrap}
+#craftTab .opposite-indicator{color:#925b11;background:color-mix(in srgb,#d79527 17%,var(--card))}
+#marketTab .opposite-indicator{color:#087d78;background:color-mix(in srgb,#1ca39a 15%,var(--card))}
+@media(max-width:480px){.opposite-indicator{font-size:0;padding:5px 6px}.opposite-indicator .opposite-symbol{font-size:16px}}
+
 .itemhead{display:flex;align-items:center;gap:12px}.furniture-price{font-size:13px;font-weight:650;margin-top:8px;line-height:1.55}.market-summary{margin:14px 0 2px;padding:13px;border:1px solid var(--line);border-radius:11px}.market-summary strong{font-size:17px}.market-summary .muted{margin-top:5px}.itemhead h2{margin-bottom:5px}.return{border:0;background:transparent;color:var(--text);font:inherit;font-weight:700;cursor:pointer;padding:6px 0;margin-bottom:10px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin:16px 0}.tabs button{padding:11px 2px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}.tabs button[aria-selected="true"]{background:var(--card);outline:1px solid var(--line)}
+.tabs button[data-tab="craft"][aria-selected="true"]{background:color-mix(in srgb,#168e8c 15%,var(--card));box-shadow:inset 0 -3px #168e8c}
+.tabs button[data-tab="market"][aria-selected="true"]{background:color-mix(in srgb,#c48a31 15%,var(--card));box-shadow:inset 0 -3px #c48a31}
+.tabs button[data-tab="list"][aria-selected="true"]{background:color-mix(in srgb,#8466bb 15%,var(--card));box-shadow:inset 0 -3px #8466bb}
+#craftTab{border-top:2px solid #168e8c;padding-top:4px}
+#marketTab{border-top:2px solid #c48a31;padding-top:4px}
+#listTab{border-top:2px solid #8466bb;padding-top:4px}
 .toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.toolbar button{font:inherit;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);cursor:pointer}
 .options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(420px,calc(100vw - 28px));padding:14px;max-height:calc(100dvh - 78px);overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.13);background:var(--card);z-index:10}.options label{display:block;font-size:13px;margin:8px 0}.options select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit}.tax-option{display:flex!important;align-items:center;gap:10px;margin-top:12px!important;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:inherit!important}.tax-option input{width:18px;height:18px;accent-color:#3478f6;flex:none;margin:0}
 .summary{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.summary strong{text-align:right}
-.list-group{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.list-group{margin:12px 0 16px;padding:12px;border:1px solid var(--line);border-left:4px solid #168e8c;border-radius:13px;background:color-mix(in srgb,#168e8c 6%,var(--card))}
+.list-group[aria-label="Do kupienia: Market"]{border-left-color:#c48a31;background:color-mix(in srgb,#c48a31 6%,var(--card))}
 .list-group h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 5px;font-size:16px;font-weight:800}
 .list-group-count{font-size:12px;font-weight:600;opacity:.7}
 .list-group .task:last-child{border-bottom:0}
@@ -223,8 +239,32 @@ function action(type,act){
  render();
 }
 function cost(id,qty){const quote=quotes.get(id);if(!quote||!Number.isFinite(quote.unit))return null;const raw=quote.unit*qty;return $("tax").checked?Math.floor(raw*1.05):raw;}
-function entry(item,type){const label=document.createElement("label");label.className="entry";const chk=document.createElement("input");chk.type="checkbox";chk.checked=type==="craft"?craft.has(item.id):buy.has(item.id);chk.onchange=()=>select(type,item.id,chk.checked);
-const info=document.createElement("span");info.className="info";const name=document.createElement("div");name.className="name";name.textContent=item.name;const qty=document.createElement("div");qty.className="qty";qty.textContent="×"+fmt.format(item.qty)+(type==="craft"?" · crafting, poziom 1":"");info.append(name,qty);label.append(chk,image(item),info);if(type==="market"){const p=document.createElement("span");p.className="price";const c=cost(item.id,item.qty);p.textContent=c===null?"brak ceny":gil(c);label.append(p);}return label;}
+function entry(item,type){
+ const label=document.createElement("label");label.className="entry";
+ const opposite=type==="craft"?buy.has(item.id):craft.has(item.id);
+ if(opposite)label.classList.add("opposite-selected");
+ const chk=document.createElement("input");chk.type="checkbox";
+ chk.checked=type==="craft"?craft.has(item.id):buy.has(item.id);
+ chk.onchange=()=>select(type,item.id,chk.checked);
+ const info=document.createElement("span");info.className="info";
+ const name=document.createElement("div");name.className="name";name.textContent=item.name;
+ const qty=document.createElement("div");qty.className="qty";
+ qty.textContent="×"+fmt.format(item.qty)+(type==="craft"?" · crafting, poziom 1":"");
+ info.append(name,qty);label.append(chk,image(item),info);
+ if(type==="market"){
+  const p=document.createElement("span");p.className="price";
+  const c=cost(item.id,item.qty);p.textContent=c===null?"brak ceny":gil(c);label.append(p);
+ }
+ if(opposite){
+  const destination=type==="craft"?"Market":"Craft";
+  const flag=document.createElement("span");flag.className="opposite-indicator";
+  flag.title="Wybrano w "+destination;
+  flag.setAttribute("aria-label","Wybrano w "+destination);
+  const symbol=document.createElement("span");symbol.className="opposite-symbol";symbol.setAttribute("aria-hidden","true");symbol.textContent=type==="craft"?"🛒":"⚒";
+  flag.append(symbol,document.createTextNode(" "+destination));label.append(flag);
+ }
+ return label;
+}
 function line(title,right){const el=document.createElement("div");el.className="summary";const left=document.createElement("span"),r=document.createElement("strong");left.textContent=title;r.textContent=right;el.append(left,r);return el;}
 function toggleDone(id){if(done.has(id))done.delete(id);else done.add(id);render();}
 function switchTask(id){
