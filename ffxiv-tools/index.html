@@ -18,11 +18,20 @@
 .ffxiv-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ffxiv-update-status{position:fixed;z-index:51;top:66px;right:12px;max-width:min(360px,calc(100vw - 24px));padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.12);font-size:13px}
 .ffxiv-update-status[hidden]{display:none}
+
+.tc-debug{margin-top:20px;padding:15px;overflow:hidden}
+.tc-debug h2{margin:0 0 7px;font-size:18px}
+.tc-debug p{font-size:13px;color:var(--muted);line-height:1.55}
+.tc-debug .tc-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.tc-debug button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--text);background:var(--card);cursor:pointer}
+.tc-debug button:disabled{opacity:.5}
+.tc-debug .tc-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:58vh;overflow:auto;background:rgba(127,127,127,.09);padding:12px;border:1px solid var(--line);border-radius:9px;font-size:12px;line-height:1.55}
+.tc-debug .tc-url{word-break:break-all;font-family:monospace;font-size:11px}
 </style>
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.31</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.32</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -39,6 +48,18 @@
 <h2>Craft Planner</h2><p>Porównaj crafting i zakup materiałów oraz ułóż własną listę.</p>
 </a>
 </div>
+
+<section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
+<h2 id="teamcraftDebugTitle">Teamcraft API — Royal Damask</h2>
+<p>Test na żywo: ID <strong>45579</strong>. Poniżej surowa odpowiedź API, bez przetwarzania danych.</p>
+<div class="tc-url" id="teamcraftDebugUrl"></div>
+<div class="tc-actions">
+<button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
+<button type="button" id="teamcraftDebugCopy">Kopiuj wynik</button>
+</div>
+<p role="status" aria-live="polite" id="teamcraftDebugStatus">Przygotowywanie testu…</p>
+<pre class="tc-result" id="teamcraftDebugJson">Brak odpowiedzi.</pre>
+</section>
 </main>
 <script src="../js/app.js"></script>
 <script>
@@ -62,6 +83,48 @@ document.getElementById("updateApp").addEventListener("click",async()=>{
   button.disabled=false;button.textContent="↻";button.setAttribute("aria-label","Pobierz aktualizację");
  }
 });
+
+const teamcraftDebug={
+ itemId:45579,
+ hash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
+ base:"https://api.ffxivteamcraft.com"
+};
+let teamcraftDebugRaw="";
+async function fetchTeamcraftDebug(){
+ const run=document.getElementById("teamcraftDebugReload");
+ const status=document.getElementById("teamcraftDebugStatus");
+ const output=document.getElementById("teamcraftDebugJson");
+ const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.hash+"/"+teamcraftDebug.itemId;
+ document.getElementById("teamcraftDebugUrl").textContent=url;
+ run.disabled=true;
+ status.textContent="Łączenie z Teamcraft API…";
+ output.textContent="Pobieranie…";
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ const started=performance.now();
+ try{
+  const response=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
+  const body=await response.text();
+  let pretty=body;
+  try{pretty=JSON.stringify(JSON.parse(body),null,2);}catch(e){}
+  const ms=Math.round(performance.now()-started);
+  teamcraftDebugRaw="URL: "+url+"\nHTTP: "+response.status+" "+response.statusText+"\nCzas: "+ms+" ms\n\n"+pretty;
+  status.textContent="HTTP "+response.status+" "+response.statusText+" · "+ms+" ms · "+body.length+" znaków"+(response.ok?"":" · serwer zwrócił błąd");
+  output.textContent=teamcraftDebugRaw;
+ }catch(error){
+  const ms=Math.round(performance.now()-started);
+  const info=error.name==="AbortError"?"Przekroczono limit 12 sekund.":error.message;
+  teamcraftDebugRaw="URL: "+url+"\nBłąd: "+error.name+"\nOpis: "+info+"\nCzas: "+ms+" ms\n\nUwaga: błąd TypeError może oznaczać CORS, DNS lub brak połączenia. Przeglądarka nie ujawnia wtedy odpowiedzi serwera.";
+  status.textContent="Nie udało się odczytać odpowiedzi · "+ms+" ms";
+  output.textContent=teamcraftDebugRaw;
+ }finally{clearTimeout(timeout);run.disabled=false;}
+}
+document.getElementById("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
+document.getElementById("teamcraftDebugCopy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText(teamcraftDebugRaw||"Brak wyniku");}
+ catch(error){document.getElementById("teamcraftDebugStatus").textContent="Kopiowanie zablokowane przez przeglądarkę.";}
+});
+fetchTeamcraftDebug();
 </script>
 </body>
 </html>
