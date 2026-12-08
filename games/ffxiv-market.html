@@ -56,20 +56,20 @@
 <main class="market">
 <section class="card cardblock">
 <h2>Znajdź przedmiot</h2>
-<p class="note" id="currentMarket">Rynek: ładowanie…</p>
+
 <form id="searchForm">
 <div class="field"><label for="query">Nazwa przedmiotu (EN)</label>
 <input id="query" type="search" placeholder="np. Dark Matter" minlength="2" maxlength="80" autocomplete="off" required></div>
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button></div>
 </form>
-<p class="note">Wybierz przedmiot z listy. Każde wyszukanie i odświeżenie ceny pobiera nową odpowiedź API; ceny nie są zapisywane lokalnie.</p>
+
 <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
 <div id="matches" class="picklist"></div>
 </section>
 <section class="card cardblock hidden" id="resultSection">
 <div class="selected-item">
 <div id="selectedIcon" aria-hidden="true"></div>
-<div class="selected-info"><div class="note">Wybrany przedmiot</div><h2 id="itemName">Wyniki</h2></div>
+<div class="selected-info"><h2 id="itemName">Wyniki</h2></div>
 </div>
 <div class="headline"><div class="note" id="taxLabel">Ceny bez podatku</div><button class="btn" id="refreshBtn" type="button">Odśwież</button></div>
 <div id="priceStatus" class="status" role="status" aria-live="polite"></div>
@@ -81,7 +81,7 @@
 <div id="offers"></div>
 </div>
 </section>
-<p class="note">Źródła: <a href="https://universalis.app/" target="_blank" rel="noopener noreferrer">Universalis</a> (rynek) i <a href="https://v2.xivapi.com/" target="_blank" rel="noopener noreferrer">XIVAPI</a> (nazwy przedmiotów). Zapytania wymagają internetu. Oferty są danymi społecznościowymi, a nie gwarantowanym stanem gry.</p>
+
 </main>
 <script src="../js/app.js"></script>
 <script>
@@ -96,10 +96,7 @@ function rememberMarket(){
  const data={region:$("region").value,dc:$("dc").value,world:$("world").value};
  try{localStorage.setItem(MARKET_PREFS_KEY,JSON.stringify(data));}catch(error){}
 }
-function updateMarketLabel(){
- const market=$("world").value||$("dc").value;
- $("currentMarket").textContent="Rynek: "+(market||"nie wybrano")+" · zmień w Opcjach";
-}
+
 function iconUrl(item){
  const icon=item?.fields?.Icon;
  const path=typeof icon?.path_hr1==="string"?icon.path_hr1:icon?.path;
@@ -151,7 +148,7 @@ function fillWorlds(){
  $("world").disabled=!dc;
  if(dc&&[...$("world").options].some(o=>o.value===savedMarket.world))$("world").value=savedMarket.world||"";
  savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};
- rememberMarket();updateMarketLabel();resetPrices();
+ rememberMarket();resetPrices();
  if(selectedItem && dc)loadPrices();
 }
 async function loadWorlds(){
@@ -254,7 +251,7 @@ async function loadPrices(){
 }
 $("region").addEventListener("change",()=>{savedMarket={};fillCenters();});
 $("dc").addEventListener("change",()=>{savedMarket={};fillWorlds();});
-$("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();updateMarketLabel();resetPrices();if(selectedItem)loadPrices();});
+$("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();resetPrices();if(selectedItem)loadPrices();});
 $("searchForm").addEventListener("submit",findItems);
 $("refreshBtn").addEventListener("click",loadPrices);
 $("includeTax").addEventListener("change",()=>{if(lastMarketData)renderPrices();});
