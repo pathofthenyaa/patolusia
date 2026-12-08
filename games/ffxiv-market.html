@@ -17,6 +17,17 @@
 .actions .btn{flex:1;min-width:120px}.note{font-size:13px;opacity:.75;line-height:1.55}
 .status{min-height:20px;font-size:14px}.status.error{color:#bc3434;opacity:1}
 .picklist{display:grid;gap:8px}.pick{width:100%;padding:12px 14px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:inherit;cursor:pointer}
+.pick{display:flex;align-items:center;gap:12px}
+.pick-name{flex:1;min-width:0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.item-icon{display:block;width:44px;height:44px;object-fit:contain;flex:none;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent)}
+.icon-fallback{display:grid;place-items:center;font-size:22px}
+.selected-item{display:flex;align-items:center;gap:15px;margin-bottom:14px;min-width:0}
+.selected-item h2{margin:0;font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
+.selected-item .item-icon{width:88px;height:88px;border-radius:16px}
+.selected-info{flex:1;min-width:0}
+.market-options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(380px,calc(100vw - 28px));padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:10}
+.tax-option{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.tax-option input{width:18px;height:18px;accent-color:#3478f6}
 .pick small{opacity:.7}.headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .price{font-weight:800;font-size:clamp(23px,6vw,34px);line-height:1.25}
 .offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -29,8 +40,12 @@
 <header class="appbar"><div class="appbar-inner">
 <a class="back" href="../index.html" aria-label="Wróć do narzędzi">‹</a>
 <div class="app-title">FFXIV Market</div><div class="spacer"></div>
+<button class="btn" id="marketOptionsBtn" type="button" aria-controls="marketOptions" aria-expanded="false">Opcje ▾</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
+<div id="marketOptions" class="market-options hidden">
+<label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
+</div>
 <main class="market">
 <section class="card cardblock">
 <h2>Wybór rynku</h2>
@@ -54,7 +69,11 @@
 <div id="matches" class="picklist"></div>
 </section>
 <section class="card cardblock hidden" id="resultSection">
-<div class="headline"><h2 id="itemName">Wyniki</h2><button class="btn" id="refreshBtn" type="button">Odśwież</button></div>
+<div class="selected-item">
+<div id="selectedIcon" aria-hidden="true"></div>
+<div class="selected-info"><div class="note">Wybrany przedmiot</div><h2 id="itemName">Wyniki</h2></div>
+</div>
+<div class="headline"><div class="note" id="taxLabel">Ceny bez podatku</div><button class="btn" id="refreshBtn" type="button">Odśwież</button></div>
 <div id="priceStatus" class="status" role="status" aria-live="polite"></div>
 <div id="results" class="hidden">
 <div class="price" id="lowest"></div>
@@ -71,7 +90,24 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("pl-PL");
-let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0;
+let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0,lastMarketData=null;
+function iconUrl(item){
+ const icon=item?.fields?.Icon;
+ const path=typeof icon?.path_hr1==="string"?icon.path_hr1:icon?.path;
+ if(typeof path!=="string"||!/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path))return "";
+ const url=new URL("https://v2.xivapi.com/api/asset");
+ url.searchParams.set("path",path);url.searchParams.set("format","png");
+ return url.toString();
+}
+function createItemIcon(item){
+ const url=iconUrl(item);
+ if(!url){const placeholder=document.createElement("span");placeholder.className="item-icon icon-fallback";placeholder.textContent="◇";return placeholder;}
+ const img=document.createElement("img");img.className="item-icon";img.src=url;img.alt="";img.loading="lazy";img.decoding="async";
+ img.addEventListener("error",()=>{const p=document.createElement("span");p.className="item-icon icon-fallback";p.textContent="◇";img.replaceWith(p);},{once:true});
+ return img;
+}
+function withTax(price){return Math.floor(Number(price)*1.05);}
+function displayPrice(price){return $("includeTax").checked?withTax(price):Number(price);}
 function message(id,text,error=false){const node=$(id);node.textContent=text;node.classList.toggle("error",error);}
 function opt(parent,value,label){const el=document.createElement("option");el.value=String(value);el.textContent=label;parent.appendChild(el);}
 function clearSelect(node){node.replaceChildren();}
@@ -81,7 +117,7 @@ async function getJSON(url){
  return response.json();
 }
 function resetPrices(){
- marketRequest++;
+ marketRequest++;lastMarketData=null;
  $("results").classList.add("hidden");$("offers").replaceChildren();$("lowest").textContent="";
  message("priceStatus","");
 }
@@ -119,8 +155,9 @@ async function loadWorlds(){
  }catch(error){message("worldStatus","Nie udało się pobrać serwerów. Odśwież stronę, aby spróbować ponownie.",true);}
 }
 function pickItem(item){
- selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot #"+item.row_id)};
+ selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot"),fields:{Icon:item.fields?.Icon}};
  $("itemName").textContent=selectedItem.name;
+ $("selectedIcon").replaceChildren(createItemIcon(selectedItem));
  $("matches").replaceChildren();$("resultSection").classList.remove("hidden");
  resetPrices();loadPrices();
 }
@@ -132,7 +169,7 @@ async function findItems(ev){
  message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;
  try{
  const url=new URL("https://v2.xivapi.com/api/search");
- url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name");
+ url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name,Icon");
  url.searchParams.set("query",'Name~"'+query.replace(/["\\]/g," ")+'"');
  url.searchParams.set("limit","30");url.searchParams.set("language","en");
  const data=await getJSON(url.toString());if(token!==searchRequest)return;
@@ -142,7 +179,8 @@ async function findItems(ev){
  message("searchStatus","Wybierz przedmiot ("+items.length+" wyników):");
  for(const item of items){
  const btn=document.createElement("button");btn.type="button";btn.className="pick";
- btn.textContent=item.fields.Name+"  ·  ID "+item.row_id;
+ const name=document.createElement("span");name.className="pick-name";name.textContent=item.fields.Name;
+ btn.append(createItemIcon(item),name);
  btn.addEventListener("click",()=>pickItem(item));$("matches").appendChild(btn);
  }
  }catch(error){if(token===searchRequest)message("searchStatus","Nie udało się wyszukać przedmiotów. Sprawdź połączenie i spróbuj ponownie.",true);}
@@ -159,11 +197,35 @@ function ageText(date){if(!date||isNaN(date.getTime()))return "czas nieznany";
  const mins=Math.max(0,Math.floor((Date.now()-date.getTime())/60000));
  return mins<1?"przed chwilą":mins<60?mins+" min temu":mins<1440?Math.floor(mins/60)+" godz. temu":Math.floor(mins/1440)+" dni temu";
 }
+function renderPrices(){
+ if(!lastMarketData)return;
+ const {data,rows,scope,receivedAt}=lastMarketData;
+ const tax=$("includeTax").checked;
+ $("taxLabel").textContent=tax?"Ceny z podatkiem kupującego (+5%), szacunkowe":"Ceny bez podatku";
+ $("marketLabel").textContent="Rynek: "+scope;
+ $("fetchedAt").textContent="Pobrano: "+receivedAt.toLocaleString("pl-PL")+" · ceny według ostatnich zgłoszeń";
+ $("lowest").textContent=rows.length?fmt.format(displayPrice(rows[0].pricePerUnit))+" gil / szt.":"Brak ofert";
+ message("priceStatus",rows.length?rows.length+" ofert · uporządkowane według ceny za sztukę":"Universalis nie zwrócił aktywnych ofert.");
+ $("offers").replaceChildren();
+ for(const row of rows){
+ const line=document.createElement("div");line.className="offer";
+ const left=document.createElement("div"),right=document.createElement("div");
+ const name=document.createElement("div");name.textContent=(row.worldName||scope)+(row.hq?" · HQ":" · NQ");
+ const meta=document.createElement("div");meta.className="meta";meta.textContent="Dane: "+ageText(listingDate(row,data));
+ left.append(name,meta);
+ const price=document.createElement("strong");price.textContent=fmt.format(displayPrice(row.pricePerUnit))+" gil / szt.";
+ const qty=document.createElement("div");qty.className="meta";
+ qty.textContent="×"+fmt.format(row.quantity)+" szt. · Razem: "+fmt.format(tax?withTax(Number(row.pricePerUnit)*Number(row.quantity)):Number(row.pricePerUnit)*Number(row.quantity))+" gil";
+ right.append(price,qty);line.append(left,right);$("offers").appendChild(line);
+ }
+ $("results").classList.remove("hidden");
+}
 async function loadPrices(){
  if(!selectedItem)return;
  const scope=$("world").value||$("dc").value;
  if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
  const token=++marketRequest;
+ lastMarketData=null;
  $("results").classList.add("hidden");$("offers").replaceChildren();
  message("priceStatus","Pobieram najnowszą odpowiedź Universalis…");$("refreshBtn").disabled=true;
  try{
@@ -173,23 +235,9 @@ async function loadPrices(){
  const rows=(Array.isArray(data.listings)?data.listings:[])
   .filter(x=>Number.isFinite(Number(x.pricePerUnit)) && Number(x.pricePerUnit)>=0 && Number(x.quantity)>0)
   .sort((a,b)=>Number(a.pricePerUnit)-Number(b.pricePerUnit)).slice(0,20);
- $("marketLabel").textContent="Rynek: "+scope+" · ID przedmiotu: "+selectedItem.id;
- $("fetchedAt").textContent="Pobrano: "+new Date().toLocaleString("pl-PL")+" · ceny według ostatnich zgłoszeń";
- $("lowest").textContent=rows.length?fmt.format(rows[0].pricePerUnit)+" gil / szt.":"Brak ofert";
- if(!rows.length){message("priceStatus","Universalis nie zwrócił aktywnych ofert.");}
- else message("priceStatus",rows.length+" ofert · uporządkowane według ceny za sztukę");
- for(const row of rows){
- const line=document.createElement("div");line.className="offer";
- const left=document.createElement("div"),right=document.createElement("div");
- const name=document.createElement("div");name.textContent=(row.worldName||scope)+(row.hq?" · HQ":" · NQ");
- const meta=document.createElement("div");meta.className="meta";meta.textContent="Dane: "+ageText(listingDate(row,data));
- left.append(name,meta);
- const price=document.createElement("strong");price.textContent=fmt.format(row.pricePerUnit)+" gil";
- const qty=document.createElement("div");qty.className="meta";qty.textContent="×"+fmt.format(row.quantity)+" szt.";
- right.append(price,qty);line.append(left,right);$("offers").appendChild(line);
- }
- $("results").classList.remove("hidden");
- }catch(error){if(token===marketRequest){$("results").classList.add("hidden");message("priceStatus","Nie udało się pobrać ofert. Stare ceny nie są pokazywane. Spróbuj ponownie.",true);}}
+ lastMarketData={data,rows,scope,receivedAt:new Date()};
+ renderPrices();
+ }catch(error){if(token===marketRequest){lastMarketData=null;$("results").classList.add("hidden");message("priceStatus","Nie udało się pobrać ofert. Stare ceny nie są pokazywane. Spróbuj ponownie.",true);}}
  finally{if(token===marketRequest)$("refreshBtn").disabled=false;}
 }
 $("region").addEventListener("change",fillCenters);
@@ -197,6 +245,12 @@ $("dc").addEventListener("change",fillWorlds);
 $("world").addEventListener("change",()=>{resetPrices();if(selectedItem)loadPrices();});
 $("searchForm").addEventListener("submit",findItems);
 $("refreshBtn").addEventListener("click",loadPrices);
+$("includeTax").addEventListener("change",()=>{if(lastMarketData)renderPrices();});
+$("marketOptionsBtn").addEventListener("click",()=>{
+ const panel=$("marketOptions"),isHidden=panel.classList.toggle("hidden");
+ $("marketOptionsBtn").setAttribute("aria-expanded",String(!isHidden));
+ $("marketOptionsBtn").textContent=isHidden?"Opcje ▾":"Opcje ▴";
+});
 loadWorlds();
 </script>
 </body></html>
