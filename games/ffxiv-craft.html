@@ -73,7 +73,17 @@ async function request(url,timeoutMs=12000){
  const timeout=setTimeout(()=>controller.abort(),timeoutMs);
  try{
   const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:controller.signal});
-  if(!response.ok)throw Error("HTTP "+response.status);
+  if(!response.ok){
+   let diagnostic="";
+   try{
+    const body=await response.text();
+    let data;
+    try{data=JSON.parse(body);}catch(e){}
+    diagnostic=typeof data?.message==="string"?data.message:typeof data?.error==="string"?data.error:body;
+    diagnostic=diagnostic.replace(/\s+/g," ").slice(0,180);
+   }catch(e){}
+   throw Error("HTTP "+response.status+(diagnostic?": "+diagnostic:""));
+  }
   return await response.json();
  }catch(error){
   if(controller.signal.aborted)throw Error("Przekroczono czas odpowiedzi serwera.");
@@ -90,33 +100,28 @@ function image(item,large=false){const obj=item?.fields?.Icon,path=obj?.path_hr1
 async function search(e){e.preventDefault();const q=$("query").value.trim();if(q.length<2)return;const id=++searchId,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram pasujące przedmioty…");$("matches").replaceChildren();status("searchStatus","Wyszukuję…");$("searchBtn").disabled=true;
 try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("sheets","Item");u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");u.searchParams.set("limit","30");u.searchParams.set("query",'Name~"'+q.replace(/["\\]/g," ")+'"');const r=await request(u);if(id!==searchId)return;const items=(r.results||[]).filter(x=>goodId(x.row_id)&&typeof x.fields?.Name==="string"&&x.fields.Name.trim()).sort((a,b)=>a.fields.Name.localeCompare(b.fields.Name,"en"));status("searchStatus",items.length?"Wybierz jeden przedmiot ("+items.length+" wyników):":"Brak wyników.");for(const x of items){const b=document.createElement("button");b.type="button";b.className="pick";const name=document.createElement("span");name.textContent=x.fields.Name;b.append(image(x),name);b.onclick=()=>choose(x);$("matches").append(b);}}
 catch(err){if(id===searchId)status("searchStatus","Nie udało się wyszukać przedmiotów.",true);}finally{if(id===searchId)$("searchBtn").disabled=false;endLoading(loading);}}
-const refId=x=>Number(x?.value??x?.row_id??0);
+const refId=x=>Number(x?.value??x?.row_id??(typeof x==="number"?x:0));
 function parseRecipe(r){const f=r.fields||{};if(refId(f.ItemResult)!==chosen.id)return null;const arr=[],refs=Array.isArray(f.Ingredient)?f.Ingredient:[],nums=Array.isArray(f.AmountIngredient)?f.AmountIngredient:[];const count=Math.max(1,Number(f.AmountResult)||1),batches=Math.ceil(1/count);
 for(let i=0;i<Math.max(refs.length,nums.length);i++){const id=refId(refs[i]),n=Number(nums[i]);if(!goodId(id)||!Number.isFinite(n)||n<=0)continue;const prev=arr.find(x=>x.id===id);if(prev)prev.qty+=n*batches;else arr.push({id,qty:n*batches,name:refs[i]?.fields?.Name||"",fields:{Icon:refs[i]?.fields?.Icon}});}return {parts:arr,job:f.CraftType?.fields?.Name||"",count};}
 async function findRecipe(id,loading=null){
- let failures=0,successful=0,lastError=null;
- const queries=["ItemResult="+id,"ItemResult.row_id="+id];
- for(let i=0;i<queries.length;i++){
-  setLoading(loading,"Sprawdzam recepturę — próba "+(i+1)+" z "+queries.length+"…",i,queries.length);
-  const u=new URL("https://v2.xivapi.com/api/search");
-  u.searchParams.set("sheets","Recipe");
-  u.searchParams.set("fields","ItemResult,AmountResult,AmountIngredient,Ingredient,CraftType.Name");
-  u.searchParams.set("language","en");u.searchParams.set("limit","30");
-  u.searchParams.set("query",queries[i]);
-  try{
-   const result=await request(u,9000);successful++;
-   const found=(Array.isArray(result.results)?result.results:[]).map(parseRecipe).filter(Boolean);
-   if(found.length)return found.find(x=>x.parts.length)||found[0];
-   if(i===0)break;
-  }catch(error){failures++;lastError=error;}
- }
- if(!successful)throw Error("Nie udało się sprawdzić receptury: "+(lastError?.message||"brak odpowiedzi API"));
- return null;
+ // XIVAPI v2: related row paths must use dot notation; array fields require [].
+ const query="ItemResult.row_id="+id;
+ setLoading(loading,"Sprawdzam recepturę w XIVAPI…",0,1);
+ const url=new URL("https://v2.xivapi.com/api/search");
+ url.searchParams.set("sheets","Recipe");
+ url.searchParams.set("fields","ItemResult.Name,AmountResult,AmountIngredient[],Ingredient[].Name,Ingredient[].Icon,CraftType.Name");
+ url.searchParams.set("language","en");
+ url.searchParams.set("limit","100");
+ url.searchParams.set("query",query);
+ const result=await request(url,12000);
+ const recipes=(Array.isArray(result.results)?result.results:[]).map(parseRecipe).filter(Boolean);
+ setLoading(loading,"Receptury: "+recipes.length+" znalezionych",1,1);
+ return recipes.find(x=>x.parts.length)||recipes[0]||null;
 }
 async function details(id){const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");return request(u);}
 function invalidate(){priceId++;quotes.clear();if(chosen){status("priceStatus","Ceny wymagają odświeżenia.");render();}}
 async function choose(item){planId++;invalidate();const token=planId;const loading=beginLoading("Przygotowanie planu","Sprawdzam recepturę przedmiotu…");chosen={id:Number(item.row_id),name:item.fields.Name,fields:{Icon:item.fields.Icon}};recipe=null;parts=[];craft.clear();buy.clear();done.clear();$("itemName").textContent=chosen.name;$("itemIcon").replaceChildren(image(chosen,true));$("searchBox").classList.add("hidden");$("planBox").classList.remove("hidden");status("recipeStatus","Pobieram recepturę…");showTab("craft");render();window.scrollTo(0,0);
-try{recipe=await findRecipe(chosen.id,loading);if(token!==planId)return;if(!recipe){status("recipeStatus","Nie znaleziono receptury dla tego przedmiotu.");render();await loadPrices(loading);return;}parts=recipe.parts;const total=parts.length;let completed=0;
+try{recipe=await findRecipe(chosen.id,loading);if(token!==planId)return;if(!recipe){status("recipeStatus","XIVAPI nie znalazło receptury dla tego przedmiotu.");render();await loadPrices(loading);return;}parts=recipe.parts;const total=parts.length;let completed=0;
  setLoading(loading,"Pobieram nazwy i ikony składników…",0,total);
  const rows=await Promise.allSettled(parts.map(async x=>{
   try{return await details(x.id);}
@@ -124,7 +129,7 @@ try{recipe=await findRecipe(chosen.id,loading);if(token!==planId)return;if(!reci
  }));if(token!==planId)return;rows.forEach((v,i)=>{if(v.status==="fulfilled"){parts[i].name=String(v.value.fields?.Name||parts[i].name||"Przedmiot #"+parts[i].id);parts[i].fields.Icon=v.value.fields?.Icon;}else if(!parts[i].name)parts[i].name="Przedmiot #"+parts[i].id;});status("recipeStatus",(recipe.job?recipe.job+" · ":"")+"Poziom 1 · "+parts.length+" składników"+(recipe.count>1?" · wynik ×"+recipe.count:""));render();await loadPrices(loading);}
 catch(e){
  if(token===planId){
-  status("recipeStatus",e.message||"Nie udało się sprawdzić receptury.",true);
+  status("recipeStatus","Błąd XIVAPI: "+(e.message||"Nie udało się sprawdzić receptury."),true);
   render();
   setLoading(loading,"Nie udało się sprawdzić receptury. Przechodzę do ceny mebla…",0,1);
   try{await loadPrices(loading);}catch(error){status("priceStatus","Nie udało się sprawdzić ceny.",true);}
