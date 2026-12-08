@@ -40,7 +40,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <div id="listTab" class="hidden"><div id="listRows"></div><div id="total"></div></div>
 </section></main>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
-<div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">12</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
+<div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
 <script src="../js/app.js"></script><script>
 "use strict";
@@ -81,7 +81,7 @@ function beginLoading(title,description){
  const token=++loadingSequence;activeLoading=token;
  $("loadingTitle").textContent=title;
  setLoading(token,description,0,0);
- preRequestTimer=trackTimeout(12000);
+ preRequestTimer=trackTimeout(6000);
  refreshTimeoutRing();
  $("loadingOverlay").classList.remove("hidden");
  $("loadingOverlay").setAttribute("aria-hidden","false");
@@ -104,7 +104,7 @@ function endLoading(token){
 function cancelLoading(){if(activeLoading)endLoading(activeLoading);}
 
 function status(id,s,error=false){$(id).textContent=s;$(id).classList.toggle("error",error);}
-async function request(url,timeoutMs=12000){
+async function request(url,timeoutMs=6000){
  const controller=new AbortController();
  if(preRequestTimer!==null){untrackTimeout(preRequestTimer);preRequestTimer=null;}
  const tracked=trackTimeout(timeoutMs);
@@ -151,7 +151,7 @@ async function findRecipe(id,loading=null){
  url.searchParams.set("language","en");
  url.searchParams.set("limit","100");
  url.searchParams.set("query",query);
- const result=await request(url,12000);
+ const result=await request(url,6000);
  const recipes=(Array.isArray(result.results)?result.results:[]).map(parseRecipe).filter(Boolean);
  setLoading(loading,"Receptury: "+recipes.length+" znalezionych",1,1);
  return recipes.find(x=>x.parts.length)||recipes[0]||null;
