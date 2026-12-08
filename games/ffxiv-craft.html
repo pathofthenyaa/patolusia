@@ -99,6 +99,17 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-map-location .coordinates{font-weight:700;font-variant-numeric:tabular-nums}
 .execution-map-dialog-location{margin:0 0 10px;display:grid;gap:3px;font-size:13px}
 .execution-map-dialog-location strong{font-size:15px}
+.execution-map-list{display:grid;grid-column:1/-1;gap:8px}
+.execution-map-choice{display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:7px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.execution-map-choice img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.execution-map-choice-text{display:grid;gap:4px;min-width:0;font-size:12px}
+.execution-map-choice-text strong{font-size:13px;overflow-wrap:anywhere}
+.execution-map-choice-text span{overflow-wrap:anywhere}
+.execution-map-choice:focus-visible{outline:2px solid var(--accent)}
+.execution-map-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 9px}
+.execution-map-nav button{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+.execution-map-nav button:disabled{opacity:.35}
+
 .execution-map-details a{color:var(--accent);overflow-wrap:anywhere}
 .execution-map-fallback{font-size:12px;opacity:.72;padding:7px;line-height:1.45}
 .execution-sources{display:grid;gap:5px;font-size:12px}
@@ -147,7 +158,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
  <div id="executionMarket" class="execution-group hidden"></div>
  <div class="status" id="executionStatus" aria-live="polite"></div>
 </section></main>
-<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
+<dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><div class="execution-map-nav" id="executionMapNav" hidden><button type="button" id="executionMapPrevious" aria-label="Poprzednia mapa">‹</button><span id="executionMapCounter"></span><button type="button" id="executionMapNext" aria-label="Następna mapa">›</button></div><img id="executionMapLarge" alt="Mapa obszaru"></dialog>
 <div id="loadingOverlay" class="loading-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="loadingTitle" aria-describedby="loadingDetail" aria-hidden="true">
 <div class="loading-card"><div id="timeoutRing" class="timeout-ring" role="timer" aria-label="Pozostały czas odpowiedzi serwera" hidden><span id="timeoutSeconds" class="timeout-ring-label">6</span></div><h2 id="loadingTitle">Pobieranie danych</h2><div id="loadingDetail" class="loading-detail" aria-live="polite">Łączenie…</div>
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
@@ -419,14 +430,29 @@ function setExecutionTab(next){
  $("executionCraft").classList.toggle("hidden",next!=="craft");
  $("executionMarket").classList.toggle("hidden",next!=="market");
 }
-function openExecutionMap(url,title,zone,coordinates){
+let currentMapList=[],currentMapIndex=0,currentMapItemName="";
+function showExecutionMapAt(index){
+ if(index<0||index>=currentMapList.length)return;
+ currentMapIndex=index;
+ const map=currentMapList[index];
+ $("executionMapTitle").textContent=currentMapItemName||"Mapa";
+ $("executionMapZone").textContent=map.zoneName||"Lokalizacja nieustalona";
+ $("executionMapCoordinates").textContent=map.coordinates.length?map.coordinates.join(" · "):"Współrzędne X/Y niedostępne";
+ $("executionMapLarge").src=map.url;
+ $("executionMapLarge").alt="Mapa: "+(map.zoneName||currentMapItemName);
+ const many=currentMapList.length>1;
+ $("executionMapNav").hidden=!many;
+ $("executionMapCounter").textContent=(index+1)+" / "+currentMapList.length;
+ $("executionMapPrevious").disabled=index===0;
+ $("executionMapNext").disabled=index===currentMapList.length-1;
+}
+function openExecutionMap(maps,index,title){
+ if(!maps.length)return;
+ currentMapList=maps;currentMapItemName=title;
+ showExecutionMapAt(index);
  const dialog=$("executionMapDialog");
- $("executionMapTitle").textContent=title;
- $("executionMapZone").textContent=zone||"Lokalizacja nieustalona";
- $("executionMapCoordinates").textContent=coordinates||"Współrzędne X/Y niedostępne";
- $("executionMapLarge").src=url;$("executionMapLarge").alt="Mapa: "+(zone||title);
  if(typeof dialog.showModal==="function")dialog.showModal();
- else window.open(url,"_blank","noopener");
+ else window.open(maps[index].url,"_blank","noopener");
 }
 function mapIdFromData(value){
  const val=typeof value==="string"?value:"";
@@ -440,38 +466,28 @@ function mapCoordinates(node){
  return "X: "+one(node.x)+" · Y: "+one(node.y);
 }
 function executionMapPanel(source,item){
- const panel=document.createElement("div");panel.className="execution-map-area";
- const nodes=source?.nodes||[];
- const node=nodes.find(x=>x.zone===source?.mapZone)||nodes[0];
- const zone=node?.zoneName||source?.zoneName||"Lokalizacja nieustalona";
- const coords=mapCoordinates(node);
- const header=document.createElement("div");header.className="execution-map-location";
- const heading=document.createElement("strong");heading.textContent=zone;
- const xy=document.createElement("span");xy.className="coordinates";xy.textContent=coords||"Współrzędne X/Y niedostępne";
- header.append(heading,xy);panel.append(header);
- const thumb=document.createElement("button");thumb.type="button";thumb.className="execution-map-thumb";
- const summary=document.createElement("div");summary.className="execution-map-details";
- const title=document.createElement("strong");title.textContent="Mapa i lokalizacja";
- summary.append(title);
- if(node){
-  const where=document.createElement("div");
-  where.textContent=(node.name||"Węzeł zbieracki")+(node.level?" · poziom "+node.level:"");
-  summary.append(where);
- }
- if(source?.mapUrl){
-  const img=document.createElement("img");img.src=source.mapUrl;img.alt="Miniatura mapy";
-  img.loading="lazy";
-  img.onerror=()=>{img.remove();thumb.disabled=true;const info=document.createElement("span");info.className="execution-map-fallback";info.textContent="Mapa niedostępna";thumb.append(info);};
-  thumb.append(img);
-  thumb.title="Powiększ mapę";
-  thumb.onclick=()=>openExecutionMap(source.mapUrl,item.name,zone,coords);
+ const panel=document.createElement("div");panel.className="execution-map-list";
+ const maps=Array.isArray(source?.maps)?source.maps:[];
+ if(source===undefined){
+  const loading=document.createElement("p");loading.className="execution-note";loading.textContent="Pobieranie map…";panel.append(loading);
+ }else if(!maps.length){
+  const empty=document.createElement("p");empty.className="execution-note";empty.textContent="Brak potwierdzonych map.";panel.append(empty);
  }else{
-  thumb.disabled=true;
-  const empty=document.createElement("span");empty.className="execution-map-fallback";
-  empty.textContent=source===undefined?"Pobieranie mapy…":"Brak potwierdzonej mapy";
-  thumb.append(empty);
+  maps.forEach((map,index)=>{
+   const choice=document.createElement("button");choice.type="button";choice.className="execution-map-choice";
+   const thumb=document.createElement("img");thumb.src=map.url;thumb.alt="";thumb.loading="lazy";
+   thumb.onerror=()=>{thumb.alt="Mapa niedostępna";};
+   const details=document.createElement("span");details.className="execution-map-choice-text";
+   const zone=document.createElement("strong");zone.textContent=map.zoneName||"Lokalizacja nieustalona";
+   const coords=document.createElement("span");coords.textContent=map.coordinates.length?map.coordinates.join(" · "):"Współrzędne X/Y niedostępne";
+   const subtitle=document.createElement("span");subtitle.textContent=maps.length>1?"Mapa "+(index+1)+" z "+maps.length:"Powiększ mapę";
+   details.append(zone,coords,subtitle);
+   choice.append(thumb,details);
+   choice.onclick=()=>openExecutionMap(maps,index,item.name);
+   panel.append(choice);
+  });
  }
- panel.append(thumb,summary);return panel;
+ return panel;
 }
 function renderSourceDetails(item,source){
  const section=document.createElement("div");section.className="execution-sources";
@@ -514,35 +530,41 @@ async function fetchExecutionSources(item){
   const partial=partials.find(x=>x.type==="npc"&&Number(x.id)===Number(id))?.obj;
   return partial?.n||"NPC #"+id;
  }):[];
- let mapUrl=null,zoneName="",mapZone=null;
- // Garland node.z is a PlaceName ID, NOT a TerritoryType row ID.
- // Find a TerritoryType whose PlaceName reference matches that ID.
+ // A resource may have several gathering zones, each with its own map.
  const zoneIds=[...new Set(nodes.map(x=>x.zone).filter(x=>Number.isSafeInteger(x)&&x>0))];
- for(const zoneId of zoneIds.slice(0,5)){
-  try{
-   const url=new URL("https://v2.xivapi.com/api/search");
-   url.searchParams.set("sheets","TerritoryType");
-   url.searchParams.set("fields","PlaceName.Name,Map.Id");
-   url.searchParams.set("language","en");
-   url.searchParams.set("limit","100");
-   url.searchParams.set("query","PlaceName="+zoneId);
-   const found=await request(url,6000);
-   const rows=Array.isArray(found?.results)?found.results:[];
-   for(const row of rows){
-    const fields=row?.fields||{};
-    // Confirm the exact foreign-key match; never guess a map from a different zone.
-    if(Number(fields.PlaceName?.value??fields.PlaceName?.row_id)!==zoneId)continue;
-    const candidate=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
-    if(!candidate)continue;
-    mapUrl="https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png";mapZone=zoneId;
-    zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
-    for(const node of nodes)if(node.zone===zoneId)node.zoneName=zoneName;
-    break;
-   }
-   if(mapUrl)break;
-  }catch(error){/* Unknown or unmapped zone: try another known gathering location. */}
+ const mapByZone=new Map();
+ for(let i=0;i<zoneIds.length;i+=3){
+  await Promise.allSettled(zoneIds.slice(i,i+3).map(async zoneId=>{
+   try{
+    const url=new URL("https://v2.xivapi.com/api/search");
+    url.searchParams.set("sheets","TerritoryType");
+    url.searchParams.set("fields","PlaceName.Name,Map.Id");
+    url.searchParams.set("language","en");
+    url.searchParams.set("limit","100");
+    url.searchParams.set("query","PlaceName="+zoneId);
+    const found=await request(url,6000);
+    for(const row of Array.isArray(found?.results)?found.results:[]){
+     const fields=row?.fields||{};
+     if(Number(fields.PlaceName?.value??fields.PlaceName?.row_id)!==zoneId)continue;
+     const candidate=mapIdFromData(fields.Map?.fields?.Id||fields.Map?.Id||"");
+     if(!candidate)continue;
+     const zoneName=typeof fields.PlaceName?.fields?.Name==="string"?fields.PlaceName.fields.Name:"";
+     mapByZone.set(zoneId,{url:"https://v2.xivapi.com/api/asset/map/"+candidate+"?format=png",zoneName});
+     break;
+    }
+   }catch(error){/* One missing zone must not suppress the other maps. */}
+  }));
  }
- return {nodes,vendors,mapUrl,zoneName,mapZone};
+ const maps=[];
+ for(const zoneId of zoneIds){
+  const found=mapByZone.get(zoneId);
+  if(!found)continue;
+  const zoneNodes=nodes.filter(n=>n.zone===zoneId);
+  for(const node of zoneNodes)node.zoneName=found.zoneName;
+  const coordinates=[...new Set(zoneNodes.map(mapCoordinates).filter(Boolean))];
+  maps.push({url:found.url,zoneName:found.zoneName,coordinates});
+ }
+ return {nodes,vendors,maps};
 }
 function newExecutionRow(item,method){
  const shell=document.createElement("article");
@@ -821,7 +843,9 @@ if(token===priceId)status("priceStatus",errors?"Nie udało się pobrać "+errors
 $("goExecution").addEventListener("click",goExecution);
 $("executionBack").addEventListener("click",backToPlan);
 $("executionMapClose").addEventListener("click",()=>{$("executionMapDialog").close();$("executionMapLarge").removeAttribute("src");});
-$("executionMapDialog").addEventListener("close",()=>{$("executionMapLarge").removeAttribute("src");});
+$("executionMapDialog").addEventListener("close",()=>{$("executionMapLarge").removeAttribute("src");currentMapList=[];});
+$("executionMapPrevious").addEventListener("click",()=>showExecutionMapAt(currentMapIndex-1));
+$("executionMapNext").addEventListener("click",()=>showExecutionMapAt(currentMapIndex+1));
 for(const button of document.querySelectorAll("[data-exec-tab]"))button.addEventListener("click",()=>setExecutionTab(button.dataset.execTab));
 $("searchForm").addEventListener("submit",search);$("backBtn").onclick=back;document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));document.querySelectorAll("[data-group]").forEach(g=>g.onclick=e=>{const a=e.target.closest("[data-act]");if(a)action(g.dataset.group,a.dataset.act);});$("refreshBtn").onclick=()=>loadPrices();
 $("optsBtn").onclick=()=>{const hidden=$("options").classList.toggle("hidden");$("optsBtn").textContent=hidden?"Opcje ▾":"Opcje ▴";};
