@@ -142,8 +142,9 @@ const refId=x=>Number(x?.value??x?.row_id??(typeof x==="number"?x:0));
 function parseRecipe(r){const f=r.fields||{};if(refId(f.ItemResult)!==chosen.id)return null;const arr=[],refs=Array.isArray(f.Ingredient)?f.Ingredient:[],nums=Array.isArray(f.AmountIngredient)?f.AmountIngredient:[];const count=Math.max(1,Number(f.AmountResult)||1),batches=Math.ceil(1/count);
 for(let i=0;i<Math.max(refs.length,nums.length);i++){const id=refId(refs[i]),n=Number(nums[i]);if(!goodId(id)||!Number.isFinite(n)||n<=0)continue;const prev=arr.find(x=>x.id===id);if(prev)prev.qty+=n*batches;else arr.push({id,qty:n*batches,name:refs[i]?.fields?.Name||"",fields:{Icon:refs[i]?.fields?.Icon}});}return {parts:arr,job:f.CraftType?.fields?.Name||"",count};}
 async function findRecipe(id,loading=null){
- // XIVAPI v2: related row paths must use dot notation; array fields require [].
- const query="ItemResult.row_id="+id;
+ // XIVAPI query parser does not accept the internal row_id member in a field path.
+ // ItemResult is the relationship field containing the result item ID.
+ const query="ItemResult="+id;
  setLoading(loading,"Sprawdzam recepturę w XIVAPI…",0,1);
  const url=new URL("https://v2.xivapi.com/api/search");
  url.searchParams.set("sheets","Recipe");
