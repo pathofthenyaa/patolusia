@@ -31,7 +31,7 @@
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<div class="app-title">FFXIV Tools v1.32</div><div class="spacer"></div>
+<div class="app-title">FFXIV Tools v1.33</div><div class="spacer"></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
@@ -51,8 +51,8 @@
 
 <section class="card tc-debug" aria-labelledby="teamcraftDebugTitle">
 <h2 id="teamcraftDebugTitle">Teamcraft API — Royal Damask</h2>
-<p>Test na żywo: ID <strong>45579</strong>. Poniżej surowa odpowiedź API, bez przetwarzania danych.</p>
-<div class="tc-url" id="teamcraftDebugUrl"></div>
+<p>Test na żywo: Royal Damask (ID <strong>45579</strong>). Odczytujemy źródła, następnie nazwy instancji wskazanych przez Teamcraft. Pokazujemy też surowe odpowiedzi.</p>
+<div class="tc-url" id="teamcraftDebugUrl"></div><p id="teamcraftDebugResolved" aria-live="polite">Źródło pozyskania: sprawdzanie…</p>
 <div class="tc-actions">
 <button type="button" id="teamcraftDebugReload">Ponów zapytanie</button>
 <button type="button" id="teamcraftDebugCopy">Kopiuj wynik</button>
@@ -86,7 +86,8 @@ document.getElementById("updateApp").addEventListener("click",async()=>{
 
 const teamcraftDebug={
  itemId:45579,
- hash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
+ extractsHash:"e962a48392a5c82fd79c6402c2feb88aadf1390f",
+ instancesHash:"1b7aaa5866b466abec9e1dd3c711bfbf145d990b",
  base:"https://api.ffxivteamcraft.com"
 };
 let teamcraftDebugRaw="";
@@ -94,30 +95,60 @@ async function fetchTeamcraftDebug(){
  const run=document.getElementById("teamcraftDebugReload");
  const status=document.getElementById("teamcraftDebugStatus");
  const output=document.getElementById("teamcraftDebugJson");
- const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.hash+"/"+teamcraftDebug.itemId;
+ const resolved=document.getElementById("teamcraftDebugResolved");
+ const url=teamcraftDebug.base+"/data/extracts/"+teamcraftDebug.extractsHash+"/"+teamcraftDebug.itemId;
  document.getElementById("teamcraftDebugUrl").textContent=url;
  run.disabled=true;
  status.textContent="Łączenie z Teamcraft API…";
+ resolved.textContent="Źródło pozyskania: pobieranie…";
  output.textContent="Pobieranie…";
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),12000);
+ const timeout=setTimeout(()=>controller.abort(),15000);
  const started=performance.now();
- try{
-  const response=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
+ const records=[];
+ async function readJson(address,label){
+  const before=performance.now();
+  const response=await fetch(address,{method:"GET",mode:"cors",cache:"no-store",signal:controller.signal,headers:{"Accept":"application/json"}});
   const body=await response.text();
-  let pretty=body;
-  try{pretty=JSON.stringify(JSON.parse(body),null,2);}catch(e){}
-  const ms=Math.round(performance.now()-started);
-  teamcraftDebugRaw="URL: "+url+"\nHTTP: "+response.status+" "+response.statusText+"\nCzas: "+ms+" ms\n\n"+pretty;
-  status.textContent="HTTP "+response.status+" "+response.statusText+" · "+ms+" ms · "+body.length+" znaków"+(response.ok?"":" · serwer zwrócił błąd");
-  output.textContent=teamcraftDebugRaw;
+  let payload;
+  try{payload=JSON.parse(body);}catch(error){payload=null;}
+  const ms=Math.round(performance.now()-before);
+  records.push(label+"\nURL: "+address+"\nHTTP: "+response.status+" "+response.statusText+"\nCzas: "+ms+" ms\n\n"+(payload!==null?JSON.stringify(payload,null,2):body));
+  if(!response.ok)throw Error(label+": HTTP "+response.status);
+  if(payload===null)throw Error(label+": odpowiedź nie jest JSON");
+  return payload;
+ }
+ try{
+  const extracts=await readJson(url,"ETAP 1: Źródła pozyskania");
+  const item=extracts?.[String(teamcraftDebug.itemId)];
+  const types=Array.isArray(item?.sources)?item.sources:[];
+  const instances=types.find(source=>Number(source.type)===6);
+  const ids=Array.isArray(instances?.data)?instances.data.filter(id=>Number.isSafeInteger(Number(id))):[];
+  if(!ids.length){
+   resolved.textContent="Teamcraft nie zwrócił źródła INSTANCES (typ 6) dla tego przedmiotu.";
+  }else{
+   const names=[];
+   for(const id of ids){
+    const instanceUrl=teamcraftDebug.base+"/data/instances/"+teamcraftDebug.instancesHash+"/"+id;
+    const data=await readJson(instanceUrl,"ETAP 2: Instancja "+id);
+    const record=data?.[String(id)]||null;
+    const name=typeof record?.en==="string"&&record.en.trim()?record.en:null;
+    names.push(name?name+" (ID "+id+")":"ID "+id+" — brak nazwy w odpowiedzi");
+   }
+   resolved.textContent="Royal Damask → Instancje → "+names.join(", ");
+  }
+  status.textContent="Test zakończony · "+Math.round(performance.now()-started)+" ms · "+records.length+" odpowiedzi";
  }catch(error){
-  const ms=Math.round(performance.now()-started);
-  const info=error.name==="AbortError"?"Przekroczono limit 12 sekund.":error.message;
-  teamcraftDebugRaw="URL: "+url+"\nBłąd: "+error.name+"\nOpis: "+info+"\nCzas: "+ms+" ms\n\nUwaga: błąd TypeError może oznaczać CORS, DNS lub brak połączenia. Przeglądarka nie ujawnia wtedy odpowiedzi serwera.";
-  status.textContent="Nie udało się odczytać odpowiedzi · "+ms+" ms";
+  const info=error.name==="AbortError"?"Przekroczono limit 15 sekund.":error.message;
+  records.push("BŁĄD: "+error.name+" — "+info+"\nBłąd TypeError może oznaczać CORS, DNS lub połączenie.");
+  resolved.textContent="Nie udało się potwierdzić nazwy instancji: "+info;
+  status.textContent="Test częściowo wykonany · "+Math.round(performance.now()-started)+" ms";
+ }finally{
+  clearTimeout(timeout);
+  run.disabled=false;
+  teamcraftDebugRaw=records.join("\n\n"+("=".repeat(30))+"\n\n");
   output.textContent=teamcraftDebugRaw;
- }finally{clearTimeout(timeout);run.disabled=false;}
+ }
 }
 document.getElementById("teamcraftDebugReload").addEventListener("click",fetchTeamcraftDebug);
 document.getElementById("teamcraftDebugCopy").addEventListener("click",async()=>{
