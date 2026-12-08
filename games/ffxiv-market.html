@@ -25,7 +25,7 @@
 .selected-item h2{margin:0;font-size:clamp(20px,5vw,25px);overflow-wrap:anywhere}
 .selected-item .item-icon{width:88px;height:88px;border-radius:16px}
 .selected-info{flex:1;min-width:0}
-.market-options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(380px,calc(100vw - 28px));padding:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:10}
+.market-options{position:fixed;top:64px;right:max(14px,calc((100vw - 760px)/2));width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 78px);overflow-y:auto;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.12);z-index:10}.market-options h2{margin:4px 0 12px;font-size:18px}.market-options .fields{grid-template-columns:1fr}.market-options .note{margin:10px 0 0}
 .tax-option{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .tax-option input{width:18px;height:18px;accent-color:#3478f6}
 .pick small{opacity:.7}.headline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
@@ -44,21 +44,19 @@
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
 <div id="marketOptions" class="market-options hidden">
-<label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
-</div>
-<main class="market">
-<section class="card cardblock">
 <h2>Wybór rynku</h2>
 <div class="fields">
 <div class="field"><label for="region">Region</label><select id="region" disabled><option>Ładowanie…</option></select></div>
 <div class="field"><label for="dc">Centrum danych</label><select id="dc" disabled><option>—</option></select></div>
 <div class="field"><label for="world">Serwer</label><select id="world" disabled><option value="">Całe centrum danych</option></select></div>
 </div>
-<p class="note">Wybierz cały DC lub jeden serwer. Dane rynkowe pochodzą z Universalis i mogą być starsze od rzeczywistego rynku w grze.</p>
 <div id="worldStatus" class="status" role="status" aria-live="polite"></div>
-</section>
+<label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
+</div>
+<main class="market">
 <section class="card cardblock">
 <h2>Znajdź przedmiot</h2>
+<p class="note" id="currentMarket">Rynek: ładowanie…</p>
 <form id="searchForm">
 <div class="field"><label for="query">Nazwa przedmiotu (EN)</label>
 <input id="query" type="search" placeholder="np. Dark Matter" minlength="2" maxlength="80" autocomplete="off" required></div>
@@ -91,6 +89,17 @@
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("pl-PL");
 let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0,lastMarketData=null;
+const MARKET_PREFS_KEY="patolusia.ffxivMarket.market";
+let savedMarket={};
+try{savedMarket=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};}catch(error){savedMarket={};}
+function rememberMarket(){
+ const data={region:$("region").value,dc:$("dc").value,world:$("world").value};
+ try{localStorage.setItem(MARKET_PREFS_KEY,JSON.stringify(data));}catch(error){}
+}
+function updateMarketLabel(){
+ const market=$("world").value||$("dc").value;
+ $("currentMarket").textContent="Rynek: "+(market||"nie wybrano")+" · zmień w Opcjach";
+}
 function iconUrl(item){
  const icon=item?.fields?.Icon;
  const path=typeof icon?.path_hr1==="string"?icon.path_hr1:icon?.path;
@@ -126,20 +135,23 @@ function validWorlds(data){return Array.isArray(data)?data.filter(x=>x && Number
 function fillRegions(){
  const regions=[...new Set(centers.map(x=>x.region))].sort();
  clearSelect($("region"));regions.forEach(x=>opt($("region"),x,x));
- $("region").value=regions.includes("Europe")?"Europe":regions[0]||"";
+ $("region").value=regions.includes(savedMarket.region)?savedMarket.region:regions.includes("Europe")?"Europe":regions[0]||"";
  $("region").disabled=false;fillCenters();
 }
 function fillCenters(){
  const list=centers.filter(x=>x.region===$("region").value);
  clearSelect($("dc"));list.forEach(x=>opt($("dc"),x.name,x.name));
- $("dc").value=list.some(x=>x.name==="Chaos")?"Chaos":list[0]?.name||"";
+ $("dc").value=list.some(x=>x.name===savedMarket.dc)?savedMarket.dc:list.some(x=>x.name==="Chaos")?"Chaos":list[0]?.name||"";
  $("dc").disabled=!list.length;fillWorlds();
 }
 function fillWorlds(){
  const dc=centers.find(x=>x.name===$("dc").value && x.region===$("region").value);
  clearSelect($("world"));opt($("world"),"","Całe centrum danych");
  if(dc){worlds.filter(x=>dc.worlds.includes(Number(x.id))).sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>opt($("world"),x.name,x.name));}
- $("world").disabled=!dc;resetPrices();
+ $("world").disabled=!dc;
+ if(dc&&[...$("world").options].some(o=>o.value===savedMarket.world))$("world").value=savedMarket.world||"";
+ savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};
+ rememberMarket();updateMarketLabel();resetPrices();
  if(selectedItem && dc)loadPrices();
 }
 async function loadWorlds(){
@@ -240,9 +252,9 @@ async function loadPrices(){
  }catch(error){if(token===marketRequest){lastMarketData=null;$("results").classList.add("hidden");message("priceStatus","Nie udało się pobrać ofert. Stare ceny nie są pokazywane. Spróbuj ponownie.",true);}}
  finally{if(token===marketRequest)$("refreshBtn").disabled=false;}
 }
-$("region").addEventListener("change",fillCenters);
-$("dc").addEventListener("change",fillWorlds);
-$("world").addEventListener("change",()=>{resetPrices();if(selectedItem)loadPrices();});
+$("region").addEventListener("change",()=>{savedMarket={};fillCenters();});
+$("dc").addEventListener("change",()=>{savedMarket={};fillWorlds();});
+$("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();updateMarketLabel();resetPrices();if(selectedItem)loadPrices();});
 $("searchForm").addEventListener("submit",findItems);
 $("refreshBtn").addEventListener("click",loadPrices);
 $("includeTax").addEventListener("change",()=>{if(lastMarketData)renderPrices();});
