@@ -151,6 +151,17 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .timeout-ring-label{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--text);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .loading-card h2{padding-right:44px}
 .planner-target{display:flex;gap:12px;flex-wrap:wrap;margin:15px 0}.planner-target label{display:grid;gap:4px;font-size:13px}.planner-target [hidden]{display:none!important}.planner-target input{width:100px}.planner-target input,.planner-target select,.planner-method,.planner-count{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.planner-row{display:grid;grid-template-columns:22px 36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.planner-row .ico{width:36px;height:36px}.planner-row .name{font-size:14px;font-weight:750;overflow-wrap:anywhere}.planner-row .planner-method{grid-column:3/-1;width:100%;font-size:13px}.planner-row .planner-info{grid-column:3/-1;font-size:12px;opacity:.76}.planner-row .task-mark{width:22px;height:22px}.planner-row.done .name{text-decoration:line-through;opacity:.65}.planner-count{width:72px;font-size:13px}.planner-detail{font-size:13px;line-height:1.55}.planner-detail p{margin:5px 0}.planner-detail button{margin:5px 0}.planner-detail-list{max-height:300px;overflow:auto}.planner-detail-line{padding:7px 0;border-bottom:1px solid var(--line)}.planner-detail-line:last-child{border-bottom:0}.planner-error{color:#c0392b}.execution-map-pin{display:block;width:8px;height:8px;min-width:0;min-height:0;box-sizing:border-box;padding:0;border:1px solid #7dd3fc;background:rgba(125,211,252,.32);box-shadow:0 0 2px rgba(8,47,73,.65);font-size:0;line-height:0;appearance:none;-webkit-appearance:none}.execution-map-pin.active{background:rgba(125,211,252,.55);outline:1px solid #7dd3fc;outline-offset:1px}.execution-map-point-details{display:grid;text-align:left;gap:4px}.execution-map-point-details button{font:inherit;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:7px 2px;cursor:pointer}.execution-map-point-details button.active{color:var(--accent);font-weight:750}
+
+/* Subtle method accents, retaining the current theme and row geometry. */
+.planner-row{--method-color:var(--line)}
+.planner-row[data-method="craft"]{--method-color:#168e8c}
+.planner-row[data-method="purchase"]{--method-color:#c48a31}
+.planner-row[data-method="gather"]{--method-color:#4188c7}
+.planner-row[data-method="other"]{--method-color:#8466bb}
+.planner-row[data-method]:not([data-method="none"]) .planner-method{background:color-mix(in srgb,var(--method-color) 9%,var(--card));border-color:color-mix(in srgb,var(--method-color) 55%,var(--line))}
+.planner-row.done{background:color-mix(in srgb,#228451 6%,transparent)}
+.planner-row.done .planner-method{background:color-mix(in srgb,#228451 8%,var(--card));border-color:color-mix(in srgb,#228451 45%,var(--line))}
+.planner-method:focus-visible,.planner-count:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
@@ -520,6 +531,7 @@ function changeAmount(p,n){
 }
 function rowFor(p,execution=false){
  const m=method(p.id),row=el("article","planner-row"+(completed(p)?" done":""));
+ row.dataset.method=m?.recipe?"craft":m?.key==="market"||m?.type===3?"purchase":m?.type===7?"gather":m?"other":"none";
  const cb=el("input","task-mark");cb.type="checkbox";cb.checked=completed(p);cb.setAttribute("aria-label","Ukończono: "+p.name);cb.disabled=busy;cb.onchange=()=>changeAmount(p,cb.checked?p.qty:0);
  const info=el("div","name",p.name),qty=el("span","tiny","×"+fmt.format(p.qty));
  row.append(cb,image(p),info,qty);
