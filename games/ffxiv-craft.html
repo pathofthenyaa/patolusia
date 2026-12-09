@@ -66,7 +66,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .execution-head{display:flex;align-items:start;gap:12px}
 .execution-head h2{margin:0 0 5px}
 .execution-progress{padding:14px;border:1px solid var(--line);border-radius:13px;background:color-mix(in srgb,#7760ac 9%,var(--card))}
-.execution-progress p{margin:0 0 9px;font-weight:800}
+.finish-execution{width:100%;min-height:44px}.finish-execution[hidden]{display:none!important}.execution-progress[hidden]{display:none!important}.execution-progress p{margin:0 0 9px;font-weight:800}
 .execution-progress progress{width:100%;height:13px;accent-color:#7760ac}
 .execution-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .execution-tabs button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:11px;padding:13px 10px;font:inherit;font-weight:750;cursor:pointer}
@@ -178,7 +178,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <section class="card block execution-shell hidden" id="executionBox">
 <button id="executionBack" type="button" class="return">‹ Wróć do planowania</button>
 <div class="execution-head"><div><h2>Realizacja planu</h2><div class="muted" id="executionItemName"></div></div></div>
-<div class="execution-progress"><p id="executionProgressText">Zrobione 0 z 0</p><progress id="executionProgressBar" value="0" max="1" aria-label="Postęp realizacji"></progress></div>
+<div class="execution-progress" id="executionProgress"><p id="executionProgressText">Zrobione 0 z 0</p><progress id="executionProgressBar" value="0" max="1" aria-label="Postęp realizacji"></progress></div><button id="finishExecution" type="button" class="btn primary finish-execution" hidden>Zakończ</button>
 <div id="executionRows" class="execution-group"></div><div id="executionStatus" class="status" role="status"></div>
 </section></main>
 <dialog id="executionMapDialog" class="execution-map-dialog" aria-label="Powiększona mapa"><div class="execution-map-dialog-header"><span id="executionMapTitle">Mapa</span><button type="button" id="executionMapClose">Zamknij ✕</button></div><div class="execution-map-dialog-location"><strong id="executionMapZone"></strong><span id="executionMapCoordinates"></span></div><div class="execution-map-nav" id="executionMapNav" hidden><button type="button" id="executionMapPrevious" aria-label="Poprzednia mapa">‹</button><span id="executionMapCounter"></span><button type="button" id="executionMapNext" aria-label="Następna mapa">›</button></div><div class="execution-map-canvas" id="executionMapCanvas"><img id="executionMapLarge" alt="Mapa obszaru"><div id="executionMapPins" class="execution-map-pins"></div></div><div class="execution-map-point-details" id="executionMapPointDetails" aria-live="polite"></div></dialog>
@@ -569,6 +569,7 @@ function rowFor(p,execution=false){
  }
  return row;
 }
+function executionComplete(){return !!chosen&&executionMode&&!graphError&&parts.length>0&&parts.every(completed);}
 function render(){
  if(!chosen)return;
  const list=$("listRows");list.replaceChildren();for(const p of parts)list.append(rowFor(p));
@@ -581,7 +582,7 @@ function render(){
  const q=quotes.get(chosen.id);$("furniturePrice").textContent=q?.unit!=null?"Gotowy przedmiot od "+gil(Math.floor(q.unit*($("tax").checked?1.05:1)))+" / szt.":marketable&&!marketable.has(chosen.id)?"Gotowy przedmiot: poza Market Board":"Gotowy przedmiot: brak ceny";
  $("goExecution").disabled=busy||!parts.length||!!graphError;
  $("targetQty").disabled=busy;$("rootRecipe").disabled=busy;$("refreshBtn").disabled=busy;
- if(executionMode){const rows=$("executionRows");rows.replaceChildren();for(const p of parts)rows.append(rowFor(p,true));$("executionItemName").textContent=chosen.name+" ×"+targetQty;$("executionProgressText").textContent="Zrobione "+complete+" z "+parts.length;$("executionProgressBar").max=Math.max(1,parts.length);$("executionProgressBar").value=complete;}
+ if(executionMode){const rows=$("executionRows");rows.replaceChildren();for(const p of parts)rows.append(rowFor(p,true));$("executionItemName").textContent=chosen.name+" ×"+targetQty;$("executionProgressText").textContent="Zrobione "+complete+" z "+parts.length;$("executionProgressBar").max=Math.max(1,parts.length);$("executionProgressBar").value=complete;const done=executionComplete();$("executionProgress").hidden=done;$("finishExecution").hidden=!done;$("finishExecution").disabled=busy||!done;}
 }
 async function loadPrices(parentLoading=null){
  if(!chosen)return;
@@ -682,6 +683,22 @@ function showDetail(p,m,body){
   const list=el("div","planner-detail-list");for(const line of d.lines)list.append(el("div","planner-detail-line",line));body.append(list);
  }).catch(e=>{if(body.isConnected)body.replaceChildren(el("p","planner-error","Nie udało się pobrać szczegółów: "+e.message));});
 }
+function finishExecution(){
+ if(busy||!executionComplete())return;
+ // Persist the reset before dropping the selected item; a failed write must not silently finish.
+ const old=new Map(acquired);acquired.clear();
+ try{localStorage.setItem(storageKey,JSON.stringify({item:chosen.id,targetQty,rootChoice,selected:[...selected],acquired:[]}));}
+ catch(e){acquired=old;status("executionStatus","Nie udało się zapisać wyzerowanego postępu. Spróbuj ponownie.",true);return;}
+ planId++;priceId++;searchId++;chosen=null;parts=[];executionMode=false;selected.clear();quotes.clear();offers.clear();detailCache.clear();detailOpen.clear();graphError="";
+ if($("executionMapDialog").open)$("executionMapDialog").close();
+ $("executionBox").classList.add("hidden");$("planBox").classList.add("hidden");$("searchBox").classList.remove("hidden");
+ $("executionRows").replaceChildren();$("listRows").replaceChildren();$("matches").replaceChildren();$("query").value="";$("searchBtn").disabled=false;
+ $("executionProgress").hidden=false;$("finishExecution").hidden=true;status("executionStatus","");status("searchStatus","");
+ if(embedded){window.ffxivModule?.detach?.();window.parent.FFXIVShell?.finishCraft?.();}
+ else if(fromHousing){const url=new URL(location.href);url.searchParams.delete("item");url.searchParams.delete("from");history.replaceState(null,"",url);$("backBtn").textContent="‹ Wstecz do wyników";$("backBtn").onclick=back;$("toolsBack").href="../ffxiv-tools/";$("toolsBack").setAttribute("aria-label","Wróć do FFXIV Tools");}
+ window.scrollTo(0,0);
+}
+$("finishExecution").onclick=finishExecution;
 function goExecution(){if(busy||!chosen)return;executionMode=true;$("planBox").classList.add("hidden");$("executionBox").classList.remove("hidden");render();window.scrollTo(0,0);}
 function backToPlan(){if(busy)return;executionMode=false;$("executionBox").classList.add("hidden");$("planBox").classList.remove("hidden");render();window.scrollTo(0,0);}
 $("goExecution").onclick=goExecution;$("executionBack").onclick=backToPlan;
@@ -709,7 +726,7 @@ function returnToHousing(){
 }
 if(fromHousing){
  const link=$("toolsBack");link.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);link.setAttribute("aria-label","Wróć do mebla");
- link.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();returnToHousing();});
+ link.addEventListener("click",e=>{if(!new URLSearchParams(location.search).has("from")||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();returnToHousing();});
  const btn=$("backBtn");btn.textContent="‹ Wstecz do mebla";
  btn.onclick=()=>{if(chosen)savePlan();returnToHousing();};
 }
