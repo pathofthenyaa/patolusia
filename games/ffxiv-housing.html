@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>FFXIV Housing Browser</title><link rel="stylesheet" href="../css/app.css">
+<style>
+main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;gap:12px}.panel{padding:14px}.panel h2{margin:0 0 12px;font-size:18px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filters label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.filters input,.filters select{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}.wide{grid-column:1/-1}.housing-btn{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--card);padding:10px;cursor:pointer}.housing-btn.primary{background:#7760ac;color:white;border-color:#7760ac}.housing-btn:disabled{opacity:.5}.status{font-size:13px;margin:12px 0 0;overflow-wrap:anywhere;color:var(--muted)}.status.error{color:#c0392b}.housing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:8px}.housing-item{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}.housing-item img{width:80px;height:80px;object-fit:contain}.housing-item strong{font-size:13px;overflow-wrap:anywhere}.housing-item small{font-size:11px;color:var(--muted)}.more{width:100%;margin-top:12px}.housing-dialog{width:min(92vw,480px);max-height:88dvh;overflow:auto;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:16px}.housing-dialog::backdrop{background:#0009}.housing-dialog header{display:flex;justify-content:space-between;align-items:start;gap:8px}.housing-dialog h2{font-size:17px;margin:0}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sample{display:grid;justify-items:center;align-content:start;gap:8px;padding:10px 4px;border:1px solid var(--line);border-radius:8px;font-size:12px;text-align:center}.sample-area{height:96px;display:grid;place-items:center}.sample img{max-width:100%;max-height:96px;object-fit:contain}.sample p{margin:0;overflow-wrap:anywhere}.diagnostic{font-size:12px;overflow-wrap:anywhere}.diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:11px}.diagnostic summary{cursor:pointer}.housing-dialog .housing-btn{font-size:12px}[hidden]{display:none!important}
+</style></head>
+<body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">Housing Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
+<main><section class="card panel"><h2>Katalog mebli</h2><form id="filters" class="filters">
+<label class="wide">Nazwa (EN)<input type="search" id="query" placeholder="np. Riviera Chair" maxlength="80"></label>
+<label class="wide">Kategoria<select id="category"></select></label>
+<label>Barwienie<select id="dye"><option value="">Wszystkie</option><option value="yes">Możliwe</option><option value="no">Niemożliwe</option></select></label>
+<label>Zbywalność<select id="trade"><option value="">Wszystkie</option><option value="yes">Zbywalne</option><option value="no">Niezbywalne</option></select></label>
+<button class="housing-btn primary wide" id="searchBtn" type="submit">Pokaż meble</button></form>
+<p class="status" id="status" role="status" aria-live="polite">Wybierz kategorię lub nazwę.</p></section>
+<section class="card panel"><div class="housing-grid" id="results"></div><button id="more" class="housing-btn more" type="button" hidden>Wczytaj więcej</button></section>
+<section class="card panel"><details class="diagnostic"><summary>Test XIVAPI v2</summary><p>Kliknij mebel, aby zmierzyć oba warianty grafiki. Poniżej dane ostatniego zapytania.</p><pre id="diagnostic">Brak zapytania.</pre><button class="housing-btn" id="copy" type="button">Kopiuj wynik testu</button><span id="copyStatus" role="status"></span></details></section></main>
+<dialog id="detail" class="housing-dialog"><header><h2 id="detailName"></h2><button class="housing-btn" id="close" type="button">Zamknij ✕</button></header><p id="detailMeta" class="status"></p><div class="compare" id="samples"></div><p class="status">Grafiki z plików gry — nie zdjęcia mebli w pomieszczeniu.</p><button class="housing-btn" id="copyImage" type="button">Kopiuj pomiar grafik</button><span id="imageCopyStatus" role="status"></span></dialog>
+<script src="../js/app.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),API="https://v2.xivapi.com/api/";
+const categories=[[57,"Meble"],[77,"Stoły"],[78,"Dekoracje stołowe"],[79,"Dekoracje ścienne"],[80,"Dywany"],[76,"Ogród"],[73,"Ściany wewnętrzne"],[74,"Podłogi"],[75,"Oświetlenie sufitowe"],[65,"Dachy"],[66,"Ściany zewnętrzne"],[67,"Okna"],[68,"Drzwi"],[69,"Dekoracje dachowe"],[70,"Dekoracje zewnętrzne"],[71,"Szyldy"],[72,"Ogrodzenia"],[95,"Obrazy"],[82,"Ogrodnictwo"],[64,"Pozwolenia na budowę"]];
+const categoryMap=new Map(categories);
+const fields="Name,Icon,ItemUICategory.Name,ItemSearchCategory.Name,DyeCount,IsUntradable";
+const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function option(value,text){const o=make("option","",text);o.value=value;$("category").append(o);}
+option("","Wszystkie kategorie");option("chairs","Krzesła i łóżka");for(const [id,name] of categories)option(String(id),name);
+let cursor=null,seen=new Set(),busy=false,activeQuery="",diagnostic="",imageReport="",detailToken=0;
+const catId=f=>Number(f.ItemUICategory?.value??f.ItemUICategory?.row_id);
+function buildQuery(category,name,dye,trade){
+ const clauses=[];
+ if(category==="chairs")clauses.push("+ItemSearchCategory=68");
+ else if(categoryMap.has(Number(category)))clauses.push("+ItemUICategory="+Number(category));
+ else clauses.push("+("+categories.map(([id])=>"ItemUICategory="+id).join(" ")+" ItemSearchCategory=68)");
+ const clean=name.trim().replace(/["\\\u0000-\u001f]/g," ").trim();
+ if(clean)clauses.push('+Name~"'+clean+'"');
+ if(dye==="yes")clauses.push("+DyeCount>0");else if(dye==="no")clauses.push("+DyeCount=0");
+ if(trade==="yes")clauses.push("+IsUntradable=false");else if(trade==="no")clauses.push("+IsUntradable=true");
+ return clauses.join(" ");
+}
+function asset(path){
+ if(typeof path!=="string"||!/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path))return "";
+ const url=new URL(API+"asset");url.searchParams.set("path",path);url.searchParams.set("format","png");return url.href;
+}
+function status(text,error=false){$("status").textContent=text;$("status").classList.toggle("error",error);}
+function lock(flag){busy=flag;for(const e of $("filters").elements)e.disabled=flag;$("more").disabled=flag;}
+function imgFor(path){
+ const img=make("img");img.alt="";img.loading="lazy";const url=asset(path);if(url)img.src=url;else img.hidden=true;
+ img.onerror=()=>{img.hidden=true;};return img;
+}
+function categoryName(f){return Number(f.ItemSearchCategory?.value??f.ItemSearchCategory?.row_id)===68?"Krzesła i łóżka":categoryMap.get(catId(f))||f.ItemUICategory?.fields?.Name||"Kategoria nieznana";}
+function itemCard(row){
+ const f=row.fields,b=make("button","housing-item");b.type="button";
+ b.append(imgFor(f.Icon?.path_hr1||f.Icon?.path),make("strong","",f.Name),make("small","",categoryName(f)),make("small","",typeof f.DyeCount!=="number"?"Barwienie: nieznane":f.DyeCount>0?"Barwienie: "+f.DyeCount:"Bez barwienia"));
+ b.onclick=()=>openDetail(row);return b;
+}
+async function load(reset){
+ if(busy)return;
+ if(reset){seen.clear();cursor=null;$("results").replaceChildren();activeQuery=buildQuery($("category").value,$("query").value,$("dye").value,$("trade").value);}
+ else if(!cursor)return;
+ lock(true);status("Pobieranie danych…");const url=new URL(API+"search");url.searchParams.set("fields",fields);url.searchParams.set("language","en");url.searchParams.set("limit","40");
+ if(cursor)url.searchParams.set("cursor",cursor);else{url.searchParams.set("sheets","Item");url.searchParams.set("query",activeQuery);}
+ const start=performance.now(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
+ let http="brak",raw="";
+ try{
+  const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();
+  if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));
+  const data=JSON.parse(raw);if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
+  for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);$("results").append(itemCard(row));}
+  cursor=typeof data.next==="string"&&data.next!==cursor?data.next:null;
+  status(seen.size?"Wczytano "+seen.size+" pozycji"+(cursor?" · są kolejne":""):"Brak wyników.");
+  diagnostic="XIVAPI — katalog\nURL: "+url.href+"\nHTTP: "+http+"\nCzas: "+Math.round(performance.now()-start)+" ms\nZapytanie: "+activeQuery+"\nWczytano: "+seen.size+"\nKolejna strona: "+(cursor?"tak":"nie")+"\n\n"+JSON.stringify({...data,results:data.results.slice(0,3)},null,2)+"\n\nOdpowiedź ograniczona do 3 przykładowych rekordów.";
+ }catch(e){const msg=abort.signal.aborted?"Przekroczono czas 6 s":e.message;status(msg,true);diagnostic="XIVAPI — błąd\nURL: "+url.href+"\nHTTP: "+http+"\nCzas: "+Math.round(performance.now()-start)+" ms\n"+msg+"\n"+raw.slice(0,3000);}
+ finally{clearTimeout(timer);$("diagnostic").textContent=diagnostic;$("more").hidden=!cursor;lock(false);}
+}
+function sample(label,path,token){
+ const box=make("div","sample"),area=make("div","sample-area"),info=make("p","","Pomiar…");box.append(make("strong","",label),area,info);$("samples").append(box);
+ const url=asset(path);if(!url){info.textContent="Brak ścieżki";return Promise.resolve(label+": brak ścieżki");}
+ return new Promise(resolve=>{
+  const img=make("img");img.alt=label;let finished=false;let timer;
+  const finish=text=>{if(finished)return;finished=true;clearTimeout(timer);if(token===detailToken)info.textContent=text;resolve(label+"\nURL: "+url+"\n"+text);};
+  img.onload=()=>finish(img.naturalWidth+" × "+img.naturalHeight+" px");
+  img.onerror=()=>finish("Błąd grafiki");
+  timer=setTimeout(()=>finish("Przekroczono czas 6 s"),6000);area.append(img);img.src=url;
+ });
+}
+async function openDetail(row){
+ const token=++detailToken,f=row.fields;
+ $("detailName").textContent=f.Name;$("detailMeta").textContent="ID "+row.row_id+" · "+categoryName(f)+" · "+(typeof f.IsUntradable!=="boolean"?"Zbywalność nieznana":f.IsUntradable?"Niezbywalny":"Zbywalny");
+ $("samples").replaceChildren();$("imageCopyStatus").textContent="";$("copyImage").disabled=true;imageReport="";
+ $("detail").showModal();
+ const lines=await Promise.all([sample("Standard (path)",f.Icon?.path,token),sample("HD (path_hr1)",f.Icon?.path_hr1,token)]);
+ if(token!==detailToken)return;
+ imageReport="XIVAPI — pomiar ikon\n"+f.Name+" (#"+row.row_id+")\n\n"+lines.join("\n\n");$("copyImage").disabled=false;
+}
+async function copy(text,id){try{await navigator.clipboard.writeText(text);$(id).textContent=" Skopiowano";}catch(e){$(id).textContent=" Nie udało się skopiować";}}
+$("filters").onsubmit=e=>{e.preventDefault();load(true);};
+$("more").onclick=()=>load(false);
+$("close").onclick=()=>$("detail").close();
+$("detail").addEventListener("close",()=>{detailToken++;});
+$("copy").onclick=()=>copy(diagnostic||"Brak zapytania.","copyStatus");
+$("copyImage").onclick=()=>copy(imageReport,"imageCopyStatus");
+</script></body></html>
