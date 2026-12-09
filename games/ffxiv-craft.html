@@ -561,7 +561,6 @@ function render(){
  for(const p of parts){if(!remaining(p))continue;const m=method(p.id);if(m?.key==="market"){const v=price(p);if(v===null)unknown++;else total+=v;}else if(m?.type===3){const v=npcPrice(m);if(v===null)unknown++;else total+=v*remaining(p);}}
  $("total").replaceChildren(el("p","muted","Pozycje: "+parts.length+" · ukończone: "+complete+" · bez metody: "+unselected),el("p","","Szacowany koszt NPC i Market: "+gil(total)+(unknown?" + brak "+unknown+" cen":"")));
  if(graphError)$("total").append(el("p","planner-error",graphError));
- $("total").append(el("p","tiny","Postęp oznacza pozyskane ilości w planie, nie aktualny stan ekwipunku. Jeśli posiadasz gotowy podprodukt, możesz odznaczyć jego metodę Craft, aby usunąć zależności."));
  const q=quotes.get(chosen.id);$("furniturePrice").textContent=q?.unit!=null?"Gotowy przedmiot od "+gil(Math.floor(q.unit*($("tax").checked?1.05:1)))+" / szt.":marketable&&!marketable.has(chosen.id)?"Gotowy przedmiot: poza Market Board":"Gotowy przedmiot: brak ceny";
  $("goExecution").disabled=busy||!parts.length||!!graphError;
  $("targetQty").disabled=busy;$("rootRecipe").disabled=busy;$("refreshBtn").disabled=busy;$("markAll").disabled=busy;$("clearAll").disabled=busy;
