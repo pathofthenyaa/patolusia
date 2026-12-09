@@ -266,7 +266,7 @@ async function loadWorlds(){
  ]);
  centers=validCenters(c);worlds=validWorlds(w);
  if(!centers.length||!worlds.length)throw new Error("Niepoprawna lista serwerów");
- fillRegions();message("worldStatus","");
+ if(embedded)try{savedMarket=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};}catch(e){}fillRegions();message("worldStatus","");
  }catch(error){message("worldStatus","Nie udało się pobrać serwerów: "+error.message,true);}
  finally{endLoading(loading);}
 }
@@ -403,7 +403,7 @@ const moduleReady=loadWorlds();
 if(embedded){
  let shellLinked=false;
  const sync=()=>{if(!centers.length)return;try{const next=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};const tax=localStorage.getItem(TAX_PREFS_KEY)==="true";if(next.region&&JSON.stringify(next)!==JSON.stringify(savedMarket)){savedMarket=next;fillRegions();}if($("includeTax").checked!==tax){$("includeTax").checked=tax;if(lastMarketData)renderPrices();}}catch(e){}};
- window.ffxivModule={ready:moduleReady,sync,canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do mebla";$("query").value=row.fields.Name;pickItem(row);return true;}};
+ window.ffxivModule={ready:moduleReady,sync,detach:()=>{shellLinked=false;$("backToMatches").textContent="‹ Wstecz do wyników";$("backToMatches").setAttribute("aria-label","Wróć do znalezionych przedmiotów");},canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do mebla";$("backToMatches").setAttribute("aria-label","Wróć do mebla");$("query").value=row.fields.Name;pickItem(row);return true;}};
  $("backToMatches").removeEventListener("click",backToMatches);$("backToMatches").addEventListener("click",()=>window.ffxivModule.back());
  new MutationObserver(()=>window.parent.FFXIVShell.changed()).observe($("resultSection"),{attributes:true,attributeFilter:["class"]});
  moduleReady.then(()=>{sync();window.parent.FFXIVShell.changed();});
