@@ -162,7 +162,11 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .planner-row.done{background:color-mix(in srgb,#228451 6%,transparent)}
 .planner-row.done .planner-method{background:color-mix(in srgb,#228451 8%,var(--card));border-color:color-mix(in srgb,#228451 45%,var(--line))}
 .planner-method:focus-visible,.planner-count:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-</style></head>
+
+html.ffxiv-embedded .appbar{display:none!important}
+html.ffxiv-embedded main{padding-top:12px}
+html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
+</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
 <main><section class="card block" id="searchBox"><h2>Wybierz przedmiot</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
@@ -183,6 +187,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress><div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div></div></div>
 <script src="../js/app.js"></script><script>
 "use strict";
+const embedded=document.documentElement.classList.contains("ffxiv-embedded");
 const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat("pl-PL"),gil=n=>fmt.format(n)+" gil";
 const marketKey="patolusia.ffxivMarket.market",taxKey="patolusia.ffxivMarket.includeTax";
 let saved={};try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};$("tax").checked=localStorage.getItem(taxKey)==="true";}catch(e){}
@@ -710,6 +715,15 @@ if(fromHousing){
  const btn=$("backBtn");btn.textContent="‹ Wstecz do mebla";
  btn.onclick=()=>{if(chosen)savePlan();returnToHousing();};
 }
-loadServers().then(openLinkedItem);
+const moduleReady=loadServers();
+if(embedded){
+ let shellLinked=false;
+ const sync=()=>{if(!centers.length)return;try{const next=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};const tax=localStorage.getItem(taxKey)==="true";if(next.region&&JSON.stringify(next)!==JSON.stringify(saved)){saved=next;regionChange();}if($("tax").checked!==tax){$("tax").checked=tax;detailCache.clear();if(chosen)render();}}catch(e){}};
+ const notify=()=>window.parent.FFXIVShell.changed();
+ window.ffxivModule={ready:moduleReady,sync,canBack:()=>executionMode||!!chosen||shellLinked,back:()=>{if(busy)return false;if(executionMode){backToPlan();return true;}if(shellLinked){if(chosen)savePlan();window.parent.FFXIVShell.returnHousing();return true;}if(chosen){back();return true;}return false;},openItem:async row=>{await moduleReady;if(busy)return false;if(chosen)savePlan();shellLinked=true;$("backBtn").textContent="‹ Wstecz do mebla";$("query").value=row.fields.Name;await choose(row);return true;}};
+ $("backBtn").onclick=()=>window.ffxivModule.back();
+ new MutationObserver(notify).observe($("planBox"),{attributes:true,attributeFilter:["class"]});new MutationObserver(notify).observe($("executionBox"),{attributes:true,attributeFilter:["class"]});
+ moduleReady.then(()=>{sync();notify();});
+}else moduleReady.then(openLinkedItem);
 
 </script></body></html>
