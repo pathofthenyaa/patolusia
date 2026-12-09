@@ -165,7 +165,7 @@ function renderSourceRows(sources,id,signal,valid){
   if(!recipes.length)continue;
   const {box,body}=sourceGroup(sourceLabels[type]);
   if(type===1){for(const r of recipes){const line=make("div","source-line");line.append(make("span","",(sourceJobs[r.job]||"Craft")+" · Lv "+(r.lvl??"—")),make("strong","","×"+r.yield));body.append(line);}body.append(sourceLink("ffxiv-craft.html",id,"Otwórz Planner ›"));}
-  else if(type===3){for(const n of data){const npc=sourceId(n?.npcId);if(!npc)continue;const line=make("div","source-line"),name=make("span","","NPC #"+npc);const shop=sourceName(n.shopName,"");line.append(name,make("strong","",typeof n.price==="number"&&n.price>=0?sourceGil(n.price):""));body.append(line);pendingNames.push({npc,name,shop});}body.append(sourceLink("ffxiv-craft.html",id,"Szczegóły w Plannerze ›"));}
+  else if(type===3){for(const n of data){const npc=sourceId(n?.npcId);if(!npc)continue;const line=make("div","source-line"),name=make("span","","NPC #"+npc);const shop=sourceName(n.shopName,"");line.append(name,make("strong","",typeof n.price==="number"&&n.price>=0?sourceGil(n.price):""));body.append(line);pendingNames.push({npc,name,shop});}}
   else{body.append(make("div","",recipes.length+" "+(recipes.length===1?"pozycja":"pozycje / źródła")),sourceLink("ffxiv-craft.html",id,"Szczegóły w Plannerze ›"));}
   container.append(box);
  }
