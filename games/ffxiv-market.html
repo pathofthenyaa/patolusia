@@ -376,6 +376,12 @@ $("marketOptionsBtn").addEventListener("click",()=>{
  $("marketOptionsBtn").setAttribute("aria-expanded",String(!isHidden));
  $("marketOptionsBtn").textContent=isHidden?"Opcje ▾":"Opcje ▴";
 });
-loadWorlds();
+async function openLinkedItem(){
+ const raw=new URLSearchParams(location.search).get("item");if(!raw||!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<=0)return;
+ const id=Number(raw),token=++searchRequest;message("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
+ try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const item=await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
+ catch(e){if(token===searchRequest)message("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchRequest)$("searchBtn").disabled=false;}
+}
+loadWorlds().then(openLinkedItem);
 </script>
 </body></html>
