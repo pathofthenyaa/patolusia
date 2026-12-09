@@ -2,6 +2,7 @@
 <html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>FFXIV Housing Browser</title><link rel="stylesheet" href="../css/app.css">
 <style>
 main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;gap:12px}.panel{padding:14px}.panel h2{margin:0 0 12px;font-size:18px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filters label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.filters input,.filters select{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}.wide{grid-column:1/-1}.housing-btn{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--card);padding:10px;cursor:pointer}.housing-btn.primary{background:#7760ac;color:white;border-color:#7760ac}.housing-btn:disabled{opacity:.5}.status{font-size:13px;margin:12px 0 0;overflow-wrap:anywhere;color:var(--muted)}.status.error{color:#c0392b}.housing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:8px}.housing-item{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}.housing-item img{width:80px;height:80px;object-fit:contain}.housing-item strong{font-size:13px;overflow-wrap:anywhere}.housing-item small{font-size:11px;color:var(--muted)}.more{width:100%;margin-top:12px}.housing-dialog{width:min(92vw,480px);max-height:88dvh;overflow:auto;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:16px}.housing-dialog::backdrop{background:#0009}.housing-dialog header{display:flex;justify-content:space-between;align-items:start;gap:8px}.housing-dialog h2{font-size:17px;margin:0}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sample{display:grid;justify-items:center;align-content:start;gap:8px;padding:10px 4px;border:1px solid var(--line);border-radius:8px;font-size:12px;text-align:center}.sample-area{height:96px;display:grid;place-items:center}.sample img{max-width:100%;max-height:96px;object-fit:contain}.sample p{margin:0;overflow-wrap:anywhere}.diagnostic{font-size:12px;overflow-wrap:anywhere}.diagnostic pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font-size:11px}.diagnostic summary{cursor:pointer}.housing-dialog .housing-btn{font-size:12px}[hidden]{display:none!important}
+.photo-test{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.photo-test h3{margin:0 0 8px;font-size:15px}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.photo-grid .sample{min-width:0}.photo-grid .sample-area{width:100%;height:auto;aspect-ratio:1}.photo-grid .sample img{width:100%;height:100%;max-height:none;object-fit:contain}.photo-grid a{color:var(--accent);font-size:12px;overflow-wrap:anywhere}.photo-test .housing-btn{width:100%}.photo-note{font-size:12px;color:var(--muted);line-height:1.5}
 </style></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">Housing Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main><section class="card panel"><h2>Katalog mebli</h2><form id="filters" class="filters">
@@ -12,8 +13,8 @@ main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;g
 <button class="housing-btn primary wide" id="searchBtn" type="submit">Pokaż meble</button></form>
 <p class="status" id="status" role="status" aria-live="polite">Wybierz kategorię lub nazwę.</p></section>
 <section class="card panel"><div class="housing-grid" id="results"></div><button id="more" class="housing-btn more" type="button" hidden>Wczytaj więcej</button></section>
-<section class="card panel"><details class="diagnostic"><summary>Test XIVAPI v2</summary><p>Kliknij mebel, aby zmierzyć oba warianty grafiki. Poniżej dane ostatniego zapytania.</p><pre id="diagnostic">Brak zapytania.</pre><button class="housing-btn" id="copy" type="button">Kopiuj wynik testu</button><span id="copyStatus" role="status"></span></details></section></main>
-<dialog id="detail" class="housing-dialog"><header><h2 id="detailName"></h2><button class="housing-btn" id="close" type="button">Zamknij ✕</button></header><p id="detailMeta" class="status"></p><div class="compare" id="samples"></div><p class="status">Grafiki z plików gry — nie zdjęcia mebli w pomieszczeniu.</p><button class="housing-btn" id="copyImage" type="button">Kopiuj pomiar grafik</button><span id="imageCopyStatus" role="status"></span></dialog>
+<section class="card panel"><details class="diagnostic"><summary>Test XIVAPI v2</summary><p>Kliknij mebel, aby zmierzyć ikony i sprawdzić zdjęcia FFXIV Housing. Poniżej dane ostatniego zapytania.</p><button class="housing-btn" id="controlPhoto" type="button">Test kontrolny — Item ID 41833</button><p id="controlStatus" class="status" role="status"></p><pre id="diagnostic">Brak zapytania.</pre><button class="housing-btn" id="copy" type="button">Kopiuj wynik testu</button><span id="copyStatus" role="status"></span></details></section></main>
+<dialog id="detail" class="housing-dialog"><header><h2 id="detailName"></h2><button class="housing-btn" id="close" type="button">Zamknij ✕</button></header><p id="detailMeta" class="status"></p><div class="compare" id="samples"></div><p class="status">Ikony z XIVAPI pozostają dostępne również bez zdjęć.</p><section class="photo-test"><h3>FFXIV Housing — test zdjęć</h3><p class="photo-note" id="photoStatus" role="status">Sprawdzam słownik…</p><div class="photo-grid" id="photoSamples"></div><p class="photo-note">Test techniczny zewnętrznego źródła. Nie kopiujemy zdjęć do repozytorium.</p></section><button class="housing-btn" id="copyImage" type="button">Kopiuj pomiar grafik</button><span id="imageCopyStatus" role="status"></span></dialog>
 <script src="../js/app.js"></script><script>
 "use strict";
 const $=id=>document.getElementById(id),API="https://v2.xivapi.com/api/";
@@ -24,6 +25,66 @@ const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.classNam
 function option(value,text){const o=make("option","",text);o.value=value;$("category").append(o);}
 option("","Wszystkie kategorie");option("chairs","Krzesła i łóżka");for(const [id,name] of categories)option(String(id),name);
 let cursor=null,seen=new Set(),busy=false,activeQuery="",diagnostic="",imageReport="",detailToken=0;
+const DICTIONARY="https://raw.githubusercontent.com/Asvel/ffxiv-lodestone-item-id/master/lodestone-item-id.txt",PHOTO_BASE="https://en.ff14housing.com/images/pic/";
+let dictionaryPromise=null;
+function parseDictionary(raw){
+ const rows=raw.replace(/^\uFEFF/,"").split(/\r?\n/);
+ // Keep every empty line, including the first one; row N represents Item ID N.
+ if(rows.at(-1)==="")rows.pop();
+ if(rows.length<10000||rows.some(x=>x!==""&&!/^[a-f0-9]{11}$/.test(x)))throw Error("Nieprawidłowy format słownika");
+ if(rows[6518-1]!=="cd1496f3220"||rows[41833-1]!=="b24a70595b2")throw Error("Niezgodne indeksowanie słownika");
+ return rows;
+}
+function dictionary(){
+ if(dictionaryPromise)return dictionaryPromise;
+ dictionaryPromise=(async()=>{
+  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),12000),start=performance.now();
+  try{
+   const response=await fetch(DICTIONARY,{signal:abort.signal,cache:"default"});
+   if(!response.ok)throw Error("HTTP "+response.status);
+   const rows=parseDictionary(await response.text());
+   return {rows,http:response.status,ms:Math.round(performance.now()-start)};
+  }catch(e){throw Error(abort.signal.aborted?"Timeout słownika (12 s)":e.message);}
+  finally{clearTimeout(timer);}
+ })().catch(e=>{dictionaryPromise=null;throw e;});
+ return dictionaryPromise;
+}
+function photoUrl(hash,index){
+ if(!/^[a-f0-9]{11}$/.test(hash)||![1,2].includes(index))return "";
+ return PHOTO_BASE+hash+"_img"+index+".jpg";
+}
+function photoSample(url,index,token){
+ const label="Zdjęcie "+index,box=make("div","sample"),area=make("div","sample-area"),info=make("p","","Ładowanie…");
+ const link=make("a","","Otwórz źródło");link.href=url;link.target="_blank";link.rel="noopener noreferrer";
+ box.append(make("strong","",label),area,info,link);$("photoSamples").append(box);
+ return new Promise(resolve=>{
+  const img=make("img");img.alt=label;let finished=false,timer;
+  const start=performance.now();
+  const finish=(ok,result)=>{
+   if(finished)return;finished=true;clearTimeout(timer);
+   if(token===detailToken){info.textContent=result;if(!ok){img.remove();area.textContent="Zdjęcie niedostępne";}}
+   resolve({ok,text:label+"\nURL: "+url+"\n"+result+"\nCzas: "+Math.round(performance.now()-start)+" ms"});
+  };
+  img.onload=()=>finish(true,img.naturalWidth+" × "+img.naturalHeight+" px");
+  img.onerror=()=>finish(false,"Błąd osadzenia (brak pliku lub blokada serwera; HTTP nieznane)");
+  timer=setTimeout(()=>finish(false,"Timeout zdjęcia (12 s)"),12000);
+  area.append(img);img.src=url;
+ });
+}
+async function testPhotos(id,token){
+ let heading="Słownik Lodestone\nURL: "+DICTIONARY;
+ try{
+  const d=await dictionary();
+  if(token!==detailToken)return heading+"\nPrzerwano";
+  const hash=d.rows[id-1];
+  heading+="\nHTTP: "+d.http+"\nCzas: "+d.ms+" ms\nWiersze: "+d.rows.length+"\nItem ID: "+id+"\nLodestone ID: "+(hash||"brak");
+  if(!hash){$("photoStatus").textContent="Brak identyfikatora Lodestone. Pozostają ikony XIVAPI.";return heading;}
+  $("photoStatus").textContent="Lodestone: "+hash+" · pobieranie dwóch zdjęć…";
+  const results=await Promise.all([1,2].map(n=>photoSample(photoUrl(hash,n),n,token)));
+  if(token===detailToken)$("photoStatus").textContent="Lodestone: "+hash+" · zdjęcia: "+results.filter(r=>r.ok).length+"/2";
+  return heading+"\n\n"+results.map(r=>r.text).join("\n\n");
+ }catch(e){if(token===detailToken)$("photoStatus").textContent="Słownik niedostępny: "+e.message+". Pozostają ikony XIVAPI.";return heading+"\nBłąd: "+e.message;}
+}
 const catId=f=>Number(f.ItemUICategory?.value??f.ItemUICategory?.row_id);
 function buildQuery(category,name,dye,trade){
  const clauses=[];
@@ -85,12 +146,24 @@ function sample(label,path,token){
 async function openDetail(row){
  const token=++detailToken,f=row.fields;
  $("detailName").textContent=f.Name;$("detailMeta").textContent="ID "+row.row_id+" · "+categoryName(f)+" · "+(typeof f.IsUntradable!=="boolean"?"Zbywalność nieznana":f.IsUntradable?"Niezbywalny":"Zbywalny");
- $("samples").replaceChildren();$("imageCopyStatus").textContent="";$("copyImage").disabled=true;imageReport="";
+ $("samples").replaceChildren();$("photoSamples").replaceChildren();$("photoStatus").textContent="Sprawdzam słownik…";$("imageCopyStatus").textContent="";$("copyImage").disabled=true;imageReport="";
  $("detail").showModal();
- const lines=await Promise.all([sample("Standard (path)",f.Icon?.path,token),sample("HD (path_hr1)",f.Icon?.path_hr1,token)]);
+ const lines=await Promise.all([sample("Standard (path)",f.Icon?.path,token),sample("HD (path_hr1)",f.Icon?.path_hr1,token),testPhotos(row.row_id,token)]);
  if(token!==detailToken)return;
- imageReport="XIVAPI — pomiar ikon\n"+f.Name+" (#"+row.row_id+")\n\n"+lines.join("\n\n");$("copyImage").disabled=false;
+ imageReport="Housing Browser — pomiar ikon i zdjęć\n"+f.Name+" (#"+row.row_id+")\n\n"+lines.join("\n\n");$("copyImage").disabled=false;
 }
+async function controlPhoto(){
+ const button=$("controlPhoto"),status=$("controlStatus");button.disabled=true;status.textContent="Pobieram przedmiot 41833…";
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
+ try{
+  const u=new URL(API+"sheet/Item/41833");u.searchParams.set("fields",fields);u.searchParams.set("language","en");
+  const res=await fetch(u,{signal:abort.signal,headers:{Accept:"application/json"}});if(!res.ok)throw Error("HTTP "+res.status);
+  const row=await res.json();if(row.row_id!==41833||!row.fields?.Name)throw Error("Nieprawidłowy rekord");
+  status.textContent=row.fields.Name+" (#41833)";await openDetail(row);
+ }catch(e){status.textContent="Błąd testu kontrolnego: "+(abort.signal.aborted?"Timeout XIVAPI":e.message);}
+ finally{clearTimeout(timer);button.disabled=false;}
+}
+$("controlPhoto").onclick=controlPhoto;
 async function copy(text,id){try{await navigator.clipboard.writeText(text);$(id).textContent=" Skopiowano";}catch(e){$(id).textContent=" Nie udało się skopiować";}}
 $("filters").onsubmit=e=>{e.preventDefault();load(true);};
 $("more").onclick=()=>load(false);
