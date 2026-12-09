@@ -172,7 +172,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <main><section class="card block" id="searchBox"><h2>Wybierz przedmiot</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
 <section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><h2 id="itemName"></h2><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena przedmiotu: pobieranie…</div></div></div>
 <div class="planner-target"><label>Ilość docelowa <input id="targetQty" type="number" min="1" max="9999" step="1" value="1"></label><label id="rootRecipeLabel" hidden>Receptura <select id="rootRecipe"></select></label></div>
-<div class="toolbar"><button type="button" id="refreshBtn">↻ Odśwież ceny i źródła</button><button type="button" id="markAll">Zaznacz wszystkie</button><button type="button" id="clearAll">Wyczyść postęp</button></div>
+<div class="toolbar"><button type="button" id="refreshBtn">↻ Odśwież ceny i źródła</button></div>
 <div id="priceStatus" class="status" role="status"></div><div id="listRows"></div><div id="total"></div><div class="execution-start"><button id="goExecution" type="button" disabled>Przejdź do realizacji</button></div>
 </section>
 <section class="card block execution-shell hidden" id="executionBox">
@@ -580,7 +580,7 @@ function render(){
  if(graphError)$("total").append(el("p","planner-error",graphError));
  const q=quotes.get(chosen.id);$("furniturePrice").textContent=q?.unit!=null?"Gotowy przedmiot od "+gil(Math.floor(q.unit*($("tax").checked?1.05:1)))+" / szt.":marketable&&!marketable.has(chosen.id)?"Gotowy przedmiot: poza Market Board":"Gotowy przedmiot: brak ceny";
  $("goExecution").disabled=busy||!parts.length||!!graphError;
- $("targetQty").disabled=busy;$("rootRecipe").disabled=busy;$("refreshBtn").disabled=busy;$("markAll").disabled=busy;$("clearAll").disabled=busy;
+ $("targetQty").disabled=busy;$("rootRecipe").disabled=busy;$("refreshBtn").disabled=busy;
  if(executionMode){const rows=$("executionRows");rows.replaceChildren();for(const p of parts)rows.append(rowFor(p,true));$("executionItemName").textContent=chosen.name+" ×"+targetQty;$("executionProgressText").textContent="Zrobione "+complete+" z "+parts.length;$("executionProgressBar").max=Math.max(1,parts.length);$("executionProgressBar").value=complete;}
 }
 async function loadPrices(parentLoading=null){
@@ -692,8 +692,6 @@ $("searchForm").addEventListener("submit",search);$("backBtn").onclick=back;
 $("targetQty").onchange=()=>{targetQty=Math.min(9999,pos($("targetQty").value)||1);$("targetQty").value=targetQty;rebuild();};
 $("rootRecipe").onchange=()=>{rootChoice=$("rootRecipe").value;rebuild();};
 $("refreshBtn").onclick=()=>{for(const [id,s] of sourceCache)if(s.error)sourceCache.delete(id);for(const [id,s] of metadata)if(s.error)metadata.delete(id);marketable=null;detailCache.clear();rebuild();};
-$("markAll").onclick=()=>{for(const p of parts)acquired.set(p.id,Math.max(p.qty,acquired.get(p.id)||0));savePlan();rebuild(false);};
-$("clearAll").onclick=()=>{if(!confirm("Wyczyścić cały postęp tego planu?"))return;acquired.clear();savePlan();rebuild(false);};
 $("optsBtn").onclick=()=>{const hidden=$("options").classList.toggle("hidden");$("optsBtn").textContent=hidden?"Opcje ▾":"Opcje ▴";};
 $("region").onchange=()=>{saved={};centerChange();};$("dc").onchange=()=>{saved={};worldChange();};$("world").onchange=()=>{saved={region:$("region").value,dc:$("dc").value,world:$("world").value};save();invalidate();if(chosen)loadPrices();};
 $("tax").onchange=()=>{try{localStorage.setItem(taxKey,String($("tax").checked));}catch(e){}detailCache.clear();render();};
