@@ -55,7 +55,7 @@
 </head>
 <body>
 <header class="appbar"><div class="appbar-inner">
-<a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
+<a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
 <div class="app-title">FFXIV Market</div><div class="spacer"></div>
 <button class="btn" id="marketOptionsBtn" type="button" aria-controls="marketOptions" aria-expanded="false">Opcje ▾</button>
 <button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
@@ -381,6 +381,18 @@ async function openLinkedItem(){
  const id=Number(raw),token=++searchRequest;message("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
  try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const item=await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
  catch(e){if(token===searchRequest)message("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchRequest)$("searchBtn").disabled=false;}
+}
+const originParams=new URLSearchParams(location.search),originItem=originParams.get("item");
+const fromHousing=originParams.get("from")==="housing"&&/^\d+$/.test(originItem||"")&&Number.isSafeInteger(Number(originItem))&&Number(originItem)>0;
+function returnToHousing(){
+ let fromPrevious=false;try{const ref=new URL(document.referrer);fromPrevious=ref.origin===location.origin&&ref.pathname===new URL("ffxiv-housing.html",location.href).pathname&&history.length>1;}catch(e){}
+ if(fromPrevious)history.back();else location.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);
+}
+if(fromHousing){
+ const link=$("toolsBack");link.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);link.setAttribute("aria-label","Wróć do mebla");
+ link.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();returnToHousing();});
+ const btn=$("backToMatches");btn.textContent="‹ Wstecz do mebla";
+ btn.removeEventListener("click",backToMatches);btn.addEventListener("click",returnToHousing);
 }
 loadWorlds().then(openLinkedItem);
 </script>
