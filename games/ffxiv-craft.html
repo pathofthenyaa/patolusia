@@ -163,7 +163,7 @@ main{max-width:760px;margin:auto;padding:82px 14px 40px;display:grid;gap:14px}.b
 .planner-row.done .planner-method{background:color-mix(in srgb,#228451 8%,var(--card));border-color:color-mix(in srgb,#228451 45%,var(--line))}
 .planner-method:focus-visible,.planner-count:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head>
-<body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
+<body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
 <main><section class="card block" id="searchBox"><h2>Wybierz przedmiot</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
 <section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><h2 id="itemName"></h2><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena przedmiotu: pobieranie…</div></div></div>
@@ -697,6 +697,18 @@ async function openLinkedItem(){
  const id=Number(raw),token=++searchId;status("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
  try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const item=await request(url);if(token!==searchId)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;status("searchStatus","");await choose(item);}
  catch(e){if(token===searchId)status("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchId)$("searchBtn").disabled=false;}
+}
+const originParams=new URLSearchParams(location.search),originItem=originParams.get("item");
+const fromHousing=originParams.get("from")==="housing"&&/^\d+$/.test(originItem||"")&&Number.isSafeInteger(Number(originItem))&&Number(originItem)>0;
+function returnToHousing(){
+ let fromPrevious=false;try{const ref=new URL(document.referrer);fromPrevious=ref.origin===location.origin&&ref.pathname===new URL("ffxiv-housing.html",location.href).pathname&&history.length>1;}catch(e){}
+ if(fromPrevious)history.back();else location.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);
+}
+if(fromHousing){
+ const link=$("toolsBack");link.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);link.setAttribute("aria-label","Wróć do mebla");
+ link.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();returnToHousing();});
+ const btn=$("backBtn");btn.textContent="‹ Wstecz do mebla";
+ btn.onclick=()=>{if(chosen)savePlan();returnToHousing();};
 }
 loadServers().then(openLinkedItem);
 
