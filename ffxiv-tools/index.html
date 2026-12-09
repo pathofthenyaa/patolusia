@@ -6,7 +6,7 @@ html{height:100%;margin:0;overflow:hidden}body{height:100vh;height:100dvh;height
 <body><header class="shell-head"><div class="appbar-inner">
 <button class="iconbtn" id="menuBtn" aria-label="Otwórz menu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <button class="iconbtn" id="backBtn" type="button" aria-label="Wstecz" hidden>‹</button>
-<div class="shell-title"><strong id="activeTitle">FFXIV Tools</strong><small>FFXIV Tools v1.57</small></div>
+<div class="shell-title"><strong id="activeTitle">FFXIV Tools</strong><small>FFXIV Tools v1.58</small></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
 <main class="workspace" id="workspace"><p class="shell-message" id="shellStatus" role="status" hidden></p></main>
@@ -34,7 +34,8 @@ function housingView(id){if(active!=="housing")return;history.pushState({ffxiv:t
 function returnHousing(){if(active==="housing")return;if(history.state?.linked){history.back();}else show("housing");}
 function back(){const m=api(active);if(active==="housing"&&m?.itemId?.()){if(history.state?.housingStep)history.back();else{m.back();history.replaceState(stateFor("housing"),"","#housing");changed();}return;}if(m?.back?.()){changed();return;}if(history.state?.linked)returnHousing();}
 async function openFromHousing(name,row){if(active!=="housing"||!["market","craft"].includes(name)||!Number.isSafeInteger(row?.row_id)||!row.fields?.Name)return;const entry=show(name,{linked:true});const generation=navGeneration;try{const m=await entry.ready;if(active!==name||generation!==navGeneration)return;if(!m?.openItem){say("Moduł niedostępny.");return;}const ok=await m.openItem(row);if(active!==name||generation!==navGeneration)return;if(!ok)say("Narzędzie jest zajęte. Wróć do mebla i spróbuj ponownie.");changed();}catch(e){if(active===name)say("Nie udało się otworzyć przedmiotu.");}}
-window.FFXIVShell={housingView,openFromHousing,returnHousing,back,changed};
+function finishCraft(){if(active!=="craft")return;history.replaceState(stateFor("craft"),"","#craft");changed();}
+window.FFXIVShell={housingView,openFromHousing,returnHousing,back,changed,finishCraft};
 window.addEventListener("popstate",e=>{const state=e.state;if(state?.ffxiv&&Object.hasOwn(modules,state.module))show(state.module,{record:false,restore:true});});
 $("menuBtn").onclick=()=>drawer.showModal();$("closeMenu").onclick=()=>drawer.close();drawer.addEventListener("click",e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX>r.right||e.clientY>r.bottom)drawer.close();}});
 document.querySelectorAll("[data-module]").forEach(b=>b.onclick=()=>{const name=b.dataset.module;const entry=show(name);if(history.state?.linked)history.replaceState(stateFor(name),"","#"+name);entry?.ready.then(m=>{if(active===name){m?.detach?.();changed();}});});$("backBtn").onclick=back;
