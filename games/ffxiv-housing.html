@@ -33,7 +33,7 @@ const fields="Name,Icon,ItemUICategory.Name,ItemSearchCategory.Name,DyeCount,IsU
 const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 function option(value,text){const o=make("option","",text);o.value=value;$("category").append(o);}
 option("","Wszystkie kategorie");option("chairs","Krzesła i łóżka");for(const [id,name] of categories)option(String(id),name);
-let cursor=null,seen=new Set(),busy=false,activeQuery="",detailToken=0;
+let cursor=null,seen=new Set(),catalogRows=new Map(),busy=false,activeQuery="",detailToken=0;
 const DICTIONARY="https://raw.githubusercontent.com/Asvel/ffxiv-lodestone-item-id/master/lodestone-item-id.txt",PHOTO_BASE="https://en.ff14housing.com/images/pic/";
 let dictionaryPromise=null;
 function parseDictionary(raw){
@@ -121,7 +121,7 @@ function itemCard(row){
 }
 async function load(reset){
  if(busy)return;
- if(reset){seen.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;activeQuery=buildQuery($("category").value,$("query").value,$("dye").value,$("trade").value);}
+ if(reset){seen.clear();catalogRows.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;activeQuery=buildQuery($("category").value,$("query").value,$("dye").value,$("trade").value);}
  else if(!cursor)return;
  lock(true);status("Pobieranie danych…");const url=new URL(API+"search");url.searchParams.set("fields",fields);url.searchParams.set("language","en");url.searchParams.set("limit","40");
  if(cursor)url.searchParams.set("cursor",cursor);else{url.searchParams.set("sheets","Item");url.searchParams.set("query",activeQuery);}
@@ -131,7 +131,7 @@ async function load(reset){
   const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();
   if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));
   const data=JSON.parse(raw);if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
-  for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);$("results").append(itemCard(row));}
+  for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
   cursor=typeof data.next==="string"&&data.next!==cursor?data.next:null;
   status(seen.size?"Wczytano "+seen.size+" pozycji"+(cursor?" · są kolejne":""):"Brak wyników.");
 
@@ -152,7 +152,9 @@ async function sourceRequest(url,parent){
  finally{clearTimeout(timer);parent?.removeEventListener("abort",cancel);}
 }
 function marketableItems(){if(!marketablePromise)marketablePromise=sourceRequest("https://universalis.app/api/v2/marketable").then(r=>{if(!Array.isArray(r)||!r.length||!r.every(sourceId))throw Error("Nieprawidłowa lista Market Board");return new Set(r.map(Number));}).catch(e=>{marketablePromise=null;throw e;});return marketablePromise;}
-function sourceLink(file,id,label){const a=make("a","housing-btn source-action",label);a.href=file+"?item="+id;a.target="_blank";a.rel="noopener";return a;}
+const HOUSING_RETURN_KEY="patolusia.housing.return.v1";
+function saveHousingReturn(){if(!detailRow)return;try{const filters={};for(const id of ["query","category","dye","trade"])filters[id]=$(id).value;sessionStorage.setItem(HOUSING_RETURN_KEY,JSON.stringify({id:detailRow.row_id,row:detailRow,rows:[...catalogRows.values()],cursor,activeQuery,filters,listScroll,detailScroll:window.scrollY,status:$("status").textContent,error:$("status").classList.contains("error")}));}catch(e){/* Direct return by item ID remains available. */}}
+function sourceLink(file,id,label){const a=make("a","housing-btn source-action",label);a.href=file+"?item="+id+"&from=housing";a.addEventListener("click",saveHousingReturn);return a;}
 function sourceGroup(label){const box=make("details","source-group"),body=make("div","source-body");box.append(make("summary","",label),body);return {box,body};}
 async function resolveNpcName(id,signal){if(npcNames.has(id))return npcNames.get(id);const url=new URL(API+"sheet/ENpcResident/"+id);url.searchParams.set("fields","Singular");url.searchParams.set("language","en");const r=await sourceRequest(url,signal);const name=sourceName(r.fields?.Singular,"NPC #"+id);if(!signal.aborted)npcNames.set(id,name);return name;}
 function renderSourceRows(sources,id,signal,valid){
@@ -181,21 +183,39 @@ async function loadSources(row,token){
  status.textContent=errors.length?errors.join(" "):list.children.length?"":"Brak potwierdzonych sposobów zdobycia.";retry.hidden=!errors.length;
 }
 $("sourceRetry").onclick=()=>{if(detailRow)loadSources(detailRow,detailToken);};
-function openDetail(row){
- if(detailRow)return;const token=++detailToken,f=row.fields;detailRow=row;listScroll=window.scrollY;
+function openDetail(row,{restore=false,savedListScroll=0,savedDetailScroll=0}={}){
+ if(detailRow)return;const token=++detailToken,f=row.fields;detailRow=row;listScroll=restore?savedListScroll:window.scrollY;
  photos=[];photoIndex=0;viewerIndex=0;photoIcon=asset(f.Icon?.path_hr1||f.Icon?.path);
  $("detailName").textContent=f.Name;$("detailCategory").textContent=categoryName(f);
  setDetailFlag("detailDyeFlag",typeof f.DyeCount==="number"?f.DyeCount>0:null,"Można farbować ("+f.DyeCount+")","Nie można farbować","Brak danych o farbowaniu");
  setDetailFlag("detailTradeFlag",typeof f.IsUntradable==="boolean"?!f.IsUntradable:null,"Można sprzedać na Market Board","Nie można sprzedać na Market Board","Brak danych o zbywalności");
  const icon=$("detailIcon");icon.hidden=!photoIcon;icon.onerror=()=>{const fallback=asset(f.Icon?.path);if(fallback&&icon.src!==fallback){icon.src=fallback;}else icon.hidden=true;};if(photoIcon)icon.src=photoIcon;else icon.removeAttribute("src");
  setDescription(f);$("catalog").hidden=true;$("detailScreen").hidden=false;$("toolsBack").hidden=true;$("detailBack").hidden=false;placeholder("Ładowanie zdjęć…");$("galleryNote").textContent="";
- history.pushState({housingDetail:row.row_id},"",location.href);window.scrollTo(0,0);$("detailName").focus({preventScroll:true});loadPhotos(row.row_id,token);loadDescription(row.row_id,token);loadSources(row,token);
+ if(!restore)history.pushState({housingDetail:row.row_id},"",location.href);window.scrollTo(0,restore?savedDetailScroll:0);$("detailName").focus({preventScroll:true});loadPhotos(row.row_id,token);loadDescription(row.row_id,token);loadSources(row,token);
 }
 function closeDetail(){if(!detailRow)return;if(viewer.open)viewer.close();detailToken++;detailAbort?.abort();sourceAbort?.abort();detailRow=null;photos=[];$("detailScreen").hidden=true;$("catalog").hidden=false;$("detailBack").hidden=true;$("toolsBack").hidden=false;window.scrollTo(0,listScroll);}
-if(history.state?.housingDetail)history.replaceState(null,"",location.href);
 history.scrollRestoration="manual";
 $("detailBack").onclick=()=>{if(history.state?.housingDetail)history.back();else closeDetail();};
-window.addEventListener("popstate",()=>{if(detailRow)closeDetail();});
+async function restoreHousingDetail(id,{fromHistory=false}={}){
+ let saved=null;try{const value=JSON.parse(sessionStorage.getItem(HOUSING_RETURN_KEY)||"null");if(value?.id===id)saved=value;}catch(e){}
+ if(saved&&catalogRows.size===0){
+  for(const key of ["query","category","dye","trade"])if(typeof saved.filters?.[key]==="string")$(key).value=saved.filters[key];
+  for(const row of Array.isArray(saved.rows)?saved.rows:[]){if(!Number.isSafeInteger(row?.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
+  cursor=typeof saved.cursor==="string"?saved.cursor:null;activeQuery=typeof saved.activeQuery==="string"?saved.activeQuery:"";$("resultsPanel").hidden=!seen.size;$("more").hidden=!cursor;status(saved.status||"",!!saved.error);
+ }
+ let row=catalogRows.get(id)||saved?.row;
+ if(!row||row.row_id!==id||!row.fields?.Name){
+  try{const u=new URL(API+"sheet/Item/"+id);u.searchParams.set("fields",fields);u.searchParams.set("language","en");const r=await sourceRequest(u);if(Number(r.row_id)!==id||!r.fields?.Name)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}
+  catch(e){status("Nie udało się przywrócić szczegółów mebla.",true);return;}
+ }
+ if(detailRow|| (fromHistory&&history.state?.housingDetail!==id))return;
+ if(!fromHistory){history.replaceState(null,"",location.pathname);history.pushState({housingDetail:id},"",location.pathname);}
+ openDetail(row,{restore:true,savedListScroll:saved?.listScroll||0,savedDetailScroll:saved?.detailScroll||0});
+}
+window.addEventListener("popstate",()=>{const id=history.state?.housingDetail;if(detailRow&&detailRow.row_id!==id)closeDetail();if(!detailRow&&Number.isSafeInteger(id)&&id>0)restoreHousingDetail(id,{fromHistory:true});});
+const returnItem=new URLSearchParams(location.search).get("item");
+if(Number.isSafeInteger(history.state?.housingDetail)&&history.state.housingDetail>0)restoreHousingDetail(history.state.housingDetail,{fromHistory:true});
+else if(returnItem&&/^\d+$/.test(returnItem)&&Number.isSafeInteger(Number(returnItem))&&Number(returnItem)>0)restoreHousingDetail(Number(returnItem));
 $("filters").onsubmit=e=>{e.preventDefault();load(true);};
 $("more").onclick=()=>load(false);
 
