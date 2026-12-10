@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="ffxiv-module-version" content="1.108"><link rel="stylesheet" href="../css/app.css"><title>FATE — FFXIV Tools</title>
+<html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="ffxiv-module-version" content="1.109"><link rel="stylesheet" href="../css/app.css"><title>FATE — FFXIV Tools</title>
 <style>
 .fate-main{width:min(100% - 24px,760px);margin:0 auto;padding:82px 0 32px;display:grid;gap:12px}
 html.ffxiv-embedded .appbar{display:none!important}html.ffxiv-embedded .fate-main{padding-top:12px}
@@ -18,14 +18,14 @@ html.ffxiv-embedded .appbar{display:none!important}html.ffxiv-embedded .fate-mai
 <button class="btn" id="retry" type="button" hidden>Spróbuj ponownie</button>
 <section class="fate-groups" id="groups" aria-label="Lista FATE"></section>
 <p class="fate-source">Katalog FATE, nie status aktywnych wydarzeń. Dane: <a href="https://github.com/ffxiv-teamcraft/ffxiv-teamcraft" target="_blank" rel="noopener">FFXIV Teamcraft</a>. Niektóre lokacje nie są dostępne w źródle.</p>
-</main><script src="../js/app.js"></script><script src="../js/ffxiv-indices.js?v=1.108"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script><script>
+</main><script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.109"></script><script src="../js/ffxiv-indices.js?v=1.109"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script><script>
 "use strict";
 const $=id=>document.getElementById(id),UNKNOWN="__unknown__",locale="en";let rows=[],mode="zone",busy=false,focusedId=null;
 const expanded={zone:new Set(),level:new Set()};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function option(select,value,label){const n=el("option","",label);n.value=value;select.append(n);}
 function validRow(r){return Number.isSafeInteger(r?.id)&&r.id>0&&typeof r.name==="string"&&r.name.trim()&&Number.isInteger(r.level)&&r.level>0&&(r.zone===null||typeof r.zone==="string");}
-function filterRows(data,{query="",zone="",min=0,max=Infinity}={}){const q=query.trim().toLocaleLowerCase(locale);return data.filter(r=>(!q||r.name.toLocaleLowerCase(locale).includes(q))&&(!zone||(r.zone||UNKNOWN)===zone)&&r.level>=min&&r.level<=max);}
+function filterRows(data,{query="",zone="",min=0,max=Infinity}={}){return data.filter(r=>FFXIVSearch.matches(r.name,query)&&(!zone||(r.zone||UNKNOWN)===zone)&&r.level>=min&&r.level<=max);}
 function groupRows(data,by){const groups=new Map();for(const r of data){const key=by==="zone"?(r.zone||UNKNOWN):r.level;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}const entries=[...groups];entries.sort((a,b)=>by==="level"?a[0]-b[0]:a[0]===UNKNOWN?1:b[0]===UNKNOWN?-1:a[0].localeCompare(b[0],locale));for(const [,items] of entries)items.sort((a,b)=>a.level-b.level||a.name.localeCompare(b.name,locale)||a.id-b.id);return entries;}
 function fillFilters(){const z=$("zone");z.replaceChildren();option(z,"","Wszystkie lokacje");for(const name of [...new Set(rows.map(r=>r.zone).filter(Boolean))].sort((a,b)=>a.localeCompare(b,locale)))option(z,name,name);if(rows.some(r=>!r.zone))option(z,UNKNOWN,"Nieustalona lokacja");
  const levels=[...new Set(rows.map(r=>r.level))].sort((a,b)=>a-b);for(const [id,title] of [["minLevel","Dowolny"],["maxLevel","Dowolny"]]){const select=$(id);select.replaceChildren();option(select,"",title);for(const n of levels)option(select,String(n),"Lv "+n);}}
