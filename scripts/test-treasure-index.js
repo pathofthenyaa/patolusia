@@ -1,0 +1,6 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const {build,validate,serialize,SOURCE}=require('../js/ffxiv-treasure-index.js');
+const index=JSON.parse(fs.readFileSync(path.join(__dirname,'../ffxiv-tools/data/treasure-index.json'),'utf8'));
+assert(validate(index));assert.deepEqual(index.source,SOURCE);assert.equal(index.spots.length,1005);assert.equal(index.maps.length,46);assert.equal(new Set(index.spots.map(s=>s.item)).size,27);
+const rawMaps=Object.fromEntries(index.maps.map(m=>[m.id,{id:m.id,image:m.image,size_factor:m.sizeFactor,offset_x:m.offsetX,offset_y:m.offsetY,placename_id:m.placeNameId,territory_id:m.territoryId,region_id:m.regionId}]));
+assert.equal(serialize(build([...index.spots].reverse(),rawMaps)),serialize(index));assert.throws(()=>build([...index.spots,index.spots[0]],rawMaps));assert.throws(()=>build(index.spots,{}));assert.throws(()=>build([{...index.spots[0],coords:{x:NaN,y:0,z:0}}],rawMaps));assert.throws(()=>validate({...index,maps:index.maps.slice(1)}));assert.throws(()=>validate({...index,maps:[...index.maps,index.maps[0]]}));assert.throws(()=>validate({...index,spots:[{...index.spots[0],partySize:0}]}));console.log('Treasure index PASS');

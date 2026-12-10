@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-001 zakończony (kontrakt projektowy). Następny: TM-002.
+Status: TM-002 zakończony. Następny: TM-003.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -39,7 +39,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | Paczka | Zakres | Kryterium | Stan |
 |---|---|---|---|
 | TM-001 | Plan i kontrakt | Przypięte źródła, dokument, zakres, punkty kontrolne | DONE |
-| TM-002 | Generator indeksu | Deterministyczny wynik z przypiętych źródeł, testy pozytywne i negatywne, zapis indeksu | TODO |
+| TM-002 | Generator indeksu | Deterministyczny wynik z przypiętych źródeł, testy pozytywne i negatywne, zapis indeksu | DONE |
 | TM-003 | Współrzędne i tekstury | Sprawdzone przeliczenie punktów, mapy różnych skal/offsetów, dostępność obrazów, CORS | TODO |
 | TM-004 | Wzorce mapek | Powtarzalne kadrowanie zgodne z Decipher, testy brzegów mapy, indeks cech | TODO |
 | TM-005 | Rozpoznawanie zdjęć | Lokalny matcher, normalizacja perspektywy/światła, ranking i odrzucanie niepewnych dopasowań | TODO |
@@ -55,3 +55,6 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 ## Dziennik
 TM-001: zweryfikowano HEAD i brak wcześniejszych plików Treasure Maps. Odczytano przypięte źródła Teamcraft i policzono rekordy oraz powiązania. Kontrakt jest projektem, nie gotową implementacją. Nie wykonano testów działania aplikacji ani zdjęć. Wydanie pozostaje 1.117.
 Następny krok: TM-002; generator + walidator + rzeczywisty indeks + testy, bez zmian UI.
+
+TM-002: generator Node i walidator, indeks 1005/27/46 z przypiętych blobów, 12 asercji wykonanych w środowisku JS (w tym odrzucanie błędnych danych i licencja), składnia CLI i testów sprawdzona. CLI w Node i pobieranie HTTP nie były uruchomione. Brak zmian UI/wydania.
+Następny krok: TM-003 — transformacja współrzędnych, dostępność tekstur i CORS.
