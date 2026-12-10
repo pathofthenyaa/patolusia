@@ -56,7 +56,7 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 </style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.64"></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.65"></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -396,14 +396,14 @@ function returnToHousing(){
 if(fromHousing){
  const link=$("toolsBack");link.href="ffxiv-housing.html?item="+encodeURIComponent(originItem);link.setAttribute("aria-label","Wróć do mebla");
  link.addEventListener("click",e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();returnToHousing();});
- const btn=$("backToMatches");btn.textContent="‹ Wstecz do mebla";
+ const btn=$("backToMatches");btn.textContent="‹ Wstecz do przedmiotu";
  btn.removeEventListener("click",backToMatches);btn.addEventListener("click",returnToHousing);
 }
 const moduleReady=loadWorlds();
 if(embedded){
  let shellLinked=false;
  const sync=()=>{if(!centers.length)return;try{const next=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};const tax=localStorage.getItem(TAX_PREFS_KEY)==="true";if(next.region&&JSON.stringify(next)!==JSON.stringify(savedMarket)){savedMarket=next;fillRegions();}if($("includeTax").checked!==tax){$("includeTax").checked=tax;if(lastMarketData)renderPrices();}}catch(e){}};
- window.ffxivModule={ready:moduleReady,sync,detach:()=>{shellLinked=false;$("backToMatches").textContent="‹ Wstecz do wyników";$("backToMatches").setAttribute("aria-label","Wróć do znalezionych przedmiotów");},canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do mebla";$("backToMatches").setAttribute("aria-label","Wróć do mebla");$("query").value=row.fields.Name;pickItem(row);return true;}};
+ window.ffxivModule={ready:moduleReady,sync,detach:()=>{shellLinked=false;$("backToMatches").textContent="‹ Wstecz do wyników";$("backToMatches").setAttribute("aria-label","Wróć do znalezionych przedmiotów");},canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do przedmiotu";$("backToMatches").setAttribute("aria-label","Wróć do mebla");$("query").value=row.fields.Name;pickItem(row);return true;}};
  $("backToMatches").removeEventListener("click",backToMatches);$("backToMatches").addEventListener("click",()=>window.ffxivModule.back());
  new MutationObserver(()=>window.parent.FFXIVShell.changed()).observe($("resultSection"),{attributes:true,attributeFilter:["class"]});
  moduleReady.then(()=>{sync();window.parent.FFXIVShell.changed();});
