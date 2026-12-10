@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-003 kod i geometria zakończone; test CORS pozostaje otwarty. Następny: TM-004.
+Status: TM-004 prototyp wzorców zapisany; kalibracja zdjęć i CORS otwarte. Następny: TM-005.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -41,7 +41,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-001 | Plan i kontrakt | Przypięte źródła, dokument, zakres, punkty kontrolne | DONE |
 | TM-002 | Generator indeksu | Deterministyczny wynik z przypiętych źródeł, testy pozytywne i negatywne, zapis indeksu | DONE |
 | TM-003 | Współrzędne i tekstury | Sprawdzone przeliczenie punktów, mapy różnych skal/offsetów, dostępność obrazów, CORS | PARTIAL |
-| TM-004 | Wzorce mapek | Powtarzalne kadrowanie zgodne z Decipher, testy brzegów mapy, indeks cech | TODO |
+| TM-004 | Wzorce mapek | Powtarzalne kadrowanie zgodne z Decipher, testy brzegów mapy, indeks cech | PARTIAL |
 | TM-005 | Rozpoznawanie zdjęć | Lokalny matcher, normalizacja perspektywy/światła, ranking i odrzucanie niepewnych dopasowań | TODO |
 | TM-006 | Testy obrazu | Screenshoty i prawdziwe zdjęcia telewizora, zmierzona trafność top-1/top-k, opóźnienie i pamięć na telefonie, przypadki negatywne | TODO |
 | TM-007 | Integracja modułu | Siódmy moduł, menu, wersje, cache, indeks, nawigacja i ulubione | TODO |
@@ -60,3 +60,5 @@ TM-002: generator Node i walidator, indeks 1005/27/46 z przypiętych blobów, 12
 Następny krok: TM-003 — transformacja współrzędnych, dostępność tekstur i CORS.
 
 TM-003: przeliczenie 1005/1005 zgodne dokładnie (maks. błąd 0), wszystkie punkty w granicach tekstury. Skale 95 (102 punkty) i 100 (903); offsety w migawce zerowe, niezerowe sprawdzone syntetycznie. 5 asercji JS PASS. Przykładowy URL https://v2.xivapi.com/api/asset/map/f1f1/00 zwrócił obraz w narzędziu web. Bezpośrednie pobranie z kontenera: DNS niedostępny, CORS i odczyt Canvas niezweryfikowane. Dodano probeTexture do rzeczywistej diagnostyki przeglądarkowej. Pełna mapa i kadry Decipher rozdzielone; kadry wymagają kalibracji. Kontynuować TM-004 na hipotezie Teamcraft, bez deklarowania skuteczności zdjęć.
+
+TM-004: profil kadru 196.2 × 170.1 w przestrzeni 2048 (konwencja Teamcraft), sampler bilinearny z maską brzegów, lokalny deskryptor luminancji i detali z maską centralnego X, deduplikacja wg surowych współrzędnych w mapie bez utraty ID i itemów, generator sekwencyjny z raportem niedostępnych tekstur. 6 asercji JS na syntetycznych obrazach i indeksie PASS. Nie wygenerowano wzorców z rzeczywistych tekstur ani nie skalibrowano kadru z Decipher: brak dostępu sieciowego kontenera/CORS i realnych zdjęć. Wzorce tworzone na urządzeniu, bez przesyłania zdjęć. Następny TM-005.
