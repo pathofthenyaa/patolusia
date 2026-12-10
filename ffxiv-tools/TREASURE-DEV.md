@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-002 zakończony. Następny: TM-003.
+Status: TM-003 kod i geometria zakończone; test CORS pozostaje otwarty. Następny: TM-004.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -40,7 +40,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 |---|---|---|---|
 | TM-001 | Plan i kontrakt | Przypięte źródła, dokument, zakres, punkty kontrolne | DONE |
 | TM-002 | Generator indeksu | Deterministyczny wynik z przypiętych źródeł, testy pozytywne i negatywne, zapis indeksu | DONE |
-| TM-003 | Współrzędne i tekstury | Sprawdzone przeliczenie punktów, mapy różnych skal/offsetów, dostępność obrazów, CORS | TODO |
+| TM-003 | Współrzędne i tekstury | Sprawdzone przeliczenie punktów, mapy różnych skal/offsetów, dostępność obrazów, CORS | PARTIAL |
 | TM-004 | Wzorce mapek | Powtarzalne kadrowanie zgodne z Decipher, testy brzegów mapy, indeks cech | TODO |
 | TM-005 | Rozpoznawanie zdjęć | Lokalny matcher, normalizacja perspektywy/światła, ranking i odrzucanie niepewnych dopasowań | TODO |
 | TM-006 | Testy obrazu | Screenshoty i prawdziwe zdjęcia telewizora, zmierzona trafność top-1/top-k, opóźnienie i pamięć na telefonie, przypadki negatywne | TODO |
@@ -58,3 +58,5 @@ Następny krok: TM-002; generator + walidator + rzeczywisty indeks + testy, bez 
 
 TM-002: generator Node i walidator, indeks 1005/27/46 z przypiętych blobów, 12 asercji wykonanych w środowisku JS (w tym odrzucanie błędnych danych i licencja), składnia CLI i testów sprawdzona. CLI w Node i pobieranie HTTP nie były uruchomione. Brak zmian UI/wydania.
 Następny krok: TM-003 — transformacja współrzędnych, dostępność tekstur i CORS.
+
+TM-003: przeliczenie 1005/1005 zgodne dokładnie (maks. błąd 0), wszystkie punkty w granicach tekstury. Skale 95 (102 punkty) i 100 (903); offsety w migawce zerowe, niezerowe sprawdzone syntetycznie. 5 asercji JS PASS. Przykładowy URL https://v2.xivapi.com/api/asset/map/f1f1/00 zwrócił obraz w narzędziu web. Bezpośrednie pobranie z kontenera: DNS niedostępny, CORS i odczyt Canvas niezweryfikowane. Dodano probeTexture do rzeczywistej diagnostyki przeglądarkowej. Pełna mapa i kadry Decipher rozdzielone; kadry wymagają kalibracji. Kontynuować TM-004 na hipotezie Teamcraft, bez deklarowania skuteczności zdjęć.
