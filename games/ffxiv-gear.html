@@ -19,7 +19,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 .timeout-ring-label{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--text);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .loading-card h2{padding-right:44px}
 
-</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.111"></head>
+</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.112"></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/#gear" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Gear &amp; Glamour Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main id="catalog"><section class="card panel"><h2>Katalog wyposażenia</h2><form id="filters" class="filters">
 <label class="wide">Nazwa (EN)<input type="search" id="query" placeholder="np. Frontier Dress" maxlength="80"></label>
@@ -45,7 +45,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <section class="card panel" id="sourcesPanel"><h2>Sposoby zdobycia</h2><p class="source-status" id="sourceStatus" role="status"></p><div class="source-list" id="sourceList"></div><button type="button" class="housing-btn source-retry" id="sourceRetry" hidden>Spróbuj ponownie</button></section>
 </main>
 <div id="photoLoading" class="loading-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="photoLoadingTitle" aria-hidden="true"><div class="loading-card"><div id="photoTimeoutRing" class="timeout-ring" role="timer"><span id="photoSeconds" class="timeout-ring-label">12</span></div><h2 id="photoLoadingTitle">Pobieranie zdjęć</h2><div id="photoLoadingDetail" class="loading-detail" aria-live="polite"></div><progress id="photoProgress" aria-label="Postęp pobierania zdjęć"></progress><div id="photoCount" class="loading-count" aria-live="polite"></div></div></div>
-<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.111"></script><script src="../js/ffxiv-indices.js?v=1.111"></script><script>
+<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.112"></script><script src="../js/ffxiv-indices.js?v=1.112"></script><script>
 "use strict";
 const embedded=document.documentElement.classList.contains("ffxiv-embedded");
 const $=id=>document.getElementById(id),API="https://v2.xivapi.com/api/";
@@ -158,18 +158,20 @@ const acquisitionNames=new Map();
 const TC_INSTANCES="https://api.ffxivteamcraft.com/data/instances/1b7aaa5866b466abec9e1dd3c711bfbf145d990b/";
 const TC_MAPS="https://api.ffxivteamcraft.com/data/maps/549d620570fbd7887c7b953c7951ee1640766dee/",TC_PLACES="https://api.ffxivteamcraft.com/data/places/eb5acbff5886a9e9a09d936a5882c6674e26bad4/";
 const acquisitionRef=(sheet,id,field="Name")=>sourceId(id)?{sheet,id:sourceId(id),field}:null;
+function vendorCoordinates(n){const p=n?.coords;return Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&p.x>0&&p.y>0?{x:p.x,y:p.y}:null;}
+function formatVendorLocation(location,coords){const pos=coords?"(X: "+coords.x.toFixed(1)+", Y: "+coords.y.toFixed(1)+")":"";return [location,pos].filter(Boolean).join(" ");}
 function npcLocationRefs(n){return [acquisitionRef("MapPlace",n.mapId??n.map??n.mapid),acquisitionRef("TeamcraftPlace",n.zoneId??n.zoneid??n.zone_id)].filter(Boolean);}
 function acquisitionSummary(sources,id,itemName=""){
  const types=new Map();
  for(const entry of sources){if(!Number.isInteger(entry?.type)||!sourceLabels[entry.type]||entry.data==null||(Array.isArray(entry.data)&&!entry.data.length))continue;const data=Array.isArray(entry.data)?entry.data:[entry.data];types.set(entry.type,[...(types.get(entry.type)||[]),...data]);}
  const groups=[],rank=n=>n===1?0:n===3?1:n===2?2:n+3;let craftable=false;
  for(const [type,data] of [...types].sort((a,b)=>rank(a[0])-rank(b[0]))){
-  const rows=[],add=(name,refs=[])=>{const title=sourceName(name,"");const clean=refs.filter(Boolean);if(title||clean.length)rows.push({title,refs:clean});};
+  const rows=[],add=(name,refs=[],coords=null)=>{const title=sourceName(name,"");const clean=refs.filter(Boolean);if(title||clean.length)rows.push({title,refs:clean,coords});};
   const itemRefs=sheet=>{for(const r of data)add(sourceName(r?.name,""),[acquisitionRef(sheet,r?.id??r)]);};
   switch(type){
    case 1:{const recipes=data.filter(r=>sourceId(r?.itemId)===id&&sourceId(r.yield)&&r.id!=null&&Array.isArray(r.ingredients)&&r.ingredients.every(p=>sourceId(p?.id)&&sourceId(p.amount)));if(!recipes.length)continue;craftable=true;for(const r of recipes){const name=sourceName(r.name,itemName),job=sourceJobs[r.job]||"Craft",level=Number(r.lvl);add([name,job+(Number.isFinite(level)&&level>0?" · Lv "+level:"")].filter(Boolean).join(" — "));}break;}
-   case 2:for(const shop of data){const name=sourceName(shop.shopName,""),npcs=sourceArr(shop.npcs);if(!npcs.length)add(name);for(const n of npcs){const npc=acquisitionRef("ENpcResident",n.id,"Singular");add(npc?"":name,[npc,...npcLocationRefs(n)]);}}break;
-   case 3:for(const n of data)add("",[acquisitionRef("ENpcResident",n.npcId,"Singular"),...npcLocationRefs(n)]);break;
+   case 2:for(const shop of data){const name=sourceName(shop.shopName,""),npcs=sourceArr(shop.npcs);if(!npcs.length)add(name);for(const n of npcs){const npc=acquisitionRef("ENpcResident",n.id,"Singular");add(npc?"":name,[npc,...npcLocationRefs(n)],vendorCoordinates(n));}}break;
+   case 3:for(const n of data)add("",[acquisitionRef("ENpcResident",n.npcId,"Singular"),...npcLocationRefs(n)],vendorCoordinates(n));break;
    case 4:case 5:case 13:itemRefs("Item");break;
    case 6:itemRefs("Instance");break;
    case 7:for(const r of data)for(const n of sourceArr(r.nodes))add(sourceName(n.name,""),[acquisitionRef("PlaceName",n.zoneId??n.zoneid)]);break;
@@ -212,7 +214,7 @@ function vendorAcquisitionFields(row,names){
  const lookup=r=>names.get(r.sheet+":"+r.id+":"+r.field);
  const name=row.refs.filter(r=>r.sheet==="ENpcResident").map(lookup).find(Boolean)||row.title||"Nazwa źródła niedostępna";
  const location=[...new Set(row.refs.filter(r=>r.sheet==="MapPlace"||r.sheet==="TeamcraftPlace").map(lookup).filter(Boolean))].join(" · ");
- return {name,location};
+ return {name,location:formatVendorLocation(location,row.coords)};
 }
 function renderSourceRows(sources,id,signal,valid){
  const container=$("sourceList"),summary=acquisitionSummary(sources,id,detailRow?.row_id===id?detailRow.fields.Name:""),tasks=[];
