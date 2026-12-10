@@ -19,11 +19,22 @@ const decode=bytes=>JSON.parse(new TextDecoder().decode(bytes));
 async function requestFile(k,url){const bytes=await requestBytes(url),data=valid(k,decode(bytes));let sha=null;try{sha=await blobSha(bytes);}catch(e){}return {data,sha};}
 function remoteURL(k){const url=new URL(files[k],raw);url.searchParams.set("refresh",String(Date.now()));return url;}
 function canonical(v){if(Array.isArray(v))return "["+v.map(canonical).join(",")+"]";if(v&&typeof v==="object")return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";return JSON.stringify(v);}
-async function available(){const url=new URL("https://api.github.com/repos/pathofthenyaa/patolusia/contents/ffxiv-tools/data");url.searchParams.set("ref","main");const entries=decode(await requestBytes(url));assert(Array.isArray(entries));const result={};for(const k of Object.keys(files)){const remote=entries.find(x=>x.type==="file"&&x.name===files[k]);if(!remote||!/^[a-f0-9]{40}$/.test(remote.sha)){result[k]=null;continue;}try{const local=await load(k);if(local.sha){result[k]=local.sha!==remote.sha;continue;}const memo=legacyChecks.get(k);if(memo?.remote===remote.sha&&memo.local===local){result[k]=memo.changed;continue;}
+const masterKey="patolusia.ffxiv.indices.master.v1";let masterMemory=null;
+function masterCached(){if(masterMemory)return masterMemory;try{const v=JSON.parse(localStorage.getItem(masterKey)||"null");if(v&&typeof v.version==="string"&&typeof v.fingerprint==="string"&&Number.isFinite(Date.parse(v.updatedAt)))masterMemory=v;}catch(e){}return masterMemory;}
+async function masterInfo(entries){
+ const matches=Object.keys(files).map(k=>entries.find(x=>x.type==="file"&&x.name===files[k]));
+ if(!matches.every(e=>e&&/^[a-f0-9]{40}$/.test(e.sha)))return null;
+ const fingerprint=matches.map(e=>e.sha).join(":"),version="r"+matches.map(e=>e.sha.slice(0,7)).join(".");
+ const old=masterCached();if(old?.fingerprint===fingerprint)return old;
+ try{const dates=await Promise.all(matches.map(async e=>{const url=new URL("https://api.github.com/repos/pathofthenyaa/patolusia/commits");url.searchParams.set("sha","main");url.searchParams.set("path","ffxiv-tools/data/"+e.name);url.searchParams.set("per_page","1");const rows=decode(await requestBytes(url));const date=rows?.[0]?.commit?.committer?.date;assert(Number.isFinite(Date.parse(date)));return Date.parse(date);}));
+ const v={fingerprint,version,updatedAt:new Date(Math.max(...dates)).toISOString()};masterMemory=v;try{localStorage.setItem(masterKey,JSON.stringify(v));}catch(e){}return v;
+ }catch(e){return {fingerprint,version,updatedAt:null};}
+}
+async function available(){const url=new URL("https://api.github.com/repos/pathofthenyaa/patolusia/contents/ffxiv-tools/data");url.searchParams.set("ref","main");const entries=decode(await requestBytes(url));assert(Array.isArray(entries));const result={master:await masterInfo(entries)};for(const k of Object.keys(files)){const remote=entries.find(x=>x.type==="file"&&x.name===files[k]);if(!remote||!/^[a-f0-9]{40}$/.test(remote.sha)){result[k]=null;continue;}try{const local=await load(k);if(local.sha){result[k]=local.sha!==remote.sha;continue;}const memo=legacyChecks.get(k);if(memo?.remote===remote.sha&&memo.local===local){result[k]=memo.changed;continue;}
  const next=await requestFile(k,remoteURL(k));if(next.sha!==remote.sha){result[k]=null;continue;}const changed=canonical(local.data)!==canonical(next.data);legacyChecks.set(k,{remote:remote.sha,local,changed});if(!changed){const upgraded={...local,sha:next.sha};try{await persist(k,upgraded);memory.set(k,upgraded);}catch(e){}}result[k]=changed;
  }catch(e){result[k]=null;}}return result;}
 async function load(k){assert(Object.hasOwn(files,k));if(memory.has(k))return memory.get(k);if(pending.has(k))return pending.get(k);const p=(async()=>{const old=await stored(k);if(old){try{valid(k,old.data);memory.set(k,old);return old;}catch(e){}}const value={...await requestFile(k,new URL(files[k],bundled)),downloadedAt:null};memory.set(k,value);return value;})().finally(()=>pending.delete(k));pending.set(k,p);return p;}
 async function update(k){const old=await load(k).catch(()=>null);const next=await requestFile(k,remoteURL(k)),data=next.data;if(k==="gear"&&old){assert(Date.parse(data.updatedAt)>=Date.parse(old.data.updatedAt)&&Object.keys(data.sets).length>=Object.keys(old.data.sets).length);}const value={...next,downloadedAt:new Date().toISOString()};await persist(k,value);memory.set(k,value);return value;}
 function invalidate(k){memory.delete(k);}
-window.FFXIVIndices={load,update,invalidate,valid,available};
+window.FFXIVIndices={load,update,invalidate,valid,available,masterCached};
 })();
