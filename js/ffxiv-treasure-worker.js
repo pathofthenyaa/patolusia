@@ -1,0 +1,1 @@
+"use strict";importScripts("ffxiv-treasure-geometry.js?v=1.120","ffxiv-treasure-templates.js?v=1.120","ffxiv-treasure-matcher.js?v=1.120");self.onmessage=e=>{try{const {query,templates,options}=e.data;self.postMessage({result:FFXIVTreasureMatcher.rank(query,templates,options)});}catch(err){self.postMessage({error:String(err.message||err)});}};
