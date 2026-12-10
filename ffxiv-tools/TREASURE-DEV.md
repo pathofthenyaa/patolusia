@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-008 katalog i lokalizator zapisane; odbiór przeglądarkowy otwarty. Następny: TM-009.
+Status: TM-009 lochy i nagrody zapisane. Następny: TM-010.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -46,7 +46,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-006 | Testy obrazu | Screenshoty i prawdziwe zdjęcia telewizora, zmierzona trafność top-1/top-k, opóźnienie i pamięć na telefonie, przypadki negatywne | PARTIAL |
 | TM-007 | Integracja modułu | Siódmy moduł, menu, wersje, cache, indeks, nawigacja i ulubione | PARTIAL |
 | TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | PARTIAL |
-| TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | TODO |
+| TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | PARTIAL |
 | TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | TODO |
 | TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | TODO |
 | TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | TODO |
@@ -73,3 +73,5 @@ Wydanie 1.119. Kanoniczny treasure-index.json pozostaje w niezmienionym kontrakc
 TM-007: wykorzystano istniejący ekran i równoległą korektę 1.119 (osobny treasure-catalogue.json). Sprawdzono zgodność wszystkich 1005 punktów z kanonicznym indeksem, zachowano generator i katalog. Podłączono nowy matcher w Workerze, automatyczny kadr z ręcznym fallbackiem, cache skryptów, anulowanie, ulubione i wersję 1.120. Nie wymuszano aktualizacji ref po wykryciu równoległego commita; baza to 5fd88ec. Składnia plików i zgodność indeksu PASS, browser/PWA/telefon/CORS nieodebrane. Następny TM-008.
 
 TM-008: rozdzielono zdjęcie, lokalizator i katalog; filtr nazwy i party, szczegóły mapki, zachowanie filtrów/scrolla katalogu, ulubione, zoom mapy i ręczny wybór punktów. Dodano pobieranie nazw/ikon XIVAPI i źródeł Teamcraft (ten sam endpoint co Craft Planner), jawne komunikaty błędu; dane pozyskania wymagają realnej weryfikacji. Wersja 1.121, składnia sprawdzona, brak testu DOM/telefonu. Następny TM-009.
+
+TM-009: 10 instancji, osobny przypięty indeks łupów instancji z Teamcraft reverse-instance-sources; nazwy wszystkich pozycji rozwiązano z przypiętego items.json. Powiązania portalowe/poziomy/mechaniki zweryfikowano z https://ffxiv.consolegameswiki.com/wiki/Treasure_Hunt oraz stronami instancji. Rozdzielono skrzynie mapek i instancje, dodano odpowiedniki map specjalnych, wyszukiwanie odwrotne. Dane o loot nie są pełnymi tabelami dropów i nie zawierają prawdopodobieństw. Cztery asercje danych PASS, składnia PASS, testy UI nieuruchomione. Wydanie 1.122. Następny TM-010.
