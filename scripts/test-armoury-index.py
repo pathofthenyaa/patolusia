@@ -76,6 +76,31 @@ class ScanTests(unittest.TestCase):
         self.assertEqual(self.site.calls,[P1,A,B,P2,C])
         self.assertEqual(sets[A],{"name":"A"})
 
+    def test_unmapped_is_deferred_and_other_sets_are_saved(self):
+        state={}
+        sets={}
+        def parse(page,url,name,ids):
+            if url==B: raise m.UnmappedLodestone("123456789ab")
+            return {"name":name}
+        with patch.object(m,"detail",side_effect=parse):
+            m.scan_batch(sets,state,self.site,{},120)
+        self.assertEqual(set(sets),{A,C})
+        self.assertTrue(state["cycleComplete"])
+        self.assertEqual(state["unresolved"],{B:{"name":"B","hash":"123456789ab"}})
+        self.site.calls.clear()
+        m.scan_batch(sets,state,self.site,{},120)
+        self.assertEqual(self.site.calls,[P1,B,P2])
+        self.assertEqual(state["unresolved"],{})
+        self.assertEqual(set(sets),{A,B,C})
+
+    def test_verified_override_and_conflict_guard(self):
+        rows=[""]*41000
+        for i,h in m.KNOWN.items(): rows[i-1]=h
+        self.assertEqual(m.dictionary("\n".join(rows)+"\n")["1a2a4866dba"],17470)
+        rows[17469]="11111111111"
+        with self.assertRaises(ValueError):
+            m.dictionary("\n".join(rows)+"\n")
+
     def test_error_does_not_finish_batch(self):
         self.b.stop()
         with patch.object(m,"detail",side_effect=ValueError("blocked")):

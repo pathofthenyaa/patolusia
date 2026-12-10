@@ -20,6 +20,15 @@ PHOTO = "/wp-content/uploads/images/"
 FRONTIER = BASE + "/en/frontier-dress/"
 KNOWN = {33659:"ec3c650a551",33660:"fbb0b24b821",33661:"67df5ceb262",33662:"20ffb95048d"}
 
+# Verified Lodestone ↔ Teamcraft ID; upstream dictionary row 17470 is blank.
+# https://ffxiv.consolegameswiki.com/wiki/Inferno_Jacket links both identities.
+OVERRIDES = {"1a2a4866dba": 17470}
+
+class UnmappedLodestone(ValueError):
+    def __init__(self, value):
+        self.hash=value
+        super().__init__("Unmapped Lodestone ID: "+value)
+
 def require(ok, msg):
     if not ok: raise ValueError(msg)
 
@@ -62,6 +71,10 @@ def dictionary(raw):
         if h:
             require(h not in result, "Duplicate Lodestone hash")
             result[h]=i
+    for h,i in OVERRIDES.items():
+        require(h not in result or result[h]==i,"Override hash conflicts with upstream: "+h)
+        require(not rows[i-1] or rows[i-1]==h,"Override ID conflicts with upstream: "+str(i))
+        result[h]=i
     return result
 
 def photo_url(img, url):
@@ -123,7 +136,7 @@ def detail(page,url,name,ids):
     for a in page.find_all("a",href=True):
         h=lodestone(a)
         if not h: continue
-        require(h in ids,"Unmapped Lodestone ID: "+h)
+        if h not in ids: raise UnmappedLodestone(h)
         icon=None
         # Only associate an icon inside a container with one distinct item link.
         for parent in a.parents:
@@ -161,6 +174,7 @@ def scan_batch(sets,state,site,ids,budget,new_only=True):
     """Advance exactly one bounded batch, stopping after the final pending detail."""
     page=int(state.get("page",1))
     pending=dict(state.get("pending",{}))
+    unresolved=dict(state.get("unresolved",{}))
     cycle=int(state.get("cycle",0))
     if state.get("schema")!=2 and page==1 and pending and cycle>0:
         # Legacy state counted a cycle before its final pending details were drained.
@@ -168,7 +182,7 @@ def scan_batch(sets,state,site,ids,budget,new_only=True):
     require(page>=1 and cycle>=0,"Invalid checkpoint")
     final_pending=page==1 and bool(pending)
     if new_only:
-        pending={url:name for url,name in pending.items() if url not in sets}
+        pending={url:name for url,name in pending.items() if url not in sets or url in unresolved}
     used=0
     complete=final_pending and not pending
     changed=0
@@ -177,18 +191,25 @@ def scan_batch(sets,state,site,ids,budget,new_only=True):
             url=BASE+"/en/" if page==1 else BASE+f"/en/page/{page}/"
             cards,pages=catalog(site.page(url),url)
             used+=1
-            pending={url:name for url,name in cards.items() if not new_only or url not in sets}
+            pending={url:name for url,name in cards.items() if not new_only or url not in sets or url in unresolved}
             page=page+1 if any(n>page for n in pages) else 1
             if not pending:
                 complete=page==1
                 continue
         if used>=budget: break
         url,name=next(iter(pending.items()))
-        entry=detail(site.page(url),url,name,ids)
+        source=site.page(url)
         used+=1
-        if sets.get(url)!=entry:
-            sets[url]=entry
-            changed+=1
+        try:
+            entry=detail(source,url,name,ids)
+        except UnmappedLodestone as exc:
+            unresolved[url]={"name":name,"hash":exc.hash}
+            print(f"::warning::Deferred {url}: {exc}",flush=True)
+        else:
+            unresolved.pop(url,None)
+            if sets.get(url)!=entry:
+                sets[url]=entry
+                changed+=1
         del pending[url]
         print(f"{used}/{budget}: {name}",flush=True)
         if not pending and page==1:
@@ -196,7 +217,7 @@ def scan_batch(sets,state,site,ids,budget,new_only=True):
     if complete:
         cycle+=1
         state["lastCompletedAt"]=dt.datetime.now(dt.timezone.utc).isoformat()
-    state.update(schema=2,page=page,pending=pending,cycle=cycle,cycleComplete=complete)
+    state.update(schema=2,page=page,pending=pending,cycle=cycle,cycleComplete=complete,unresolved=unresolved)
     print(f"Batch: {used} requests, {changed} changed sets; next page {page}, pending {len(pending)}, cycle complete: {complete}",flush=True)
     return state
 
