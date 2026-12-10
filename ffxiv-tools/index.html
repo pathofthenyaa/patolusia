@@ -6,7 +6,7 @@ html{height:100%;margin:0;overflow:hidden}body{height:100vh;height:100dvh;height
 <body><header class="shell-head"><div class="appbar-inner">
 <button class="iconbtn" id="menuBtn" aria-label="Otwórz menu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <button class="iconbtn" id="backBtn" type="button" aria-label="Wstecz" hidden>‹</button>
-<div class="shell-title"><strong id="activeTitle">FFXIV Tools</strong><small id="buildVersion">FFXIV Tools v1.70</small></div>
+<div class="shell-title"><strong id="activeTitle">FFXIV Tools</strong><small id="buildVersion">FFXIV Tools v1.71</small></div>
 <button class="iconbtn" id="updateApp" type="button" aria-label="Pobierz aktualizację" title="Pobierz aktualizację">↻</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button>
 </div></header>
 <main class="workspace" id="workspace"><p class="shell-message" id="shellStatus" role="status" hidden></p><section class="home-screen" id="homeScreen" hidden><div class="home-content"><section class="card home-panel"><h2>Moduły</h2><div class="home-modules"><button class="nav-button" data-module="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="9" cy="5" rx="6" ry="3"/><path d="M3 5v8c0 2 3 3 6 3M3 9c0 2 3 3 6 3"/><ellipse cx="16" cy="14" rx="5" ry="3"/><path d="M11 14v4c0 2 2 3 5 3s5-1 5-3v-4"/></svg>Market</button>
@@ -27,7 +27,7 @@ html{height:100%;margin:0;overflow:hidden}body{height:100vh;height:100dvh;height
 // Keep the shell within the visible mobile viewport, including browser bars and keyboard.
 function fitViewport(){const v=window.visualViewport;if(v&&Math.abs(v.scale-1)>0.01)return;const h=v?.height||window.innerHeight;if(h>0)document.documentElement.style.setProperty("--ffxiv-viewport-height",Math.floor(h)+"px");}
 fitViewport();window.addEventListener("resize",fitViewport,{passive:true});window.addEventListener("pageshow",fitViewport);window.visualViewport?.addEventListener("resize",fitViewport,{passive:true});
-const RELEASE="1.70", $=id=>document.getElementById(id),modules={home:{name:"Strona startowa"},market:{name:"Market",file:"ffxiv-market.html"},craft:{name:"Craft Planner",file:"ffxiv-craft.html"},housing:{name:"Housing Browser",file:"ffxiv-housing.html"},fate:{name:"FATE",file:"ffxiv-fate.html"},gear:{name:"Gear & Glamour Browser",file:"ffxiv-gear.html"}},frames=new Map();
+const RELEASE="1.71", $=id=>document.getElementById(id),modules={home:{name:"Strona startowa"},market:{name:"Market",file:"ffxiv-market.html"},craft:{name:"Craft Planner",file:"ffxiv-craft.html"},housing:{name:"Housing Browser",file:"ffxiv-housing.html"},fate:{name:"FATE",file:"ffxiv-fate.html"},gear:{name:"Gear & Glamour Browser",file:"ffxiv-gear.html"}},frames=new Map();
 const drawer=$("drawer"),settings=$("settings");let active=null,navGeneration=0;
 function say(text){$("shellStatus").textContent=text;$("shellStatus").hidden=!text;}
 function api(name){try{return frames.get(name)?.frame.contentWindow.ffxivModule||null}catch(e){return null}}
