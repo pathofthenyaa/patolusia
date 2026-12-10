@@ -15,6 +15,7 @@ on:
         type: number
         default: 60
   schedule:
+    # Weekly trigger; cadence guard below permits external requests only every 14 days.
     - cron: '17 4 * * 1'
 permissions:
   contents: read
@@ -42,13 +43,34 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 -m pip install beautifulsoup4==4.13.4
-      - name: Build and validate incremental index
+      - name: Check fortnightly cadence
+        id: cadence
         env:
-          REQUEST_BUDGET: ${{ inputs.budget || 60 }}
-        run: python3 scripts/update-armoury-index.py --budget "$REQUEST_BUDGET" --output ffxiv-tools/data/gear-index.json
+          EVENT: ${{ github.event_name }}
+        run: |
+          anchor=$(date -u -d '2026-12-14 00:00:00' +%s)
+          now=$(date -u +%s)
+          if [[ "$EVENT" != schedule ]] || (( (now-anchor)/604800 % 2 == 0 )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Alternate week: no source requests."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cadence.outputs.run == 'true'
+      - run: python3 -m pip install beautifulsoup4==4.13.4
+        if: steps.cadence.outputs.run == 'true'
+      - name: Build and validate incremental index
+        if: steps.cadence.outputs.run == 'true'
+        env:
+          REQUEST_BUDGET: ${{ github.event_name == 'schedule' && 120 || inputs.budget || 60 }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          flags=()
+          if [[ "$EVENT" == schedule ]]; then flags+=(--new-only); fi
+          python3 scripts/update-armoury-index.py --budget "$REQUEST_BUDGET" "${flags[@]}" --output ffxiv-tools/data/gear-index.json
       - name: Publish validated data only
+        if: steps.cadence.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
