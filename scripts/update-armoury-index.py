@@ -160,6 +160,7 @@ def write(path,data):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--sample",action="store_true")
+    p.add_argument("--new-only",action="store_true",help="Skip detail requests for indexed sets; manual updates can refresh known sets.")
     p.add_argument("--budget",type=int,default=60)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--state",type=Path,default=Path("ffxiv-tools/data/gear-index-state.json"))
@@ -179,15 +180,19 @@ def main():
         state=json.loads(args.state.read_text()) if args.state.exists() else {"page":1,"pending":{},"cycle":0}
         page=int(state["page"]);pending=dict(state["pending"]);used=0
         # A bounded, resumable scan; previous sets are retained, even if a source page disappears.
-        # Revisit known sets on later cycles to refresh URLs.
+        # Scheduled runs skip known details; manual runs can revisit them.
+        if args.new_only: pending={url:name for url,name in pending.items() if url not in sets}
         while used<args.budget:
             if not pending:
                 url=BASE+"/en/" if page==1 else BASE+f"/en/page/{page}/"
                 cards,pages=catalog(site.page(url),url);used+=1
-                pending=cards
+                pending={url:name for url,name in cards.items() if not args.new_only or url not in sets}
                 next_page=page+1 if page+1 in pages or any(n>page for n in pages) else 1
                 page=next_page
                 if page==1: state["cycle"]+=1
+                if not pending:
+                    if page==1: break
+                    continue
             if used>=args.budget: break
             url,name=next(iter(pending.items()))
             sets[url]=detail(site.page(url),url,name,ids)
