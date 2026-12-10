@@ -13,7 +13,7 @@
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .field{display:grid;gap:6px;min-width:0}.field label{font-size:13px;font-weight:650;opacity:.8}
 .field select,.field input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit}
-.field.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.market-search-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;align-items:end}.market-search-fields .field select{padding-inline:8px}.market-search-fields label{font-size:12px}#moreMatches{width:100%;margin-top:12px}.field.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .actions .btn{flex:1;min-width:120px}.note{font-size:13px;opacity:.75;line-height:1.55}
 .status{min-height:20px;font-size:14px}.status.error{color:#bc3434;opacity:1}
 .picklist{display:grid;gap:8px}.pick{width:100%;padding:12px 14px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:inherit;cursor:pointer}
@@ -56,7 +56,7 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.109"></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.110"></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -79,13 +79,12 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <h2>Znajdź przedmiot</h2>
 
 <form id="searchForm">
-<div class="field"><label for="query">Nazwa przedmiotu (EN)</label>
-<input id="query" type="search" placeholder="np. Dark Matter" minlength="2" maxlength="80" autocomplete="off" required></div>
+<div class="market-search-fields"><div class="field"><label for="query">Nazwa przedmiotu (EN)</label><input id="query" type="search" placeholder="np. Dark Matter" maxlength="80" autocomplete="off"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div></div>
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button></div>
 </form>
 
 <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
-<div id="matches" class="picklist"></div>
+<div id="matches" class="picklist"></div><button id="moreMatches" class="btn hidden" type="button">Pokaż więcej</button>
 </section>
 <section class="card cardblock hidden" id="resultSection">
 <button class="back-results" id="backToMatches" type="button" aria-label="Wróć do znalezionych przedmiotów">‹ Wstecz do wyników</button>
@@ -114,7 +113,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress>
 <div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div>
 </div></div>
-<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.109"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script>
+<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.110"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script>
 <script>
 "use strict";
 const embedded=document.documentElement.classList.contains("ffxiv-embedded");
@@ -296,32 +295,38 @@ function backToMatches(){
  $("searchSection").classList.remove("hidden");
  window.scrollTo(0,0);
 }
-async function findItems(ev){
- ev.preventDefault();const query=$("query").value.trim();
- if(FFXIVSearch.folded(query).length<2)return;
- const token=++searchRequest,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram wyniki XIVAPI…");selectedItem=null;
- resetPrices();$("resultSection").classList.add("hidden");$("matches").replaceChildren();
- message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;
+const marketCategories=[{"key":"weapons","name":"Broń","items":[[10,"Gladiator's Arms"],[11,"Marauder's Arms"],[76,"Dark Knight's Arms"],[86,"Gunbreaker's Arms"],[13,"Lancer's Arms"],[88,"Reaper's Arms"],[9,"Pugilist's Arms"],[83,"Samurai's Arms"],[73,"Rogue's Arms"],[91,"Viper's Arms"],[12,"Archer's Arms"],[77,"Machinist's Arms"],[87,"Dancer's Arms"],[14,"Thaumaturge's Arms"],[16,"Arcanist's Arms"],[84,"Red Mage's Arms"],[92,"Pictomancer's Arms"],[15,"Conjurer's Arms"],[85,"Scholar's Arms"],[78,"Astrologian's Arms"],[89,"Sage's Arms"]]},{"key":"tools","name":"Narzędzia","items":[[19,"Carpenter's Tools"],[20,"Blacksmith's Tools"],[21,"Armorer's Tools"],[22,"Goldsmith's Tools"],[23,"Leatherworker's Tools"],[24,"Weaver's Tools"],[25,"Alchemist's Tools"],[26,"Culinarian's Tools"],[27,"Miner's Tools"],[28,"Botanist's Tools"],[29,"Fisher's Tools"],[30,"Przynęty"]]},{"key":"armor","name":"Pancerz","items":[[17,"Tarcze"],[31,"Głowa"],[33,"Tułów"],[36,"Dłonie"],[35,"Nogi"],[37,"Stopy"]]},{"key":"accessories","name":"Biżuteria","items":[[40,"Kolczyki"],[39,"Naszyjniki"],[41,"Bransolety"],[42,"Pierścienie"]]},{"key":"materials","name":"Materiały i przedmioty","items":[[43,"Mikstury"],[44,"Składniki"],[45,"Posiłki"],[46,"Ryby i owoce morza"],[47,"Kamień"],[48,"Metal"],[49,"Drewno"],[50,"Tkaniny"],[51,"Skóra"],[52,"Kości"],[53,"Reagenty"],[54,"Barwniki"],[55,"Części broni"],[57,"Materia"],[58,"Kryształy"],[59,"Katalizatory"],[60,"Różne"],[74,"Przedmioty sezonowe"],[90,"Przedmioty do odblokowania"],[75,"Miniony"],[79,"Części statków i łodzi"],[80,"Orchestrion"]]},{"key":"housing","name":"Meble i wyposażenie domu","items":[[65,"Elementy zewnętrzne"],[66,"Elementy wewnętrzne"],[67,"Meble ogrodowe"],[56,"Meble"],[68,"Krzesła i łóżka"],[69,"Stoły"],[70,"Dekoracje stołowe"],[71,"Dekoracje ścienne"],[72,"Dywany"],[81,"Ogrodnictwo"],[82,"Obrazy"]]}];
+const categoryIds=new Map(marketCategories.flatMap(g=>[[g.key,g.items.map(x=>x[0])],...g.items.map(([id])=>[String(id),[id]])]));
+function marketSearchQuery(name,category){const clauses=FFXIVSearch.clauses(name),ids=categoryIds.get(category);const filter=ids?.length===1?"+ItemSearchCategory="+ids[0]:ids?.length>1?"+("+ids.map(id=>"ItemSearchCategory="+id).join(" ")+")":"";return [clauses,filter].filter(Boolean).join(" ");}
+function fillMarketCategories(){const select=$("searchCategory");for(const group of marketCategories){const head=document.createElement("optgroup");head.label=group.name;opt(head,group.key,"Wszystkie — "+group.name);for(const [id,name] of group.items)opt(head,id,name);select.append(head);}}
+fillMarketCategories();
+let matchCursor=null,matchSeen=new Set(),matchBusy=false;
+function paintMoreMatches(){$("moreMatches").classList.toggle("hidden",!matchCursor);$("moreMatches").disabled=matchBusy;}
+async function findItems(ev,more=false){
+ ev?.preventDefault();if(matchBusy)return;
+ const query=$("query").value.trim(),category=$("searchCategory").value,search=marketSearchQuery(query,category);
+ if(more?!matchCursor:!search||query&&FFXIVSearch.folded(query).length<2){if(!more)message("searchStatus","Wpisz przynajmniej dwa znaki lub wybierz kategorię.");return;}
+ const token=++searchRequest,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram wyniki XIVAPI…");selectedItem=null;matchBusy=true;
+ resetPrices();$("resultSection").classList.add("hidden");if(!more){matchCursor=null;matchSeen.clear();$("matches").replaceChildren();}
+ message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;paintMoreMatches();
  try{
  const url=new URL("https://v2.xivapi.com/api/search");
- url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name,Icon,IsUntradable");
- url.searchParams.set("query",FFXIVSearch.clauses(query));
- url.searchParams.set("limit","30");url.searchParams.set("language","en");
+ url.searchParams.set("fields","Name,Icon,IsUntradable");url.searchParams.set("limit","30");url.searchParams.set("language","en");
+ if(more)url.searchParams.set("cursor",matchCursor);else{url.searchParams.set("sheets","Item");url.searchParams.set("query",search);}
  const data=await getJSON(url.toString(),loading);if(token!==searchRequest)return;
  setLoading(loading,"Wyszukiwanie zakończone.",1,1);
- const items=(Array.isArray(data.results)?data.results:[]).filter(x=>Number.isInteger(Number(x.row_id)) && typeof x.fields?.Name==="string" && x.fields.Name.trim());
- items.sort((a,b)=>String(a.fields.Name).localeCompare(String(b.fields.Name),"en"));
- if(!items.length){message("searchStatus","Brak pasujących przedmiotów.");return;}
- message("searchStatus","Wybierz przedmiot ("+items.length+" wyników):");
- const markers=[];for(const item of items){
+ const items=(Array.isArray(data.results)?data.results:[]).filter(x=>Number.isInteger(Number(x.row_id)) && typeof x.fields?.Name==="string" && x.fields.Name.trim()).sort((a,b)=>a.fields.Name.localeCompare(b.fields.Name,"en"));
+ matchCursor=typeof data.next==="string"&&data.next!==matchCursor?data.next:null;
+ const markers=[];for(const item of items){if(matchSeen.has(Number(item.row_id)))continue;matchSeen.add(Number(item.row_id));
  const btn=document.createElement("button");btn.type="button";btn.className="pick";
  const name=document.createElement("span");name.className="pick-name";name.textContent=item.fields.Name;
  const marker=mogIcon();marker.hidden=mogCache.get(Number(item.row_id))!==true;btn.append(createItemIcon(item),name,marker);markers.push({item,marker});
  btn.addEventListener("click",()=>pickItem(item));$("matches").appendChild(btn);
  }
+ message("searchStatus",matchSeen.size?"Wybierz przedmiot ("+matchSeen.size+" wyników"+(matchCursor?" · są kolejne":"") +"):":"Brak pasujących przedmiotów.");
  void annotateMog(markers,token);
  }catch(error){if(token===searchRequest)message("searchStatus","Nie udało się wyszukać przedmiotów: "+error.message,true);}
- finally{if(token===searchRequest)$("searchBtn").disabled=false;endLoading(loading);}
+ finally{if(token===searchRequest){matchBusy=false;$("searchBtn").disabled=false;paintMoreMatches();}endLoading(loading);}
 }
 function listingDate(row,data){
  const seconds=Number(row.lastReviewTime);
@@ -386,7 +391,7 @@ async function loadPrices(){
 $("region").addEventListener("change",()=>{savedMarket={};fillCenters();});
 $("dc").addEventListener("change",()=>{savedMarket={};fillWorlds();});
 $("world").addEventListener("change",()=>{savedMarket={region:$("region").value,dc:$("dc").value,world:$("world").value};rememberMarket();resetPrices();if(selectedItem)loadPrices();});
-$("searchForm").addEventListener("submit",findItems);
+$("searchForm").addEventListener("submit",findItems);$("moreMatches").onclick=()=>findItems(null,true);
 $("backToMatches").addEventListener("click",backToMatches);
 $("refreshBtn").addEventListener("click",loadPrices);
 $("includeTax").addEventListener("change",()=>{
@@ -420,7 +425,7 @@ const moduleReady=loadWorlds();
 if(embedded){
  let shellLinked=false;
  const sync=()=>{if(!centers.length)return;try{const next=JSON.parse(localStorage.getItem(MARKET_PREFS_KEY)||"{}")||{};const tax=localStorage.getItem(TAX_PREFS_KEY)==="true";if(next.region&&JSON.stringify(next)!==JSON.stringify(savedMarket)){savedMarket=next;fillRegions();}if($("includeTax").checked!==tax){$("includeTax").checked=tax;if(lastMarketData)renderPrices();}}catch(e){}};
- window.ffxivModule={home:()=>{searchRequest++;$("searchBtn").disabled=false;backToMatches();window.ffxivModule.detach();return true;},ready:moduleReady,sync,detach:()=>{shellLinked=false;$("backToMatches").textContent="‹ Wstecz do wyników";$("backToMatches").setAttribute("aria-label","Wróć do znalezionych przedmiotów");},canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do przedmiotu";$("backToMatches").setAttribute("aria-label","Wróć do mebla");$("query").value=row.fields.Name;pickItem(row);return true;}};
+ window.ffxivModule={home:()=>{searchRequest++;matchBusy=false;$("searchBtn").disabled=false;paintMoreMatches();backToMatches();window.ffxivModule.detach();return true;},ready:moduleReady,sync,detach:()=>{shellLinked=false;$("backToMatches").textContent="‹ Wstecz do wyników";$("backToMatches").setAttribute("aria-label","Wróć do znalezionych przedmiotów");},canBack:()=>!!selectedItem||shellLinked,back:()=>{if(shellLinked){window.parent.FFXIVShell.returnHousing();return true;}if(selectedItem){backToMatches();return true;}return false;},openItem:async row=>{await moduleReady;shellLinked=true;$("backToMatches").textContent="‹ Wstecz do przedmiotu";$("backToMatches").setAttribute("aria-label","Wróć do mebla");$("query").value=row.fields.Name;pickItem(row);return true;}};
  $("backToMatches").removeEventListener("click",backToMatches);$("backToMatches").addEventListener("click",()=>window.ffxivModule.back());
  new MutationObserver(()=>window.parent.FFXIVShell.changed()).observe($("resultSection"),{attributes:true,attributeFilter:["class"]});
  moduleReady.then(()=>{sync();window.parent.FFXIVShell.changed();});
