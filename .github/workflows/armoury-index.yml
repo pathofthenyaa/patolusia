@@ -1,0 +1,58 @@
+name: Armoury index updater
+on:
+  push:
+    branches: ['feat/armoury-index-updater']
+    paths: ['scripts/update-armoury-index.py', '.github/workflows/armoury-index.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Sample only or update the index (requires owner permission)
+        type: choice
+        options: [sample, update]
+        default: sample
+      budget:
+        description: Maximum catalogue/detail requests per update (1-120)
+        type: number
+        default: 60
+  schedule:
+    - cron: '17 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: armoury-index-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  sample:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'sample')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install beautifulsoup4==4.13.4
+      - run: python3 scripts/update-armoury-index.py --sample --output /tmp/armoury-sample.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: armoury-sample
+          path: /tmp/armoury-sample.json
+          retention-days: 7
+  update:
+    if: github.ref == 'refs/heads/main' && vars.ARMOURY_INDEX_APPROVED == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'update'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install beautifulsoup4==4.13.4
+      - name: Build and validate incremental index
+        env:
+          REQUEST_BUDGET: ${{ inputs.budget || 60 }}
+        run: python3 scripts/update-armoury-index.py --budget "$REQUEST_BUDGET" --output ffxiv-tools/data/gear-index.json
+      - name: Publish validated data only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ffxiv-tools/data/gear-index.json ffxiv-tools/data/gear-index-state.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data(gear): refresh Armoury metadata index"
+          git push origin HEAD:main
