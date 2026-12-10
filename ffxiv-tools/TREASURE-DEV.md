@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-011 planer zapisany. Następny: TM-012.
+Status: TM-012 historia i bilans zapisane. Następny: TM-013.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -49,7 +49,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | PARTIAL |
 | TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | PARTIAL |
 | TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | PARTIAL |
-| TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | TODO |
+| TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | PARTIAL |
 | TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | TODO |
 
 ## Dziennik
@@ -79,3 +79,5 @@ TM-009: 10 instancji, osobny przypięty indeks łupów instancji z Teamcraft rev
 TM-010: linki Market/Craft do istniejących kontraktów openItem, cena mapki z Universalis wg wspólnych ustawień rynku/podatku, powrót do Treasure przez historię. Kolekcje: wyłącznie dokładne itemId z lokalnego katalogu (nie ID kolekcji/nazwa), odczyt wspólnego stanu, link do istniejącego szczegółu; brak własnej bazy posiadania i brak bezpośredniego zapisu. Brak cache lub itemId = brak oznaczenia, nie fałszywe 'brakujące'. Powrót szczegółów mapki do źródłowej zakładki. 5 asercji JS PASS; browser, live API i nawigacja między iframe wymagają odbioru. 1.123. Następny TM-011.
 
 TM-011: lokalny trwały stan wypraw z walidacją, nazwa, właściciel, koszt zakupu, mapki z rozpoznanym punktem albo do przypisania, postęp, zmiana kolejności, usuwanie i heurystyczna trasa (grupy lokacji + najbliższy punkt, bez kosztów teleportacji). 6 asercji JS PASS; składnia PASS; odbiór UI i trwałości na telefonie otwarty. Wydanie 1.124. Następny TM-012 — zamykanie wypraw, łupy, bilans i historia.
+
+TM-012: zakończenie wyprawy z zachowaniem niewykonanych pozycji, historia, ręczne koszty, gil, portale i łupy (ilość, wartość jednostkowa, nazwa własna), dokładne sumy BigInt, bilans szacowany i statystyki. Eksport/import z walidacją i potwierdzeniem zastąpienia. 6 asercji JS PASS; składnia PASS; testy UI/telefonu nieuruchomione. Wydanie 1.125. Następny TM-013 — aparat na żywo.
