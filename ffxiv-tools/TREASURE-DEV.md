@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-007 integracja zapisana; testy PWA i zdjęć otwarte. Następny: TM-008.
+Status: TM-008 katalog i lokalizator zapisane; odbiór przeglądarkowy otwarty. Następny: TM-009.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -45,7 +45,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-005 | Rozpoznawanie zdjęć | Lokalny matcher, normalizacja perspektywy/światła, ranking i odrzucanie niepewnych dopasowań | PARTIAL |
 | TM-006 | Testy obrazu | Screenshoty i prawdziwe zdjęcia telewizora, zmierzona trafność top-1/top-k, opóźnienie i pamięć na telefonie, przypadki negatywne | PARTIAL |
 | TM-007 | Integracja modułu | Siódmy moduł, menu, wersje, cache, indeks, nawigacja i ulubione | PARTIAL |
-| TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | TODO |
+| TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | PARTIAL |
 | TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | TODO |
 | TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | TODO |
 | TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | TODO |
@@ -71,3 +71,5 @@ TM-006: zapisano testy 32 syntetycznych wzorców, 8 obowiązkowych przypadków t
 Wydanie 1.119. Kanoniczny treasure-index.json pozostaje w niezmienionym kontrakcie spots/maps, wymaganym przez generator, geometrię i wzorce TM-002–005. Aplikacja używa osobnego treasure-catalogue.json (rows/items/maps), generowanego deterministycznie przez js/ffxiv-treasure-catalogue.js z kanonicznego indeksu i przypiętych metadanych places/items/loot-sources. Zgodność z walidatorem FFXIVIndices oraz 1005/27/46 sprawdzona w JS. Współrzędne źródłowe nie zostały zmienione. Testy na urządzeniu, CORS i trafność zdjęć pozostają otwarte. Nie zastępuje eksperymentalnego matchera TM-005 ani jego testów.
 
 TM-007: wykorzystano istniejący ekran i równoległą korektę 1.119 (osobny treasure-catalogue.json). Sprawdzono zgodność wszystkich 1005 punktów z kanonicznym indeksem, zachowano generator i katalog. Podłączono nowy matcher w Workerze, automatyczny kadr z ręcznym fallbackiem, cache skryptów, anulowanie, ulubione i wersję 1.120. Nie wymuszano aktualizacji ref po wykryciu równoległego commita; baza to 5fd88ec. Składnia plików i zgodność indeksu PASS, browser/PWA/telefon/CORS nieodebrane. Następny TM-008.
+
+TM-008: rozdzielono zdjęcie, lokalizator i katalog; filtr nazwy i party, szczegóły mapki, zachowanie filtrów/scrolla katalogu, ulubione, zoom mapy i ręczny wybór punktów. Dodano pobieranie nazw/ikon XIVAPI i źródeł Teamcraft (ten sam endpoint co Craft Planner), jawne komunikaty błędu; dane pozyskania wymagają realnej weryfikacji. Wersja 1.121, składnia sprawdzona, brak testu DOM/telefonu. Następny TM-009.
