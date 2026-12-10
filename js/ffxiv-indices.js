@@ -1,10 +1,11 @@
 (()=>{"use strict";
-const files={gear:"gear-index.json",fate:"fates.json"},memory=new Map(),pending=new Map(),legacyChecks=new Map();
+const files={gear:"gear-index.json",fate:"fates.json",treasure:"treasure-index.json"},memory=new Map(),pending=new Map(),legacyChecks=new Map();
 const raw="https://raw.githubusercontent.com/pathofthenyaa/patolusia/main/ffxiv-tools/data/";
 const bundled=new URL("../ffxiv-tools/data/",document.currentScript.src);
 const assert=(ok)=>{if(!ok)throw Error("Nieprawidłowy indeks");};
 function imageUrl(s){if(typeof s!=="string")return false;try{const u=new URL(s);return u.protocol==="https:"&&u.hostname==="www.ffxivcollection.com"&&u.pathname.startsWith("/wp-content/uploads/images/");}catch(e){return false;}}
 function valid(key,d){
+ if(key==="treasure"){assert(d?.schema===1&&Number.isFinite(Date.parse(d.updatedAt))&&d.items&&d.maps&&Array.isArray(d.rows)&&d.rows.length>0);for(const [id,m] of Object.entries(d.maps))assert(String(m.id)===id&&typeof m.name==="string"&&m.name&&/^https:\/\/v2\.xivapi\.com\/api\/asset\/map\/[a-z0-9]+\/[0-9]+$/i.test(m.image)&&Number.isFinite(m.size)&&m.size>0);for(const [id,m] of Object.entries(d.items))assert(String(m.id)===id&&typeof m.name==="string"&&m.name&&Number.isInteger(m.party)&&m.party>0&&Array.isArray(m.loot)&&m.loot.every(x=>Number.isSafeInteger(x)&&x>0));const ids=new Set();for(const r of d.rows){assert(typeof r.id==="string"&&!ids.has(r.id)&&Object.hasOwn(d.items,r.item)&&Object.hasOwn(d.maps,r.map)&&[r.x,r.y,r.rawX,r.rawY].every(Number.isFinite));ids.add(r.id);}return d;}
  if(key==="fate"){assert(Array.isArray(d?.rows)&&d.rows.length>0&&d.rows.every(r=>Number.isSafeInteger(r.id)&&r.id>0&&typeof r.name==="string"&&r.name.trim()&&Number.isInteger(r.level)&&r.level>0&&(r.zone===null||typeof r.zone==="string")));return d;}
  assert(key==="gear"&&d?.schema===1&&Number.isFinite(Date.parse(d.updatedAt))&&d.sets&&d.items&&Object.keys(d.sets).length>0);
  const reverse={};for(const [url,s] of Object.entries(d.sets)){assert(url===s.source&&url.startsWith("https://www.ffxivcollection.com/en/")&&typeof s.name==="string"&&s.name&&Array.isArray(s.shots)&&s.shots.length&&s.shots.every(x=>imageUrl(x.url)&&typeof x.label==="string")&&Array.isArray(s.members)&&s.members.length);for(const m of s.members){assert(Number.isSafeInteger(m.id)&&m.id>0&&/^[a-f0-9]{11}$/.test(m.lodestone)&&(!m.icon||imageUrl(m.icon)));(reverse[m.id]??=[]).push(url);}}
