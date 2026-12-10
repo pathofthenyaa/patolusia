@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const files={gear:"gear-index.json",fate:"fates.json",treasure:"treasure-index.json"},memory=new Map(),pending=new Map(),legacyChecks=new Map();
+const files={gear:"gear-index.json",fate:"fates.json",treasure:"treasure-catalogue.json"},memory=new Map(),pending=new Map(),legacyChecks=new Map();
 const raw="https://raw.githubusercontent.com/pathofthenyaa/patolusia/main/ffxiv-tools/data/";
 const bundled=new URL("../ffxiv-tools/data/",document.currentScript.src);
 const assert=(ok)=>{if(!ok)throw Error("Nieprawidłowy indeks");};
