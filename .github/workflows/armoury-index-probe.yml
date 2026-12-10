@@ -1,0 +1,65 @@
+name: Armoury index probe
+on:
+  push:
+    branches: ['test/armoury-index-probe']
+    paths: ['.github/workflows/armoury-index-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public catalogue and one gearset
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, urllib.robotparser
+          from html.parser import HTMLParser
+          from pathlib import Path
+          base = 'https://www.ffxivcollection.com'
+          agent = 'Patolusia-Index-Probe/1.0'
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': agent, 'Accept': 'text/html,text/plain'})
+              with urllib.request.urlopen(req, timeout=20) as r:
+                  print('HTTP', r.status, r.geturl(), flush=True)
+                  data = r.read(4000001)
+                  if len(data) > 4000000: raise ValueError('Response too large')
+                  return data.decode('utf-8', errors='replace')
+          class Page(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.images = []
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'img' and a.get('src'): self.images.append(a)
+                  if tag == 'a' and a.get('href'): self.links.append(a['href'])
+          robots = urllib.robotparser.RobotFileParser()
+          robots.parse(get(base + '/robots.txt').splitlines())
+          urls = [base+'/en/', base+'/en/frontier-dress/']
+          for url in urls:
+              if not robots.can_fetch(agent, url):
+                  raise SystemExit('Robots.txt disallows '+url+'; stopping')
+          pages = []
+          for url in urls:
+              time.sleep(max(2, robots.crawl_delay(agent) or robots.crawl_delay('*') or 0))
+              page = Page()
+              page.feed(get(url))
+              pages.append(page)
+          catalog, detail = pages
+          listing = [urllib.parse.urljoin(urls[0], a) for a in catalog.links if '/en/' in a]
+          images = list(dict.fromkeys(urllib.parse.urljoin(urls[1], a['src']) for a in detail.images if 'Frontier Dress' in a.get('alt','') and '/uploads/images/' in a['src']))
+          hashes = list(dict.fromkeys(urllib.parse.urlparse(a).path.split('/item/')[1].strip('/') for a in detail.links if 'finalfantasyxiv.com/lodestone/playguide/db/item/' in a))
+          print('Catalogue links:', len(listing), 'Frontier images:', len(images), 'Lodestone IDs:', hashes, flush=True)
+          expected = {'ec3c650a551','fbb0b24b821','67df5ceb262','20ffb95048d'}
+          if not listing or len(images)<2 or not expected.issubset(hashes):
+              raise SystemExit('FAIL: catalogue or gearset structure does not match')
+          Path('armoury-probe.json').write_text(json.dumps({'source':urls[1],'images':images,'lodestone':hashes}, indent=2))
+          print('PASS: public catalogue, images and known Lodestone IDs')
+          PY
+      - name: Save sample index
+        uses: actions/upload-artifact@v4
+        with:
+          name: armoury-probe
+          path: armoury-probe.json
+          retention-days: 7
