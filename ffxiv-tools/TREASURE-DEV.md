@@ -1,0 +1,57 @@
+# Treasure Maps — plan i punkty kontrolne
+
+Status: TM-001 zakończony (kontrakt projektowy). Następny: TM-002.
+Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
+
+## Zasady pracy
+- Małe paczki, każda osobnym commitem na main; nie zaczynać od nowa po przerwaniu.
+- Przed pracą odczytać ten plik i aktualny HEAD; sprawdzić, czy wynik poprzedniej paczki faktycznie zapisano.
+- Każda paczka aktualizuje ten dokument w tym samym commicie: wynik, testy, ograniczenia i następna paczka.
+- Nie oznaczać testów przeglądarkowych, sprzętowych ani skuteczności zdjęć jako PASS bez wykonania.
+- Wersję aplikacji zmieniać dopiero przy zmianie publikowanych funkcji/zasobów wymagającej aktualizacji; zachować zgodność shell, modułów, release.json i service workera.
+- Nie naruszać stanu kolekcji, ulubionych ani planów innych modułów.
+
+## Zatwierdzony zakres
+Siódmy moduł: Treasure Maps. Katalog mapek, lokalizator, miejsca pozyskania, portale i lochy, nagrody, wyszukiwanie odwrotne, integracja Market/Craft/Kolekcje, ulubione, planer i historia wypraw, statystyki. Priorytet: zdjęcie mapki z telewizora podczas gry na konsoli. Aparat, galeria, automatyczny wybór typu mapki, ręczne ograniczenie wyszukiwania opcjonalne, kilka kandydatów przy niepewności, ręczny lokalizator jako fallback. Docelowo podgląd na żywo. Analiza lokalna, bez wysyłania zdjęć lub płatnego API. Offline po pobraniu wymaganych zasobów.
+
+## Zweryfikowany punkt startowy danych
+Teamcraft: https://github.com/ffxiv-teamcraft/ffxiv-teamcraft
+Przypięty commit: 10df8f61cf94791a32526d6032e405284d68e8ae
+- libs/data/src/lib/json/treasures.json, blob b980f9c6686d1cd9f93eff06c0ec7ff568932456: 1005 rekordów, 27 unikalnych item ID, 46 map ID.
+- libs/data/src/lib/json/maps.json, blob d06f31005b9a9d2fe258c3a532a411be16b94909: wszystkie 46 map rozwiązane, zero brakujących odwołań.
+- apps/data-extraction/src/extractors/treasures.extractor.ts: źródła TreasureSpot, TreasureHuntRank; coords to współrzędne w grze, rawCoords to osie przestrzenne przestawione przez ekstraktor (x=Location.X, y=Location.Z, z=Location.Y). Nie zamieniać ponownie.
+- Teamcraft LICENSE: MIT; zachować atrybucję i tekst licencji (istnieje ffxiv-tools/data/TEAMCRAFT-LICENSE.txt, zweryfikować zgodność).
+- Tekstury map: URL XIVAPI z maps.json. Dostępność, CORS, skalowanie, prawa do zasobów gry i rzeczywiste kadry sprawdzić w kolejnych paczkach; licencja kodu Teamcraft nie jest licencją na zasoby Square Enix.
+- Nazwy, ikony, metadata przedmiotów: XIVAPI; ceny na żywo Universalis; źródła nagród: Teamcraft loot-sources, instance sources, FFXIV Collect. Kompletność i poprawność powiązań nadal niepotwierdzone. Nie przypisywać szans dropu bez wiarygodnych danych.
+- 1005 pozycji dotyczy przypiętej migawki, nie gwarantuje kompletności bieżącej wersji gry.
+
+## Kontrakt indeksu v1 (decyzja projektowa)
+Plik docelowy ffxiv-tools/data/treasure-index.json. JSON UTF-8, deterministyczny, bez daty generowania zmieniającej wynik bez zmiany wejścia.
+Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[], maps[].
+- spots[]: {id:string, item:positive int, map:positive int, partySize:positive int, coords:{x,y,z}, rawCoords:{x,y,z}}; wszystkie współrzędne skończone. ID unikalne, nie scalać pozycji różnych mapek nawet przy tych samych współrzędnych.
+- maps[]: {id:positive int, image:HTTPS XIVAPI map URL, sizeFactor:positive finite, offsetX:finite, offsetY:finite, placeNameId:nonnegative int, territoryId:nonnegative int, regionId:nonnegative int}. Zachować map ID i metadane; każda pozycja skarbu musi wskazywać istniejącą mapę.
+- Sortowanie stabilne po ID mapy i numerycznych składnikach ID skarbu; generator ma walidować dane przed zapisem, nie zgadywać braków.
+- Nazwy i ikony uzupełnić z osobnego katalogu/metadata w następnych paczkach; w razie niedostępności jawny brak danych, nie wymyślać wartości.
+- Nie utrwalać wzorców zdjęciowych przed sprawdzeniem transformacji współrzędnych i tekstur. Kandydat identyfikowany przez ID skarbu i mapy, nie przez sam obraz.
+- Docelowo IndexedDB w istniejącym mechanizmie indeksów; model i walidator niezależne od UI. Wersja schematu oddzielna od wydania aplikacji.
+
+## Etapy i kryteria odbioru
+| Paczka | Zakres | Kryterium | Stan |
+|---|---|---|---|
+| TM-001 | Plan i kontrakt | Przypięte źródła, dokument, zakres, punkty kontrolne | DONE |
+| TM-002 | Generator indeksu | Deterministyczny wynik z przypiętych źródeł, testy pozytywne i negatywne, zapis indeksu | TODO |
+| TM-003 | Współrzędne i tekstury | Sprawdzone przeliczenie punktów, mapy różnych skal/offsetów, dostępność obrazów, CORS | TODO |
+| TM-004 | Wzorce mapek | Powtarzalne kadrowanie zgodne z Decipher, testy brzegów mapy, indeks cech | TODO |
+| TM-005 | Rozpoznawanie zdjęć | Lokalny matcher, normalizacja perspektywy/światła, ranking i odrzucanie niepewnych dopasowań | TODO |
+| TM-006 | Testy obrazu | Screenshoty i prawdziwe zdjęcia telewizora, zmierzona trafność top-1/top-k, opóźnienie i pamięć na telefonie, przypadki negatywne | TODO |
+| TM-007 | Integracja modułu | Siódmy moduł, menu, wersje, cache, indeks, nawigacja i ulubione | TODO |
+| TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | TODO |
+| TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | TODO |
+| TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | TODO |
+| TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | TODO |
+| TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | TODO |
+| TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | TODO |
+
+## Dziennik
+TM-001: zweryfikowano HEAD i brak wcześniejszych plików Treasure Maps. Odczytano przypięte źródła Teamcraft i policzono rekordy oraz powiązania. Kontrakt jest projektem, nie gotową implementacją. Nie wykonano testów działania aplikacji ani zdjęć. Wydanie pozostaje 1.117.
+Następny krok: TM-002; generator + walidator + rzeczywisty indeks + testy, bez zmian UI.
