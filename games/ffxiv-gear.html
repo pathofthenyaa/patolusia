@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pl" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><title>FFXIV Gear &amp; Glamour Browser</title><link rel="stylesheet" href="../css/app.css">
+<style>
+main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;gap:12px}.panel{padding:14px}.panel h2{margin:0 0 12px;font-size:18px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.filters label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.filters input,.filters select{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:14px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px}.wide{grid-column:1/-1}.filters .gear-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);min-height:36px}.filters .gear-check input{width:20px;height:20px;accent-color:var(--accent);padding:0}.gear-stat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gear-stat{padding:10px;border:1px solid var(--line);border-radius:8px;display:grid;gap:4px}.gear-stat small{color:var(--muted);font-size:12px}.gear-stat strong{font-size:16px}.gear-levels{font-size:12px;color:var(--muted)}.gear-classes{font-size:13px;color:var(--muted);margin:10px 0 0}.housing-btn{font:inherit;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--card);padding:10px;cursor:pointer}.housing-btn.primary{background:#7760ac;color:white;border-color:#7760ac}.housing-btn:disabled{opacity:.5}.status{font-size:13px;margin:12px 0 0;overflow-wrap:anywhere;color:var(--muted)}.status.error{color:#c0392b}.housing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:8px}.housing-item{display:grid;justify-items:center;align-content:start;gap:7px;min-width:0;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}.housing-item img{width:80px;height:80px;object-fit:contain}.housing-item strong{font-size:13px;overflow-wrap:anywhere}.housing-item small{font-size:11px;color:var(--muted)}.more{width:100%;margin-top:12px}
+[hidden]{display:none!important}.detail-heading{display:flex;align-items:center;gap:12px}.detail-heading img{width:80px;height:80px;object-fit:contain;flex:none}.detail-heading h1{font-size:20px;margin:0 0 4px;overflow-wrap:anywhere}.detail-heading p{margin:0;color:var(--muted);font-size:13px}.gallery-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;aspect-ratio:16/10;background:var(--bg);border-radius:12px;min-width:0}.gallery-track::-webkit-scrollbar{display:none}.gallery-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:0;border:0;background:transparent;color:inherit;overflow:hidden}.gallery-slide img{width:100%;height:100%;min-height:0;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}.gallery-placeholder{display:grid;place-content:center;justify-items:center;gap:9px;width:100%;padding:12px;text-align:center;color:var(--muted);font-size:13px}.gallery-placeholder img{width:80px;height:80px;object-fit:contain}.gallery-dots{display:flex;justify-content:center;gap:2px;margin-top:5px}.gallery-dots button{width:28px;height:28px;display:grid;place-items:center;background:transparent;border:0;padding:0}.gallery-dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.55}.gallery-dots button[aria-current="true"]::after{background:var(--accent);opacity:1}.gallery-note{margin:6px 0 0;font-size:12px;color:var(--muted);text-align:center}.gallery-note:empty{display:none}.detail-identity{flex:1;min-width:0;display:grid;justify-items:start;gap:4px}.detail-identity h1{min-width:0;max-width:100%;margin:0}.detail-flags{display:flex;align-items:center;gap:5px;width:100%;min-width:0}.favorite-heart{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:5px;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}.favorite-heart svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}.favorite-heart[aria-pressed=true]{color:#e24b69}.favorite-heart[aria-pressed=true] svg{fill:currentColor}.detail-flags .favorite-heart{margin-left:auto}.favorite-card{position:relative;min-width:0}.favorite-card .housing-item{width:100%;height:100%;padding-top:35px}.favorite-card .favorite-heart{position:absolute;top:3px;right:3px;z-index:1}.favorite-empty{font-size:13px;color:var(--muted);margin:0}.favorite-status{font-size:12px;color:var(--danger);margin:6px 0 0}.favorite-status:empty{display:none}.results-title{margin:0 0 12px;font-size:18px}.detail-flag{width:26px;height:26px;display:grid;place-items:center;color:var(--muted)}.detail-flag svg{width:24px;height:24px;display:block}.detail-flag .flag-fill{fill:none}.detail-flag .flag-slash{display:none}.detail-flag.yes.dye{color:#8060ca}.detail-flag.yes.dye .flag-fill{fill:#bda0ff}.detail-flag.yes.trade{color:#b88a25}.detail-flag.yes.trade .flag-fill{fill:#f4cd66}.detail-flag.no .flag-slash{display:block;stroke:var(--danger);stroke-width:2.4;paint-order:stroke;}.detail-flag.no .flag-slash-halo{display:block;stroke:var(--card);stroke-width:4.8}.detail-flag .flag-slash-halo{display:none}.detail-flag.unknown{opacity:.55}.detail-description{white-space:pre-line;overflow-wrap:anywhere;margin:0;font-size:14px;line-height:1.55}.photo-viewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));border:0;background:#111;color:#fff}.photo-viewer[open]{display:flex;flex-direction:column;gap:8px}.photo-viewer::backdrop{background:#111}.viewer-header{display:flex;align-items:center;gap:8px}.viewer-header .housing-btn{background:#252525;border-color:#555;color:#fff}.photo-viewer .gallery-track{flex:1;min-height:0;aspect-ratio:auto;background:#111;border-radius:0}.photo-viewer .gallery-dots button[aria-current="true"]::after{background:#fff}.zoom-area{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}.zoom-area img{display:block;width:200%;height:200%;object-fit:contain;max-width:none}
+
+.source-list{display:grid;gap:8px}.source-list:empty{display:none}.source-group{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.source-group summary{cursor:pointer;font-weight:650;font-size:14px}.source-group summary::marker{color:var(--muted)}.source-body{display:grid;gap:8px;margin-top:10px;font-size:13px}.source-line{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;overflow-wrap:anywhere}.source-line+ .source-line{border-top:1px solid var(--line);padding-top:8px}.source-line strong{white-space:nowrap;flex-shrink:0}.source-action{display:block;text-align:center;text-decoration:none;font-size:13px;font-weight:650;margin-top:3px}.source-group.market-source{display:grid;gap:8px}.source-group.market-source h3{margin:0;font-size:14px}.source-status:empty{display:none}.source-status{margin:0 0 8px;font-size:13px;color:var(--muted)}.source-retry{margin-top:8px;width:100%}
+
+html.ffxiv-embedded .appbar{display:none!important}
+html.ffxiv-embedded main{padding-top:12px}
+html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
+</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.65"></head>
+<body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/#gear" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Gear &amp; Glamour Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
+<main id="catalog"><section class="card panel"><h2>Katalog wyposażenia</h2><form id="filters" class="filters">
+<label class="wide">Nazwa (EN)<input type="search" id="query" placeholder="np. Frontier Dress" maxlength="80"></label>
+<label class="wide">Job<select id="job"></select></label>
+<label class="wide">Slot<select id="category"></select></label>
+<label>Level od<input id="levelMin" type="number" min="1" max="999" inputmode="numeric" placeholder="Dowolny"></label>
+<label>Level do<input id="levelMax" type="number" min="1" max="999" inputmode="numeric" placeholder="Dowolny"></label>
+<label>Item Level od<input id="ilvlMin" type="number" min="1" max="9999" inputmode="numeric" placeholder="Dowolny"></label>
+<label>Item Level do<input id="ilvlMax" type="number" min="1" max="9999" inputmode="numeric" placeholder="Dowolny"></label>
+<label>Barwienie<select id="dye"><option value="">Wszystkie</option><option value="yes">Możliwe</option><option value="no">Niemożliwe</option></select></label>
+<label>Zbywalność<select id="trade"><option value="">Wszystkie</option><option value="yes">Zbywalne</option><option value="no">Niezbywalne</option></select></label>
+<label class="wide gear-check"><input id="levelOne" type="checkbox"> Tylko wyposażenie Lv 1</label><button class="housing-btn primary wide" id="searchBtn" type="submit">Pokaż wyposażenie</button></form>
+</section>
+<section class="card panel"><h2>Ulubione</h2><p id="favoriteEmpty" class="favorite-empty">Brak ulubionych przedmiotów.</p><div id="favorites" class="housing-grid"></div><p id="favoriteStatus" class="favorite-status" role="status"></p></section>
+</main>
+<main id="resultsScreen" hidden><section class="card panel"><h2>Wyniki wyszukiwania</h2><p class="status" id="status" role="status" aria-live="polite" hidden></p><div id="resultsPanel" hidden><div class="housing-grid" id="results"></div><button id="more" class="housing-btn more" type="button" hidden>Wczytaj więcej</button></div></section></main>
+<main id="detailScreen" hidden>
+<section class="card panel"><div class="detail-heading"><img id="detailIcon" alt=""><div class="detail-identity"><h1 id="detailName" tabindex="-1"></h1><p id="detailCategory"></p><p id="detailLevels" class="gear-levels"></p><div class="detail-flags"><span id="detailDyeFlag" class="detail-flag dye" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="flag-fill" d="M4.5 9h15l-1.6 10a2 2 0 0 1-2 1.7H8.1A2 2 0 0 1 6.1 19Z"/><ellipse cx="12" cy="8.5" rx="8" ry="3"/><path d="M7 6.1V5a5 5 0 0 1 10 0v1.1M7 12.5c2-1.5 3 2 5 1s2-2 5-1"/><path class="flag-slash-halo" d="M3 3l18 18"/><path class="flag-slash" d="M3 3l18 18"/></svg></span><span id="detailTradeFlag" class="detail-flag trade" role="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="flag-fill" d="M9 8 6.5 3.5h11L15 8c2.5 2 5 5.2 5 8.5 0 3-2.7 4.5-8 4.5s-8-1.5-8-4.5C4 13.2 6.5 10 9 8Z"/><path d="M8.5 8h7"/><path d="M14.4 12.1a3.1 3.1 0 1 0 0 4.7v-2.3H12.3"/><path class="flag-slash-halo" d="M3 3l18 18"/><path class="flag-slash" d="M3 3l18 18"/></svg></span><button id="detailFavorite" type="button" class="favorite-heart" aria-pressed="false" aria-label="Dodaj do ulubionych"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z"/></svg></button></div></div></div><p id="detailClasses" class="gear-classes"></p><p id="detailFavoriteStatus" class="favorite-status" role="status"></p></section>
+<section class="card panel" id="gearStatsPanel" hidden><h2>Statystyki</h2><div id="gearStats" class="gear-stat-list"></div></section>
+<section class="card panel" id="descriptionPanel" hidden><h2>Opis przedmiotu</h2><p class="detail-description" id="detailDescription"></p></section>
+<section class="card panel" id="sourcesPanel"><h2>Sposoby zdobycia</h2><p class="source-status" id="sourceStatus" role="status"></p><div class="source-list" id="sourceList"></div><button type="button" class="housing-btn source-retry" id="sourceRetry" hidden>Spróbuj ponownie</button></section>
+</main>
+<script src="../js/app.js"></script><script>
+"use strict";
+const embedded=document.documentElement.classList.contains("ffxiv-embedded");
+const $=id=>document.getElementById(id),API="https://v2.xivapi.com/api/";
+const slots=[["main","Broń / narzędzie główne",[1,13,14]],["off","Lewa ręka",[2,14]],["head","Głowa",[3]],["body","Tułów",[4,15,16,19,20,21,22,23]],["hands","Dłonie",[5]],["legs","Nogi",[7,18]],["feet","Stopy",[8]],["ears","Kolczyki",[9]],["neck","Naszyjnik",[10]],["wrists","Bransolety",[11]],["ring","Pierścienie",[12]],["waist","Pas (starsze przedmioty)",[6]]];
+const allSlots=[...new Set(slots.flatMap(x=>x[2]))].sort((a,b)=>a-b);
+const jobs=["PLD","WAR","DRK","GNB","WHM","SCH","AST","SGE","MNK","DRG","NIN","SAM","RPR","VPR","BRD","MCH","DNC","BLM","SMN","RDM","PCT","BLU","BST","GLA","PGL","MRD","LNC","ARC","CNJ","THM","ACN","ROG","CRP","BSM","ARM","GSM","LTW","WVR","ALC","CUL","MIN","BTN","FSH"];
+const fields="Name,Icon,ItemUICategory.Name,EquipSlotCategory,ClassJobCategory.Name,LevelEquip,LevelItem,DyeCount,IsUntradable,DamagePhys,DamageMag,DefensePhys,DefenseMag,MateriaSlotCount";
+const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+function option(id,value,text){const o=make("option","",text);o.value=value;$(id).append(o);}
+option("category","","Wszystkie sloty");for(const [id,name] of slots)option("category",id,name);
+option("job","","Wszystkie profesje");for(const job of jobs)option("job",job,job);
+const FILTER_IDS=["query","category","job","levelMin","levelMax","ilvlMin","ilvlMax","levelOne","dye","trade"];
+function filterValue(id){return $(id).type==="checkbox"?$(id).checked:$(id).value;}
+function levelValue(x){const n=Number(x?.value??x?.row_id??x);return Number.isFinite(n)&&n>=0?n:null;}
+function levelText(f){return "Lv "+(levelValue(f.LevelEquip)??"—")+" · iLvl "+(levelValue(f.LevelItem)??"—");}
+function statRows(f){return [["Obrażenia fizyczne",f.DamagePhys],["Obrażenia magiczne",f.DamageMag],["Obrona fizyczna",f.DefensePhys],["Obrona magiczna",f.DefenseMag],["Sloty materii",f.MateriaSlotCount]].filter(([,n])=>typeof n==="number"&&n>0);}
+function renderStats(f){const rows=statRows(f),box=$("gearStats");box.replaceChildren();for(const [name,n] of rows){const item=make("div","gear-stat");item.append(make("small","",name),make("strong","",String(n)));box.append(item);}$("gearStatsPanel").hidden=!rows.length;}
+let cursor=null,seen=new Set(),catalogRows=new Map(),busy=false,activeQuery="",detailToken=0;
+let housingScreen="search",detailOrigin="search",searchScroll=0,resultsScroll=0,restoreGeneration=0;
+const FAVORITES_KEY="patolusia.gear.favorites.v1";
+function validHousingRow(row){return Number.isSafeInteger(row?.row_id)&&row.row_id>0&&typeof row.fields?.Name==="string"&&!!row.fields.Name.trim();}
+function readFavorites(){try{const data=JSON.parse(localStorage.getItem(FAVORITES_KEY)||"[]");return new Map((Array.isArray(data)?data:[]).filter(validHousingRow).map(row=>[row.row_id,row]));}catch(e){return new Map();}}
+let favorites=readFavorites();
+function updateHeart(button,row){const on=favorites.has(row.row_id),label=(on?"Usuń z ulubionych: ":"Dodaj do ulubionych: ")+row.fields.Name;button.setAttribute("aria-pressed",String(on));button.setAttribute("aria-label",label);button.title=label;}
+function renderFavorites(){
+ const list=$("favorites");list.replaceChildren();$("favoriteEmpty").hidden=favorites.size>0;
+ for(const row of favorites.values()){const tile=make("div","favorite-card"),item=itemCard(row,"search");const heart=make("button","favorite-heart");heart.type="button";heart.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8Z\"/></svg>";updateHeart(heart,row);heart.onclick=()=>toggleFavorite(row);tile.append(item,heart);list.append(tile);}
+}
+function toggleFavorite(row){
+ const next=new Map(favorites);if(next.has(row.row_id))next.delete(row.row_id);else next.set(row.row_id,{row_id:row.row_id,fields:row.fields});
+ try{localStorage.setItem(FAVORITES_KEY,JSON.stringify([...next.values()]));}catch(e){$(housingScreen==="detail"?"detailFavoriteStatus":"favoriteStatus").textContent="Nie udało się zapisać ulubionych.";return;}
+ favorites=next;$("favoriteStatus").textContent="";$("detailFavoriteStatus").textContent="";renderFavorites();if(detailRow)updateHeart($("detailFavorite"),detailRow);
+}
+window.addEventListener("storage",e=>{if(e.key!==FAVORITES_KEY&&e.key!==null)return;favorites=readFavorites();renderFavorites();if(detailRow)updateHeart($("detailFavorite"),detailRow);});
+function showHousingScreen(screen){housingScreen=screen;$("catalog").hidden=screen!=="search";$("resultsScreen").hidden=screen!=="results";$("detailScreen").hidden=screen!=="detail";$("toolsBack").hidden=screen!=="search";$("detailBack").hidden=screen==="search";$("detailBack").setAttribute("aria-label",screen==="results"?"Wróć do wyszukiwania":"Wróć do poprzedniego widoku");}
+function viewState(){return {screen:housingScreen,id:detailRow?.row_id||null,origin:detailOrigin};}
+function pushHousingView(){const v=viewState();if(embedded)window.parent.FFXIVShell.gearView(v);else history.pushState({housingView:v},"",location.href);}
+function updateHousingShell(){if(embedded)window.parent.FFXIVShell.changed();}
+function goResults(){restoreGeneration++;if(housingScreen==="search")searchScroll=window.scrollY;showHousingScreen("results");resultsScroll=0;pushHousingView();window.scrollTo(0,0);updateHousingShell();}
+function goSearch(){restoreGeneration++;showHousingScreen("search");renderFavorites();window.scrollTo(0,searchScroll);updateHousingShell();}
+let detailRow=null,detailAbort=null,listScroll=0;
+function setDescription(f){const desc=typeof f?.Description==="string"?f.Description.trim():"";$("detailDescription").textContent=desc;$("descriptionPanel").hidden=!desc;}
+async function loadDescription(id,token){const abort=new AbortController();detailAbort=abort;const timer=setTimeout(()=>abort.abort(),6000);try{const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields","Description");url.searchParams.set("language","en");const res=await fetch(url,{signal:abort.signal,headers:{Accept:"application/json"}});if(!res.ok)return;const data=await res.json();if(token===detailToken)setDescription(data.fields);}catch(e){/* Optional description. */}finally{clearTimeout(timer);if(detailAbort===abort)detailAbort=null;}}
+function buildQuery(opts){
+ const ids=slots.find(x=>x[0]===opts.category)?.[2]||allSlots;
+ const clauses=[ids.length===1?"+EquipSlotCategory="+ids[0]:"+("+ids.map(id=>"EquipSlotCategory="+id).join(" ")+")","+LevelEquip>0"];
+ const clean=opts.query.trim().replace(/["\\\u0000-\u001f]/g," ").trim();if(clean)clauses.push('+Name~"'+clean+'"');
+ if(jobs.includes(opts.job))clauses.push("+ClassJobCategory."+opts.job+"=true");
+ for(const [field,min,max,cap] of [["LevelEquip",opts.levelMin,opts.levelMax,999],["LevelItem",opts.ilvlMin,opts.ilvlMax,9999]]){
+  const lo=min===""?null:Number(min),hi=max===""?null:Number(max);
+  if([lo,hi].some(n=>n!==null&&(!Number.isInteger(n)||n<1||n>cap))||lo!==null&&hi!==null&&lo>hi)throw Error("Nieprawidłowy zakres "+(field==="LevelEquip"?"Level":"Item Level")+".");
+  if(field==="LevelEquip"&&opts.levelOne){clauses.push("+LevelEquip=1");continue;}
+  if(lo!==null)clauses.push("+"+field+">="+lo);if(hi!==null)clauses.push("+"+field+"<="+hi);
+ }
+ if(opts.dye==="yes")clauses.push("+DyeCount>0");else if(opts.dye==="no")clauses.push("+DyeCount=0");
+ if(opts.trade==="yes")clauses.push("+IsUntradable=false");else if(opts.trade==="no")clauses.push("+IsUntradable=true");
+ return clauses.join(" ");
+}
+function asset(path){
+ if(typeof path!=="string"||!/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path))return "";
+ const url=new URL(API+"asset");url.searchParams.set("path",path);url.searchParams.set("format","png");return url.href;
+}
+function status(text,error=false){const el=$("status");el.textContent=text;el.hidden=!text;el.classList.toggle("error",error);}
+function lock(flag){busy=flag;for(const e of $("filters").elements)e.disabled=flag;if(!flag&&$("levelOne").checked){$("levelMin").disabled=true;$("levelMax").disabled=true;}$("more").disabled=flag;}
+function imgFor(path){
+ const img=make("img");img.alt="";img.loading="lazy";const url=asset(path);if(url)img.src=url;else img.hidden=true;
+ img.onerror=()=>{img.hidden=true;};return img;
+}
+function categoryName(f){return f.ItemUICategory?.fields?.Name||slots.find(x=>x[2].includes(levelValue(f.EquipSlotCategory)))?.[1]||"Wyposażenie";}
+function itemCard(row,origin="results"){
+ const f=row.fields,b=make("button","housing-item");b.type="button";
+ b.append(imgFor(f.Icon?.path_hr1||f.Icon?.path),make("strong","",f.Name),make("small","",categoryName(f)),make("small","",levelText(f)),make("small","",typeof f.DyeCount!=="number"?"Barwienie: nieznane":f.DyeCount>0?"Barwienie: "+f.DyeCount:"Bez barwienia"));
+ b.onclick=()=>openDetail(row,{origin});return b;
+}
+async function load(reset){
+ if(busy)return;
+ if(reset){let next;try{next=buildQuery(Object.fromEntries(FILTER_IDS.map(id=>[id,filterValue(id)])));}catch(e){if(housingScreen!=="results")goResults();seen.clear();catalogRows.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;$("more").hidden=true;status(e.message,true);return;}if(housingScreen!=="results")goResults();seen.clear();catalogRows.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;activeQuery=next;}
+ else if(!cursor)return;
+ lock(true);status("Pobieranie danych…");const url=new URL(API+"search");url.searchParams.set("fields",fields);url.searchParams.set("language","en");url.searchParams.set("limit","40");
+ if(cursor)url.searchParams.set("cursor",cursor);else{url.searchParams.set("sheets","Item");url.searchParams.set("query",activeQuery);}
+ const start=performance.now(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
+ let http="brak",raw="";
+ try{
+  const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();
+  if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));
+  const data=JSON.parse(raw);if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
+  for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
+  cursor=typeof data.next==="string"&&data.next!==cursor?data.next:null;
+  status(seen.size?"Wczytano "+seen.size+" pozycji"+(cursor?" · są kolejne":""):"Brak wyników.");
+
+ }catch(e){const msg=abort.signal.aborted?"Przekroczono czas 6 s":e.message;status(msg,true);}
+ finally{clearTimeout(timer);$("resultsPanel").hidden=seen.size===0;$("more").hidden=!cursor;lock(false);}
+}
+function setDetailFlag(id,value,yesLabel,noLabel,unknownLabel){const el=$(id);el.classList.toggle("yes",value===true);el.classList.toggle("no",value===false);el.classList.toggle("unknown",value===null);el.hidden=value===null;const label=value===true?yesLabel:value===false?noLabel:unknownLabel;el.title=label;el.setAttribute("aria-label",label);}
+const TC_EXTRACTS="https://api.ffxivteamcraft.com/data/extracts/e962a48392a5c82fd79c6402c2feb88aadf1390f/";
+const sourceLabels={1:"Craft",2:"Wymiana",3:"Sprzedawcy NPC",4:"Redukcja",5:"Desynthesis",6:"Instancje",7:"Zbieractwo",8:"Ogrodnictwo",9:"Ekspedycje",10:"Potwory",13:"Skarby",14:"FATE",15:"Retainer",16:"Triple Triad — pojedynki",17:"Triple Triad — paczki",18:"Zadania",19:"Osiągnięcia",21:"Mog Station",22:"Hodowla wyspiarska",23:"Uprawy wyspiarskie"};
+const sourceJobs={8:"Carpenter",9:"Blacksmith",10:"Armorer",11:"Goldsmith",12:"Leatherworker",13:"Weaver",14:"Alchemist",15:"Culinarian"};
+const sourceArr=x=>Array.isArray(x)?x:[],sourceId=x=>Number.isSafeInteger(Number(x))&&Number(x)>0?Number(x):0;
+const sourceName=(x,fallback)=>typeof x==="string"&&x.trim()?x:typeof x?.en==="string"&&x.en.trim()?x.en:fallback;
+const sourceGil=n=>new Intl.NumberFormat("pl-PL").format(n)+" gil";
+let sourceAbort=null,sourceRun=0,marketablePromise=null;const npcNames=new Map();
+async function sourceRequest(url,parent){
+ const ctrl=new AbortController(),cancel=()=>ctrl.abort();if(parent?.aborted)ctrl.abort();else parent?.addEventListener("abort",cancel,{once:true});const timer=setTimeout(cancel,6000);
+ try{const res=await fetch(url,{signal:ctrl.signal,headers:{Accept:"application/json"}});if(!res.ok)throw Error("HTTP "+res.status);return await res.json();}
+ finally{clearTimeout(timer);parent?.removeEventListener("abort",cancel);}
+}
+function marketableItems(){if(!marketablePromise)marketablePromise=sourceRequest("https://universalis.app/api/v2/marketable").then(r=>{if(!Array.isArray(r)||!r.length||!r.every(sourceId))throw Error("Nieprawidłowa lista Market Board");return new Set(r.map(Number));}).catch(e=>{marketablePromise=null;throw e;});return marketablePromise;}
+const HOUSING_RETURN_KEY="patolusia.gear.return.v1";
+function saveHousingReturn(){if(!detailRow)return;try{const filters={};for(const id of FILTER_IDS)filters[id]=filterValue(id);sessionStorage.setItem(HOUSING_RETURN_KEY,JSON.stringify({id:detailRow.row_id,row:detailRow,rows:[...catalogRows.values()],cursor,activeQuery,filters,listScroll,searchScroll,resultsScroll,origin:detailOrigin,detailScroll:window.scrollY,status:$("status").textContent,error:$("status").classList.contains("error")}));}catch(e){/* Direct return by item ID remains available. */}}
+function sourceLink(file,id,label){const a=make("a","housing-btn source-action",label);a.href=file+"?item="+id;a.addEventListener("click",e=>{if(embedded&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();window.parent.FFXIVShell.openFromHousing(file==="ffxiv-craft.html"?"craft":"market",detailRow);return;}saveHousingReturn();});return a;}
+function sourceGroup(label){const box=make("details","source-group"),body=make("div","source-body");box.append(make("summary","",label),body);return {box,body};}
+async function resolveNpcName(id,signal){if(npcNames.has(id))return npcNames.get(id);const url=new URL(API+"sheet/ENpcResident/"+id);url.searchParams.set("fields","Singular");url.searchParams.set("language","en");const r=await sourceRequest(url,signal);const name=sourceName(r.fields?.Singular,"NPC #"+id);if(!signal.aborted)npcNames.set(id,name);return name;}
+function renderSourceRows(sources,id,signal,valid){
+ const container=$("sourceList");const types=new Map();
+ for(const entry of sources){if(!Number.isInteger(entry?.type)||!sourceLabels[entry.type])continue;const data=sourceArr(entry.data);if(data.length)types.set(entry.type,[...(types.get(entry.type)||[]),...data]);}
+ const sorted=[...types.entries()].sort((a,b)=>{const rank=n=>n===1?0:n===3?1:n===2?2:n+3;return rank(a[0])-rank(b[0]);});
+ const pendingNames=[];
+ for(const [type,data] of sorted){
+  const recipes=type===1?data.filter(r=>sourceId(r?.itemId)===id&&sourceId(r.yield)&&r.id!=null&&Array.isArray(r.ingredients)):data;
+  if(!recipes.length)continue;
+  const {box,body}=sourceGroup(sourceLabels[type]);
+  if(type===1){for(const r of recipes){const line=make("div","source-line");line.append(make("span","",(sourceJobs[r.job]||"Craft")+" · Lv "+(r.lvl??"—")),make("strong","","×"+r.yield));body.append(line);}body.append(sourceLink("ffxiv-craft.html",id,"Otwórz Planner ›"));}
+  else if(type===3){for(const n of data){const npc=sourceId(n?.npcId);if(!npc)continue;const line=make("div","source-line"),name=make("span","","NPC #"+npc);const shop=sourceName(n.shopName,"");line.append(name,make("strong","",typeof n.price==="number"&&n.price>=0?sourceGil(n.price):""));body.append(line);pendingNames.push({npc,name,shop});}}
+  else{body.append(make("div","",recipes.length+" "+(recipes.length===1?"pozycja":"pozycje / źródła")),sourceLink("ffxiv-craft.html",id,"Szczegóły w Plannerze ›"));}
+  container.append(box);
+ }
+ (async()=>{for(let i=0;i<pendingNames.length&&valid();i+=4){await Promise.all(pendingNames.slice(i,i+4).map(async x=>{try{const name=await resolveNpcName(x.npc,signal);if(valid())x.name.textContent=name+(x.shop?" · "+x.shop:"");}catch(e){if(valid()&&x.shop)x.name.textContent+=" · "+x.shop;}}));}})();
+}
+async function loadSources(row,token){
+ sourceAbort?.abort();const abort=new AbortController();sourceAbort=abort;const run=++sourceRun,valid=()=>token===detailToken&&run===sourceRun&&!abort.signal.aborted;const id=row.row_id;const list=$("sourceList"),status=$("sourceStatus"),retry=$("sourceRetry");list.replaceChildren();status.textContent="Sprawdzam źródła…";retry.hidden=true;
+ const errors=[];
+ const sources=(async()=>{try{const result=await sourceRequest(TC_EXTRACTS+id,abort.signal);if(!valid())return;const item=result?.[id];if(!item||Number(item.id)!==id||!Array.isArray(item.sources))throw Error("Brak rekordu Teamcraft");renderSourceRows(item.sources,id,abort.signal,valid);}catch(e){if(valid())errors.push("Źródła Teamcraft niedostępne.");}})();
+ const market=(async()=>{if(row.fields.IsUntradable===true)return;try{const items=await marketableItems();if(!valid()||!items.has(id))return;const box=make("div","source-group market-source");box.append(make("h3","","Market Board"),sourceLink("ffxiv-market.html",id,"Sprawdź aktualne ceny ›"));list.append(box);}catch(e){if(valid())errors.push("Nie udało się potwierdzić dostępności na Market Board.");}})();
+ await Promise.all([sources,market]);if(!valid())return;
+ const marketBox=list.querySelector(".market-source");if(marketBox)list.append(marketBox);
+ status.textContent=errors.length?errors.join(" "):list.children.length?"":"Brak potwierdzonych sposobów zdobycia.";retry.hidden=!errors.length;
+}
+$("sourceRetry").onclick=()=>{if(detailRow)loadSources(detailRow,detailToken);};
+function openDetail(row,{restore=false,origin=housingScreen,savedListScroll=0,savedDetailScroll=0}={}){
+ if(detailRow||!validHousingRow(row))return;restoreGeneration++;const token=++detailToken,f=row.fields;detailOrigin=origin==="results"?"results":"search";detailRow=row;listScroll=restore?savedListScroll:window.scrollY;if(detailOrigin==="results")resultsScroll=listScroll;else searchScroll=listScroll;
+ const photoIcon=asset(f.Icon?.path_hr1||f.Icon?.path);
+ $("detailName").textContent=f.Name;$("detailCategory").textContent=categoryName(f);$("detailLevels").textContent=levelText(f);$("detailClasses").textContent=f.ClassJobCategory?.fields?.Name||"";renderStats(f);$("detailFavoriteStatus").textContent="";updateHeart($("detailFavorite"),row);
+ setDetailFlag("detailDyeFlag",typeof f.DyeCount==="number"?f.DyeCount>0:null,"Można farbować ("+f.DyeCount+")","Nie można farbować","Brak danych o farbowaniu");
+ setDetailFlag("detailTradeFlag",typeof f.IsUntradable==="boolean"?!f.IsUntradable:null,"Można sprzedać na Market Board","Nie można sprzedać na Market Board","Brak danych o zbywalności");
+ const icon=$("detailIcon");icon.hidden=!photoIcon;icon.onerror=()=>{const fallback=asset(f.Icon?.path);if(fallback&&icon.src!==fallback){icon.src=fallback;}else icon.hidden=true;};if(photoIcon)icon.src=photoIcon;else icon.removeAttribute("src");
+ setDescription(f);showHousingScreen("detail");
+ if(!restore)pushHousingView();updateHousingShell();window.scrollTo(0,restore?savedDetailScroll:0);$("detailName").focus({preventScroll:true});loadDescription(row.row_id,token);loadSources(row,token);
+}
+function closeDetail(target=detailOrigin){if(!detailRow)return;detailToken++;restoreGeneration++;detailAbort?.abort();sourceAbort?.abort();detailRow=null;showHousingScreen(target==="results"?"results":"search");if(housingScreen==="search")renderFavorites();window.scrollTo(0,housingScreen==="results"?resultsScroll:searchScroll);updateHousingShell();}
+function localBack(){if(housingScreen==="detail"){closeDetail();return true;}if(housingScreen==="results"){goSearch();return true;}return false;}
+history.scrollRestoration="manual";
+$("detailBack").onclick=()=>{if(embedded)window.parent.FFXIVShell.back();else if(history.state?.housingView||history.state?.housingDetail)history.back();else localBack();};
+$("detailFavorite").onclick=()=>{if(detailRow)toggleFavorite(detailRow);};
+function readReturn(id){try{const value=JSON.parse(sessionStorage.getItem(HOUSING_RETURN_KEY)||"null");return value?.id===id?value:null;}catch(e){return null;}}
+function recoverResults(saved){
+ if(!saved||catalogRows.size)return;
+ for(const key of FILTER_IDS){const value=saved.filters?.[key];if($(key).type==="checkbox")$(key).checked=value===true;else if(typeof value==="string")$(key).value=value;}
+ for(const row of Array.isArray(saved.rows)?saved.rows:[]){if(!validHousingRow(row)||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
+ cursor=typeof saved.cursor==="string"?saved.cursor:null;activeQuery=typeof saved.activeQuery==="string"?saved.activeQuery:"";$("resultsPanel").hidden=!seen.size;$("more").hidden=!cursor;status(saved.status||"",!!saved.error);
+ searchScroll=Number(saved.searchScroll)||0;resultsScroll=Number(saved.resultsScroll??saved.listScroll)||0;
+}
+async function restoreHousingDetail(id,{origin,fromHistory=false}={}){
+ const generation=++restoreGeneration,saved=readReturn(id);recoverResults(saved);const source=origin||saved?.origin||(saved?.rows?.length?"results":"search");
+ let row=catalogRows.get(id)||favorites.get(id)||saved?.row;
+ if(!validHousingRow(row)||row.row_id!==id){
+  try{const u=new URL(API+"sheet/Item/"+id);u.searchParams.set("fields",fields);u.searchParams.set("language","en");const r=await sourceRequest(u);if(Number(r.row_id)!==id||!r.fields?.Name)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}
+  catch(e){if(generation===restoreGeneration){showHousingScreen("search");$("favoriteStatus").textContent="Nie udało się przywrócić szczegółów przedmiotu.";updateHousingShell();}return;}
+ }
+ if(detailRow||generation!==restoreGeneration)return;
+ if(!fromHistory&&!embedded){history.replaceState(null,"",location.pathname);if(source==="results")history.pushState({housingView:{screen:"results",id:null,origin:"search"}},"",location.pathname);history.pushState({housingView:{screen:"detail",id,origin:source}},"",location.pathname);}
+ openDetail(row,{restore:true,origin:source,savedListScroll:source==="results"?resultsScroll:searchScroll,savedDetailScroll:saved?.detailScroll||0});
+}
+function restoreView(v){
+ restoreGeneration++;const screen=v?.screen||"search",id=v?.id;
+ if(screen==="detail"&&Number.isSafeInteger(id)&&id>0){if(detailRow?.row_id===id)return;if(detailRow)closeDetail();restoreHousingDetail(id,{origin:v.origin,fromHistory:true});return;}
+ if(detailRow)closeDetail(screen);
+ else{showHousingScreen(screen==="results"?"results":"search");if(housingScreen==="search")renderFavorites();window.scrollTo(0,housingScreen==="results"?resultsScroll:searchScroll);updateHousingShell();}
+}
+window.addEventListener("popstate",()=>{if(embedded)return;const st=history.state;restoreView(st?.housingView||(st?.housingDetail?{screen:"detail",id:st.housingDetail}:null));});
+const returnItem=new URLSearchParams(location.search).get("item");
+$("filters").onsubmit=e=>{e.preventDefault();load(true);};$("levelOne").onchange=()=>{for(const id of ["levelMin","levelMax"])$(id).disabled=$("levelOne").checked;};
+$("more").onclick=()=>load(false);
+renderFavorites();
+if(embedded)window.ffxivModule={itemId:()=>detailRow?.row_id||null,viewState,canBack:()=>housingScreen!=="search",back:localBack,restoreView,restoreItem:id=>restoreView(id?{screen:"detail",id}:null)};
+if(!embedded){if(history.state?.housingView)restoreView(history.state.housingView);else if(Number.isSafeInteger(history.state?.housingDetail)&&history.state.housingDetail>0)restoreHousingDetail(history.state.housingDetail,{fromHistory:true});else if(returnItem&&/^\d+$/.test(returnItem)&&Number.isSafeInteger(Number(returnItem))&&Number(returnItem)>0)restoreHousingDetail(Number(returnItem));}
+
+</script></body></html>
