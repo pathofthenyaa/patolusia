@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-009 lochy i nagrody zapisane. Następny: TM-010.
+Status: TM-010 integracje zapisane. Następny: TM-011.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -47,7 +47,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-007 | Integracja modułu | Siódmy moduł, menu, wersje, cache, indeks, nawigacja i ulubione | PARTIAL |
 | TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | PARTIAL |
 | TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | PARTIAL |
-| TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | TODO |
+| TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | PARTIAL |
 | TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | TODO |
 | TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | TODO |
 | TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | TODO |
@@ -75,3 +75,5 @@ TM-007: wykorzystano istniejący ekran i równoległą korektę 1.119 (osobny tr
 TM-008: rozdzielono zdjęcie, lokalizator i katalog; filtr nazwy i party, szczegóły mapki, zachowanie filtrów/scrolla katalogu, ulubione, zoom mapy i ręczny wybór punktów. Dodano pobieranie nazw/ikon XIVAPI i źródeł Teamcraft (ten sam endpoint co Craft Planner), jawne komunikaty błędu; dane pozyskania wymagają realnej weryfikacji. Wersja 1.121, składnia sprawdzona, brak testu DOM/telefonu. Następny TM-009.
 
 TM-009: 10 instancji, osobny przypięty indeks łupów instancji z Teamcraft reverse-instance-sources; nazwy wszystkich pozycji rozwiązano z przypiętego items.json. Powiązania portalowe/poziomy/mechaniki zweryfikowano z https://ffxiv.consolegameswiki.com/wiki/Treasure_Hunt oraz stronami instancji. Rozdzielono skrzynie mapek i instancje, dodano odpowiedniki map specjalnych, wyszukiwanie odwrotne. Dane o loot nie są pełnymi tabelami dropów i nie zawierają prawdopodobieństw. Cztery asercje danych PASS, składnia PASS, testy UI nieuruchomione. Wydanie 1.122. Następny TM-010.
+
+TM-010: linki Market/Craft do istniejących kontraktów openItem, cena mapki z Universalis wg wspólnych ustawień rynku/podatku, powrót do Treasure przez historię. Kolekcje: wyłącznie dokładne itemId z lokalnego katalogu (nie ID kolekcji/nazwa), odczyt wspólnego stanu, link do istniejącego szczegółu; brak własnej bazy posiadania i brak bezpośredniego zapisu. Brak cache lub itemId = brak oznaczenia, nie fałszywe 'brakujące'. Powrót szczegółów mapki do źródłowej zakładki. 5 asercji JS PASS; browser, live API i nawigacja między iframe wymagają odbioru. 1.123. Następny TM-011.
