@@ -56,7 +56,7 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.110"></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.111"></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -113,7 +113,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress>
 <div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div>
 </div></div>
-<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.110"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script>
+<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.111"></script><script src="../js/ffxiv-favorites.js?v=1.66"></script>
 <script>
 "use strict";
 const embedded=document.documentElement.classList.contains("ffxiv-embedded");
@@ -295,10 +295,10 @@ function backToMatches(){
  $("searchSection").classList.remove("hidden");
  window.scrollTo(0,0);
 }
-const marketCategories=[{"key":"weapons","name":"Broń","items":[[10,"Gladiator's Arms"],[11,"Marauder's Arms"],[76,"Dark Knight's Arms"],[86,"Gunbreaker's Arms"],[13,"Lancer's Arms"],[88,"Reaper's Arms"],[9,"Pugilist's Arms"],[83,"Samurai's Arms"],[73,"Rogue's Arms"],[91,"Viper's Arms"],[12,"Archer's Arms"],[77,"Machinist's Arms"],[87,"Dancer's Arms"],[14,"Thaumaturge's Arms"],[16,"Arcanist's Arms"],[84,"Red Mage's Arms"],[92,"Pictomancer's Arms"],[15,"Conjurer's Arms"],[85,"Scholar's Arms"],[78,"Astrologian's Arms"],[89,"Sage's Arms"]]},{"key":"tools","name":"Narzędzia","items":[[19,"Carpenter's Tools"],[20,"Blacksmith's Tools"],[21,"Armorer's Tools"],[22,"Goldsmith's Tools"],[23,"Leatherworker's Tools"],[24,"Weaver's Tools"],[25,"Alchemist's Tools"],[26,"Culinarian's Tools"],[27,"Miner's Tools"],[28,"Botanist's Tools"],[29,"Fisher's Tools"],[30,"Przynęty"]]},{"key":"armor","name":"Pancerz","items":[[17,"Tarcze"],[31,"Głowa"],[33,"Tułów"],[36,"Dłonie"],[35,"Nogi"],[37,"Stopy"]]},{"key":"accessories","name":"Biżuteria","items":[[40,"Kolczyki"],[39,"Naszyjniki"],[41,"Bransolety"],[42,"Pierścienie"]]},{"key":"materials","name":"Materiały i przedmioty","items":[[43,"Mikstury"],[44,"Składniki"],[45,"Posiłki"],[46,"Ryby i owoce morza"],[47,"Kamień"],[48,"Metal"],[49,"Drewno"],[50,"Tkaniny"],[51,"Skóra"],[52,"Kości"],[53,"Reagenty"],[54,"Barwniki"],[55,"Części broni"],[57,"Materia"],[58,"Kryształy"],[59,"Katalizatory"],[60,"Różne"],[74,"Przedmioty sezonowe"],[90,"Przedmioty do odblokowania"],[75,"Miniony"],[79,"Części statków i łodzi"],[80,"Orchestrion"]]},{"key":"housing","name":"Meble i wyposażenie domu","items":[[65,"Elementy zewnętrzne"],[66,"Elementy wewnętrzne"],[67,"Meble ogrodowe"],[56,"Meble"],[68,"Krzesła i łóżka"],[69,"Stoły"],[70,"Dekoracje stołowe"],[71,"Dekoracje ścienne"],[72,"Dywany"],[81,"Ogrodnictwo"],[82,"Obrazy"]]}];
-const categoryIds=new Map(marketCategories.flatMap(g=>[[g.key,g.items.map(x=>x[0])],...g.items.map(([id])=>[String(id),[id]])]));
+const marketCategories=[{"key":"weapons","name":"Broń","ids":[10,11,76,86,13,88,9,83,73,91,12,77,87,14,16,84,92,15,85,78,89]},{"key":"tools","name":"Narzędzia","ids":[19,20,21,22,23,24,25,26,27,28,29,30]},{"key":"armor","name":"Pancerz","ids":[17,31,33,36,35,37]},{"key":"accessories","name":"Biżuteria","ids":[40,39,41,42]},{"key":"materials","name":"Materiały i przedmioty","ids":[43,44,45,46,47,48,49,50,51,52,53,54,55,57,58,59,60,74,90,75,79,80]},{"key":"housing","name":"Meble i wyposażenie domu","ids":[65,66,67,56,68,69,70,71,72,81,82]}];
+const categoryIds=new Map(marketCategories.map(g=>[g.key,g.ids]));
 function marketSearchQuery(name,category){const clauses=FFXIVSearch.clauses(name),ids=categoryIds.get(category);const filter=ids?.length===1?"+ItemSearchCategory="+ids[0]:ids?.length>1?"+("+ids.map(id=>"ItemSearchCategory="+id).join(" ")+")":"";return [clauses,filter].filter(Boolean).join(" ");}
-function fillMarketCategories(){const select=$("searchCategory");for(const group of marketCategories){const head=document.createElement("optgroup");head.label=group.name;opt(head,group.key,"Wszystkie — "+group.name);for(const [id,name] of group.items)opt(head,id,name);select.append(head);}}
+function fillMarketCategories(){const select=$("searchCategory");for(const group of marketCategories)opt(select,group.key,group.name);}
 fillMarketCategories();
 let matchCursor=null,matchSeen=new Set(),matchBusy=false;
 function paintMoreMatches(){$("moreMatches").classList.toggle("hidden",!matchCursor);$("moreMatches").disabled=matchBusy;}
