@@ -157,17 +157,62 @@ def write(path,data):
     tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"),sort_keys=True)+"\n",encoding="utf-8")
     tmp.replace(path)
 
+def scan_batch(sets,state,site,ids,budget,new_only=True):
+    """Advance exactly one bounded batch, stopping after the final pending detail."""
+    page=int(state.get("page",1))
+    pending=dict(state.get("pending",{}))
+    cycle=int(state.get("cycle",0))
+    if state.get("schema")!=2 and page==1 and pending and cycle>0:
+        # Legacy state counted a cycle before its final pending details were drained.
+        cycle-=1
+    require(page>=1 and cycle>=0,"Invalid checkpoint")
+    final_pending=page==1 and bool(pending)
+    if new_only:
+        pending={url:name for url,name in pending.items() if url not in sets}
+    used=0
+    complete=final_pending and not pending
+    changed=0
+    while used<budget and not complete:
+        if not pending:
+            url=BASE+"/en/" if page==1 else BASE+f"/en/page/{page}/"
+            cards,pages=catalog(site.page(url),url)
+            used+=1
+            pending={url:name for url,name in cards.items() if not new_only or url not in sets}
+            page=page+1 if any(n>page for n in pages) else 1
+            if not pending:
+                complete=page==1
+                continue
+        if used>=budget: break
+        url,name=next(iter(pending.items()))
+        entry=detail(site.page(url),url,name,ids)
+        used+=1
+        if sets.get(url)!=entry:
+            sets[url]=entry
+            changed+=1
+        del pending[url]
+        print(f"{used}/{budget}: {name}",flush=True)
+        if not pending and page==1:
+            complete=True
+    if complete:
+        cycle+=1
+        state["lastCompletedAt"]=dt.datetime.now(dt.timezone.utc).isoformat()
+    state.update(schema=2,page=page,pending=pending,cycle=cycle,cycleComplete=complete)
+    print(f"Batch: {used} requests, {changed} changed sets; next page {page}, pending {len(pending)}, cycle complete: {complete}",flush=True)
+    return state
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--sample",action="store_true")
-    p.add_argument("--new-only",action="store_true",help="Skip detail requests for indexed sets; manual updates can refresh known sets.")
-    p.add_argument("--budget",type=int,default=60)
+    p.add_argument("--new-only",action="store_true",help="Skip detail requests for indexed sets.")
+    p.add_argument("--restart",action="store_true",help="Start a manual refresh from the first catalogue page.")
+    p.add_argument("--budget",type=int,default=120)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--state",type=Path,default=Path("ffxiv-tools/data/gear-index-state.json"))
     args=p.parse_args()
     require(1<=args.budget<=120,"Request budget outside 1–120")
     ids=dictionary(get(DICT))
     site=Site()
+    previous=None
     if args.sample:
         cards,pages=catalog(site.page(BASE+"/en/"),BASE+"/en/")
         entry=detail(site.page(FRONTIER),FRONTIER,"Frontier Dress",ids)
@@ -176,35 +221,21 @@ def main():
         sets={FRONTIER:entry}
         print(f"Sample: {len(cards)} catalogue cards, {len(entry['shots'])} photos, {len(entry['members'])} members; icons {sum(bool(x['icon']) for x in entry['members'])}")
     else:
-        sets=validate(json.loads(args.output.read_text()))["sets"] if args.output.exists() else {}
+        previous=validate(json.loads(args.output.read_text())) if args.output.exists() else None
+        sets=dict(previous["sets"]) if previous else {}
         state=json.loads(args.state.read_text()) if args.state.exists() else {"page":1,"pending":{},"cycle":0}
-        page=int(state["page"]);pending=dict(state["pending"]);used=0
-        # A bounded, resumable scan; previous sets are retained, even if a source page disappears.
-        # Scheduled runs skip known details; manual runs can revisit them.
-        if args.new_only: pending={url:name for url,name in pending.items() if url not in sets}
-        while used<args.budget:
-            if not pending:
-                url=BASE+"/en/" if page==1 else BASE+f"/en/page/{page}/"
-                cards,pages=catalog(site.page(url),url);used+=1
-                pending={url:name for url,name in cards.items() if not args.new_only or url not in sets}
-                next_page=page+1 if page+1 in pages or any(n>page for n in pages) else 1
-                page=next_page
-                if page==1: state["cycle"]+=1
-                if not pending:
-                    if page==1: break
-                    continue
-            if used>=args.budget: break
-            url,name=next(iter(pending.items()))
-            sets[url]=detail(site.page(url),url,name,ids)
-            used+=1;del pending[url]
-            print(f"{used}/{args.budget}: {name}",flush=True)
-            if not pending and page==1: break
-        state.update(page=page,pending=pending)
+        if args.restart:
+            state.update(schema=2,page=1,pending={},cycleComplete=False)
+        state=scan_batch(sets,state,site,ids,args.budget,args.new_only)
     items={}
     for url,entry in sets.items():
         for member in entry["members"]:items.setdefault(str(member["id"]),[]).append(url)
     index=validate({"schema":1,"updatedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"sets":sets,"items":{k:sorted(v) for k,v in items.items()}})
-    write(args.output,index)
+    # Never advertise a new index merely because a scan checked unchanged data.
+    if previous is None or previous["sets"]!=index["sets"] or previous["items"]!=index["items"]:
+        write(args.output,index)
+    else:
+        print("Index unchanged; preserving published revision and timestamp.",flush=True)
     if not args.sample: write(args.state,state)
     print(f"PASS: {len(sets)} sets, {len(items)} unique item IDs")
 
