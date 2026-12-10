@@ -1,0 +1,62 @@
+name: FATE index updater
+on:
+  push:
+    branches: [main, 'feat/fate-index-updater']
+    paths: ['scripts/update-fate-index.py', 'scripts/test-fate-index.py', '.github/workflows/fate-index.yml']
+  workflow_dispatch:
+  schedule:
+    # Separate from Armoury; alternate Tuesdays, 14-day cadence.
+    - cron: '37 5 * * 2'
+permissions:
+  contents: read
+concurrency:
+  group: fate-index-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/test-fate-index.py
+      - name: Validate live source
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: python3 scripts/update-fate-index.py --check
+  update:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check fortnightly cadence
+        id: cadence
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          anchor=$(date -u -d '2026-12-15 00:00:00' +%s)
+          now=$(date -u +%s)
+          if [[ "$EVENT" != schedule ]] || (( (now-anchor)/604800 % 2 == 0 )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cadence.outputs.run == 'true'
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Build and publish validated catalogue
+        if: steps.cadence.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/update-fate-index.py | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ffxiv-tools/data/fates.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data(fate): refresh validated Teamcraft catalogue"
+          git pull --rebase origin main
+          git push origin HEAD:main
