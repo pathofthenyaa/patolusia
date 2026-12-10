@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-012 historia i bilans zapisane. Następny: TM-013.
+Status: TM-001–013 zapisane w repozytorium. Odbiór rzeczywisty i kalibracja zdjęć pozostają otwarte.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -50,7 +50,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | PARTIAL |
 | TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | PARTIAL |
 | TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | PARTIAL |
-| TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | TODO |
+| TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | PARTIAL |
 
 ## Dziennik
 TM-001: zweryfikowano HEAD i brak wcześniejszych plików Treasure Maps. Odczytano przypięte źródła Teamcraft i policzono rekordy oraz powiązania. Kontrakt jest projektem, nie gotową implementacją. Nie wykonano testów działania aplikacji ani zdjęć. Wydanie pozostaje 1.117.
@@ -81,3 +81,5 @@ TM-010: linki Market/Craft do istniejących kontraktów openItem, cena mapki z U
 TM-011: lokalny trwały stan wypraw z walidacją, nazwa, właściciel, koszt zakupu, mapki z rozpoznanym punktem albo do przypisania, postęp, zmiana kolejności, usuwanie i heurystyczna trasa (grupy lokacji + najbliższy punkt, bez kosztów teleportacji). 6 asercji JS PASS; składnia PASS; odbiór UI i trwałości na telefonie otwarty. Wydanie 1.124. Następny TM-012 — zamykanie wypraw, łupy, bilans i historia.
 
 TM-012: zakończenie wyprawy z zachowaniem niewykonanych pozycji, historia, ręczne koszty, gil, portale i łupy (ilość, wartość jednostkowa, nazwa własna), dokładne sumy BigInt, bilans szacowany i statystyki. Eksport/import z walidacją i potwierdzeniem zastąpienia. 6 asercji JS PASS; składnia PASS; testy UI/telefonu nieuruchomione. Wydanie 1.125. Następny TM-013 — aparat na żywo.
+
+TM-013: aparat na żywo (getUserMedia z preferencją tylnej kamery, bez audio), sekwencyjne klatki przez Worker i współdzielone wzorce, stabilizacja 3 kolejnych kandydatów tego samego punktu, zatrzymanie strumienia po stabilizacji, ręczny zapis klatki do analizy zdjęcia, anulowanie i zatrzymanie przy zmianie zakładki/modułu lub ukryciu strony. Shell zezwala na kamerę tylko iframe Treasure. 7 asercji stabilizacji i składnia PASS; uprawnienia, kamera, wydajność i skuteczność na prawdziwych mapkach wymagają odbioru na urządzeniu. Wersja 1.126. Nie uznawać podobieństwa za potwierdzenie poprawności. Automatyczna korekcja perspektywy nieukończona; UI ręczny prostokąt. Następny krok: integracyjny odbiór przeglądarkowy/PWA na telefonie, prawdziwe zdjęcia TV i kalibracja.
