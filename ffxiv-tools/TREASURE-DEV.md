@@ -1,6 +1,6 @@
 # Treasure Maps — plan i punkty kontrolne
 
-Status: TM-010 integracje zapisane. Następny: TM-011.
+Status: TM-011 planer zapisany. Następny: TM-012.
 Baza: main, 6f7639a44d3ab272c253a4419202e685b56e8d4b, FFXIV Tools 1.117.
 
 ## Zasady pracy
@@ -48,7 +48,7 @@ Top-level: schema=1, source={repository,commit,treasuresBlob,mapsBlob}, spots[],
 | TM-008 | Katalog i lokalizator | Filtry, szczegóły, punkty, zoom, fragmenty, kopiowanie, źródła mapek; zachowanie stanu listy | PARTIAL |
 | TM-009 | Lochy i nagrody | Zweryfikowane źródła, rozdzielenie łupów skrzyń i instancji, wyszukiwanie odwrotne | PARTIAL |
 | TM-010 | Integracje | Market, Craft i wspólny stan Kolekcji przez istniejące kontrakty | PARTIAL |
-| TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | TODO |
+| TM-011 | Planer | Lista mapek, grupowanie po strefach, właściciel, ręczna realizacja i kolejność | PARTIAL |
 | TM-012 | Historia | Gil, koszty, łupy, portale, statystyki, zapis lokalny | TODO |
 | TM-013 | Aparat na żywo | Bezpieczny tryb kamery, zatrzymanie strumienia, stabilizacja wyników, fallback zdjęcia | TODO |
 
@@ -77,3 +77,5 @@ TM-008: rozdzielono zdjęcie, lokalizator i katalog; filtr nazwy i party, szczeg
 TM-009: 10 instancji, osobny przypięty indeks łupów instancji z Teamcraft reverse-instance-sources; nazwy wszystkich pozycji rozwiązano z przypiętego items.json. Powiązania portalowe/poziomy/mechaniki zweryfikowano z https://ffxiv.consolegameswiki.com/wiki/Treasure_Hunt oraz stronami instancji. Rozdzielono skrzynie mapek i instancje, dodano odpowiedniki map specjalnych, wyszukiwanie odwrotne. Dane o loot nie są pełnymi tabelami dropów i nie zawierają prawdopodobieństw. Cztery asercje danych PASS, składnia PASS, testy UI nieuruchomione. Wydanie 1.122. Następny TM-010.
 
 TM-010: linki Market/Craft do istniejących kontraktów openItem, cena mapki z Universalis wg wspólnych ustawień rynku/podatku, powrót do Treasure przez historię. Kolekcje: wyłącznie dokładne itemId z lokalnego katalogu (nie ID kolekcji/nazwa), odczyt wspólnego stanu, link do istniejącego szczegółu; brak własnej bazy posiadania i brak bezpośredniego zapisu. Brak cache lub itemId = brak oznaczenia, nie fałszywe 'brakujące'. Powrót szczegółów mapki do źródłowej zakładki. 5 asercji JS PASS; browser, live API i nawigacja między iframe wymagają odbioru. 1.123. Następny TM-011.
+
+TM-011: lokalny trwały stan wypraw z walidacją, nazwa, właściciel, koszt zakupu, mapki z rozpoznanym punktem albo do przypisania, postęp, zmiana kolejności, usuwanie i heurystyczna trasa (grupy lokacji + najbliższy punkt, bez kosztów teleportacji). 6 asercji JS PASS; składnia PASS; odbiór UI i trwałości na telefonie otwarty. Wydanie 1.124. Następny TM-012 — zamykanie wypraw, łupy, bilans i historia.
