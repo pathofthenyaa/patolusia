@@ -9,7 +9,17 @@ main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;g
 html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
-</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.105"></head>
+.loading-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.54);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.loading-card{position:relative;width:min(100%,390px);padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:0 12px 38px rgba(0,0,0,.25)}
+.loading-card h2{margin:0 0 10px;font-size:19px}.loading-detail{min-height:38px;font-size:14px;line-height:1.45;opacity:.8}
+.loading-card progress{display:block;width:100%;height:13px;margin:12px 0 7px;accent-color:#3478f6}
+.loading-count{font-size:12px;opacity:.72;text-align:right}
+.timeout-ring{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;padding:3px;display:grid;place-items:center;background:conic-gradient(var(--accent) 360deg,var(--line) 0deg)}
+.timeout-ring[hidden]{display:none}
+.timeout-ring-label{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--text);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.loading-card h2{padding-right:44px}
+
+</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.106"></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Housing Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main id="catalog"><section class="card panel"><h2>Katalog mebli</h2><form id="filters" class="filters">
 <label class="wide">Nazwa (EN)<input type="search" id="query" placeholder="np. Riviera Chair" maxlength="80"></label>
@@ -29,6 +39,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <section class="card panel" id="sourcesPanel"><h2>Sposoby zdobycia</h2><p class="source-status" id="sourceStatus" role="status"></p><div class="source-list" id="sourceList"></div><button type="button" class="housing-btn source-retry" id="sourceRetry" hidden>Spróbuj ponownie</button></section>
 </main>
 <dialog id="photoViewer" class="photo-viewer" aria-label="Pełnoekranowy podgląd zdjęć"><div class="viewer-header"><button class="housing-btn" id="viewerClose" type="button" aria-label="Zamknij podgląd">✕</button><span id="viewerCount"></span><div class="spacer"></div><button class="housing-btn" id="viewerZoom" type="button" aria-pressed="false">Powiększ</button></div><div class="gallery-track" id="viewerTrack" aria-label="Zdjęcia w pełnym ekranie"></div><div class="zoom-area" id="zoomArea" hidden><img id="zoomImage" alt=""></div><div class="gallery-dots" id="viewerDots" hidden></div></dialog>
+<div id="photoLoading" class="loading-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="photoLoadingTitle" aria-hidden="true"><div class="loading-card"><div id="photoTimeoutRing" class="timeout-ring" role="timer"><span id="photoSeconds" class="timeout-ring-label">12</span></div><h2 id="photoLoadingTitle">Pobieranie zdjęć</h2><div id="photoLoadingDetail" class="loading-detail" aria-live="polite"></div><progress id="photoProgress" aria-label="Postęp pobierania zdjęć"></progress><div id="photoCount" class="loading-count" aria-live="polite"></div></div></div>
 <script src="../js/app.js"></script><script>
 "use strict";
 const embedded=document.documentElement.classList.contains("ffxiv-embedded");
@@ -90,6 +101,11 @@ function photoUrl(hash,index){
  if(!/^[a-f0-9]{11}$/.test(hash)||![1,2].includes(index))return "";
  return PHOTO_BASE+hash+"_img"+index+".jpg";
 }
+const PHOTO_TIMEOUT=12000;let photoLoadingSeq=0,photoLoadingActive=null;
+function photoLoadingPaint(){const p=photoLoadingActive;if(!p)return;const ms=Math.max(0,p.deadline-Date.now()),seconds=Math.ceil(ms/1000);$("photoSeconds").textContent=String(seconds);$("photoTimeoutRing").style.background="conic-gradient(var(--accent) "+Math.min(360,ms/PHOTO_TIMEOUT*360)+"deg,var(--line) 0deg)";$("photoTimeoutRing").setAttribute("aria-label","Pozostały czas: "+seconds+" s");$("photoLoadingDetail").textContent=p.label;const progress=$("photoProgress");if(p.total>0){progress.max=p.total;progress.value=p.done;$("photoCount").textContent=p.done+" / "+p.total;}else{progress.removeAttribute("value");$("photoCount").textContent="Oczekiwanie na odpowiedź";}}
+function endPhotoLoading(run){if(!photoLoadingActive||(run!==undefined&&run!==photoLoadingActive.run))return;clearInterval(photoLoadingActive.ticker);photoLoadingActive=null;$("photoLoading").hidden=true;$("photoLoading").setAttribute("aria-hidden","true");}
+function beginPhotoLoading(total,label){endPhotoLoading();const run=++photoLoadingSeq;photoLoadingActive={run,total,done:0,label,deadline:Date.now()+PHOTO_TIMEOUT,ticker:setInterval(photoLoadingPaint,100)};$("photoLoading").hidden=false;$("photoLoading").setAttribute("aria-hidden","false");photoLoadingPaint();return run;}
+function updatePhotoLoading(run,done,total,label,restart=false){const p=photoLoadingActive;if(!p||p.run!==run)return;p.done=done;p.total=total;p.label=label;if(restart)p.deadline=Date.now()+PHOTO_TIMEOUT;photoLoadingPaint();}
 function probePhoto(url){
  return new Promise(resolve=>{const img=new Image();let done=false;const finish=ok=>{if(done)return;done=true;clearTimeout(timer);img.onload=null;img.onerror=null;resolve(ok?url:null);};const timer=setTimeout(()=>finish(false),12000);img.onload=()=>finish(img.naturalWidth>0);img.onerror=()=>finish(false);img.src=url;});
 }
@@ -103,12 +119,12 @@ function slides(track,full=false){track.replaceChildren();photos.forEach((url,i)
 function placeholder(message){galleryTrack.replaceChildren();const box=make("div","gallery-placeholder");if(photoIcon){const img=make("img");img.alt="Ikona przedmiotu";img.src=photoIcon;img.onerror=()=>img.remove();box.append(img);}box.append(make("span","",message));galleryTrack.append(box);$("galleryDots").hidden=true;}
 function renderPhotos(urls,pending){
  const current=photos[photoIndex],currentViewer=photos[viewerIndex];photos=urls;
- if(!photos.length){placeholder(pending?"Ładowanie zdjęć…":"Brak dostępnych zdjęć");$("galleryNote").textContent="";return;}
+ if(!photos.length){placeholder(pending?"":"Brak dostępnych zdjęć");$("galleryNote").textContent="";return;}
  photoIndex=Math.max(0,photos.indexOf(current));slides(galleryTrack);dots($("galleryDots"),galleryTrack,photoIndex);scrollToPhoto(galleryTrack,photoIndex);
- $("galleryNote").textContent=pending?"Sprawdzam pozostałe zdjęcia…":photos.length>1?"Przesuń, aby zobaczyć kolejne zdjęcie":"";
+ $("galleryNote").textContent=pending?"":photos.length>1?"Przesuń, aby zobaczyć kolejne zdjęcie":"";
  if(viewer.open){viewerIndex=Math.max(0,photos.indexOf(currentViewer));renderViewer();if(zoomed)$("zoomImage").src=photos[viewerIndex];}
 }
-async function loadPhotos(id,token){try{const d=await dictionary();if(token!==detailToken)return;const hash=d.rows[id-1];if(!hash){renderPhotos([],false);return;}const results=[null,null];let pending=2;await Promise.all([1,2].map(async(n)=>{results[n-1]=await probePhoto(photoUrl(hash,n));pending--;if(token===detailToken)renderPhotos(results.filter(Boolean),pending>0);}));}catch(e){if(token===detailToken){placeholder("Zdjęcia niedostępne");$("galleryNote").textContent="Nie udało się połączyć ze źródłem zdjęć.";}}}
+async function loadPhotos(id,token){const job=beginPhotoLoading(0,"Sprawdzam dostępne zdjęcia…");try{const d=await dictionary();if(token!==detailToken)return;const hash=d.rows[id-1];if(!hash){renderPhotos([],false);return;}const results=[null,null];let done=0;updatePhotoLoading(job,0,2,"Pobieram zdjęcia…",true);await Promise.all([1,2].map(async n=>{results[n-1]=await probePhoto(photoUrl(hash,n));done++;if(token===detailToken)updatePhotoLoading(job,done,2,"Pobieram zdjęcia…");}));if(token!==detailToken)return;renderPhotos(results.filter(Boolean),false);}catch(e){if(token===detailToken){placeholder("Zdjęcia niedostępne");$("galleryNote").textContent="Nie udało się połączyć ze źródłem zdjęć.";}}finally{endPhotoLoading(job);}}
 function updateViewer(){$("viewerCount").textContent=(viewerIndex+1)+" / "+photos.length;markDots($("viewerDots"),viewerIndex);}
 function renderViewer(){slides(viewerTrack,true);dots($("viewerDots"),viewerTrack,viewerIndex);$("viewerDots").hidden=zoomed||photos.length<2;if(!zoomed)scrollToPhoto(viewerTrack,viewerIndex);updateViewer();}
 function setZoom(value){zoomed=value;const area=$("zoomArea"),img=$("zoomImage");area.hidden=!value;viewerTrack.hidden=value;$("viewerDots").hidden=value||photos.length<2;$("viewerZoom").textContent=value?"Pomniejsz":"Powiększ";$("viewerZoom").setAttribute("aria-pressed",String(value));if(value){img.src=photos[viewerIndex];img.alt=detailRow?.fields?.Name||"Zdjęcie";area.scrollLeft=0;area.scrollTop=0;}else{img.removeAttribute("src");if(viewer.open)scrollToPhoto(viewerTrack,viewerIndex);}}
@@ -218,10 +234,10 @@ function openDetail(row,{restore=false,origin=housingScreen,savedListScroll=0,sa
  setDetailFlag("detailDyeFlag",typeof f.DyeCount==="number"?f.DyeCount>0:null,"Można farbować ("+f.DyeCount+")","Nie można farbować","Brak danych o farbowaniu");
  setDetailFlag("detailTradeFlag",typeof f.IsUntradable==="boolean"?!f.IsUntradable:null,"Można sprzedać na Market Board","Nie można sprzedać na Market Board","Brak danych o zbywalności");
  const icon=$("detailIcon");icon.hidden=!photoIcon;icon.onerror=()=>{const fallback=asset(f.Icon?.path);if(fallback&&icon.src!==fallback){icon.src=fallback;}else icon.hidden=true;};if(photoIcon)icon.src=photoIcon;else icon.removeAttribute("src");
- setDescription(f);showHousingScreen("detail");placeholder("Ładowanie zdjęć…");$("galleryNote").textContent="";
+ setDescription(f);showHousingScreen("detail");placeholder("");$("galleryNote").textContent="";
  if(!restore)pushHousingView();updateHousingShell();window.scrollTo(0,restore?savedDetailScroll:0);$("detailName").focus({preventScroll:true});loadPhotos(row.row_id,token);loadDescription(row.row_id,token);loadSources(row,token);
 }
-function closeDetail(target=detailOrigin){if(!detailRow)return;if(viewer.open)viewer.close();detailToken++;restoreGeneration++;detailAbort?.abort();sourceAbort?.abort();detailRow=null;photos=[];showHousingScreen(target==="results"?"results":"search");if(housingScreen==="search")renderFavorites();window.scrollTo(0,housingScreen==="results"?resultsScroll:searchScroll);updateHousingShell();}
+function closeDetail(target=detailOrigin){if(!detailRow)return;endPhotoLoading();if(viewer.open)viewer.close();detailToken++;restoreGeneration++;detailAbort?.abort();sourceAbort?.abort();detailRow=null;photos=[];showHousingScreen(target==="results"?"results":"search");if(housingScreen==="search")renderFavorites();window.scrollTo(0,housingScreen==="results"?resultsScroll:searchScroll);updateHousingShell();}
 function localBack(){if(viewer.open){viewer.close();return true;}if(housingScreen==="detail"){closeDetail();return true;}if(housingScreen==="results"){goSearch();return true;}return false;}
 history.scrollRestoration="manual";
 $("detailBack").onclick=()=>{if(embedded)window.parent.FFXIVShell.back();else if(history.state?.housingView||history.state?.housingDetail)history.back();else localBack();};
