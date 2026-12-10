@@ -55,8 +55,8 @@
 html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
-.ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.67"></head>
+.ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.68"></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -94,7 +94,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <div class="selected-info ffxiv-fav-title"><h2 id="itemName">Wyniki</h2><button id="marketFavorite" class="ffxiv-fav-heart" type="button" aria-pressed="false">♡</button></div>
 </div>
 <button class="refresh-icon" id="refreshBtn" type="button" aria-label="Odśwież ceny" title="Odśwież ceny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M16 16h4v4"/></svg></button>
-<div class="headline"><div class="note" id="taxLabel">Ceny bez podatku</div></div>
+<div id="mogNotice" class="mog-notice" hidden></div><div class="headline" id="priceHeadline"><div class="note" id="taxLabel">Ceny bez podatku</div></div>
 <div id="priceStatus" class="status" role="status" aria-live="polite"></div>
 <div id="results" class="hidden">
 <div class="price" id="lowest"></div>
@@ -121,6 +121,16 @@ const embedded=document.documentElement.classList.contains("ffxiv-embedded");
 const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("pl-PL");
 let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0,lastMarketData=null;
+const TC_EXTRACTS="https://api.ffxivteamcraft.com/data/extracts/e962a48392a5c82fd79c6402c2feb88aadf1390f/";
+let marketablePromise=null;const mogCache=new Map(),mogPending=new Map();
+function marketableItems(){if(!marketablePromise)marketablePromise=getJSON("https://universalis.app/api/v2/marketable").then(data=>{if(!Array.isArray(data)||!data.length||!data.every(x=>Number.isSafeInteger(Number(x))&&Number(x)>0))throw Error("Nieprawidłowa lista Market Board");return new Set(data.map(Number));}).catch(()=>{marketablePromise=null;return null;});return marketablePromise;}
+function mogFromExtract(data,id){const item=data?.[id];if(!item||Number(item.id)!==id||!Array.isArray(item.sources))return null;return item.sources.some(source=>source?.type===21);}
+function lookupMog(id){if(mogCache.has(id))return Promise.resolve(mogCache.get(id));if(mogPending.has(id))return mogPending.get(id);const promise=getJSON(TC_EXTRACTS+id).then(data=>{const result=mogFromExtract(data,id);if(result!==null)mogCache.set(id,result);return result;}).catch(()=>null).finally(()=>mogPending.delete(id));mogPending.set(id,promise);return promise;}
+function mogIcon(){const el=document.createElement("span");el.className="mog-icon";el.title="Dostępny w Mog Station";el.setAttribute("role","img");el.setAttribute("aria-label","Mog Station");el.innerHTML='<svg viewBox="0 0 40 40" width="100%" height="100%" aria-hidden="true"><path d="M12 24Q1 13 3 28L12 33M28 24Q39 13 37 28L28 33" fill="#9469bb" stroke="#67498c" stroke-width="1.2"/><path d="M20 14V8" stroke="#766269" stroke-width="2"/><circle cx="20" cy="6" r="4.5" fill="#ed506a"/><path d="M8 20 5 11 15 15Q20 13 25 15L35 11 32 20Q35 33 20 35 5 33 8 20Z" fill="#fff5ed" stroke="#ab8d91" stroke-width="1.3"/><path d="M10 15 13 19 9 20M30 15 27 19 31 20" fill="#efb6bd"/><path d="M12 25q3-3 6 0m4 0q3-3 6 0" fill="none" stroke="#614956" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="20" cy="29" rx="3.2" ry="2.4" fill="#ed91ad"/></svg>';return el;}
+function showMogNotice(on){const box=$("mogNotice");box.replaceChildren();box.hidden=!on;if(on){const label=document.createElement("span");label.textContent="Przedmiot dostępny w Mog Station.";box.append(mogIcon(),label);}}
+async function annotateMog(items,token){let next=0;async function worker(){while(token===searchRequest&&next<items.length){const {item,marker}=items[next++];const on=await lookupMog(Number(item.row_id));if(token!==searchRequest)return;if(on===true)marker.hidden=false;}}await Promise.all(Array.from({length:Math.min(4,items.length)},worker));}
+function availability(mog,marketable,untradable){if(marketable===true)return "market";if(marketable===false||untradable===true||mog===true)return mog===true?"mog":"unavailable";return "unknown";}
+
 
 let loadingSequence=0,activeLoading=0,timeoutTicker=null,timeoutSerial=0;
 const pendingTimeouts=new Map();
@@ -212,7 +222,7 @@ async function getJSON(url,loadingToken=null){
   const response=await fetch(url,{cache:"no-store",headers:{"Accept":"application/json"},signal:controller.signal});
   if(!response.ok){
    let info="";try{info=(await response.text()).replace(/\s+/g," ").slice(0,140);}catch(e){}
-   throw new Error("HTTP "+response.status+(info?": "+info:""));
+   const error=new Error("HTTP "+response.status+(info?": "+info:""));error.status=response.status;throw error;
   }
   return await response.json();
  }catch(error){
@@ -223,7 +233,7 @@ async function getJSON(url,loadingToken=null){
 function resetPrices(){
  marketRequest++;lastMarketData=null;
  $("results").classList.add("hidden");$("offers").replaceChildren();$("lowest").textContent="";
- message("priceStatus","");
+ message("priceStatus","");showMogNotice(false);$("priceHeadline").hidden=false;
 }
 function validCenters(data){return Array.isArray(data)?data.filter(x=>x && typeof x.name==="string" && Array.isArray(x.worlds)):[];}
 function validWorlds(data){return Array.isArray(data)?data.filter(x=>x && Number.isInteger(Number(x.id)) && typeof x.name==="string"):[];}
@@ -272,7 +282,7 @@ async function loadWorlds(){
 }
 const refreshFavorite=FFXIVFavorites.bind($("marketFavorite"),"market",()=>selectedItem?FFXIVFavorites.item(selectedItem):null);
 function pickItem(item){
- selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot"),fields:{Icon:item.fields?.Icon}};
+ selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot"),fields:{Icon:item.fields?.Icon,IsUntradable:item.fields?.IsUntradable}};
  $("itemName").textContent=selectedItem.name;refreshFavorite();
  $("selectedIcon").replaceChildren(createItemIcon(selectedItem));
  $("searchSection").classList.add("hidden");$("resultSection").classList.remove("hidden");
@@ -294,7 +304,7 @@ async function findItems(ev){
  message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;
  try{
  const url=new URL("https://v2.xivapi.com/api/search");
- url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name,Icon");
+ url.searchParams.set("sheets","Item");url.searchParams.set("fields","Name,Icon,IsUntradable");
  url.searchParams.set("query",'Name~"'+query.replace(/["\\]/g," ")+'"');
  url.searchParams.set("limit","30");url.searchParams.set("language","en");
  const data=await getJSON(url.toString(),loading);if(token!==searchRequest)return;
@@ -303,12 +313,13 @@ async function findItems(ev){
  items.sort((a,b)=>String(a.fields.Name).localeCompare(String(b.fields.Name),"en"));
  if(!items.length){message("searchStatus","Brak pasujących przedmiotów.");return;}
  message("searchStatus","Wybierz przedmiot ("+items.length+" wyników):");
- for(const item of items){
+ const markers=[];for(const item of items){
  const btn=document.createElement("button");btn.type="button";btn.className="pick";
  const name=document.createElement("span");name.className="pick-name";name.textContent=item.fields.Name;
- btn.append(createItemIcon(item),name);
+ const marker=mogIcon();marker.hidden=mogCache.get(Number(item.row_id))!==true;btn.append(createItemIcon(item),name,marker);markers.push({item,marker});
  btn.addEventListener("click",()=>pickItem(item));$("matches").appendChild(btn);
  }
+ void annotateMog(markers,token);
  }catch(error){if(token===searchRequest)message("searchStatus","Nie udało się wyszukać przedmiotów: "+error.message,true);}
  finally{if(token===searchRequest)$("searchBtn").disabled=false;endLoading(loading);}
 }
@@ -348,14 +359,19 @@ function renderPrices(){
 }
 async function loadPrices(){
  if(!selectedItem)return;
- const scope=selectedMarketScope();
- if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
- const token=++marketRequest,loading=beginLoading("Pobieranie cen","Sprawdzam oferty Universalis…");
+ const scope=selectedMarketScope(),item=selectedItem;
+ const token=++marketRequest,loading=beginLoading("Pobieranie cen","Sprawdzam dostępność przedmiotu…");
  lastMarketData=null;
  $("results").classList.add("hidden");$("offers").replaceChildren();
- message("priceStatus","Pobieram najnowszą odpowiedź Universalis…");$("refreshBtn").disabled=true;
+ message("priceStatus","Sprawdzam dostępność przedmiotu…");$("refreshBtn").disabled=true;showMogNotice(false);$("priceHeadline").hidden=false;
  try{
- const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+selectedItem.id);
+ const [mog,marketable]=await Promise.all([lookupMog(item.id),marketableItems()]);if(token!==marketRequest)return;
+ showMogNotice(mog===true);
+ const state=availability(mog,marketable?marketable.has(item.id):null,item.fields.IsUntradable);
+ if(state==="mog"||state==="unavailable"){$("priceHeadline").hidden=true;message("priceStatus",state==="mog"?"":"Przedmiot niedostępny na Market Board.");return;}
+ if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
+ setLoading(loading,"Sprawdzam oferty Universalis…",0,0);message("priceStatus","Pobieram najnowszą odpowiedź Universalis…");
+ const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+item.id);
  url.searchParams.set("listings","20");
  const data=await getJSON(url.toString(),loading);if(token!==marketRequest)return;
  setLoading(loading,"Ceny pobrane.",1,1);
@@ -364,7 +380,7 @@ async function loadPrices(){
   .sort((a,b)=>Number(a.pricePerUnit)-Number(b.pricePerUnit)).slice(0,20);
  lastMarketData={data,rows,scope,receivedAt:new Date()};
  renderPrices();
- }catch(error){if(token===marketRequest){lastMarketData=null;$("results").classList.add("hidden");message("priceStatus","Nie udało się pobrać ofert: "+error.message,true);}}
+ }catch(error){if(token===marketRequest){lastMarketData=null;$("results").classList.add("hidden");if(error.status===404){$("priceHeadline").hidden=true;message("priceStatus","Universalis nie udostępnia danych tego przedmiotu dla wybranego rynku.");}else message("priceStatus","Nie udało się pobrać ofert: "+error.message,true);}}
  finally{if(token===marketRequest)$("refreshBtn").disabled=false;endLoading(loading);}
 }
 $("region").addEventListener("change",()=>{savedMarket={};fillCenters();});
@@ -385,7 +401,7 @@ $("marketOptionsBtn").addEventListener("click",()=>{
 async function openLinkedItem(){
  const raw=new URLSearchParams(location.search).get("item");if(!raw||!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<=0)return;
  const id=Number(raw),token=++searchRequest;message("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
- try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const item=await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
+ try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon,IsUntradable");url.searchParams.set("language","en");const item=await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
  catch(e){if(token===searchRequest)message("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchRequest)$("searchBtn").disabled=false;}
 }
 const originParams=new URLSearchParams(location.search),originItem=originParams.get("item");
