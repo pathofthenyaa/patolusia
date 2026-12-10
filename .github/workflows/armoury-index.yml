@@ -1,7 +1,7 @@
 name: Armoury index updater
 on:
   push:
-    branches: [main, 'feat/armoury-index-automation']
+    branches: [main, 'feat/armoury-unmapped-recovery']
     paths: ['scripts/update-armoury-index.py', 'scripts/test-armoury-index.py', '.github/workflows/armoury-index.yml']
   workflow_dispatch:
     inputs:
@@ -81,7 +81,7 @@ jobs:
           state=ffxiv-tools/data/gear-index-state.json
           index=ffxiv-tools/data/gear-index.json
           # Push-triggered execution is only for the initial automatic bootstrap.
-          if [[ "$EVENT" == push ]] && [[ -f "$state" ]] && python3 -c 'import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get("cycleComplete") else 1)' "$state"; then
+          if [[ "$EVENT" == push ]] && [[ -f "$state" ]] && python3 -c 'import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get("cycleComplete") and not json.load(open(sys.argv[1])).get("unresolved") else 1)' "$state"; then
             echo "Initial scan already complete; skipping automatic push trigger."
             exit 0
           fi
@@ -91,7 +91,7 @@ jobs:
             flags=()
             if [[ "$MODE" != refresh ]]; then flags+=(--new-only); fi
             if [[ "$MODE" == refresh && "$batch" == 1 ]]; then flags+=(--restart); fi
-            # Any HTTP, robots.txt, parsing or validation failure stops the entire run.
+            # Unknown item mappings are reported separately; other errors stop the run.
             # No retry or bypass; previous published checkpoints remain available.
             python3 scripts/update-armoury-index.py --budget 120 "${flags[@]}" --output "$index"
             git add "$index" "$state"
@@ -103,6 +103,13 @@ jobs:
             python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.load(open(sys.argv[2])); print("- Batch {}: {} sets, {} items, next page {}".format(sys.argv[3],len(d["sets"]),len(d["items"]),s["page"]))' "$index" "$state" "$batch" >> "$GITHUB_STEP_SUMMARY"
             echo "::endgroup::"
             if python3 -c 'import json,sys;sys.exit(0 if json.load(open(sys.argv[1])).get("cycleComplete") else 1)' "$state"; then
+              missing=$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1])).get("unresolved",{})))' "$state")
+              if (( missing > 0 )); then
+                echo "**INCOMPLETE — $missing sets need verified item mappings.**" >> "$GITHUB_STEP_SUMMARY"
+                python3 -c 'import json,sys; [print("- {}: {} ({})".format(v["name"],v["hash"],u)) for u,v in json.load(open(sys.argv[1])).get("unresolved",{}).items()]' "$state" >> "$GITHUB_STEP_SUMMARY"
+                echo "::error::$missing unresolved sets; all validated data published."
+                exit 1
+              fi
               echo "**PASS — catalogue scan complete.**" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
