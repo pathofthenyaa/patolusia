@@ -9,7 +9,7 @@ main{width:min(100% - 24px,760px);margin:auto;padding:82px 0 34px;display:grid;g
 html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
-</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.65"></head>
+</style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.66"></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Housing Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main id="catalog"><section class="card panel"><h2>Katalog mebli</h2><form id="filters" class="filters">
 <label class="wide">Nazwa (EN)<input type="search" id="query" placeholder="np. Riviera Chair" maxlength="80"></label>
@@ -256,7 +256,7 @@ const returnItem=new URLSearchParams(location.search).get("item");
 $("filters").onsubmit=e=>{e.preventDefault();load(true);};
 $("more").onclick=()=>load(false);
 renderFavorites();
-if(embedded)window.ffxivModule={itemId:()=>detailRow?.row_id||null,viewState,canBack:()=>housingScreen!=="search"||viewer.open,back:localBack,restoreView,restoreItem:id=>restoreView(id?{screen:"detail",id}:null)};
+if(embedded)window.ffxivModule={itemId:()=>detailRow?.row_id||null,viewState,canBack:()=>housingScreen!=="search"||viewer.open,back:localBack,restoreView,openFavorite:row=>{if(!validHousingRow(row))return false;if(detailRow)closeDetail("search");goSearch();openDetail(row,{restore:true,origin:"search"});return true;},restoreItem:id=>restoreView(id?{screen:"detail",id}:null)};
 if(!embedded){if(history.state?.housingView)restoreView(history.state.housingView);else if(Number.isSafeInteger(history.state?.housingDetail)&&history.state.housingDetail>0)restoreHousingDetail(history.state.housingDetail,{fromHistory:true});else if(returnItem&&/^\d+$/.test(returnItem)&&Number.isSafeInteger(Number(returnItem))&&Number(returnItem)>0)restoreHousingDetail(Number(returnItem));}
 
 </script></body></html>
