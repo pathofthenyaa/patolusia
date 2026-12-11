@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),T=require('../js/ffxiv-treasure-title.js');
+const maps=[{"id":862,"name":"Living Memory"},{"id":492,"name":"Kholusia"},{"id":861,"name":"Heritage Found"},{"id":1,"name":"Central Thanalan"},{"id":2,"name":"Eastern Thanalan"}];
+assert.equal(T.identify('Uving Memory',92,maps).map,862);
+assert.equal(T.identify('Living Memory',99,maps).map,862);
+assert.equal(T.identify('Kholusia',99,maps).map,492);
+assert.equal(T.identify('Living Memory',40,maps),null);
+assert.equal(T.identify('Something random',95,maps),null);
+assert.equal(T.identify('Thanalan',98,maps),null);
+assert.equal(T.identify('Living Memory',99,[...maps,{id:5,name:'Living Memore'}]),null);
+console.log('7 title identification checks PASS');
