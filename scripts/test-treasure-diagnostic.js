@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),D=require('../js/ffxiv-treasure-diagnostic.js');
+const now=new Date('2026-12-11T11:23:12.142Z'),a=D.id(now,()=>null),b=D.id(now,()=>null);
+assert.notEqual(a,b);
+const base={release:'1.149',captureId:a,mode:'live',image:{width:1080,height:936},result:{matches:[{map:862}]}},frame={captureId:a,width:1080,height:936,png:'data:image/png;base64,abc'};
+const first=D.snapshot(base,frame);
+base.result.matches[0].map=492;frame.png='data:image/png;base64,new';
+assert.equal(first.result.matches[0].map,862);
+assert.equal(first.framePng,'data:image/png;base64,abc');
+const second=D.snapshot({...base,captureId:b},frame);
+assert.ok(second.frameExportError&&!second.framePng);
+assert.notEqual(D.filename(first),D.filename(second));
+assert.equal(JSON.parse(D.exportReport(first,now).json).exportedAt,now.toISOString());
+assert.equal(JSON.parse(D.exportReport(first,now).json).captureId,a);
+assert.ok(D.exportReport(first).name.includes('v1.149'));
+assert.throws(()=>D.exportReport(null));
+assert.ok(!D.snapshot({...base,mode:'photo'},frame).framePng);
+console.log('10 diagnostic checks PASS');
