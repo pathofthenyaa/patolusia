@@ -1,0 +1,10 @@
+'use strict';
+const assert=require("node:assert/strict"),T=require("../js/ffxiv-treasure-templates.js"),M=require("../js/ffxiv-treasure-matcher.js");
+assert.equal(T.PROFILE.width,218);assert.equal(T.PROFILE.height,189);
+const cols=48,rows=42,n=cols*rows,mask=new Uint8Array(n).fill(1);
+const terrain=Float32Array.from({length:n},(_,i)=>100+25*Math.sin((i%cols)*.2)+28*Math.cos(Math.floor(i/cols)*.19)+10*Math.sin(i*.061));
+const noisy=Float32Array.from(terrain,(v,i)=>v+20*(i%2?1:-1)+15);
+const different=Float32Array.from({length:n},(_,i)=>100+30*Math.cos((i%cols)*.7+Math.floor(i/cols)*.3));
+const a=T.feature({cols,rows,gray:terrain,mask}),b=T.feature({cols,rows,gray:noisy,mask}),c=T.feature({cols,rows,gray:different,mask});
+assert(M.score(a,b)>.6);assert(M.score(a,b)>M.score(a,c)+.3);
+console.log("Full-window profile and noisy terrain regression PASS");
