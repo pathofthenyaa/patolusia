@@ -10,5 +10,36 @@ function load(){if(globalThis.Tesseract)return Promise.resolve(globalThis.Tesser
 let workerPromise=null;
 function worker(){if(!workerPromise)workerPromise=load().then(async T=>{const w=await T.createWorker("eng",1,{workerPath:CDN+"worker.min.js",corePath:"https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",langPath:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int"});try{await w.setParameters({tessedit_pageseg_mode:"7"});return w;}catch(e){await w.terminate();throw e;}}).catch(e=>{workerPromise=null;throw e;});return workerPromise;}
 async function recognize(im,quad,projection,maps){if(!quad)return {status:"no-geometry"};const pixels=titlePixels(im,projection(quad));if(!pixels)return {status:"no-title"};let timer;try{const task=(async()=>{const c=document.createElement("canvas");c.width=pixels.width;c.height=pixels.height;c.getContext("2d").putImageData(new ImageData(pixels.data,pixels.width,pixels.height),0,0);const w=await worker(),r=await w.recognize(c),text=String(r.data.text||"").trim(),confidence=r.data.confidence;return {status:"read",text,confidence,match:identify(text,confidence,maps)};})();return await Promise.race([task,new Promise(resolve=>{timer=setTimeout(()=>resolve({status:"timeout"}),6500);})]);}catch(e){return {status:"unavailable",error:String(e.message||e)};}finally{clearTimeout(timer);}}
-return {normalize,distance,identify,titlePixels,recognize};
+
+/* Photo OCR considers every possible top edge. Keep live OCR unchanged. */
+async function readPhotoOrientations(im,quad,projection,maps,read,active=()=>true){
+ if(!quad)return {status:"no-geometry",match:null};
+ const attempts=[],hits=[];
+ for(let n=0;n<4;n++){
+  if(!active())return {status:"cancelled",match:null,attempts};
+  const q=quad.slice(n).concat(quad.slice(0,n)),rotation=n*90;
+  let pixels;try{pixels=titlePixels(im,projection(q));}catch(e){continue;}
+  if(!pixels)continue;
+  const r=await read(pixels);if(!active())return {status:"cancelled",match:null,attempts};
+  const text=String(r.text||"").trim(),confidence=r.confidence,match=identify(text,confidence,maps);
+  const entry={text,confidence,rotation,match};attempts.push(entry);
+  if(match){hits.push(entry);if(match.method==="exact"&&confidence>=75)break;}
+ }
+ const exact=hits.filter(h=>h.match.method==="exact"),pool=exact.length?exact:hits;
+ if(!pool.length)return {status:"no-match",match:null,attempts};
+ if(new Set(pool.map(h=>h.match.map)).size!==1)return {status:"ambiguous",match:null,attempts};
+ pool.sort((a,b)=>a.match.distance-b.match.distance||b.confidence-a.confidence);
+ const best=pool[0],rotation=pool.every(h=>h.rotation===best.rotation)?best.rotation:null;
+ return {status:"read",...best,rotation,attempts};
+}
+async function recognizePhoto(im,quad,projection,maps,active=()=>true){
+ if(!quad)return {status:"no-geometry",match:null};
+ let timer,expired=false;
+ const current=()=>!expired&&active();
+ try{
+  const read=async pixels=>{const c=document.createElement("canvas");c.width=pixels.width;c.height=pixels.height;c.getContext("2d").putImageData(new ImageData(pixels.data,pixels.width,pixels.height),0,0);const w=await worker();if(!current())return {};const r=await w.recognize(c);return r.data;};
+  return await Promise.race([readPhotoOrientations(im,quad,projection,maps,read,current),new Promise(resolve=>{timer=setTimeout(()=>{expired=true;resolve({status:"timeout",match:null});},6500);})]);
+ }catch(e){return {status:"unavailable",match:null,error:String(e.message||e)};}finally{clearTimeout(timer);expired=true;}
+}
+return {normalize,distance,identify,titlePixels,recognize,recognizePhoto,readPhotoOrientations};
 });
