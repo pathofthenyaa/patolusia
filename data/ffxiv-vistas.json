@@ -1917,7 +1917,8 @@
         "hint": "Wschodni tylny mur → dach → balkon nad wejściem",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "rarity": "extreme"
       },
       {
         "id": 2162732,
