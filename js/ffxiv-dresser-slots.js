@@ -42,7 +42,20 @@ function mount({panel,checkGLB,shapeMode=false}){
  const $=id=>panel.querySelector("#"+id),status=$("slotStatus"),host=$("slotViewport"),input=$("slotFiles"),selectors=$("slotSelectors");
  let run=0,world=null,index=new Map(),busy=false,libs=null,attributeMap=null;
  const attrData=new WeakMap(),hiddenBySlot=new Map(),attrPanels=new Map(),slotSelects=new Map();let autoApplied=null,autoRunning=false;
- async function reconcileShape(w,token){if(!shapeMode||autoRunning||busy||world!==w||token!==run)return;const select=slotSelects.get("body");if(!select)return;const enabled=!!$("shapeAuto")?.checked;const current=select.value;const base=/^keeper-body-(\\d{4})\\.glb$/.exec(current);const desired=enabled&&gloveShape(attrData.get(w.parts.get("hands"))?.source);let next=null;if(autoApplied&&current===autoApplied.variant&&(!desired||!enabled)){next=autoApplied.base;autoApplied=null;}else if(enabled&&desired&&base){const candidate="0201-body-"+base[1]+"-"+desired+".glb";if(index.has(candidate)){next=candidate;autoApplied={variant:candidate,base:current};}}if(!next||next===current)return;autoRunning=true;try{select.value=next;await select.onchange();if(select.value!==next)autoApplied=null;}finally{autoRunning=false;}}
+ function shapeStatus(message){const el=$("shapeAutoStatus");if(el)el.textContent=message;}
+ async function reconcileShape(w,token){
+  if(!shapeMode||autoRunning||busy||world!==w||token!==run)return;
+  const select=slotSelects.get("body");if(!select)return;
+  const enabled=!!$("shapeAuto")?.checked,current=select.value,base=/^keeper-body-(\d{4})\.glb$/.exec(current);
+  const hands=attrData.get(w.parts.get("hands")),desired=enabled&&gloveShape(hands?.source);
+  let next=null,activation=null;
+  if(autoApplied&&current===autoApplied.variant&&!desired){next=autoApplied.base;}
+  else if(enabled&&desired&&base){const candidate="0201-body-"+base[1]+"-"+desired+".glb";if(index.has(candidate)){next=candidate;activation={variant:candidate,base:current};}else{shapeStatus("Brak wariantu "+candidate);return;}}
+  if(!next||next===current){shapeStatus(!enabled?"Automatyka wyłączona":!desired?"Brak potwierdzonej reguły dłoni: "+(hands?.error||hands?.source||"brak danych"):autoApplied&&current===autoApplied.variant?"Aktywna: "+desired+" · "+hands.source:"Wybierz podstawowy model korpusu po PBD.");return;}
+  autoRunning=true;shapeStatus("Przełączam: "+next);
+  try{select.value=next;await select.onchange();if(token!==run||world!==w)return;if(select.value===next){autoApplied=activation;shapeStatus(activation?"Aktywna: "+desired+" · "+hands.source:"Przywrócono model podstawowy");}else{shapeStatus("Nie udało się przełączyć: "+next);}}
+  finally{if(token===run)autoRunning=false;}
+ }
  function refreshAll(w){for(const [slot] of SLOTS)refreshAttributes(w,slot);}
  function autoHidden(w,slot){return eqpHidden(attrData.get(w.parts.get("feet"))?.source,slot,!!$("shapeEqp")?.checked);}
  function refreshAttributes(w,slot){const panel=attrPanels.get(slot),obj=w.parts.get(slot);if(!panel||!obj)return;panel.replaceChildren();const data=attrData.get(obj);if(!data||data.error){panel.textContent=data?.error||"Brak mapy atrybutów";return;}
@@ -56,7 +69,7 @@ function mount({panel,checkGLB,shapeMode=false}){
  }
  function say(s){status.textContent=s;}
  function reset(){
-  run++;busy=false;attributeMap=null;hiddenBySlot.clear();attrPanels.clear();slotSelects.clear();autoApplied=null;autoRunning=false;if(shapeMode&&$("shapeAuto"))$("shapeAuto").checked=false;if(shapeMode&&$("shapeEqp"))$("shapeEqp").checked=true;if(shapeMode&&$("shapeAuto"))$("shapeAuto").onchange=()=>{if(world)reconcileShape(world,run);};
+  run++;busy=false;attributeMap=null;hiddenBySlot.clear();attrPanels.clear();slotSelects.clear();shapeStatus("Automatyka wyłączona");autoApplied=null;autoRunning=false;if(shapeMode&&$("shapeAuto"))$("shapeAuto").checked=false;if(shapeMode&&$("shapeEqp"))$("shapeEqp").checked=true;if(shapeMode&&$("shapeAuto"))$("shapeAuto").onchange=()=>{if(world)reconcileShape(world,run);};
  if(shapeMode&&$("shapeEqp"))$("shapeEqp").onchange=()=>{if(world)refreshAll(world);};
  if(shapeMode&&$("shapeWire"))for(const id of ["shapeWire","shapeSolid","shapeDouble","shapeHidebase",...SLOTS.map(([s])=>"shapeHide"+s)])$(id).checked=false;input.value="";index.clear();selectors.replaceChildren();$("slotReset").disabled=true;
   const w=world;world=null;if(w){w.observer.disconnect();w.controls.dispose();for(const obj of w.parts.values()){restore(obj);disposeObject(obj);}w.parts.clear();w.renderer.dispose();w.renderer.forceContextLoss();w.renderer.domElement.remove();}
