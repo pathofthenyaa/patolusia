@@ -1,11 +1,11 @@
 "use strict";
 (function(root){
 const SLOTS=[["body","Korpus"],["hands","Dłonie"],["legs","Nogi"],["feet","Stopy"]];
-function indexFiles(files){
+function indexFiles(files,shapeMode=false){
  const index=new Map(),ignored=[];
  for(const file of files){
   const n=file.name.toLowerCase();
-  if(!/^keeper-(base|(?:body|hands|legs|feet)-\d{4})\.glb$/.test(n)){ignored.push(file.name);continue;}
+  if(!/^keeper-(base|(?:body|hands|legs|feet)-\d{4})\.glb$/.test(n)&&!(shapeMode&&/^(?:0101|0201)-(?:body|hands|legs|feet)-\d{4}-shp_[a-z]+\.glb$/.test(n))){ignored.push(file.name);continue;}
   if(index.has(n))throw Error("Powtórzony plik: "+n);
   index.set(n,file);
  }
@@ -19,7 +19,7 @@ function disposeObject(obj){
  for(const t of textures){const im=t.source?.data;if(im&&typeof im.close==="function")bitmaps.add(im);t.dispose();}
  for(const im of bitmaps)im.close();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();obj.removeFromParent();
 }
-function mount({panel,checkGLB}){
+function mount({panel,checkGLB,shapeMode=false}){
  const $=id=>panel.querySelector("#"+id),status=$("slotStatus"),host=$("slotViewport"),input=$("slotFiles"),selectors=$("slotSelectors");
  let run=0,world=null,index=new Map(),busy=false,libs=null;
  function say(s){status.textContent=s;}
@@ -57,21 +57,23 @@ function mount({panel,checkGLB}){
   for(const [slot,label] of SLOTS){
    const wrapper=document.createElement("label");wrapper.textContent=label;const select=document.createElement("select");
    for(const {name,id} of options(index,slot)){const opt=document.createElement("option");opt.value=name;opt.textContent=id==="0000"?"SmallClothes":"Model e"+id;select.append(opt);}
+   if(shapeMode)for(const name of [...index.keys()].sort()){const m=/^(?:0101|0201)-(body|hands|legs|feet)-(\d{4})-(shp_[a-z]+)\.glb$/.exec(name);if(!m||m[1]!==slot||!index.has("keeper-"+slot+"-"+m[2]+".glb"))continue;const opt=document.createElement("option");opt.value=name;opt.textContent=(m[2]==="0000"?"SmallClothes":"Model e"+m[2])+" · "+m[3];select.append(opt);}
    let current="keeper-"+slot+"-0000.glb";select.value=current;
    select.onchange=async()=>{if(busy||token!==run||world!==w)return;const next=select.value;if(next===current)return;busy=true;for(const s of selectors.querySelectorAll("select"))s.disabled=true;say("Wczytuję "+label+"…");
     try{const obj=await loadPart(w,index.get(next),token);replacePart(w,slot,obj);current=next;say(label+": "+select.selectedOptions[0].textContent+" · pozostałe sloty bez zmian.");}
     catch(e){if(token===run){select.value=current;say("Błąd "+label+": "+e.message);}}
     finally{if(token===run){busy=false;for(const s of selectors.querySelectorAll("select"))s.disabled=false;}}
-   };wrapper.append(select);selectors.append(wrapper);
+   };wrapper.append(select);if(shapeMode){const off=document.createElement("button");off.type="button";off.className="control";off.textContent="Wyłącz Shape Key";off.onclick=()=>{if(busy)return;const m=/^(?:0101|0201)-(body|hands|legs|feet)-(\d{4})-shp_/.exec(current);if(m){select.value="keeper-"+slot+"-"+m[2]+".glb";select.onchange();}};wrapper.append(off);}selectors.append(wrapper);
   }
  }
  input.onchange=async()=>{const files=Array.from(input.files||[]);if(!files.length)return;reset();const token=run;busy=true;$("slotReset").disabled=false;say("Sprawdzam zestaw plików…");try{
-  const result=indexFiles(files);index=result.index;const [T,L,C]=await library();if(token!==run)return;const w=createWorld(T,C.OrbitControls,L.GLTFLoader);world=w;
+  const result=indexFiles(files,shapeMode);index=result.index;const [T,L,C]=await library();if(token!==run)return;const w=createWorld(T,C.OrbitControls,L.GLTFLoader);world=w;
   const initial=[["base","keeper-base.glb"],...SLOTS.map(([s])=>[s,"keeper-"+s+"-0000.glb"])];
   for(let i=0;i<initial.length;i++){const [slot,name]=initial[i];say("Wczytuję część "+(i+1)+"/"+initial.length+"…");replacePart(w,slot,await loadPart(w,index.get(name),token));}
   fit(w);setSelectors(w,token);for(const id of ["slotLeft","slotRight","slotMinus","slotPlus"])$(id).disabled=false;say("Gotowe: "+index.size+" plików w indeksie, 5 aktywnych modeli"+(result.ignored.length?" · pominięto "+result.ignored.length:"")+".");
  }catch(e){if(token===run){reset();say("Błąd: "+e.message);}}finally{if(token===run)busy=false;}};
  function orbit(angle,scale){const w=world;if(!w||!w.parts.size)return;const offset=w.camera.position.clone().sub(w.controls.target),s=new w.T.Spherical().setFromVector3(offset);s.theta+=angle;s.radius=Math.max(w.controls.minDistance,Math.min(w.controls.maxDistance,s.radius*scale));w.camera.position.copy(w.controls.target).add(new w.T.Vector3().setFromSpherical(s));w.controls.update();w.draw();}
+ if(shapeMode&&$("shapeReset"))$("shapeReset").onclick=async()=>{if(busy)return;for(const select of selectors.querySelectorAll("select")){const m=/^(?:0101|0201)-(body|hands|legs|feet)-(\d{4})-shp_/.exec(select.value);if(m){select.value="keeper-"+m[1]+"-"+m[2]+".glb";await select.onchange();}}};
  $("slotLeft").onclick=()=>orbit(-Math.PI/8,1);$("slotRight").onclick=()=>orbit(Math.PI/8,1);$("slotMinus").onclick=()=>orbit(0,1.2);$("slotPlus").onclick=()=>orbit(0,1/1.2);$("slotReset").onclick=()=>{reset();say("");};
  return {reset:()=>{reset();say("");}};
 }
