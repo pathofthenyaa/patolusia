@@ -31,21 +31,30 @@ function validateRanges(entry,meshes){
  }return out;
 }
 function filterIndices(original,ranges,hidden){const out=new original.constructor(original.length);let n=0;for(const q of ranges){if(q.attributes.some(a=>hidden.has(a)))continue;out.set(original.subarray(q.start,q.start+q.count),n);n+=q.count;}return out.slice(0,n);}
+// Laboratory EQP snapshot: only the visually confirmed rule is enabled.
+// 0101-feet-0633: EnableFootFlags + FootHideCalf + FootHideAnkle.
+// FootHideAnkle is intentionally not interpreted yet.
+const LAB_EQP=Object.freeze({"0101-feet-0633":Object.freeze(["EnableFootFlags","FootHideCalf","FootHideAnkle"])});
+function eqpHidden(source,slot,enabled){const flags=LAB_EQP[source]||[];return new Set(enabled&&slot==="legs"&&flags.includes("EnableFootFlags")&&flags.includes("FootHideCalf")?["atr_sne"]:[]);}
 function mount({panel,checkGLB,shapeMode=false}){
  const $=id=>panel.querySelector("#"+id),status=$("slotStatus"),host=$("slotViewport"),input=$("slotFiles"),selectors=$("slotSelectors");
  let run=0,world=null,index=new Map(),busy=false,libs=null,attributeMap=null;
  const attrData=new WeakMap(),hiddenBySlot=new Map(),attrPanels=new Map();
+ function refreshAll(w){for(const [slot] of SLOTS)refreshAttributes(w,slot);}
+ function autoHidden(w,slot){return eqpHidden(attrData.get(w.parts.get("feet"))?.source,slot,!!$("shapeEqp")?.checked);}
  function refreshAttributes(w,slot){const panel=attrPanels.get(slot),obj=w.parts.get(slot);if(!panel||!obj)return;panel.replaceChildren();const data=attrData.get(obj);if(!data||data.error){panel.textContent=data?.error||"Brak mapy atrybutów";return;}
  const hidden=hiddenBySlot.get(slot)||new Set();hiddenBySlot.set(slot,hidden);
+ const automatic=autoHidden(w,slot);
  const names=[...new Set(data.meshes.flatMap(m=>m.ranges.flatMap(q=>q.attributes)))].sort();
  const count=document.createElement("small");
- function apply(){let total=0,visible=0;for(const m of data.meshes){const filtered=filterIndices(m.idx.array,m.ranges,hidden);total+=m.idx.count;visible+=filtered.length;m.o.geometry.setIndex(filtered.length===m.idx.count?m.idx:new w.T.BufferAttribute(filtered,1));}count.textContent="Trójkąty: "+visible/3+" widocznych / "+(total-visible)/3+" ukrytych";w.draw();}
- for(const name of names){const label=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=hidden.has(name);label.style.display="flex";label.style.gap="6px";label.append(cb,document.createTextNode("Ukryj "+name));cb.onchange=()=>{if(cb.checked)hidden.add(name);else hidden.delete(name);apply();};panel.append(label);}
- const reset=document.createElement("button");reset.type="button";reset.className="control";reset.textContent="Przywróć atrybuty";reset.onclick=()=>{hidden.clear();refreshAttributes(w,slot);};if(names.length)panel.append(reset);panel.append(count);apply();
+ function apply(){let total=0,visible=0;for(const m of data.meshes){const filtered=filterIndices(m.idx.array,m.ranges,new Set([...hidden,...automatic]));total+=m.idx.count;visible+=filtered.length;m.o.geometry.setIndex(filtered.length===m.idx.count?m.idx:new w.T.BufferAttribute(filtered,1));}count.textContent="Trójkąty: "+visible/3+" widocznych / "+(total-visible)/3+" ukrytych";w.draw();}
+ for(const name of names){const label=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=hidden.has(name)||automatic.has(name);cb.disabled=automatic.has(name);label.style.display="flex";label.style.gap="6px";label.append(cb,document.createTextNode("Ukryj "+name+(automatic.has(name)?" · EQP":"")));cb.onchange=()=>{if(cb.checked)hidden.add(name);else hidden.delete(name);apply();};panel.append(label);}
+ const reset=document.createElement("button");reset.type="button";reset.className="control";reset.textContent="Wyczyść ręczne ukrywanie";reset.onclick=()=>{hidden.clear();refreshAttributes(w,slot);};if(names.length)panel.append(reset);panel.append(count);apply();
  }
  function say(s){status.textContent=s;}
  function reset(){
-  run++;busy=false;attributeMap=null;hiddenBySlot.clear();attrPanels.clear();if(shapeMode&&$("shapeWire"))for(const id of ["shapeWire","shapeSolid","shapeDouble","shapeHidebase",...SLOTS.map(([s])=>"shapeHide"+s)])$(id).checked=false;input.value="";index.clear();selectors.replaceChildren();$("slotReset").disabled=true;
+  run++;busy=false;attributeMap=null;hiddenBySlot.clear();attrPanels.clear();if(shapeMode&&$("shapeEqp"))$("shapeEqp").checked=true;if(shapeMode&&$("shapeEqp"))$("shapeEqp").onchange=()=>{if(world)refreshAll(world);};
+ if(shapeMode&&$("shapeWire"))for(const id of ["shapeWire","shapeSolid","shapeDouble","shapeHidebase",...SLOTS.map(([s])=>"shapeHide"+s)])$(id).checked=false;input.value="";index.clear();selectors.replaceChildren();$("slotReset").disabled=true;
   const w=world;world=null;if(w){w.observer.disconnect();w.controls.dispose();for(const obj of w.parts.values()){restore(obj);disposeObject(obj);}w.parts.clear();w.renderer.dispose();w.renderer.forceContextLoss();w.renderer.domElement.remove();}
   host.replaceChildren();host.textContent="Wybierz lokalne pliki Miqo’te.";for(const id of ["slotLeft","slotRight","slotMinus","slotPlus"])$(id).disabled=true;
  }
@@ -74,7 +83,8 @@ function mount({panel,checkGLB,shapeMode=false}){
   try{const entry=attributeMap?.files?.[file.name.toLowerCase()];if(!entry)throw Error("Brak mapy dla modelu");
    if(!/^[a-f0-9]{64}$/.test(entry.sha256))throw Error("Nieprawidłowy SHA-256");
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Niezgodny SHA-256");
-   const meshes=[];gltf.scene.traverse(o=>{if(o.isMesh)meshes.push(o);});attrData.set(gltf.scene,{meshes:validateRanges(entry,meshes)});
+   const meshes=[];gltf.scene.traverse(o=>{if(o.isMesh)meshes.push(o);});const filename=file.name.toLowerCase();const source=filename==="keeper-feet-0633.glb"||filename==="before-keeper-feet-0633.glb"||filename==="0101-feet-0633-shp_leg.glb"?"0101-feet-0633":null;
+   if(source&&entry.source!==source)throw Error("Niezgodne źródło EQP");attrData.set(gltf.scene,{meshes:validateRanges(entry,meshes),source});
   }catch(e){attrData.set(gltf.scene,{error:"Atrybuty zablokowane: "+e.message});}
  }
  if(token!==run||w!==world){disposeObject(gltf.scene);throw Error("Anulowano");}
@@ -83,7 +93,7 @@ function mount({panel,checkGLB,shapeMode=false}){
  const originalMaterials=new WeakMap();
  function restore(obj){obj?.traverse(o=>{if(originalMaterials.has(o)){const old=originalMaterials.get(o);for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.dispose();o.material=old;originalMaterials.delete(o);}});}
  function diagnostic(w){if(!shapeMode||!$("shapeWire"))return;for(const [slot,obj] of w.parts){obj.visible=!$("shapeHide"+slot)?.checked;restore(obj);obj.traverse(o=>{if(!o.isMesh||!o.material)return;const wire=$("shapeWire").checked,solid=$("shapeSolid").checked,double=$("shapeDouble").checked;if(!wire&&!solid&&!double)return;originalMaterials.set(o,o.material);const make=m=>{const c=solid?new w.T.MeshStandardMaterial({color:0xb8b8b8,roughness:.8,side:m.side}):m.clone();if(wire)c.wireframe=true;if(double)c.side=w.T.DoubleSide;return c;};o.material=Array.isArray(o.material)?o.material.map(make):make(o.material);});}w.draw();}
- function replacePart(w,slot,obj){const old=w.parts.get(slot);w.group.add(obj);w.parts.set(slot,obj);restore(old);disposeObject(old);refreshAttributes(w,slot);diagnostic(w);w.draw();}
+ function replacePart(w,slot,obj){const old=w.parts.get(slot);w.group.add(obj);w.parts.set(slot,obj);restore(old);disposeObject(old);if(shapeMode)refreshAll(w);diagnostic(w);w.draw();}
  function setSelectors(w,token){
   selectors.replaceChildren();
   for(const [slot,label] of SLOTS){
@@ -112,5 +122,5 @@ function mount({panel,checkGLB,shapeMode=false}){
  $("slotLeft").onclick=()=>orbit(-Math.PI/8,1);$("slotRight").onclick=()=>orbit(Math.PI/8,1);$("slotMinus").onclick=()=>orbit(0,1.2);$("slotPlus").onclick=()=>orbit(0,1/1.2);$("slotReset").onclick=()=>{reset();say("");};
  return {reset:()=>{reset();say("");}};
 }
-const api={indexFiles,options,disposeObject,mount,validateRanges,filterIndices};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.DresserSlotLab=api;
+const api={indexFiles,options,disposeObject,mount,validateRanges,filterIndices,eqpHidden};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.DresserSlotLab=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
