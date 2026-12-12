@@ -56,7 +56,7 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.163"></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><meta name="ffxiv-module-version" content="1.164"></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -79,8 +79,8 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <h2>Znajdź przedmiot</h2>
 
 <form id="searchForm">
-<div class="market-search-fields"><div class="field"><label for="query">Nazwa przedmiotu (EN)</label><input id="query" type="search" placeholder="np. Dark Matter" maxlength="80" autocomplete="off"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div></div>
-<div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button></div>
+<div class="fields market-filter-fields"><div class="field wide"><label for="query">Nazwa przedmiotu (EN)</label><input id="query" type="search" placeholder="np. Dark Matter" maxlength="80" autocomplete="off"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div><div class="field hidden" id="subcategoryField"><label for="searchSubcategory">Podkategoria</label><select id="searchSubcategory"></select></div><div class="field hidden" id="roleField"><label for="searchRole">Rola</label><select id="searchRole"></select></div><div class="field hidden" id="jobField"><label for="searchJob">Job</label><select id="searchJob"></select></div><div class="field hidden" id="levelFromField"><label for="levelFrom">Poziom od</label><input id="levelFrom" type="number" min="1" max="999" step="1" placeholder="—"></div><div class="field hidden" id="levelToField"><label for="levelTo">Poziom do</label><input id="levelTo" type="number" min="1" max="999" step="1" placeholder="—"></div></div>
+<div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button><button class="btn" id="resetFilters" type="button">Wyczyść filtry</button></div>
 </form>
 
 <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
@@ -113,7 +113,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <progress id="loadingProgress" aria-label="Postęp pobierania"></progress>
 <div id="loadingCount" class="loading-count" aria-live="polite">Oczekiwanie na odpowiedź</div>
 </div></div>
-<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.163"></script><script src="../js/ffxiv-favorites.js?v=1.163"></script>
+<script src="../js/app.js"></script><script src="../js/ffxiv-search.js?v=1.164"></script><script src="../js/ffxiv-favorites.js?v=1.164"></script>
 <script>
 "use strict";
 const embedded=document.documentElement.classList.contains("ffxiv-embedded");
@@ -295,16 +295,42 @@ function backToMatches(){
  $("searchSection").classList.remove("hidden");
  window.scrollTo(0,0);
 }
-const marketCategories=[{"key":"weapons","name":"Broń","ids":[10,11,76,86,13,88,9,83,73,91,12,77,87,14,16,84,92,15,85,78,89]},{"key":"tools","name":"Narzędzia","ids":[19,20,21,22,23,24,25,26,27,28,29,30]},{"key":"armor","name":"Pancerz","ids":[17,31,33,36,35,37]},{"key":"accessories","name":"Biżuteria","ids":[40,39,41,42]},{"key":"materials","name":"Materiały i przedmioty","ids":[43,44,45,46,47,48,49,50,51,52,53,54,55,57,58,59,60,74,90,75,79,80]},{"key":"housing","name":"Meble i wyposażenie domu","ids":[65,66,67,56,68,69,70,71,72,81,82]}];
-const categoryIds=new Map(marketCategories.map(g=>[g.key,g.ids]));
-function marketSearchQuery(name,category){const clauses=FFXIVSearch.clauses(name),ids=categoryIds.get(category);const filter=ids?.length===1?"+ItemSearchCategory="+ids[0]:ids?.length>1?"+("+ids.map(id=>"ItemSearchCategory="+id).join(" ")+")":"";return [clauses,filter].filter(Boolean).join(" ");}
-function fillMarketCategories(){const select=$("searchCategory");for(const group of marketCategories)opt(select,group.key,group.name);}
+const roles={tank:["Tank",["PLD","WAR","DRK","GNB"]],healer:["Healer",["WHM","SCH","AST","SGE"]],melee:["Melee DPS",["MNK","DRG","NIN","SAM","RPR","VPR"]],ranged:["Ranged DPS",["BRD","MCH","DNC"]],magic:["Magical DPS",["BLM","SMN","RDM","PCT","BLU"]],craft:["Crafter",["CRP","BSM","ARM","GSM","LTW","WVR","ALC","CUL"]],gather:["Gatherer",["MIN","BTN","FSH"]]};
+const combat=["tank","healer","melee","ranged","magic"],allRoles=[...combat,"craft","gather"];
+const marketCategories=[
+ {key:"weapons",name:"Broń",roles:combat,subs:[["tank","Tank",[10,11,76,86]],["healer","Healer",[15,85,78,89]],["melee","Melee DPS",[9,13,73,83,88,91]],["ranged","Ranged DPS",[12,77,87]],["magic","Magical DPS",[14,16,84,92]]]},
+ {key:"armor",name:"Pancerz",roles:allRoles,subs:[["head","Głowa",[31]],["body","Korpus",[33]],["hands","Dłonie",[36]],["legs","Nogi",[35]],["feet","Stopy",[37]],["shield","Tarcze",[17]]]},
+ {key:"accessories",name:"Biżuteria",roles:allRoles,subs:[["ear","Kolczyki",[40]],["neck","Naszyjniki",[39]],["wrist","Bransolety",[41]],["ring","Pierścienie",[42]]]},
+ {key:"tools",name:"Narzędzia",roles:["craft","gather"],subs:[["craft","Crafter",[19,20,21,22,23,24,25,26]],["gather","Gatherer",[27,28,29]],["tackle","Przynęty i sprzęt wędkarski",[30]]]},
+ {key:"materials",name:"Materiały",subs:[["metal","Metal",[48]],["wood","Drewno",[49]],["stone","Kamień",[47]],["cloth","Tkaniny",[50]],["leather","Skóra",[51]],["bone","Kości",[52]],["reagent","Odczynniki",[53]],["ingredient","Składniki kulinarne",[44]],["seafood","Ryby i owoce morza",[46]],["crystal","Kryształy",[58]],["parts","Części broni",[55]],["catalyst","Katalizatory",[59]],["airship","Części statków",[79]]]},
+ {key:"consumables",name:"Przedmioty użytkowe",subs:[["medicine","Mikstury",[43]],["food","Żywność",[45]],["materia","Materia",[57]],["dye","Barwniki",[54]]]},
+ {key:"housing",name:"Housing",subs:[["furnishing","Meble ogólne",[56]],["chairs","Krzesła i łóżka",[68]],["tables","Stoły",[69]],["tabletop","Na stół",[70]],["wall","Na ścianę",[71]],["rugs","Dywany",[72]],["interior","Elementy wnętrza",[66]],["exterior","Elementy zewnętrzne",[65]],["outdoor","Ogród",[67]],["garden","Ogrodnictwo",[81]],["paintings","Obrazy",[82]]]},
+ {key:"collectibles",name:"Kolekcjonerskie",subs:[["minion","Miniony",[75]],["music","Orchestrion",[80]],["register","Przedmioty rejestrowane",[90]]]},
+ {key:"other",name:"Pozostałe",subs:[["misc","Różne",[60]],["seasonal","Sezonowe",[74]]]}
+];
+const categoryByKey=new Map(marketCategories.map(g=>[g.key,g]));
+function equipmentRoles(group,sub){if(!group?.roles||sub==="tackle")return [];if(group.key==="weapons"||group.key==="tools"){if(group.roles.includes(sub))return [sub];}if(group.key==="armor"&&sub==="shield")return ["tank"];return group.roles;}
+function marketSearchQuery(name,category,sub="",role="",job="",from="",to=""){
+ const group=categoryByKey.get(category),chosen=group?.subs.find(s=>s[0]===sub),ids=chosen?chosen[2]:group?.subs.flatMap(s=>s[2]);
+ const allowed=equipmentRoles(group,sub),active=allowed.includes(role)?role:allowed.length===1?allowed[0]:"",jobs=active?(roles[active]?.[1]||[]):[];
+ const parts=[FFXIVSearch.clauses(name)];if(ids?.length)parts.push(ids.length===1?"+ItemSearchCategory="+ids[0]:"+("+ids.map(id=>"ItemSearchCategory="+id).join(" ")+")");
+ if(allowed.length){for(const [v,op] of [[from,">="],[to,"<="]])if(v!==""){const n=Number(v);if(!Number.isInteger(n)||n<1||n>999)throw Error("Nieprawidłowy poziom.");parts.push("+LevelEquip"+op+n);}if(from!==""&&to!==""&&Number(from)>Number(to))throw Error("Poziom od nie może być większy niż poziom do.");
+ if(jobs.includes(job))parts.push("+ClassJobCategory."+job+"=true");else if(active&&!(chosen&&[ "weapons","tools"].includes(group.key)))parts.push("+("+jobs.map(j=>"ClassJobCategory."+j+"=true").join(" ")+")");}
+ return parts.filter(Boolean).join(" ");
+}
+function fillSelect(id,items,previous=""){const el=$(id);el.replaceChildren();opt(el,"","Wszystkie");for(const [key,name] of items)opt(el,key,name);el.value=[...el.options].some(o=>o.value===previous)?previous:"";}
+function updateFilters(){const group=categoryByKey.get($("searchCategory").value);fillSelect("searchSubcategory",(group?.subs||[]).map(s=>[s[0],s[1]]),$("searchSubcategory").value);$("subcategoryField").classList.toggle("hidden",!group);
+ const allowed=equipmentRoles(group,$("searchSubcategory").value);fillSelect("searchRole",allowed.map(k=>[k,roles[k][0]]),$("searchRole").value);if(allowed.length===1)$("searchRole").value=allowed[0];$("roleField").classList.toggle("hidden",allowed.length<2);
+ const active=$("searchRole").value;fillSelect("searchJob",(roles[active]?.[1]||[]).map(j=>[j,j]),$("searchJob").value);$("jobField").classList.toggle("hidden",!active);for(const id of ["levelFrom","levelTo"]){$(id+"Field").classList.toggle("hidden",!allowed.length);if(!allowed.length)$(id).value="";}}
+function fillMarketCategories(){for(const group of marketCategories)opt($("searchCategory"),group.key,group.name);updateFilters();}
 fillMarketCategories();
 let matchCursor=null,matchSeen=new Set(),matchBusy=false;
+ function invalidateMatches(){searchRequest++;matchBusy=false;cancelLoading();matchCursor=null;matchSeen.clear();$("matches").replaceChildren();$("searchBtn").disabled=false;message("searchStatus","");paintMoreMatches();}
+ $("searchCategory").onchange=()=>{$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";updateFilters();invalidateMatches();};$("searchSubcategory").onchange=()=>{$("searchRole").value="";$("searchJob").value="";updateFilters();invalidateMatches();};$("searchRole").onchange=()=>{$("searchJob").value="";updateFilters();invalidateMatches();};for(const id of ["query","levelFrom","levelTo","searchJob"])$(id).addEventListener("input",invalidateMatches);$("resetFilters").onclick=()=>{$("searchCategory").value="";$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";$("levelFrom").value="";$("levelTo").value="";updateFilters();invalidateMatches();};
 function paintMoreMatches(){$("moreMatches").classList.toggle("hidden",!matchCursor);$("moreMatches").disabled=matchBusy;}
 async function findItems(ev,more=false){
  ev?.preventDefault();if(matchBusy)return;
- const query=$("query").value.trim(),category=$("searchCategory").value,search=marketSearchQuery(query,category);
+ const query=$("query").value.trim(),category=$("searchCategory").value;let search;try{search=marketSearchQuery(query,category,$("searchSubcategory").value,$("searchRole").value,$("searchJob").value,$("levelFrom").value,$("levelTo").value);}catch(e){message("searchStatus",e.message,true);return;}
  if(more?!matchCursor:!search||query&&FFXIVSearch.folded(query).length<2){if(!more)message("searchStatus","Wpisz przynajmniej dwa znaki lub wybierz kategorię.");return;}
  const token=++searchRequest,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram wyniki XIVAPI…");selectedItem=null;matchBusy=true;
  resetPrices();$("resultSection").classList.add("hidden");if(!more){matchCursor=null;matchSeen.clear();$("matches").replaceChildren();}
