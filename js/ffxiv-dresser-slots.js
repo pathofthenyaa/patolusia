@@ -19,12 +19,33 @@ function disposeObject(obj){
  for(const t of textures){const im=t.source?.data;if(im&&typeof im.close==="function")bitmaps.add(im);t.dispose();}
  for(const im of bitmaps)im.close();for(const m of materials)m.dispose();for(const g of geometries)g.dispose();obj.removeFromParent();
 }
+function validateRanges(entry,meshes){
+ if(!entry||!Array.isArray(entry.meshes)||entry.meshes.length!==meshes.length)throw Error("Niezgodna liczba siatek");
+ const matched=new Set(),out=[];
+ for(const m of entry.meshes){
+  const found=meshes.filter(o=>o.name===m.mesh);if(found.length!==1||matched.has(found[0]))throw Error("Niejednoznaczna siatka: "+m.mesh);
+  const o=found[0],g=o.geometry,idx=g.index;if(!idx||idx.count!==m.indexCount||g.groups.length||Array.isArray(o.material)||g.drawRange.start!==0||g.drawRange.count<idx.count)throw Error("Niezgodny bufor: "+m.mesh);
+  let cursor=0;if(!Array.isArray(m.ranges))throw Error("Brak zakresów");
+  for(const q of m.ranges){if(q.start!==cursor||!Number.isSafeInteger(q.count)||q.count<=0||q.count%3||!Array.isArray(q.attributes)||q.attributes.some(a=>typeof a!=="string"||!/^atr_[a-z0-9_]+$/.test(a)))throw Error("Nieprawidłowy zakres");cursor+=q.count;}
+  if(cursor!==idx.count)throw Error("Niepełny zakres");matched.add(o);out.push({o,idx,ranges:m.ranges});
+ }return out;
+}
+function filterIndices(original,ranges,hidden){const out=new original.constructor(original.length);let n=0;for(const q of ranges){if(q.attributes.some(a=>hidden.has(a)))continue;out.set(original.subarray(q.start,q.start+q.count),n);n+=q.count;}return out.slice(0,n);}
 function mount({panel,checkGLB,shapeMode=false}){
  const $=id=>panel.querySelector("#"+id),status=$("slotStatus"),host=$("slotViewport"),input=$("slotFiles"),selectors=$("slotSelectors");
- let run=0,world=null,index=new Map(),busy=false,libs=null;
+ let run=0,world=null,index=new Map(),busy=false,libs=null,attributeMap=null;
+ const attrData=new WeakMap(),hiddenBySlot=new Map(),attrPanels=new Map();
+ function refreshAttributes(w,slot){const panel=attrPanels.get(slot),obj=w.parts.get(slot);if(!panel||!obj)return;panel.replaceChildren();const data=attrData.get(obj);if(!data||data.error){panel.textContent=data?.error||"Brak mapy atrybutów";return;}
+ const hidden=hiddenBySlot.get(slot)||new Set();hiddenBySlot.set(slot,hidden);
+ const names=[...new Set(data.meshes.flatMap(m=>m.ranges.flatMap(q=>q.attributes)))].sort();
+ const count=document.createElement("small");
+ function apply(){let total=0,visible=0;for(const m of data.meshes){const filtered=filterIndices(m.idx.array,m.ranges,hidden);total+=m.idx.count;visible+=filtered.length;m.o.geometry.setIndex(filtered.length===m.idx.count?m.idx:new w.T.BufferAttribute(filtered,1));}count.textContent="Trójkąty: "+visible/3+" widocznych / "+(total-visible)/3+" ukrytych";w.draw();}
+ for(const name of names){const label=document.createElement("label"),cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=hidden.has(name);label.style.display="flex";label.style.gap="6px";label.append(cb,document.createTextNode("Ukryj "+name));cb.onchange=()=>{if(cb.checked)hidden.add(name);else hidden.delete(name);apply();};panel.append(label);}
+ const reset=document.createElement("button");reset.type="button";reset.className="control";reset.textContent="Przywróć atrybuty";reset.onclick=()=>{hidden.clear();refreshAttributes(w,slot);};if(names.length)panel.append(reset);panel.append(count);apply();
+ }
  function say(s){status.textContent=s;}
  function reset(){
-  run++;busy=false;if(shapeMode&&$("shapeWire"))for(const id of ["shapeWire","shapeSolid","shapeDouble","shapeHidebase",...SLOTS.map(([s])=>"shapeHide"+s)])$(id).checked=false;input.value="";index.clear();selectors.replaceChildren();$("slotReset").disabled=true;
+  run++;busy=false;attributeMap=null;hiddenBySlot.clear();attrPanels.clear();if(shapeMode&&$("shapeWire"))for(const id of ["shapeWire","shapeSolid","shapeDouble","shapeHidebase",...SLOTS.map(([s])=>"shapeHide"+s)])$(id).checked=false;input.value="";index.clear();selectors.replaceChildren();$("slotReset").disabled=true;
   const w=world;world=null;if(w){w.observer.disconnect();w.controls.dispose();for(const obj of w.parts.values()){restore(obj);disposeObject(obj);}w.parts.clear();w.renderer.dispose();w.renderer.forceContextLoss();w.renderer.domElement.remove();}
   host.replaceChildren();host.textContent="Wybierz lokalne pliki Miqo’te.";for(const id of ["slotLeft","slotRight","slotMinus","slotPlus"])$(id).disabled=true;
  }
@@ -49,12 +70,20 @@ function mount({panel,checkGLB,shapeMode=false}){
   const buffer=await file.arrayBuffer();if(token!==run||w!==world)throw Error("Anulowano");
   const gltf=await w.loader.parseAsync(buffer,"");
   if(token!==run||w!==world){disposeObject(gltf.scene);throw Error("Anulowano");}
-  return gltf.scene;
+  if(shapeMode&&file.name.toLowerCase()!=="keeper-base.glb"){
+  try{const entry=attributeMap?.files?.[file.name.toLowerCase()];if(!entry)throw Error("Brak mapy dla modelu");
+   if(!/^[a-f0-9]{64}$/.test(entry.sha256))throw Error("Nieprawidłowy SHA-256");
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer)),b=>b.toString(16).padStart(2,"0")).join("");if(hash!==entry.sha256)throw Error("Niezgodny SHA-256");
+   const meshes=[];gltf.scene.traverse(o=>{if(o.isMesh)meshes.push(o);});attrData.set(gltf.scene,{meshes:validateRanges(entry,meshes)});
+  }catch(e){attrData.set(gltf.scene,{error:"Atrybuty zablokowane: "+e.message});}
+ }
+ if(token!==run||w!==world){disposeObject(gltf.scene);throw Error("Anulowano");}
+ return gltf.scene;
  }
  const originalMaterials=new WeakMap();
  function restore(obj){obj?.traverse(o=>{if(originalMaterials.has(o)){const old=originalMaterials.get(o);for(const m of (Array.isArray(o.material)?o.material:[o.material]))m.dispose();o.material=old;originalMaterials.delete(o);}});}
  function diagnostic(w){if(!shapeMode||!$("shapeWire"))return;for(const [slot,obj] of w.parts){obj.visible=!$("shapeHide"+slot)?.checked;restore(obj);obj.traverse(o=>{if(!o.isMesh||!o.material)return;const wire=$("shapeWire").checked,solid=$("shapeSolid").checked,double=$("shapeDouble").checked;if(!wire&&!solid&&!double)return;originalMaterials.set(o,o.material);const make=m=>{const c=solid?new w.T.MeshStandardMaterial({color:0xb8b8b8,roughness:.8,side:m.side}):m.clone();if(wire)c.wireframe=true;if(double)c.side=w.T.DoubleSide;return c;};o.material=Array.isArray(o.material)?o.material.map(make):make(o.material);});}w.draw();}
- function replacePart(w,slot,obj){const old=w.parts.get(slot);w.group.add(obj);w.parts.set(slot,obj);restore(old);disposeObject(old);diagnostic(w);w.draw();}
+ function replacePart(w,slot,obj){const old=w.parts.get(slot);w.group.add(obj);w.parts.set(slot,obj);restore(old);disposeObject(old);refreshAttributes(w,slot);diagnostic(w);w.draw();}
  function setSelectors(w,token){
   selectors.replaceChildren();
   for(const [slot,label] of SLOTS){
@@ -67,11 +96,12 @@ function mount({panel,checkGLB,shapeMode=false}){
     try{const obj=await loadPart(w,index.get(next),token);replacePart(w,slot,obj);current=next;say(label+": "+select.selectedOptions[0].textContent+" · pozostałe sloty bez zmian.");}
     catch(e){if(token===run){select.value=current;say("Błąd "+label+": "+e.message);}}
     finally{if(token===run){busy=false;for(const s of selectors.querySelectorAll("select"))s.disabled=false;}}
-   };wrapper.append(select);if(shapeMode){const compare=document.createElement("button");compare.type="button";compare.className="control";compare.textContent="Przed / po PBD";compare.onclick=()=>{if(busy)return;const m=/^(before-)?keeper-(body|hands|legs|feet)-(\d{4})\.glb$/.exec(current);if(!m){say("Najpierw wyłącz Shape Key.");return;}const next=(m[1]?"":"before-")+"keeper-"+slot+"-"+m[3]+".glb";if(!index.has(next)){say("Brak pliku "+next);return;}select.value=next;select.onchange();};wrapper.append(compare);const off=document.createElement("button");off.type="button";off.className="control";off.textContent="Wyłącz Shape Key";off.onclick=()=>{if(busy)return;const m=/^(?:0101|0201)-(body|hands|legs|feet)-(\d{4})-shp_/.exec(current);if(m){select.value="keeper-"+slot+"-"+m[2]+".glb";select.onchange();}};wrapper.append(off);}selectors.append(wrapper);
+   };wrapper.append(select);if(shapeMode){const compare=document.createElement("button");compare.type="button";compare.className="control";compare.textContent="Przed / po PBD";compare.onclick=()=>{if(busy)return;const m=/^(before-)?keeper-(body|hands|legs|feet)-(\d{4})\.glb$/.exec(current);if(!m){say("Najpierw wyłącz Shape Key.");return;}const next=(m[1]?"":"before-")+"keeper-"+slot+"-"+m[3]+".glb";if(!index.has(next)){say("Brak pliku "+next);return;}select.value=next;select.onchange();};wrapper.append(compare);const off=document.createElement("button");off.type="button";off.className="control";off.textContent="Wyłącz Shape Key";off.onclick=()=>{if(busy)return;const m=/^(?:0101|0201)-(body|hands|legs|feet)-(\d{4})-shp_/.exec(current);if(m){select.value="keeper-"+slot+"-"+m[2]+".glb";select.onchange();}};wrapper.append(off);const attrs=document.createElement("div");attrs.className="attribute-controls";wrapper.append(attrs);attrPanels.set(slot,attrs);}selectors.append(wrapper);refreshAttributes(w,slot);
   }
  }
  input.onchange=async()=>{const files=Array.from(input.files||[]);if(!files.length)return;reset();const token=run;busy=true;$("slotReset").disabled=false;say("Sprawdzam zestaw plików…");try{
-  const result=indexFiles(files,shapeMode);index=result.index;const [T,L,C]=await library();if(token!==run)return;const w=createWorld(T,C.OrbitControls,L.GLTFLoader);world=w;
+  const maps=shapeMode?files.filter(f=>f.name.toLowerCase()==="attribute-glb-map.json"):[];if(maps.length>1)throw Error("Wybierz jedną mapę atrybutów");if(maps.length){if(maps[0].size>5000000)throw Error("Mapa za duża");const parsed=JSON.parse(await maps[0].text());if(token!==run)return;if(parsed.schema!==1||!parsed.files||typeof parsed.files!=="object"||Array.isArray(parsed.files))throw Error("Nieobsługiwana mapa atrybutów");attributeMap=parsed;}
+ const result=indexFiles(files.filter(f=>!maps.includes(f)),shapeMode);index=result.index;const [T,L,C]=await library();if(token!==run)return;const w=createWorld(T,C.OrbitControls,L.GLTFLoader);world=w;
   const initial=[["base","keeper-base.glb"],...SLOTS.map(([s])=>[s,"keeper-"+s+"-0000.glb"])];
   for(let i=0;i<initial.length;i++){const [slot,name]=initial[i];say("Wczytuję część "+(i+1)+"/"+initial.length+"…");replacePart(w,slot,await loadPart(w,index.get(name),token));}
   fit(w);setSelectors(w,token);for(const id of ["slotLeft","slotRight","slotMinus","slotPlus"])$(id).disabled=false;say("Gotowe: "+index.size+" plików w indeksie, 5 aktywnych modeli"+(result.ignored.length?" · pominięto "+result.ignored.length:"")+".");
@@ -82,5 +112,5 @@ function mount({panel,checkGLB,shapeMode=false}){
  $("slotLeft").onclick=()=>orbit(-Math.PI/8,1);$("slotRight").onclick=()=>orbit(Math.PI/8,1);$("slotMinus").onclick=()=>orbit(0,1.2);$("slotPlus").onclick=()=>orbit(0,1/1.2);$("slotReset").onclick=()=>{reset();say("");};
  return {reset:()=>{reset();say("");}};
 }
-const api={indexFiles,options,disposeObject,mount};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.DresserSlotLab=api;
+const api={indexFiles,options,disposeObject,mount,validateRanges,filterIndices};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.DresserSlotLab=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
