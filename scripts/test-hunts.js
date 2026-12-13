@@ -15,3 +15,13 @@ assert.equal(formatPoint({x:1,y:2,z:0}),"X: 1.0 · Y: 2.0 · Z: 0.0");
 assert.equal(formatPoint({x:1,y:2}),"X: 1.0 · Y: 2.0");
 for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);
 console.log("PASS — "+d.entries.length+" hunt entries, 22 stages, positions and filters");
+
+const trackSource=html.slice(html.indexOf("function trackedIds("),html.indexOf("let validIds="));
+const {trackedIds,groupTracked}=new Function(trackSource+";return {trackedIds,groupTracked};")();
+const chosen=d.entries.slice(0,4).map(r=>r.id),validIds=new Set(d.entries.map(r=>r.id));
+const tracked=trackedIds(JSON.stringify([chosen[0],chosen[1],chosen[0],"invalid",3]),validIds);
+assert.deepEqual([...tracked],chosen.slice(0,2));assert.equal(trackedIds("{",validIds).size,0);
+assert.deepEqual(groupTracked(d.entries,tracked).map(r=>r.id).sort(),chosen.slice(0,2).sort());
+const grouped=groupTracked(d.entries,new Set(chosen));assert.ok(grouped.every((r,i)=>i===0||grouped[i-1].zone.localeCompare(r.zone)<=0));
+assert.ok(html.includes('id="trackedTab"'));assert.ok(html.includes('data-track-id'));
+console.log("PASS — persisted tracking IDs, duplicates, unknown IDs and zone grouping");
