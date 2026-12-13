@@ -79,3 +79,10 @@ assert.ok(Object.values(d.items).every(item=>/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.
 const timed=[{id:2,spawns:[1]},{id:1,spawns:[]},{id:3,spawns:[2]}];
 assert.deepEqual(sortGroups(timed,"next",new Map(),()=>[],100,n=>({start:n.id===2?200:150})).map(n=>n.id),[1,3,2]);
 console.log("PASS — complete item icon paths and next availability order");
+
+const alertNode={...cross,label:"Test Ore / Test Log",type:0,level:100,kind:"legendary",area:"Area",folklore:true};
+const alert=e.gatheringRecord(alertNode,midnight),notice=e.gatheringNotice(alert,midnight);
+assert.equal(notice.title,alertNode.label);assert.equal(notice.zone,"Test · Area");assert.equal(notice.coords,"X: 1.0 · Y: 2.0");assert.equal(notice.kind,"Mining · Lv. 100 · Legendary");assert.equal(notice.time,"23:00–01:00 ET");assert.ok(notice.activation.startsWith("Dostępne teraz"));assert.ok(e.gatheringNotice(alert,alert.availableAt-300000).activation==="Dostępne za 5 min");assert.equal(e.gatheringNotice(alert,alert.windowEnd).activation,"Termin minął");assert.ok(notice.requirement);
+for(const key of Object.keys(notice))assert.ok(shell.includes('id="alarmGathering'+key[0].toUpperCase()+key.slice(1)+'"'));
+assert.equal(e.gatheringNotice(e.gatheringRecord(cross,midnight),midnight).kind,"");
+console.log("PASS — structured Gathering alarm, activation states and DOM fields");
