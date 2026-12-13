@@ -30,7 +30,9 @@ assert.ok(html.includes('encodeURIComponent(scope)+"/"+row.row_id'));
 console.log("PASS — Finder uses the selected market scope, independent of home world");
 
 assert.ok(html.includes('s.append(body);if(canCraft(src,row.row_id))s.append(linkButton("Przejdź do planera","craft",row))'));
-assert.ok(html.includes('"Receptura #"+r.id+" · Wynik ×"+r.yield'));
+assert.ok(html.includes('recipeName+" · Wynik ×"+r.yield'));
+assert.ok(html.includes('sourceRows(adjusted,row.row_id,signal,row.fields.Name)'));
+assert.ok(!html.includes('"Receptura #"+r.id'));
 console.log("PASS — craft recipe details precede planner action");
 
 const cheapest=new Function(source+";return cheapestListing;")();
@@ -58,3 +60,6 @@ console.log("PASS — recipe, exchange and vendor collapse, fishing text cleanup
 
 assert.ok(html.includes('appendRows(body,rows,[1,2,3].includes(src.type)?1:6)'));
 console.log("PASS — recipes, exchanges and vendors show one row before collapsed remainder");
+
+const recipeRows=new Function(source+html.slice(html.indexOf("function line("),html.indexOf("const names=new Map()"))+";return sourceRows;")();
+recipeRows({type:1,data:[{itemId:42,id:12345,job:13,lvl:25,yield:2}]},42,null,"Cotton Yarn").then(rows=>{assert.equal(rows[0].text,"Weaver · Lv. 25");assert.equal(rows[0].sub,"Cotton Yarn · Wynik ×2");assert.ok(!rows[0].sub.includes("12345"));console.log("PASS — recipes display the crafted item name, not the internal recipe ID");}).catch(e=>{console.error(e);process.exitCode=1;});
