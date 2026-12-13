@@ -1,0 +1,30 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
+const manifest=JSON.parse(read("ffxiv-tools/release.json")),names=Object.keys(manifest.modules);
+assert.equal(manifest.schema,1);assert.equal(names.length,9);assert.ok(!("version" in manifest));
+const shell=read("ffxiv-tools/index.html"),sw=read("service-worker.js");
+assert.ok(!shell.includes('name="ffxiv-release"'));assert.ok(!shell.includes('version:RELEASE'));
+const validation=shell.slice(shell.indexOf("function validateVersions("),shell.indexOf("async function fetchVersions("));
+const validate=new Function("moduleNames",validation+"\nreturn validateVersions;")(names);
+assert.deepEqual(validate(manifest),manifest.modules);
+assert.throws(()=>validate({schema:1,modules:{}}));
+assert.throws(()=>validate({schema:1,modules:{...manifest.modules,vistas:"invalid"}}));
+const urls=new Function("self",sw+"\nreturn versionedAssets;")({addEventListener(){}})(manifest);
+for(const [name,v] of Object.entries(manifest.modules)){
+ assert.match(v,/^\d+\.\d+(?:\.\d+)?$/);
+ assert.ok(urls.includes("./games/ffxiv-"+name+".html?v="+v));
+ const html=read("games/ffxiv-"+name+".html");
+ assert.ok(!html.includes('name="ffxiv-module-version"'));
+ assert.ok(!/\?v=\d+\.\d+/.test(html));
+ for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+  if(!m[2].trim())continue;
+  if(/type=["'](?:application\/(?:ld\+)?json|importmap)["']/.test(m[1]))JSON.parse(m[2]);
+  else if(!/type=["']module["']/.test(m[1]))new vm.Script(m[2]);
+ }
+}
+const vista=read("games/ffxiv-vistas.html"),rare=new Function(vista.match(/function isExtremelyRare\(r\)\{[^}]+\}/)[0]+";return isExtremelyRare;")();
+assert.equal(rare({meanActivationDays:14}),false);assert.equal(rare({meanActivationDays:14.001}),true);assert.equal(rare({rarity:"extreme"}),false);
+const data=JSON.parse(read("data/ffxiv-vistas.json")),restricted=Object.values(data.groups).flat().filter(v=>v.start||v.end||v.weather.length);
+assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite(v.meanActivationDays)));
+console.log("PASS — registry, cache URLs, module scripts, rarity threshold");

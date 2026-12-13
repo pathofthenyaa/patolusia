@@ -39,7 +39,8 @@
             10
           ]
         ],
-        "hint": "Kamienny występ muru od strony schodów, na NW od The Bismarck"
+        "hint": "Kamienny występ muru od strony schodów, na NW od The Bismarck",
+        "meanActivationDays": 0.08150929873247575
       },
       {
         "id": 2162689,
@@ -77,7 +78,8 @@
             10
           ]
         ],
-        "hint": "Górny pokład; dziób → koniec bukszprytu"
+        "hint": "Górny pokład; dziób → koniec bukszprytu",
+        "meanActivationDays": 0.057960380945327065
       },
       {
         "id": 2162690,
@@ -119,7 +121,8 @@
             10
           ]
         ],
-        "hint": "Środek tunelu przy wejściu do groty"
+        "hint": "Środek tunelu przy wejściu do groty",
+        "meanActivationDays": 0.4822651124906442
       },
       {
         "id": 2162691,
@@ -161,7 +164,8 @@
             10
           ]
         ],
-        "hint": "Pomost przy NPC"
+        "hint": "Pomost przy NPC",
+        "meanActivationDays": 0.06502876937606802
       },
       {
         "id": 2162692,
@@ -205,7 +209,8 @@
         "hint": "Wschodnie schody przy bramie; słupek płotu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.2440073769639728
       },
       {
         "id": 2162693,
@@ -250,7 +255,8 @@
         "hint": "Podstawa skały przy klifie na zachód od domu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.0649744618315027
       },
       {
         "id": 2162694,
@@ -294,7 +300,8 @@
         "hint": "Środek łuku bramy do Mist",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.4899000909280625
       },
       {
         "id": 2162695,
@@ -336,7 +343,8 @@
             10
           ]
         ],
-        "hint": "Styk płotu i zachodniej ściany latarni"
+        "hint": "Styk płotu i zachodniej ściany latarni",
+        "meanActivationDays": 0.09738426358036215
       },
       {
         "id": 2162696,
@@ -384,7 +392,8 @@
         "hint": "Schody → stół przy prawej ścianie → półka; twarzą do sali",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.2512917784965476
       },
       {
         "id": 2162697,
@@ -433,7 +442,8 @@
         "hint": "Latarnia najbliżej wodospadu; skok ze skały X:10.4 Y:6.6 ze Sprintem",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.0577867015927268
       },
       {
         "id": 2162698,
@@ -479,7 +489,8 @@
             15
           ]
         ],
-        "hint": "Trzeci pień naprzeciw moogle'a pocztowego"
+        "hint": "Trzeci pień naprzeciw moogle'a pocztowego",
+        "meanActivationDays": 0.057776213253454695
       },
       {
         "id": 2162699,
@@ -525,7 +536,8 @@
             15
           ]
         ],
-        "hint": "Wejście do ogrodu sanktuarium"
+        "hint": "Wejście do ogrodu sanktuarium",
+        "meanActivationDays": 0.08080947779670976
       },
       {
         "id": 2162700,
@@ -571,7 +583,8 @@
             15
           ]
         ],
-        "hint": "Gałąź nad Sylphic Vendor"
+        "hint": "Gałąź nad Sylphic Vendor",
+        "meanActivationDays": 0.0577867015927268
       },
       {
         "id": 2162701,
@@ -609,7 +622,8 @@
             5
           ]
         ],
-        "hint": "Wierzchołek trójkąta srebrnych pól; twarzą do strażników"
+        "hint": "Wierzchołek trójkąta srebrnych pól; twarzą do strażników",
+        "meanActivationDays": 0.08106671920438653
       },
       {
         "id": 2162702,
@@ -649,7 +663,8 @@
         "hint": "Wschodnia latarnia pod balkonem Hustings Strip",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.1093571673371332
       },
       {
         "id": 2162703,
@@ -690,7 +705,8 @@
         "hint": "Markiza przy początku schodów; skok z głazu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.057750630364689026
       },
       {
         "id": 2162704,
@@ -731,7 +747,8 @@
             5
           ]
         ],
-        "hint": "Półka klifu przy potoku; zalecany lot"
+        "hint": "Półka klifu przy potoku; zalecany lot",
+        "meanActivationDays": 0.4749272048091791
       },
       {
         "id": 2162705,
@@ -773,7 +790,8 @@
             15
           ]
         ],
-        "hint": "Kępa drzew naprzeciw Goobbue"
+        "hint": "Kępa drzew naprzeciw Goobbue",
+        "meanActivationDays": 0.24517035918093322
       },
       {
         "id": 2162706,
@@ -814,7 +832,8 @@
             15
           ]
         ],
-        "hint": "Koniec występu ruin"
+        "hint": "Koniec występu ruin",
+        "meanActivationDays": 0.4877085374179951
       },
       {
         "id": 2162707,
@@ -856,7 +875,8 @@
             15
           ]
         ],
-        "hint": "Platforma pod północną stroną mostu"
+        "hint": "Platforma pod północną stroną mostu",
+        "meanActivationDays": 0.08106671920438653
       },
       {
         "id": 2162708,
@@ -898,7 +918,8 @@
             10
           ]
         ],
-        "hint": "Brzeg ścieżki przed skalnymi łukami"
+        "hint": "Brzeg ścieżki przed skalnymi łukami",
+        "meanActivationDays": 0.06502876937606802
       },
       {
         "id": 2162709,
@@ -943,7 +964,8 @@
         "hint": "Piętro zajazdu; donica → przegroda → lampa",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.09776490509463766
       },
       {
         "id": 2162710,
@@ -988,7 +1010,8 @@
         "hint": "Dach chaty; wejście po skałach z tyłu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.2490319420450183
       },
       {
         "id": 2162711,
@@ -1030,7 +1053,8 @@
             5
           ]
         ],
-        "hint": "Krzesło na końcu pomostu"
+        "hint": "Krzesło na końcu pomostu",
+        "meanActivationDays": 0.06526075111889472
       },
       {
         "id": 2162712,
@@ -1072,7 +1096,8 @@
             5
           ]
         ],
-        "hint": "Szczyt wieży, krawędź muru na lewo od NPC"
+        "hint": "Szczyt wieży, krawędź muru na lewo od NPC",
+        "meanActivationDays": 0.256051921189174
       },
       {
         "id": 2162713,
@@ -1114,7 +1139,8 @@
             10
           ]
         ],
-        "hint": "Lewa część barierki od strony morza"
+        "hint": "Lewa część barierki od strony morza",
+        "meanActivationDays": 0.09700142109597046
       },
       {
         "id": 2162714,
@@ -1155,7 +1181,8 @@
             10
           ]
         ],
-        "hint": "Garnek na plaży SE wyspy Umbra"
+        "hint": "Garnek na plaży SE wyspy Umbra",
+        "meanActivationDays": 0.256051921189174
       },
       {
         "id": 2162715,
@@ -1200,7 +1227,8 @@
         "hint": "Przedni prawy kolec namiotu; przez dach",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.09817097394722535
       },
       {
         "id": 2162716,
@@ -1245,7 +1273,8 @@
         "hint": "Środkowy maszt okrągłego namiotu; przez niższy słupek",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.06492558203927254
       },
       {
         "id": 2162717,
@@ -1290,7 +1319,8 @@
         "hint": "Beczki → prawa markiza → półka skalna → szczyt dachu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.0966586673489614
       },
       {
         "id": 2162718,
@@ -1332,7 +1362,8 @@
             10
           ]
         ],
-        "hint": "Koniec największej kości; podstawa X:13.4 Y:21.5"
+        "hint": "Koniec największej kości; podstawa X:13.4 Y:21.5",
+        "meanActivationDays": 0.06481495860999525
       },
       {
         "id": 2162719,
@@ -1376,7 +1407,8 @@
         "hint": "Wschodnia część łuku ruin; przez mur",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.256051921189174
       },
       {
         "id": 2162720,
@@ -1414,7 +1446,8 @@
             15
           ]
         ],
-        "hint": "Klif z widokiem na Nym"
+        "hint": "Klif z widokiem na Nym",
+        "meanActivationDays": 0.0645330560906026
       },
       {
         "id": 2162721,
@@ -1454,7 +1487,8 @@
         "hint": "Najwyższy fragment łuku; podejście od północy",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.24348998858802778
       },
       {
         "id": 2162722,
@@ -1495,7 +1529,8 @@
         "hint": "Mały piec → komin → duży piec; skoki, nie lot",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.06481495860999525
       },
       {
         "id": 2162723,
@@ -1536,7 +1571,8 @@
         "hint": "Stół → regał → stołek przy łóżku",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.17534872275040814
       },
       {
         "id": 2162724,
@@ -1585,7 +1621,8 @@
         "hint": "Blue Badger Gate; poręcz → drzwi → lewe skrzydło bramy",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.08080947779670976
       },
       {
         "id": 2162725,
@@ -1634,7 +1671,8 @@
         "hint": "Regał X:14.7 Y:5.9 → ekspozycje broni przy południowej ścianie",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.24041806588968637
       },
       {
         "id": 2162726,
@@ -1683,7 +1721,8 @@
         "hint": "Drzewo → płótno nad dowódcami → drewniany łuk",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.3199745128969123
       },
       {
         "id": 2162727,
@@ -1732,7 +1771,8 @@
         "hint": "Korzenie przy stawie; wejście od lewej",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.0577867015927268
       },
       {
         "id": 2162728,
@@ -1778,7 +1818,8 @@
             15
           ]
         ],
-        "hint": "Most z drzewa"
+        "hint": "Most z drzewa",
+        "meanActivationDays": 0.057776213253454695
       },
       {
         "id": 2162729,
@@ -1824,7 +1865,8 @@
             15
           ]
         ],
-        "hint": "Środek balustrady mostu od strony wodospadu"
+        "hint": "Środek balustrady mostu od strony wodospadu",
+        "meanActivationDays": 0.08080947779670976
       },
       {
         "id": 2162730,
@@ -1869,7 +1911,8 @@
             15
           ]
         ],
-        "hint": "Przed wielkim świecącym grzybem"
+        "hint": "Przed wielkim świecącym grzybem",
+        "meanActivationDays": 0.49357167132320906
       },
       {
         "id": 2162731,
@@ -1918,7 +1961,7 @@
         "hintAccess": [
           "jump"
         ],
-        "rarity": "extreme"
+        "meanActivationDays": 0.9623180606806068
       },
       {
         "id": 2162732,
@@ -1964,7 +2007,8 @@
             30
           ]
         ],
-        "hint": "Parapet przy chacie"
+        "hint": "Parapet przy chacie",
+        "meanActivationDays": 0.08080947779670976
       },
       {
         "id": 2162733,
@@ -2009,7 +2053,8 @@
             30
           ]
         ],
-        "hint": "Ściana skalna"
+        "hint": "Ściana skalna",
+        "meanActivationDays": 0.2531761300610094
       },
       {
         "id": 2162734,
@@ -2058,7 +2103,8 @@
         "hint": "Komin domu najdalej od aetheryte; skok z balkonu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.08091045553241459
       },
       {
         "id": 2162735,
@@ -2104,7 +2150,8 @@
             30
           ]
         ],
-        "hint": "Środkowy słupek przy stosie kłód"
+        "hint": "Środkowy słupek przy stosie kłód",
+        "meanActivationDays": 0.057776213253454695
       },
       {
         "id": 2162736,
@@ -2150,7 +2197,8 @@
             30
           ]
         ],
-        "hint": "Krawędź urwiska naprzeciw wielkiego łuku"
+        "hint": "Krawędź urwiska naprzeciw wielkiego łuku",
+        "meanActivationDays": 0.0577867015927268
       },
       {
         "id": 2162737,
@@ -2198,7 +2246,8 @@
         "hint": "Pień na klifie → niższy korzeń → dwa lewe odgałęzienia",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.4893631481729752
       },
       {
         "id": 2162738,
@@ -2236,7 +2285,8 @@
             5
           ]
         ],
-        "hint": "Na lampie"
+        "hint": "Na lampie",
+        "meanActivationDays": 0.08074158418517126
       },
       {
         "id": 2162739,
@@ -2274,7 +2324,8 @@
             5
           ]
         ],
-        "hint": "Dach, narożnik NW"
+        "hint": "Dach, narożnik NW",
+        "meanActivationDays": 0.057851393472680604
       },
       {
         "id": 2162740,
@@ -2318,7 +2369,8 @@
         "hint": "Latarnia po lewej; skok z dachu",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.1740297701313762
       },
       {
         "id": 2162741,
@@ -2360,7 +2412,8 @@
             5
           ]
         ],
-        "hint": "Na płóciennym zadaszeniu"
+        "hint": "Na płóciennym zadaszeniu",
+        "meanActivationDays": 0.05809250613179395
       },
       {
         "id": 2162742,
@@ -2405,7 +2458,8 @@
         "hint": "Kryształ w kształcie kobry; zejście z X:30.7 Y:26.7",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.057851393472680604
       },
       {
         "id": 2162743,
@@ -2450,7 +2504,8 @@
         "hint": "Wejście do zawalonej kopalni → płot → platforma nad NPC",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.08150712873889893
       },
       {
         "id": 2162744,
@@ -2491,7 +2546,8 @@
             15
           ]
         ],
-        "hint": "Przed posągiem"
+        "hint": "Przed posągiem",
+        "meanActivationDays": 0.17534872275040814
       },
       {
         "id": 2162745,
@@ -2528,7 +2584,8 @@
             10
           ]
         ],
-        "hint": "Przed posągiem"
+        "hint": "Przed posągiem",
+        "meanActivationDays": 0.4822651124906442
       },
       {
         "id": 2162746,
@@ -2569,7 +2626,8 @@
         "hint": "Szczyt kamiennej kolumny",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.08131618174620847
       },
       {
         "id": 2162747,
@@ -2606,7 +2664,8 @@
             10
           ]
         ],
-        "hint": "Wydma przy ruinach wieży"
+        "hint": "Wydma przy ruinach wieży",
+        "meanActivationDays": 0.1312061621496465
       },
       {
         "id": 2162748,
@@ -2647,7 +2706,8 @@
         "hint": "Pochyła konstrukcja; wejście po skałach",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.05806005137064948
       },
       {
         "id": 2162749,
@@ -2684,7 +2744,8 @@
             10
           ]
         ],
-        "hint": "Przy instruktorze ćwiczących rekrutów"
+        "hint": "Przy instruktorze ćwiczących rekrutów",
+        "meanActivationDays": 0.24041806588968637
       },
       {
         "id": 2162750,
@@ -2718,7 +2779,8 @@
             50
           ]
         ],
-        "hint": "Maszt flagowy na wieży"
+        "hint": "Maszt flagowy na wieży",
+        "meanActivationDays": 0.24041806588968637
       },
       {
         "id": 2162751,
@@ -2752,7 +2814,8 @@
             50
           ]
         ],
-        "hint": "Północna strona szczytu bramy"
+        "hint": "Północna strona szczytu bramy",
+        "meanActivationDays": 0.13384625095701183
       },
       {
         "id": 2162752,
@@ -2786,7 +2849,8 @@
             50
           ]
         ],
-        "hint": "Na płocie"
+        "hint": "Na płocie",
+        "meanActivationDays": 0.1312061621496465
       },
       {
         "id": 2162753,
@@ -2819,7 +2883,8 @@
             50
           ]
         ],
-        "hint": "Jedna z południowo-zachodnich iglic"
+        "hint": "Jedna z południowo-zachodnich iglic",
+        "meanActivationDays": 0.16435320621490115
       },
       {
         "id": 2162754,
@@ -2855,7 +2920,8 @@
         "hint": "Schody X:25.7 Y:22.7 → belki → uszkodzony łuk; skok przez przerwę",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.06476574707921251
       },
       {
         "id": 2162755,
@@ -2900,7 +2966,8 @@
         "hint": "Drabina pod teleskopem; przez najbliższą lampę",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.3243777945574605
       },
       {
         "id": 2162756,
@@ -2944,7 +3011,8 @@
         "hint": "Najwyższy żyrandol wewnątrz wieży; zeskok ze schodów",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.256051921189174
       },
       {
         "id": 2162757,
@@ -2986,7 +3054,8 @@
             10
           ]
         ],
-        "hint": "Półkolisty fragment mostu; dojście gzymsem od X:11.0 Y:15.5"
+        "hint": "Półkolisty fragment mostu; dojście gzymsem od X:11.0 Y:15.5",
+        "meanActivationDays": 0.08150712873889893
       },
       {
         "id": 2162758,
@@ -3028,7 +3097,8 @@
             10
           ]
         ],
-        "hint": "Łuk na szczycie wieży; kamienne i drewniane schody"
+        "hint": "Łuk na szczycie wieży; kamienne i drewniane schody",
+        "meanActivationDays": 0.3217455947136564
       },
       {
         "id": 2162759,
@@ -3070,7 +3140,8 @@
             10
           ]
         ],
-        "hint": "Szczyt pomnika przy NPC na schodach"
+        "hint": "Szczyt pomnika przy NPC na schodach",
+        "meanActivationDays": 0.3243777945574605
       },
       {
         "id": 2162760,
@@ -3112,7 +3183,8 @@
             10
           ]
         ],
-        "hint": "Jaskinia przed plasmoidami"
+        "hint": "Jaskinia przed plasmoidami",
+        "meanActivationDays": 0.057750630364689026
       },
       {
         "id": 2162761,
@@ -3154,7 +3226,8 @@
             10
           ]
         ],
-        "hint": "Najwyższa półka klifu"
+        "hint": "Najwyższa półka klifu",
+        "meanActivationDays": 0.32415174828623566
       },
       {
         "id": 2162762,
@@ -3199,7 +3272,8 @@
         "hint": "Wschodnie blanki → występ → dach zielonego budynku",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.1709745654330236
       },
       {
         "id": 2162763,
@@ -3244,7 +3318,8 @@
         "hint": "Uszkodzony łuk ruin; wejście od SE",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.3217455947136564
       },
       {
         "id": 2162764,
@@ -3284,7 +3359,8 @@
         "hint": "Czerwona lampa za czterema cylindrami; przez niższe półki",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.09527163940271509
       },
       {
         "id": 2162765,
@@ -3322,7 +3398,8 @@
             25
           ]
         ],
-        "hint": "Górna ścieżka; drzewo przy krawędzi"
+        "hint": "Górna ścieżka; drzewo przy krawędzi",
+        "meanActivationDays": 0.07594930081847508
       },
       {
         "id": 2162766,
@@ -3360,7 +3437,8 @@
             25
           ]
         ],
-        "hint": "Skała przy kryształowym drzewie"
+        "hint": "Skała przy kryształowym drzewie",
+        "meanActivationDays": 0.07573703258186947
       },
       {
         "id": 2162767,
@@ -3401,7 +3479,8 @@
         "hint": "Szczyt drzewa; czerwony wrak → metalowe żebro → kadłub",
         "hintAccess": [
           "jump"
-        ]
+        ],
+        "meanActivationDays": 0.12215462451915036
       }
     ],
     "hw": [
@@ -7691,7 +7770,8 @@
             10
           ]
         ],
-        "hint": "Punkt widokowy nad The Yawn"
+        "hint": "Punkt widokowy nad The Yawn",
+        "meanActivationDays": 0.048610949345839725
       },
       {
         "id": 2162878,
@@ -8073,7 +8153,8 @@
         "hint": "Wysepka przy Zekki",
         "hintAccess": [
           "flight"
-        ]
+        ],
+        "meanActivationDays": 0.04861111111111111
       },
       {
         "id": 2162888,
@@ -13190,5 +13271,11 @@
     "revision": 1533606,
     "language": "pl",
     "method": "Zwięzłe własne etykiety terenowe i fakty o dojściu; numeracja zgodna z dodatkami."
+  },
+  "raritySource": {
+    "method": "Mean interval between distinct availability windows (real days)",
+    "from": "2026-01-01",
+    "to": "2036-01-01",
+    "thresholdDays": 14
   }
 }

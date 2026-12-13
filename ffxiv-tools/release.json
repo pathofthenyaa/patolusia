@@ -1,1 +1,14 @@
-{"version":"1.156"}
+{
+  "schema": 1,
+  "modules": {
+    "market": "1.186",
+    "craft": "1.186",
+    "housing": "1.186",
+    "fate": "1.186",
+    "gear": "1.186",
+    "dresser": "1.186",
+    "collections": "1.186",
+    "treasure": "1.186",
+    "vistas": "1.187"
+  }
+}
