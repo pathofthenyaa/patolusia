@@ -23,7 +23,7 @@ const tracked=trackedIds(JSON.stringify([chosen[0],chosen[1],chosen[0],"invalid"
 assert.deepEqual([...tracked],chosen.slice(0,2));assert.equal(trackedIds("{",validIds).size,0);
 assert.deepEqual(groupTracked(d.entries,tracked).map(r=>r.id).sort(),chosen.slice(0,2).sort());
 const grouped=groupTracked(d.entries,new Set(chosen));assert.ok(grouped.every((r,i)=>i===0||grouped[i-1].zone.localeCompare(r.zone)<=0));
-assert.ok(html.includes('id="trackedTab"'));assert.ok(html.includes('data-track-id'));
+assert.ok(!html.includes('trackedTab'));assert.ok(!html.includes('mode==="tracked"'));assert.ok(html.includes('data-track-id'));assert.ok(html.includes('id="routeTab" aria-pressed="false">Realizacja <span id="trackedCount">0</span>'));assert.ok(html.includes('setMode("catalog");return true;'));
 console.log("PASS — persisted tracking IDs, duplicates, unknown IDs and zone grouping");
 
 const route=require("../js/ffxiv-hunts-route.js");
