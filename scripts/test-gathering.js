@@ -74,3 +74,8 @@ assert.deepEqual(sortGroups(groups,"price-desc",priceMap,n=>n.items,0,()=>null).
 assert.deepEqual(sortGroups(groups,"price-asc",priceMap,n=>n.items,0,()=>null).map(n=>n.id),[1,2,3]);
 assert.deepEqual(sortGroups(groups,"price-desc",priceMap,n=>n.id===1?[1]:n.items,0,()=>null).map(n=>n.id),[2,1,3]);
 console.log("PASS — expansions, item icons, favorites and filtered price sorting");
+
+assert.ok(Object.values(d.items).every(item=>/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(item.icon||"")));
+const timed=[{id:2,spawns:[1]},{id:1,spawns:[]},{id:3,spawns:[2]}];
+assert.deepEqual(sortGroups(timed,"next",new Map(),()=>[],100,n=>({start:n.id===2?200:150})).map(n=>n.id),[1,3,2]);
+console.log("PASS — complete item icon paths and next availability order");
