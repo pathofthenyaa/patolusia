@@ -48,3 +48,14 @@ const retracked=route.uncomplete(restored,"a");assert.equal(retracked.done.a,und
 const final=route.complete(finished.state,rs[1],rs[1].points[0],new Set(["b"]));assert.deepEqual(route.progress(final.state,final.ids,rs),{completed:2,total:2});assert.equal(final.ids.size,0);
 assert.ok(html.includes('routeButton("Zrobione",()=>finishTarget(r,chosenPoint),true)'));
 console.log("PASS — completed target untracked, progress retained after reload and repeat tracking");
+
+assert.ok(!html.includes('routeButton("Resetuj"'));
+assert.ok(html.includes('if(total>0&&completed===total)head.append(routeButton("Zakończ",finishHunt,true))'));
+const finishSource=html.slice(html.indexOf("function finishHunt("),html.indexOf("function restoreTracking("));
+const simulateFinish=new Function("FFXIVHuntsRoute","data","initialState","initialIds","shouldSave",`let routeState=initialState,chosenPoint={x:1,y:1},ids=initialIds,rendered=0,writes=0;const readTracked=()=>ids;function persistTracking(s,i){writes++;if(!shouldSave)return false;routeState=s;ids=i;return true;}function render(){rendered++;}`+finishSource+`;finishHunt();return {routeState,chosenPoint,ids,rendered,writes};`);
+const activeFinish=simulateFinish(route,{entries:rs},finished.state,finished.ids,true);assert.equal(activeFinish.writes,0);
+const skippedFinish=simulateFinish(route,{entries:rs},route.update(finished.state,rs[1],"skip",null),finished.ids,true);assert.equal(skippedFinish.writes,0);
+const failedFinish=simulateFinish(route,{entries:rs},final.state,final.ids,false);assert.equal(failedFinish.rendered,0);assert.deepEqual(failedFinish.routeState,final.state);
+const successFinish=simulateFinish(route,{entries:rs},final.state,final.ids,true);assert.deepEqual(successFinish.routeState,route.empty());assert.equal(successFinish.ids.size,0);assert.equal(successFinish.chosenPoint,null);assert.equal(successFinish.rendered,1);
+assert.equal(simulateFinish(route,{entries:rs},route.empty(),new Set(),true).writes,0);
+console.log("PASS — finish only completed hunt, clear tracking and progress, preserve skipped targets and failed writes");

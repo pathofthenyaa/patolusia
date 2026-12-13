@@ -28,6 +28,7 @@ function saveRoute(){try{localStorage.setItem(FFXIVHuntsRoute.KEY,JSON.stringify
 function changeRoute(next){const old=routeState;routeState=next;if(!saveRoute()){routeState=old;return;}render();}
 function persistTracking(next,ids){const key=FFXIVHuntsRoute.KEY;let oldRoute,wroteRoute=false;try{oldRoute=localStorage.getItem(key);localStorage.setItem(key,JSON.stringify(next));wroteRoute=true;localStorage.setItem(TRACK_KEY,JSON.stringify([...ids]));routeState=next;return true;}catch(e){try{if(wroteRoute){if(oldRoute===null)localStorage.removeItem(key);else localStorage.setItem(key,oldRoute);}}catch(e){}$("status").textContent="Nie udało się zapisać postępu i listy śledzonych.";return false;}}
 function finishTarget(r,point){const next=FFXIVHuntsRoute.complete(routeState,r,point,readTracked());if(persistTracking(next.state,next.ids))render();}
+function finishHunt(){const engine=FFXIVHuntsRoute,ids=readTracked(),{completed,total}=engine.progress(routeState,ids,data.entries);if(!total||completed!==total)return;if(persistTracking(engine.empty(),new Set())){chosenPoint=null;render();}}
 function restoreTracking(){const engine=FFXIVHuntsRoute;let stored=null;try{stored=localStorage.getItem(engine.KEY);}catch(e){}const ids=readTracked(),state=engine.reconcile(engine.load(stored,data.entries,data.routeMaps),ids,data.entries);routeState=state;const completed=engine.completedIds(state,data.entries),remaining=new Set([...ids].filter(id=>!completed.has(id)));if(remaining.size!==ids.size)persistTracking(state,remaining);}
 
 function routeButton(label,action,primary=false){const b=node("button",label,"btn"+(primary?" primary":""));b.type="button";b.onclick=action;return b;}
@@ -36,7 +37,7 @@ function renderRoute(ids){
  $("pager").hidden=true;$("status").textContent="";list.replaceChildren();
  const summary=node("section",undefined,"card h-panel"),head=node("div",undefined,"h-route-header");
  head.append(node("strong",completed+" / "+total+" celów"));
- if(total)head.append(routeButton("Resetuj",()=>{if(confirm("Wyzerować postęp realizacji? Lista śledzonych pozostanie bez zmian."))changeRoute(engine.empty());}));
+ if(total>0&&completed===total)head.append(routeButton("Zakończ",finishHunt,true));
  const progress=node("div",undefined,"h-route-progress"),bar=node("span");bar.style.width=(total?completed/total*100:0)+"%";progress.append(bar);summary.append(head,progress);
  if(rows.length&&!s.origin){const label=node("label","Obszar początkowy"),select=node("select",undefined,"h-route-select");select.append(new Option("Automatycznie",""));for(const r of [...new Map(rows.map(r=>[r.mapId,r])).values()])select.append(new Option(r.zone,r.mapId));select.value=s.start===null?"":String(s.start);select.onchange=()=>changeRoute({...s,start:select.value?Number(select.value):null});label.append(select);summary.append(label);}
  if(skipped)summary.append(node("span","Pominięte: "+skipped,"h-meta"));list.append(summary);
