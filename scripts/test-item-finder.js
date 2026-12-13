@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const read=p=>fs.readFileSync(path.join(__dirname,"..",p),"utf8"),html=read("games/ffxiv-finder.html"),shell=read("ffxiv-tools/index.html"),gather=read("games/ffxiv-gathering.html");
+const source=html.slice(html.indexOf("const $=id"),html.indexOf("const nameOf="));
+const {normalizeSources,canCraft,gatherNodes,lowestPrice}=new Function(source+";return {normalizeSources,canCraft,gatherNodes,lowestPrice};")();
+const craft={type:1,data:[{itemId:42,id:1,yield:1,ingredients:[{id:2,amount:3}]}]};
+assert.deepEqual(normalizeSources({id:42,sources:[craft,{type:3,data:[]}]},42),[craft]);
+assert.throws(()=>normalizeSources({id:43,sources:[]},42));
+assert.equal(canCraft(craft,42),true);assert.equal(canCraft(craft,43),false);
+assert.equal(lowestPrice({listings:[{quantity:1,pricePerUnit:100},{quantity:2,pricePerUnit:20},{quantity:0,pricePerUnit:1}]},true),21);
+assert.equal(lowestPrice({listings:[]},false),null);
+const nodes=[{items:[42],hiddenItems:[]},{items:[2],hiddenItems:[42]},{items:[9],hiddenItems:[]}];assert.deepEqual(gatherNodes({nodes},42),nodes.slice(0,2));
+assert.equal((shell.match(/data-module="finder"/g)||[]).length,2);assert.ok(shell.includes("openFromFinder"));assert.ok(gather.includes("linkedItem!==null?[...n.items,...n.hiddenItems].filter(id=>id===linkedItem)"));assert.ok(gather.includes("openItem:async row=>"));
+for(const h of [html,shell,gather])for(const x of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(x[2].trim()&&!/type=["'](?:module|importmap|application\/(?:ld\+)?json)["']/.test(x[1]))new vm.Script(x[2]);
+console.log("PASS — source validation, craft eligibility, gathering ID, home price and module links");
