@@ -32,3 +32,11 @@ console.log("PASS — Finder uses the selected market scope, independent of home
 assert.ok(html.includes('s.append(body);if(canCraft(src,row.row_id))s.append(linkButton("Przejdź do planera","craft",row))'));
 assert.ok(html.includes('"Receptura #"+r.id+" · Wynik ×"+r.yield'));
 console.log("PASS — craft recipe details precede planner action");
+
+const cheapest=new Function(source+";return cheapestListing;")();
+assert.deepEqual(cheapest({listings:[{quantity:1,pricePerUnit:100,worldName:"Ragnarok"},{quantity:2,pricePerUnit:20,worldName:"Moogle"},{quantity:0,pricePerUnit:1,worldName:"Omega"}]},true),{price:21,worldName:"Moogle",worldId:null});
+assert.deepEqual(cheapest({worldName:"Ragnarok",listings:[{quantity:1,pricePerUnit:15}]},false),{price:15,worldName:"Ragnarok",worldId:null});
+assert.deepEqual(cheapest({listings:[{quantity:1,pricePerUnit:15,worldID:10}]},false),{price:15,worldName:"",worldId:10});
+assert.equal(cheapest({listings:[]},false),null);
+assert.ok(html.includes('world+" · "+gil(offer.price)'));
+console.log("PASS — cheapest listing retains its actual world");
