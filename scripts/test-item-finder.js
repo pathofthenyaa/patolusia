@@ -28,3 +28,7 @@ assert.deepEqual(readSettings({},false),{scope:"",tax:false});
 assert.ok(!html.includes("patolusia.ffxivMarket.homeWorld"));
 assert.ok(html.includes('encodeURIComponent(scope)+"/"+row.row_id'));
 console.log("PASS — Finder uses the selected market scope, independent of home world");
+
+assert.ok(html.includes('s.append(body);if(canCraft(src,row.row_id))s.append(linkButton("Przejdź do planera","craft",row))'));
+assert.ok(html.includes('"Receptura #"+r.id+" · Wynik ×"+r.yield'));
+console.log("PASS — craft recipe details precede planner action");
