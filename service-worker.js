@@ -45,7 +45,7 @@ const MODULE_DEPS={
     "ffxiv-treasure.js",
     "ffxiv-treasure-worker.js"
   ],
-  "vistas": []
+  "vistas": ["ffxiv-alarms.js"]
 };
 const MODULE_FILES=new Set(Object.keys(MODULE_DEPS).map(name=>"ffxiv-"+name+".html"));
 function versionedAssets(doc){

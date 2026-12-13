@@ -11,6 +11,27 @@ function nextLT(value,now=Date.now()){const m=minute(value),d=new Date(now);d.se
 function nextDue(mode,value,now){return mode==="et"?nextET(value,now):nextLT(value,now);}
 function weatherAt(ms,rates){const bell=Math.floor(ms/175000),increment=(bell+8-bell%8)%24,day=Math.floor(bell/24);const base=day*100+increment;const step1=((base<<11)^base)>>>0,step2=((step1>>>8)^step1)>>>0;let target=step2%100;for(const [name,rate] of rates){target-=rate;if(target<0)return name;}return null;}
 function vistaAvailable(v,ms){const m=((Math.floor(ms/ET_MIN)%DAY)+DAY)%DAY,from=Math.floor(v.start/100)*60+v.start%100,to=Math.floor(v.end/100)*60+v.end%100;return (!(v.start||v.end)||(from<=to?m>=from&&m<=to:m>=from||m<=to))&&(!v.weather.length||v.weather.includes(weatherAt(ms,v.weatherRates)));}
+// Consecutive eligible intervals form a single availability window.
+// Check only changes in ET time or weather; no per-minute scan is needed.
+function vistaWindows(v,now=Date.now(),count=5){
+ if(!(v.start||v.end||v.weather?.length))return [];
+ if(!Number.isFinite(now)||!Number.isSafeInteger(count)||count<1||count>100)throw Error("Nieprawidłowy zakres kalendarza.");
+ const dayMs=4200000,from=Math.floor(v.start/100)*60+v.start%100,to=Math.floor(v.end/100)*60+v.end%100;
+ const edges=[...new Set([0,480,960,1440,...(v.start||v.end?[from,to+1]:[])])].sort((a,b)=>a-b);
+ const day=Math.floor(now/dayMs),lastDay=day+Math.ceil(365*86400000/dayMs),windows=[];
+ let start=null;
+ // Starting one ET day earlier captures the beginning of any active time-limited vista.
+ for(let d=day-1;d<=lastDay;d++){
+  for(let i=0;i<edges.length-1;i++){
+   const boundary=Math.ceil(d*dayMs+edges[i]*ET_MIN);
+   const sample=d*dayMs+(edges[i]+(edges[i+1]-edges[i])/2)*ET_MIN;
+   const available=vistaAvailable(v,sample);
+   if(available){if(start===null)start=boundary;}
+   else if(start!==null){if(boundary>now){windows.push({start,end:boundary});if(windows.length===count)return windows;}start=null;}
+  }
+ }
+ return windows;
+}
 function nextVista(v,now=Date.now()){if(vistaAvailable(v,now))return now;const first=Math.floor(now/ET_MIN)+1;for(let i=0;i<DAY*SEARCH_DAYS;i++){const ms=Math.ceil((first+i)*ET_MIN);if(vistaAvailable(v,ms))return ms;}throw Error("Nie znaleziono terminu visty w najbliższych 365 dniach ET.");}
 const VISTA_LEAD=300000;
 function scheduleVista(a,now=Date.now()){a.availableAt=nextVista(a.vista,now);a.due=Math.max(now,a.availableAt-VISTA_LEAD);a.time=etAt(a.due);return a;}
@@ -58,5 +79,5 @@ function mount({vistaIndexUrl="../data/ffxiv-vistas.json"}={}){
  function syncPresentation(){if(pending.length||presented!==null)showPending();}
  read();let migrated=false;for(const a of [...rows,...pending]){const c=alarmCategory(a);if(a.category!==c){a.category=c;migrated=true;}}for(const a of rows){if(a.vista&&!Number.isFinite(a.availableAt)){try{if(a.enabled)scheduleVista(a);else a.availableAt=a.due;migrated=true;}catch(e){a.enabled=false;a.availableAt=a.due;migrated=true;}}}if(migrated)save();if([...rows,...pending].some(a=>a.vista&&!a.vista.hint))loadVistaHints();badge();for(const k of ["vistas","craft","other"])$("alarmCat-"+k).onclick=()=>selectCategory(k);window.FFXIVVistaAlarms={remove:removeVista,toggle(v){if(!read())throw Error("Nie można odczytać alarmów.");const id="vista:"+v.id,existing=rows.some(a=>a.id===id);if(existing){removeVista(v.id);return false;}else{if(!(v.start||v.end||v.weather?.length))throw Error("Vista nie wymaga alarmu.");rows.push(vistaRecord(v));}if(!save()){read();throw Error("Nie udało się zapisać alarmu.");}badge();if(listRequested)render();tick();return !existing;}};$("alarmBtn").onclick=()=>{unlock();listRequested=true;render();if(pending.length||presented!==null)showPending();else{ring.hidden=true;$("alarmEditor").hidden=true;$("alarmListView").hidden=false;openOverlay();$("alarmClose").focus({preventScroll:true});}};$("alarmClose").onclick=()=>{listRequested=false;if(presented===null)closeOverlay();};$("alarmAdd").onclick=()=>openEditor(null);$("alarmEditorCancel").onclick=returnToList;$("alarmEditorSave").onclick=commitEditor;$("alarmEditET").onchange=()=>changeEditorTime("et",$("alarmEditET").value);$("alarmEditLT").onchange=()=>changeEditorTime("lt",$("alarmEditLT").value);$("alarmVistaPostpone").onclick=()=>resolveVista(false);$("alarmVistaDone").onclick=()=>resolveVista(true);$("alarmAck").onclick=()=>{if(presented===null||pending.find(a=>a.id===presented)?.vista)return;const id=presented;pending=pending.filter(a=>a.id!==id);save();showPending();};document.addEventListener("keydown",e=>{if(!overlayOpen())return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(presented===null){if(draft)returnToList();else{listRequested=false;closeOverlay();}}}else if(e.key==="Tab"){const targets=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length);if(!targets.length){e.preventDefault();return;}const i=targets.indexOf(document.activeElement);if(i<0||(!e.shiftKey&&i===targets.length-1)||(e.shiftKey&&i===0)){e.preventDefault();targets[e.shiftKey?targets.length-1:0].focus({preventScroll:true});}}},true);window.addEventListener("storage",e=>{if(e.key===KEY){read();badge();if(listRequested)render();tick();}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});window.addEventListener("pageshow",tick);setInterval(tick,500);tick();
 }
-const api={clock,minute,etAt,ltAt,nextET,nextLT,nextDue,alarmCategory,alarmsInCategory,dueAlarms,valid,weatherAt,vistaAvailable,nextVista,scheduleVista,postponeVista,vistaAlarmReady,vistaRecord,vistaNotice,mount};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FFXIVAlarms=api;
+const api={clock,minute,etAt,ltAt,nextET,nextLT,nextDue,alarmCategory,alarmsInCategory,dueAlarms,valid,weatherAt,vistaAvailable,vistaWindows,nextVista,scheduleVista,postponeVista,vistaAlarmReady,vistaRecord,vistaNotice,mount};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.FFXIVAlarms=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
