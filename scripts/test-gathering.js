@@ -36,3 +36,17 @@ for(const n of d.nodes){for(const now of [base,midnight,midnight-1]){const rows=
 assert.deepEqual(calendar(cross,midnight)[0],w);
 console.log("PASS — "+calendars+" calendar checks");
 console.log("PASS — "+checked+" gathering schedules, node references and midnight");
+
+const pricing=html.slice(html.indexOf("function sortedOffers("),html.indexOf("async function fetchMarket("));
+const {sortedOffers,homeResults,priceText,homeText}=new Function(pricing+";return {sortedOffers,homeResults,priceText,homeText};")();
+const offers=[{pricePerUnit:100,quantity:1},{pricePerUnit:4,quantity:2},{pricePerUnit:2,quantity:0},{pricePerUnit:5,quantity:1}];
+assert.deepEqual(sortedOffers({listings:offers},2).map(x=>x.pricePerUnit),[4,5]);
+assert.equal(sortedOffers({listings:Array.from({length:15},(_,i)=>({pricePerUnit:15-i,quantity:1}))},10).length,10);
+assert.deepEqual(homeResults({listings:offers},[1]).get(1),{status:"ok",price:4});
+const multi=homeResults({items:{1:{listings:offers},2:{listings:[]}}},[1,2,3]);
+assert.equal(multi.get(1).price,4);assert.equal(multi.get(2).status,"empty");assert.equal(multi.get(3).status,"missing");
+assert.equal(priceText(100,true),"105 gil/szt.");assert.equal(priceText(100,false),"100 gil/szt.");
+assert.equal(homeText({status:"missing"},false),"Brak danych o cenie");
+const shell=require("node:fs").readFileSync(require("node:path").join(__dirname,"../ffxiv-tools/index.html"),"utf8");
+assert.ok(shell.includes('id="homeWorld"'));assert.ok(shell.includes('homeWorldKey="patolusia.ffxivMarket.homeWorld"'));
+console.log("PASS — home world, batch response, top ten and tax");
