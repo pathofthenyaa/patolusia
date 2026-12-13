@@ -40,3 +40,9 @@ assert.deepEqual(cheapest({listings:[{quantity:1,pricePerUnit:15,worldID:10}]},f
 assert.equal(cheapest({listings:[]},false),null);
 assert.ok(html.includes('world+" · "+gil(offer.price)'));
 console.log("PASS — cheapest listing retains its actual world");
+
+assert.match(html,/\.if-section \.if-price\{font-size:13px;color:var\(--text\);font-weight:400\}/);
+assert.match(html,/#itemDetails\{width:min\(calc\(100% - 24px\),420px\);[^}]*padding:16px/);
+assert.match(html,/\.if-source-list\{display:grid;gap:12px\}/);
+assert.match(html,/\.if-section \.btn,#more\{[^}]*border:1px solid var\(--line\);background:var\(--card\);color:var\(--text\)/);
+console.log("PASS — consistent modal spacing, neutral price and uniform section actions");
