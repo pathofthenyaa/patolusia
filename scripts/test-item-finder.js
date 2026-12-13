@@ -46,3 +46,12 @@ assert.match(html,/#itemDetails\{width:min\(calc\(100% - 24px\),420px\);[^}]*pad
 assert.match(html,/\.if-source-list\{display:grid;gap:12px\}/);
 assert.match(html,/\.if-section \.btn,#more\{[^}]*border:1px solid var\(--line\);background:var\(--card\);color:var\(--text\)/);
 console.log("PASS — consistent modal spacing, neutral price and uniform section actions");
+
+const {plainText,splitGathering}=new Function(source+";return {plainText,splitGathering};")();
+assert.equal(plainText('<span class="star">90</span> &lt;b&gt;★&lt;/b&gt;&nbsp;'),"90 ★");
+const fish={type:-5,level:"<span>50</span>"},mine={type:0,level:30};
+assert.deepEqual(splitGathering([{type:7,data:{nodes:[fish,mine]}}]),{fishing:[fish],gathering:[mine]});
+assert.ok(html.includes('appendRows(body,rows,src.type===3?1:6)'));
+assert.ok(html.includes('if(nodes.length||gathering.length)'));
+assert.ok(gather.includes('Brak tego przedmiotu w lokalnym indeksie Gatheringu.'));
+console.log("PASS — vendor collapse, fishing text cleanup, separated gathering sources and exact-ID links");
