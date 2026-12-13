@@ -50,3 +50,9 @@ assert.equal(homeText({status:"missing"},false),"Brak danych o cenie");
 const shell=require("node:fs").readFileSync(require("node:path").join(__dirname,"../ffxiv-tools/index.html"),"utf8");
 assert.ok(shell.includes('id="homeWorld"'));assert.ok(shell.includes('homeWorldKey="patolusia.ffxivMarket.homeWorld"'));
 console.log("PASS — home world, batch response, top ten and tax");
+
+assert.ok(!html.includes("najtańszych ofert · dane z ostatnich zgłoszeń"));
+assert.match(html,/#gMarket\[open\]\{[^}]*height:min\(720px,calc\(100% - 24px\)\);overflow:hidden/);
+assert.match(html,/#gMarketList\{[^}]*overflow-y:auto/);
+assert.ok(html.includes('status.hidden=rows.length>0;status.textContent=rows.length?"":"Brak aktywnych ofert"'));
+console.log("PASS — stable Market dialog and hidden success status");
