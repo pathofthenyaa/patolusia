@@ -47,7 +47,7 @@ function renderRoute(ids){
  if(r.points.length>1){const label=node("label","Miejsce występowania","h-meta"),select=node("select",undefined,"h-route-select");r.points.forEach((q,i)=>select.append(new Option(formatPoint(q),String(i))));select.value=String(r.points.indexOf(step.point));select.onchange=()=>{chosenPoint=r.points[Number(select.value)];coords.textContent=formatPoint(chosenPoint);};label.append(select);card.append(label);}
  if(r.elite)card.append(node("span","Możliwe miejsca pojawienia się, nie pozycja na żywo.","h-meta"));}else card.append(node("span","Brak współrzędnych. Szukaj w podanym obszarze.","h-meta"));
  card.append(node("strong","Pokonano: "+done+" / "+need,"h-route-kills"));const actions=node("div",undefined,"h-route-actions");
- actions.append(routeButton("Pomiń",()=>changeRoute(engine.update(s,r,"skip",chosenPoint))));if(need-done>1)actions.append(routeButton("+1 pokonany",()=>changeRoute(engine.update(s,r,"kill",chosenPoint))));
+ actions.append(routeButton("Pomiń",()=>changeRoute(engine.update(s,r,"skip",chosenPoint))));
  actions.append(routeButton("Zrobione",()=>changeRoute(engine.update(s,r,"done",chosenPoint)),true));card.append(actions);list.append(card);
  if(plan.length>1){const next=node("section",undefined,"card h-panel h-route-next");next.append(node("strong","Następne cele"));for(const [i,x] of plan.slice(1).entries()){const line=node("div");line.append(node("strong",(i+2)+". "+x.row.name),node("span",x.row.zone+(x.enter&&x.gate?" · "+x.gate:""),"h-meta"));next.append(line);}list.append(next);}
 }
