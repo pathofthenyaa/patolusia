@@ -56,3 +56,21 @@ assert.match(html,/#gMarket\[open\]\{[^}]*height:min\(720px,calc\(100% - 24px\)\
 assert.match(html,/#gMarketList\{[^}]*overflow-y:auto/);
 assert.ok(html.includes('status.hidden=rows.length>0;status.textContent=rows.length?"":"Brak aktywnych ofert"'));
 console.log("PASS — stable Market dialog and hidden success status");
+
+assert.ok(d.nodes.every(n=>["arr","hw","sb","shb","ew","dt"].includes(n.expansion)));
+assert.ok(d.nodes.filter(n=>n.zone==="The Diadem").every(n=>n.expansion==="shb"));
+assert.ok(Object.values(d.items).every(item=>!item.icon||/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(item.icon)));
+const selectSource=html.slice(html.indexOf("function materialIds("),html.indexOf("function selectedIds("));
+const sortSource=html.slice(html.indexOf("function sortGroups("),html.indexOf("function cancelRank("));
+const {materialIds,sortGroups}=new Function(selectSource+sortSource+";return {materialIds,sortGroups};")();
+const itemData={1:{name:"Ore"},2:{name:"Log"},3:{name:"Sand"}};
+const groups=[{id:1,zone:"A",area:"B",items:[1,2],hiddenItems:[],spawns:[]},{id:2,zone:"C",area:"D",items:[3],hiddenItems:[],spawns:[]},{id:3,zone:"E",area:"F",items:[4],hiddenItems:[],spawns:[]}];
+assert.deepEqual(materialIds(groups[0],true,new Set([2]),"",itemData),[2]);
+assert.deepEqual(materialIds(groups[0],false,new Set(),"ore",itemData),[1]);
+assert.deepEqual(materialIds(groups[0],true,new Set([2]),"ore",itemData),[]);
+assert.deepEqual(materialIds(groups[0],true,new Set([2]),"a",itemData),[2]);
+const priceMap=new Map([[1,{status:"ok",price:10}],[2,{status:"ok",price:100}],[3,{status:"ok",price:50}]]);
+assert.deepEqual(sortGroups(groups,"price-desc",priceMap,n=>n.items,0,()=>null).map(n=>n.id),[1,2,3]);
+assert.deepEqual(sortGroups(groups,"price-asc",priceMap,n=>n.items,0,()=>null).map(n=>n.id),[1,2,3]);
+assert.deepEqual(sortGroups(groups,"price-desc",priceMap,n=>n.id===1?[1]:n.items,0,()=>null).map(n=>n.id),[2,1,3]);
+console.log("PASS — expansions, item icons, favorites and filtered price sorting");
