@@ -13,3 +13,8 @@ const nodes=[{items:[42],hiddenItems:[]},{items:[2],hiddenItems:[42]},{items:[9]
 assert.equal((shell.match(/data-module="finder"/g)||[]).length,2);assert.ok(shell.includes("openFromFinder"));assert.ok(gather.includes("linkedItem!==null?[...n.items,...n.hiddenItems].filter(id=>id===linkedItem)"));assert.ok(gather.includes("openItem:async row=>"));
 for(const h of [html,shell,gather])for(const x of h.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(x[2].trim()&&!/type=["'](?:module|importmap|application\/(?:ld\+)?json)["']/.test(x[1]))new vm.Script(x[2]);
 console.log("PASS — source validation, craft eligibility, gathering ID, home price and module links");
+
+assert.match(html,/\.if-search\{[^}]*border-radius:12px;box-shadow:none/);
+assert.match(html,/\.if-result\{[^}]*border-radius:12px;box-shadow:none/);
+assert.match(html,/#itemDetails\{[^}]*border-radius:14px/);
+console.log("PASS — Finder search and results follow Market row styling");
