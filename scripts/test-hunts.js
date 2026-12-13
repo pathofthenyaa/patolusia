@@ -38,3 +38,13 @@ s=route.update(s,rs[1],"skip",p[0].point);assert.equal(route.plan(rs,s,maps)[0].
 assert.deepEqual(route.load(JSON.stringify(s),rs,maps),s);assert.equal(route.reconcile(s,new Set(["c"])).done.a,undefined);
 for(const g of d.groups){const sample=d.entries.filter(r=>r.expansion===g.id).slice(0,25),p=route.plan(sample,route.empty(),d.routeMaps);assert.equal(p.length,sample.length);assert.equal(new Set(p.map(x=>x.row.id)).size,sample.length);}
 console.log("PASS — route metadata, gate choice, open path, partial kills, completion, skip and persistence");
+
+const initialIds=new Set(["a","b","c"]);const finished=route.complete(route.empty(),rs[0],rs[0].points[0],initialIds);
+assert.deepEqual([...finished.ids],["b","c"]);assert.equal(initialIds.size,3);
+assert.deepEqual(route.progress(finished.state,finished.ids,rs),{completed:1,total:3});
+const restored=route.reconcile(route.load(JSON.stringify(finished.state),rs,maps),finished.ids,rs);
+assert.equal(restored.done.a,2);assert.equal(route.plan(rs.filter(r=>finished.ids.has(r.id)),restored,maps)[0].row.id,"b");
+const retracked=route.uncomplete(restored,"a");assert.equal(retracked.done.a,undefined);assert.deepEqual(route.progress(retracked,initialIds,rs),{completed:0,total:3});
+const final=route.complete(finished.state,rs[1],rs[1].points[0],new Set(["b"]));assert.deepEqual(route.progress(final.state,final.ids,rs),{completed:2,total:2});assert.equal(final.ids.size,0);
+assert.ok(html.includes('routeButton("Zrobione",()=>finishTarget(r,chosenPoint),true)'));
+console.log("PASS — completed target untracked, progress retained after reload and repeat tracking");

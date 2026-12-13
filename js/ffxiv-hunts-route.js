@@ -7,7 +7,12 @@ function load(raw,entries,maps){let s;try{s=JSON.parse(raw||"null");}catch(e){}c
  if(s.origin&&Object.hasOwn(maps,s.origin.mapId))out.origin={mapId:Number(s.origin.mapId),point:good(s.origin.point)?{x:s.origin.point.x,y:s.origin.point.y}:null};
  if(s.start!==null&&Object.hasOwn(maps,s.start))out.start=Number(s.start);
  if(byId.has(s.active))out.active=s.active;return out;}
-function reconcile(s,ids){return {...s,done:Object.fromEntries(Object.entries(s.done).filter(([id])=>ids.has(id))),skipped:s.skipped.filter(id=>ids.has(id)),active:ids.has(s.active)?s.active:null};}
+function completedIds(s,entries){return new Set(entries.filter(r=>(s.done[r.id]||0)>=required(r)).map(r=>r.id));}
+function reconcile(s,ids,entries=[]){const completed=completedIds(s,entries);return {...s,done:Object.fromEntries(Object.entries(s.done).filter(([id])=>ids.has(id)||completed.has(id))),skipped:s.skipped.filter(id=>ids.has(id)),active:ids.has(s.active)?s.active:null};}
+function uncomplete(s,id){const done={...s.done};delete done[id];return {...s,done,skipped:s.skipped.filter(x=>x!==id)};}
+function complete(s,r,point,ids){const next=update(s,r,"done",point),remaining=new Set(ids);remaining.delete(r.id);return {state:next,ids:remaining};}
+function progress(s,ids,entries){const completed=completedIds(s,entries);return {completed:completed.size,total:new Set([...ids,...completed]).size};}
+
 function update(s,r,action,point){const next={...s,done:{...s.done},skipped:[...s.skipped]};
  if(action==="skip"){if(!next.skipped.includes(r.id))next.skipped.push(r.id);next.active=null;return next;}
  if(action!=="kill"&&action!=="done")return s;
@@ -44,4 +49,4 @@ function plan(rows,s,maps){const todo=rows.filter(r=>(s.done[r.id]||0)<required(
  for(const id of order){const current=s.origin?.mapId===id,lp=localPlan(groups.get(id),maps[id],current?s.origin.point:null,active?.mapId===id?active.id:null);
  for(let i=0;i<lp.path.length;i++){const x=lp.path[i];result.push({...x,gate:i===0&&!current?lp.gate:null,via:i===0&&!current?maps[id].via||null:null,enter:i===0&&!current});}}
  return result;}
-return {KEY,empty,required,load,reconcile,update,zoneDistance,areaOrder,localPlan,plan,pathCost,improveOrder};});
+return {KEY,empty,required,load,reconcile,completedIds,uncomplete,complete,progress,update,zoneDistance,areaOrder,localPlan,plan,pathCost,improveOrder};});
