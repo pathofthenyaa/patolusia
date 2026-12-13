@@ -28,4 +28,11 @@ assert.ok(w.start<midnight&&w.end>midnight);
 assert.equal(e.gatheringRecord(cross,midnight).due,midnight);
 assert.equal(e.alarmCategory({id:"vista:1"}),"vistas");
 assert.equal(e.alarmCategory({id:"craft:1",category:"craft"}),"craft");
+const html=require("node:fs").readFileSync(require("node:path").join(__dirname,"../games/ffxiv-gathering.html"),"utf8");
+const helper=html.slice(html.indexOf("function gatheringCalendarWindows("),html.indexOf("const calendarDate="));
+const calendar=new Function("FFXIVAlarms",helper+";return gatheringCalendarWindows;")(e);
+let calendars=0;
+for(const n of d.nodes){for(const now of [base,midnight,midnight-1]){const rows=calendar(n,now);assert.equal(rows.length,n.spawns.length?5:0);for(let i=0;i<rows.length;i++){assert.ok(rows[i].end>now);assert.deepEqual(rows[i],e.gatheringWindow(n,i?rows[i-1].end:now));if(i)assert.ok(rows[i].start>=rows[i-1].end);}calendars++;}}
+assert.deepEqual(calendar(cross,midnight)[0],w);
+console.log("PASS — "+calendars+" calendar checks");
 console.log("PASS — "+checked+" gathering schedules, node references and midnight");
