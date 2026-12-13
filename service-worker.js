@@ -1,6 +1,6 @@
 // Cache format revision, not an FFXIV release number.
 const CACHE="mini-gry-v2.9.13-ffxiv-registry-v1";
-const ASSETS=["./","./index.html","./css/app.css","./js/app.js","./js/ffxiv-search.js","./js/ffxiv-indices.js","./ffxiv-tools/data/gear-index.json","./js/ffxiv-favorites.js","./js/connect.js","./games/sudoku.html","./games/sudoku-puzzles.js","./games/battleships.html","./games/battleships-multi.html","./games/go.html","./games/minesweeper.html","./games/memory.html","./games/wordsearch.html","./games/lights-out.html","./games/charades.html","./games/randomizer.html","./games/eugenika-szynszyli.html","./ffxiv-tools/index.html","./games/ffxiv-market.html","./games/ffxiv-craft.html","./games/ffxiv-housing.html","./games/ffxiv-fate.html","./games/ffxiv-gear.html","./games/ffxiv-dresser.html","./js/ffxiv-dresser.js","./js/ffxiv-dresser-slots.js","./games/ffxiv-collections.html","./games/ffxiv-treasure.html","./js/ffxiv-treasure.js","./js/ffxiv-treasure-geometry.js","./js/ffxiv-treasure-templates.js","./js/ffxiv-treasure-matcher.js","./js/ffxiv-treasure-live-baseline.js","./js/ffxiv-treasure-title.js","./js/ffxiv-treasure-diagnostic.js","./js/ffxiv-treasure-worker.js","./ffxiv-tools/data/treasure-index.json","./ffxiv-tools/data/treasure-catalogue.json","./ffxiv-tools/data/treasure-dungeons.json","./js/ffxiv-treasure-rewards.js","./js/ffxiv-treasure-links.js","./js/ffxiv-treasure-trip.js","./ffxiv-tools/data/fates.json","./ffxiv-tools/data/TEAMCRAFT-LICENSE.txt","./assets/chinchilla-colors/standard.webp","./assets/chinchilla-colors/violet.webp","./assets/chinchilla-colors/sapphire.webp","./assets/chinchilla-colors/blue-diamond.webp","./assets/chinchilla-colors/beige.webp","./assets/chinchilla-colors/white-mosaic.webp","./assets/chinchilla-colors/black-velvet.webp","./assets/chinchilla-colors/pink-white.webp","./assets/chinchilla-colors/brown-velvet.webp","./games/connection-test.html","./games/chinczyk.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./ffxiv-tools/release.json","./games/ffxiv-vistas.html","./js/ffxiv-alarms.js","./data/ffxiv-vistas.json"];
+const ASSETS=["./","./index.html","./css/app.css","./js/app.js","./js/ffxiv-search.js","./js/ffxiv-indices.js","./ffxiv-tools/data/gear-index.json","./js/ffxiv-favorites.js","./js/connect.js","./games/sudoku.html","./games/sudoku-puzzles.js","./games/battleships.html","./games/battleships-multi.html","./games/go.html","./games/minesweeper.html","./games/memory.html","./games/wordsearch.html","./games/lights-out.html","./games/charades.html","./games/randomizer.html","./games/eugenika-szynszyli.html","./ffxiv-tools/index.html","./games/ffxiv-market.html","./games/ffxiv-craft.html","./games/ffxiv-housing.html","./games/ffxiv-fate.html","./games/ffxiv-gear.html","./games/ffxiv-dresser.html","./js/ffxiv-dresser.js","./js/ffxiv-dresser-slots.js","./games/ffxiv-collections.html","./games/ffxiv-treasure.html","./js/ffxiv-treasure.js","./js/ffxiv-treasure-geometry.js","./js/ffxiv-treasure-templates.js","./js/ffxiv-treasure-matcher.js","./js/ffxiv-treasure-live-baseline.js","./js/ffxiv-treasure-title.js","./js/ffxiv-treasure-diagnostic.js","./js/ffxiv-treasure-worker.js","./ffxiv-tools/data/treasure-index.json","./ffxiv-tools/data/treasure-catalogue.json","./ffxiv-tools/data/treasure-dungeons.json","./js/ffxiv-treasure-rewards.js","./js/ffxiv-treasure-links.js","./js/ffxiv-treasure-trip.js","./ffxiv-tools/data/fates.json","./ffxiv-tools/data/TEAMCRAFT-LICENSE.txt","./assets/chinchilla-colors/standard.webp","./assets/chinchilla-colors/violet.webp","./assets/chinchilla-colors/sapphire.webp","./assets/chinchilla-colors/blue-diamond.webp","./assets/chinchilla-colors/beige.webp","./assets/chinchilla-colors/white-mosaic.webp","./assets/chinchilla-colors/black-velvet.webp","./assets/chinchilla-colors/pink-white.webp","./assets/chinchilla-colors/brown-velvet.webp","./games/connection-test.html","./games/chinczyk.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./ffxiv-tools/release.json","./games/ffxiv-vistas.html","./js/ffxiv-alarms.js","./data/ffxiv-vistas.json","./games/ffxiv-gathering.html","./data/ffxiv-gathering.json"];
 const MODULE_DEPS={
   "market": [
     "ffxiv-search.js",
@@ -45,7 +45,8 @@ const MODULE_DEPS={
     "ffxiv-treasure.js",
     "ffxiv-treasure-worker.js"
   ],
-  "vistas": ["ffxiv-alarms.js"]
+  "vistas": ["ffxiv-alarms.js"],
+  "gathering": ["ffxiv-alarms.js"]
 };
 const MODULE_FILES=new Set(Object.keys(MODULE_DEPS).map(name=>"ffxiv-"+name+".html"));
 function versionedAssets(doc){
@@ -54,7 +55,7 @@ function versionedAssets(doc){
  for(const [name,deps] of Object.entries(MODULE_DEPS)){
   const v=doc.modules[name];if(typeof v!=="string"||!/^\d+\.\d+(?:\.\d+)?$/.test(v))throw Error("Invalid version: "+name);
   const suffix="?v="+encodeURIComponent(v);urls.push("./games/ffxiv-"+name+".html"+suffix,...deps.map(d=>"./js/"+d+suffix));
-  if(name==="vistas")urls.push("./data/ffxiv-vistas.json"+suffix);
+  if(name==="vistas"||name==="gathering")urls.push("./data/ffxiv-"+name+".json"+suffix);
  }
  return [...new Set(urls)];
 }

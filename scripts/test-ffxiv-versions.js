@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const manifest=JSON.parse(read("ffxiv-tools/release.json")),names=Object.keys(manifest.modules);
-assert.equal(manifest.schema,1);assert.equal(names.length,9);assert.ok(!("version" in manifest));
+assert.equal(manifest.schema,1);assert.equal(names.length,10);assert.ok(!("version" in manifest));
 const shell=read("ffxiv-tools/index.html"),sw=read("service-worker.js");
 assert.ok(!shell.includes('name="ffxiv-release"'));assert.ok(!shell.includes('version:RELEASE'));
 const validation=shell.slice(shell.indexOf("function validateVersions("),shell.indexOf("async function fetchVersions("));
