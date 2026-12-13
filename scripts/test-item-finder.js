@@ -51,7 +51,10 @@ const {plainText,splitGathering}=new Function(source+";return {plainText,splitGa
 assert.equal(plainText('<span class="star">90</span> &lt;b&gt;★&lt;/b&gt;&nbsp;'),"90 ★");
 const fish={type:-5,level:"<span>50</span>"},mine={type:0,level:30};
 assert.deepEqual(splitGathering([{type:7,data:{nodes:[fish,mine]}}]),{fishing:[fish],gathering:[mine]});
-assert.ok(html.includes('appendRows(body,rows,src.type===3?1:6)'));
+assert.ok(html.includes('appendRows(body,rows,[1,3].includes(src.type)?1:6)'));
 assert.ok(html.includes('if(nodes.length||gathering.length)'));
 assert.ok(gather.includes('Brak tego przedmiotu w lokalnym indeksie Gatheringu.'));
 console.log("PASS — vendor collapse, fishing text cleanup, separated gathering sources and exact-ID links");
+
+assert.ok(html.includes('appendRows(body,rows,[1,3].includes(src.type)?1:6)'));
+console.log("PASS — recipes and vendors show one row before collapsed remainder");
