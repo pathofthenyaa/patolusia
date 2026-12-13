@@ -25,3 +25,16 @@ assert.deepEqual(groupTracked(d.entries,tracked).map(r=>r.id).sort(),chosen.slic
 const grouped=groupTracked(d.entries,new Set(chosen));assert.ok(grouped.every((r,i)=>i===0||grouped[i-1].zone.localeCompare(r.zone)<=0));
 assert.ok(html.includes('id="trackedTab"'));assert.ok(html.includes('data-track-id'));
 console.log("PASS — persisted tracking IDs, duplicates, unknown IDs and zone grouping");
+
+const route=require("../js/ffxiv-hunts-route.js");
+assert.ok(d.entries.every(r=>d.routeMaps[r.mapId]));assert.equal(Object.keys(d.routeMaps).length,47);assert.equal(d.routeMaps[213].via,"Idyllshire");
+const maps={1:{scale:1,region:1,rx:0,ry:0,world:1,wx:0,wy:0,gates:[{name:"Far",x:40,y:40},{name:"Near",x:1,y:1}]},2:{scale:1,region:1,rx:200,ry:0,world:1,wx:0,wy:0,gates:[{name:"B",x:1,y:1}]},3:{scale:1,region:1,rx:1000,ry:0,world:1,wx:0,wy:0,gates:[{name:"C",x:1,y:1}]}};
+const mk=(id,mapId,points,kills=[1])=>({id,mapId,points,kills});const rs=[mk("a",1,[{x:2,y:2},{x:39,y:39}],[2]),mk("b",1,[{x:3,y:3}]),mk("c",2,[{x:2,y:2}]),mk("d",3,[])];
+let s={...route.empty(),start:1};let p=route.plan(rs,s,maps);
+assert.deepEqual(p.map(x=>x.row.id),["a","b","c","d"]);assert.equal(p[0].gate,"Near");assert.equal(p[0].point.x,2);assert.equal(p[3].point,null);
+s=route.update(s,rs[0],"kill",p[0].point);assert.equal(s.done.a,1);assert.equal(route.plan(rs,s,maps)[0].row.id,"a");
+s=route.update(s,rs[0],"done",p[0].point);p=route.plan(rs,s,maps);assert.equal(p[0].row.id,"b");assert.equal(p[0].enter,false);
+s=route.update(s,rs[1],"skip",p[0].point);assert.equal(route.plan(rs,s,maps)[0].row.id,"c");assert.equal(s.origin.mapId,1);
+assert.deepEqual(route.load(JSON.stringify(s),rs,maps),s);assert.equal(route.reconcile(s,new Set(["c"])).done.a,undefined);
+for(const g of d.groups){const sample=d.entries.filter(r=>r.expansion===g.id).slice(0,25),p=route.plan(sample,route.empty(),d.routeMaps);assert.equal(p.length,sample.length);assert.equal(new Set(p.map(x=>x.row.id)).size,sample.length);}
+console.log("PASS — route metadata, gate choice, open path, partial kills, completion, skip and persistence");
