@@ -16,3 +16,6 @@
 
 ## Odbiór
 Sprawdzić telefon (jasny, ciemny, auto), 320/360/393/412 px, klawiaturę, przewijanie, aktywne segmenty, ceny, dialogi i cofanie, alarmy, kamery/mapy oraz kontrolki 3D. Etap 1 nie jest pełną certyfikacją zgodności z UI Kit.
+
+## Reguła DropdownMenu
+DropdownMenu pozostaje widoczne w każdym stanie danych. Jeśli nie istnieje żadna dostępna opcja (z wyłączeniem jawnie oznaczonego placeholdera `data-neko-placeholder="true"`), wspólny komponent wyłącza przycisk i pokazuje `Brak dostępnych opcji` lub opis przekazany w `data-neko-empty`. Nie ukrywać kontrolki tylko z powodu braku opcji. Prawidłowa opcja o pustej wartości, np. Wszystkie, pozostaje wybieralna. Po uzupełnieniu opcji komponent sam przywraca aktywność, o ile select nie jest wyłączony przez logikę modułu.

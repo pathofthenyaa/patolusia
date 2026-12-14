@@ -45,10 +45,21 @@ console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module"
 
 const nekoControls=read("js/ffxiv-neko-controls.js");
 new vm.Script(nekoControls);
-assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=2"'));
-for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=2"'));
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=3"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=3"'));
 console.log("PASS — Neko controls script and cache wiring");
 
 const craftControls=read("games/ffxiv-craft.html");
-assert.ok(craftControls.includes("if(options.length)row.append(select)"));
+assert.ok(!craftControls.includes("if(options.length)row.append(select)"));
+assert.ok(craftControls.includes("};row.append(select);"));
 assert.ok(craftControls.includes(".planner-row > .neko-choice:has(> .planner-method){grid-column:3/-1"));
+
+const hasChoices=new Function(nekoControls.slice(nekoControls.indexOf("function hasChoices("),nekoControls.indexOf("function sync("))+";return hasChoices;")();
+const option=(over={})=>({disabled:false,hidden:false,dataset:{},closest:()=>null,...over});
+assert.equal(hasChoices({options:[]}),false);
+assert.equal(hasChoices({options:[option({dataset:{nekoPlaceholder:"true"}})]}),false);
+assert.equal(hasChoices({options:[option({disabled:true})]}),false);
+assert.equal(hasChoices({options:[option({hidden:true})]}),false);
+assert.equal(hasChoices({options:[option({value:""})]}),true);
+assert.equal(hasChoices({options:[option({dataset:{nekoPlaceholder:"true"}}),option()]}),true);
+console.log("PASS — shared empty dropdown policy");

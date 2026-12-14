@@ -22,11 +22,16 @@ function search(input){
 function labelOf(select){
  return select.getAttribute("aria-label")||Array.from(select.labels||[]).map(l=>Array.from(l.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim()).filter(Boolean).join(" ")||select.title||"Wybierz opcję";
 }
+function hasChoices(select){
+ return Array.from(select.options).some(option=>!option.disabled&&!option.hidden&&!option.closest("optgroup")?.disabled&&!option.closest("optgroup")?.hidden&&option.dataset.nekoPlaceholder!=="true");
+}
 function sync(record){
  const {select,trigger,value,wrap}=record;
- const label=select.selectedOptions[0]?.label||"—";
+ const empty=!hasChoices(select);
+ const label=empty?(select.dataset.nekoEmpty||"Brak dostępnych opcji"):(select.selectedOptions[0]?.label||"—");
  if(value.textContent!==label)value.textContent=label;
- if(trigger.disabled!==select.disabled)trigger.disabled=select.disabled;
+ const disabled=select.matches(":disabled")||empty;
+ if(trigger.disabled!==disabled)trigger.disabled=disabled;
  const hidden=select.hidden||select.classList.contains("hidden")||select.style.display==="none";
  if(wrap.hidden!==hidden)wrap.hidden=hidden;
  trigger.setAttribute("aria-label",labelOf(select)+": "+label);
@@ -96,7 +101,7 @@ function refresh(){
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh);}}
  function start(){
  refresh();
- new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".neko-choice-menu,.neko-choice-trigger")))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","class","style","selected","label"]});
+ new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".neko-choice-menu,.neko-choice-trigger")))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","class","style","selected","label","data-neko-empty","data-neko-placeholder"]});
  // Programmatic .value and .selectedIndex writes do not fire mutations or events.
  setInterval(()=>{if(!document.hidden)for(const record of choices.values())sync(record);},200);
  document.addEventListener("pointerdown",e=>{if(active&&!active.menu.contains(e.target)&&!active.record.trigger.contains(e.target))close();},true);

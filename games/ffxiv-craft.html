@@ -169,7 +169,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}/* Neko wrapper is the grid item, not the native select inside it. */
 .planner-row > .neko-choice:has(> .planner-method){grid-column:3/-1;width:100%;min-width:0}
 </style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=2">
-<script defer src="../js/ffxiv-neko-controls.js?v=2"></script></head>
+<script defer src="../js/ffxiv-neko-controls.js?v=3"></script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
 <main><section class="card block" id="searchBox"><h2>Wybierz przedmiot</h2><form id="searchForm"><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" placeholder="Nazwa (EN), np. Riviera Chair" required><button class="btn primary" id="searchBtn">Szukaj</button></div></form><div id="searchStatus" class="status" role="status"></div><div id="matches"></div></section>
@@ -544,18 +544,18 @@ function rowFor(p,execution=false){
  const cb=el("input","task-mark");cb.type="checkbox";cb.checked=completed(p);cb.setAttribute("aria-label","Ukończono: "+p.name);cb.disabled=busy;cb.onchange=()=>changeAmount(p,cb.checked?p.qty:0);
  const info=el("div","name",p.name),qty=el("span","tiny","×"+fmt.format(p.qty));
  row.append(cb,image(p),info,qty);
- const select=el("select","planner-method");select.setAttribute("aria-label","Metoda pozyskania: "+p.name);opt(select,"","Wybierz metodę");
+ const select=el("select","planner-method");select.setAttribute("aria-label","Metoda pozyskania: "+p.name);opt(select,"","Wybierz metodę");select.options[0].dataset.nekoPlaceholder="true";
  const options=methods(p.id);for(const o of options)opt(select,o.key,o.label);
  select.value=m?.key||"";select.disabled=busy;select.onchange=()=>{
   const prev=selected.get(p.id);if(select.value)selected.set(p.id,select.value);else selected.delete(p.id);
   try{graph();}catch(e){if(prev)selected.set(p.id,prev);else selected.delete(p.id);status("executionStatus",e.message,true);status("priceStatus",e.message,true);select.value=prev||"";return;}
   detailOpen.delete(p.id);savePlan();rebuild();
- };if(options.length)row.append(select);
+ };row.append(select);
  const note=el("div","planner-info");
  const hints=[];
- if(sourceCache.get(p.id)?.error)hints.push("Źródła niedostępne — odśwież");
+ if(sourceCache.get(p.id)?.error){if(options.length)hints.push("Źródła niedostępne — odśwież");else select.dataset.nekoEmpty="Źródła niedostępne — odśwież";}else select.dataset.nekoEmpty="Brak rozpoznanych metod";
  if(!marketable)hints.push("Market: status nieznany");
- if(!options.length&&!hints.length)hints.push("Brak rozpoznanych metod");
+ 
  if(quotes.get(p.id)?.unit!=null)hints.push("Market: "+gil(Math.floor(quotes.get(p.id).unit*($("tax").checked?1.05:1)))+"/szt.");
  const vendor=methods(p.id).find(x=>x.type===3),np=npcPrice(vendor);
  if(np!==null)hints.push("NPC od "+gil(np)+"/szt.");
