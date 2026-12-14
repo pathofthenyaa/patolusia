@@ -216,3 +216,16 @@ console.log("PASS — no repeated recipe name in Craft card");
 
 assert.ok(nekoStyle.includes(".neko-source-market-server:not(:empty)+.neko-source-market-price::before{content:\"·\";margin-right:6px}"));
 console.log('PASS — market middle-dot separator only when a server is present');
+
+const fateGroupingMarkup=read("games/ffxiv-fate.html");
+const fatePanel=fateGroupingMarkup.match(/<section[^>]*id="nekoSearchPanel"[^>]*>[\s\S]*?<\/section>/)[0];
+assert.ok(!fatePanel.includes("fate-grouping"));
+assert.ok(fateGroupingMarkup.indexOf('<div class="fate-grouping"')>fateGroupingMarkup.indexOf(fatePanel)+fatePanel.length);
+const modeControls={groupZone:{setAttribute(k,v){this[k]=v;}},groupLevel:{setAttribute(k,v){this[k]=v;}}};
+const modeCode=fateGroupingMarkup.slice(fateGroupingMarkup.indexOf("function setMode("),fateGroupingMarkup.indexOf("async function load("));
+const modeTest=new Function("$","let mode='zone',rows=[1],renders=0;function render(){renders++;}"+modeCode+";setMode('level');setMode('level');return {mode,renders};")(id=>modeControls[id]);
+assert.deepEqual(modeTest,{mode:"level",renders:1});
+assert.equal(modeControls.groupLevel["aria-pressed"],"true");
+assert.equal(modeControls.groupZone["aria-pressed"],"false");
+assert.ok(!fateGroupingMarkup.match(/function captureFate\(\)\{[^}]*\}/)[0].includes("mode="));
+console.log("PASS — FATE grouping independent of search and immediately applied");
