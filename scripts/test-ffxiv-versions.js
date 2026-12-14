@@ -48,3 +48,7 @@ new vm.Script(nekoControls);
 assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=2"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=2"'));
 console.log("PASS — Neko controls script and cache wiring");
+
+const craftControls=read("games/ffxiv-craft.html");
+assert.ok(craftControls.includes("if(options.length)row.append(select)"));
+assert.ok(craftControls.includes(".planner-row > .neko-choice:has(> .planner-method){grid-column:3/-1"));
