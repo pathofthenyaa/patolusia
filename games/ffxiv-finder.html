@@ -9,6 +9,9 @@
 .if-head .iconbtn{flex:none}
 .if-content{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;align-content:start;gap:12px}
 .if-content::-webkit-scrollbar{display:none}
+.if-gear-info{display:grid;gap:4px;min-width:0}
+.if-gear-info p{margin:0;font-size:13px;font-weight:400;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
+.if-gear-info .if-gear-jobs{color:var(--muted)}
 .if-source-list{display:grid;gap:12px}
 .if-section{border-top:1px solid var(--line);padding:10px 0 0;display:grid;gap:8px;min-width:0}
 .if-section h3{margin:0;font-size:14px;font-weight:650;color:var(--text)}
@@ -50,7 +53,34 @@ async function tc(kind,ids,signal){const list=[...new Set(ids.map(pos).filter(Bo
 let searchController=null,detailController=null,searchTimer=null,searchGeneration=0,detailGeneration=0,cursor=null,seen=new Set(),busy=false,selected=null,marketable=null,gatheringPromise=null,priceGeneration=0;
 function resetSearch(){clearTimeout(searchTimer);searchController?.abort();searchGeneration++;busy=false;cursor=null;seen.clear();$("results").replaceChildren();$("more").hidden=true;}
 let appliedFinderQuery="";
-async function search(more=false){const q=more?appliedFinderQuery:$("query").value.trim();if(more&&(!cursor||busy))return;if(FFXIVSearch.folded(q).length<2){$("query").focus();return;}if(!more){appliedFinderQuery=q;resetSearch();window.FFXIVSearchUI?.collapse("searchForm");}const generation=++searchGeneration,c=new AbortController();searchController=c;busy=true;$("more").disabled=true;$("status").textContent="Wyszukuję…";try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("fields","Name,Icon,IsUntradable");u.searchParams.set("language","en");u.searchParams.set("limit","30");if(more)u.searchParams.set("cursor",cursor);else{u.searchParams.set("sheets","Item");u.searchParams.set("query",FFXIVSearch.clauses(q));}const r=await request(u,c.signal);if(generation!==searchGeneration)return;if(!Array.isArray(r.results))throw Error("Nieprawidłowe wyniki");cursor=typeof r.next==="string"&&r.next!==cursor?r.next:null;for(const row of r.results){const id=pos(row.row_id);if(!id||seen.has(id)||!row.fields?.Name?.trim())continue;seen.add(id);const b=el("button","card if-result");b.type="button";b.append(icon(row),el("span","",row.fields.Name),el("span","if-arrow","›"));b.onclick=()=>openDetails({...row,row_id:id});$("results").append(b);}$("status").textContent=seen.size?seen.size+" wyników":"Brak wyników.";}catch(e){if(generation===searchGeneration)$("status").textContent="Nie udało się wyszukać przedmiotów. Spróbuj ponownie.";}finally{if(generation===searchGeneration){busy=false;$("more").disabled=false;$("more").hidden=!cursor;}}}
+const FINDER_ITEM_FIELDS="Name,Icon,IsUntradable,EquipSlotCategory@as(raw),LevelEquip,LevelItem@as(raw),ClassJobCategory";
+const FINDER_GEAR_JOBS=["PLD","WAR","DRK","GNB","WHM","SCH","AST","SGE","MNK","DRG","NIN","SAM","RPR","VPR","BRD","MCH","DNC","BLM","SMN","RDM","PCT","BLU","BST","GLA","PGL","MRD","LNC","ARC","CNJ","THM","ACN","ROG","CRP","BSM","ARM","GSM","LTW","WVR","ALC","CUL","MIN","BTN","FSH"];
+const FINDER_GEAR_SLOTS=new Set(Array.from({length:23},(_,i)=>i+1));
+function finderGearValue(value){
+ const raw=value?.value??value?.row_id??value;
+ if(raw===null||raw===undefined||raw==="")return null;
+ const n=Number(raw);
+ return Number.isSafeInteger(n)&&n>=0?n:null;
+}
+function finderGearInfo(fields){
+ const slot=finderGearValue(fields?.["EquipSlotCategory@as(raw)"]??fields?.EquipSlotCategory);
+ const level=finderGearValue(fields?.LevelEquip);
+ if(!FINDER_GEAR_SLOTS.has(slot)||!(level>0))return null;
+ const itemLevel=finderGearValue(fields?.["LevelItem@as(raw)"]??fields?.LevelItem);
+ const category=fields?.ClassJobCategory;
+ const data=category?.fields??category??{};
+ const name=typeof data.Name==="string"?data.Name.trim():typeof category==="string"?category.trim():"";
+ const allowed=FINDER_GEAR_JOBS.filter(job=>data[job]===true||data[job]===1);
+ const jobs=/^all classes$/i.test(name)?"Wszystkie klasy i joby":allowed.length?allowed.join(" / "):name||"—";
+ return {level,itemLevel,jobs};
+}
+function appendGearInfo(body,fields){
+ const info=finderGearInfo(fields);if(!info)return;
+ const box=el("div","if-gear-info");
+ box.append(el("p","if-gear-level","Lv "+info.level+" · iLvl "+(info.itemLevel??"—")),el("p","if-gear-jobs",info.jobs));
+ body.append(box);
+}
+async function search(more=false){const q=more?appliedFinderQuery:$("query").value.trim();if(more&&(!cursor||busy))return;if(FFXIVSearch.folded(q).length<2){$("query").focus();return;}if(!more){appliedFinderQuery=q;resetSearch();window.FFXIVSearchUI?.collapse("searchForm");}const generation=++searchGeneration,c=new AbortController();searchController=c;busy=true;$("more").disabled=true;$("status").textContent="Wyszukuję…";try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("fields",FINDER_ITEM_FIELDS);u.searchParams.set("language","en");u.searchParams.set("limit","30");if(more)u.searchParams.set("cursor",cursor);else{u.searchParams.set("sheets","Item");u.searchParams.set("query",FFXIVSearch.clauses(q));}const r=await request(u,c.signal);if(generation!==searchGeneration)return;if(!Array.isArray(r.results))throw Error("Nieprawidłowe wyniki");cursor=typeof r.next==="string"&&r.next!==cursor?r.next:null;for(const row of r.results){const id=pos(row.row_id);if(!id||seen.has(id)||!row.fields?.Name?.trim())continue;seen.add(id);const b=el("button","card if-result");b.type="button";b.append(icon(row),el("span","",row.fields.Name),el("span","if-arrow","›"));b.onclick=()=>openDetails({...row,row_id:id});$("results").append(b);}$("status").textContent=seen.size?seen.size+" wyników":"Brak wyników.";}catch(e){if(generation===searchGeneration)$("status").textContent="Nie udało się wyszukać przedmiotów. Spróbuj ponownie.";}finally{if(generation===searchGeneration){busy=false;$("more").disabled=false;$("more").hidden=!cursor;}}}
 function section(title){const s=el("section","if-section");s.append(el("h3","",title));return s;}
 function linkButton(label,module,row){const b=el("button","btn",label);b.type="button";b.onclick=()=>{try{if(window.parent!==window&&window.parent.FFXIVShell?.openFromFinder){window.parent.FFXIVShell.openFromFinder(module,row);return;}}catch(e){}const file={market:"market",craft:"craft",gathering:"gathering"}[module];location.href="ffxiv-"+file+".html?item="+encodeURIComponent(row.row_id);};return b;}
 function closeDetails(){if(!$("itemDetails").open)return false;$("itemDetails").close();stopDetails();return true;}
@@ -104,7 +134,7 @@ if(sourceError)container.append(el("p","if-status","Nie udało się pobrać źr�
 if(gatherError)container.append(el("p","if-status","Indeks Gatheringu niedostępny."));
 }
 let marketSection=null;
-function openDetails(row){detailController?.abort();const gen=++detailGeneration,c=new AbortController();detailController=c;selected=row;$("itemName").textContent=row.fields.Name;$("itemIcon").replaceChildren(icon(row,true));const body=$("details");body.replaceChildren();marketSection=section("Marketboard");const sources=el("div","if-source-list");sources.append(el("p","if-status","Pobieram źródła…"));body.append(marketSection,sources);if(!$("itemDetails").open)$("itemDetails").showModal();body.scrollTop=0;void fillMarket(marketSection,row,gen,c.signal);void fillSources(sources,row,gen,c.signal);}
+function openDetails(row){detailController?.abort();const gen=++detailGeneration,c=new AbortController();detailController=c;selected=row;$("itemName").textContent=row.fields.Name;$("itemIcon").replaceChildren(icon(row,true));const body=$("details");body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("Marketboard");const sources=el("div","if-source-list");sources.append(el("p","if-status","Pobieram źródła…"));body.append(marketSection,sources);if(!$("itemDetails").open)$("itemDetails").showModal();body.scrollTop=0;void fillMarket(marketSection,row,gen,c.signal);void fillSources(sources,row,gen,c.signal);}
 $("searchForm").onsubmit=e=>{e.preventDefault();search();};$("clear").onclick=()=>{$("query").value="";$("query").focus();};$("more").onclick=()=>search(true);$("close").onclick=closeDetails;$("itemDetails").addEventListener("close",()=>{if(!$("itemDetails").open&&selected)stopDetails();});
 window.ffxivModule={ready:Promise.resolve(true),home:()=>{closeDetails();$("query").value="";appliedFinderQuery="";resetSearch();window.FFXIVSearchUI?.open("searchForm");$("status").textContent="";window.scrollTo(0,0);return true;},sync:()=>{if(selected&&$("itemDetails").open)void fillMarket(marketSection,selected,detailGeneration,detailController.signal);},canBack:()=>$("itemDetails").open,back:closeDetails};
 </script></body></html>

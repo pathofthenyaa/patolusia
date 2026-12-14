@@ -143,3 +143,18 @@ for(const [name,id] of [["market","searchSection"],["craft","searchBox"]]){
 }
 assert.ok(nekoStyle.includes(".neko-search-list:has(>[data-neko-search-panel].neko-search-collapsed)"));
 console.log("PASS — search field geometry and empty container regression");
+
+const finderGearCode=finderMarkup.slice(finderMarkup.indexOf("const FINDER_ITEM_FIELDS="),finderMarkup.indexOf("function appendGearInfo("));
+const finderGearTest=new Function(finderGearCode+";return {finderGearInfo,FINDER_ITEM_FIELDS};")();
+const gearInfo=finderGearTest.finderGearInfo;
+assert.ok(finderGearTest.FINDER_ITEM_FIELDS.includes("EquipSlotCategory@as(raw)"));
+assert.ok(finderGearTest.FINDER_ITEM_FIELDS.includes("LevelItem@as(raw)"));
+assert.deepEqual(gearInfo({"EquipSlotCategory@as(raw)":4,LevelEquip:100,"LevelItem@as(raw)":750,ClassJobCategory:{fields:{Name:"WHM SCH AST SGE",WHM:true,SCH:true,AST:true,SGE:true,DRG:false}}}),{level:100,itemLevel:750,jobs:"WHM / SCH / AST / SGE"});
+assert.deepEqual(gearInfo({EquipSlotCategory:{row_id:1},LevelEquip:90,LevelItem:{value:660},ClassJobCategory:{fields:{Name:"DRG"}}}),{level:90,itemLevel:660,jobs:"DRG"});
+assert.deepEqual(gearInfo({EquipSlotCategory:3,LevelEquip:1,LevelItem:1,ClassJobCategory:{fields:{Name:"All Classes"}}}),{level:1,itemLevel:1,jobs:"Wszystkie klasy i joby"});
+assert.equal(gearInfo({EquipSlotCategory:0,LevelEquip:0,LevelItem:1}),null);
+assert.equal(gearInfo({EquipSlotCategory:4,LevelEquip:0}),null);
+assert.equal(gearInfo({LevelEquip:100}),null);
+assert.deepEqual(gearInfo({EquipSlotCategory:1,LevelEquip:1,ClassJobCategory:{fields:{Name:"MIN"}}}),{level:1,itemLevel:null,jobs:"MIN"});
+assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("Marketboard")'));
+console.log("PASS — Finder equipment levels and jobs");
