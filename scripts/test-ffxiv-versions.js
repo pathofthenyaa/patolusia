@@ -177,3 +177,11 @@ const sourceDom=new Function("window","document",sourceUI+";return window.FFXIVS
 const sourceCard=sourceDom.card(1);assert.equal(sourceCard.box.tag,"details");assert.equal(sourceCard.box.open,false);assert.equal(sourceCard.box.children[0].tag,"summary");assert.equal(sourceCard.box.children[0].textContent,"Craft");
 sourceDom.rows(sourceCard.body,[sourceDom.row("A"),sourceDom.row("B")]);assert.equal(sourceCard.body.children[1].tag,"details");assert.equal(sourceCard.body.children[1].open,false);
 console.log("PASS — default collapsed sources and independent nested entries");
+
+const housingFavoritesMarkup=read("games/ffxiv-housing.html");
+assert.ok(!/searchFavoritesPanel|favoriteEmpty|renderFavorites|id="favorites"|id="favoriteStatus"/.test(housingFavoritesMarkup));
+assert.ok(housingFavoritesMarkup.includes('id="detailFavorite"'));
+assert.ok(housingFavoritesMarkup.includes('localStorage.setItem(FAVORITES_KEY'));
+assert.ok(housingFavoritesMarkup.includes('openFavorite:row=>'));
+assert.ok(housingFavoritesMarkup.includes('id="catalogStatus"'));
+console.log("PASS — Housing favorites live on the home screen, detail toggle retained");
