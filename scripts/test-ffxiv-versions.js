@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=8"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=9"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=8"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=8"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=9"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=9"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -45,8 +45,8 @@ console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module"
 
 const nekoControls=read("js/ffxiv-neko-controls.js");
 new vm.Script(nekoControls);
-assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=6"'));
-for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=6"'));
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=7"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=7"'));
 console.log("PASS — Neko controls script and cache wiring");
 
 const craftControls=read("games/ffxiv-craft.html");
@@ -127,3 +127,19 @@ assert.equal(fieldCount,11);
 assert.ok(craftControls.includes('<form id="searchForm" novalidate>'));
 assert.ok(!read("games/ffxiv-market.html").includes('<label for="query">'));
 console.log("PASS — minimal search sections and silent query validation");
+
+assert.ok(nekoStyle.includes("grid-template-columns:minmax(0,1fr) 42px"));
+assert.ok(nekoStyle.includes(".neko-search-row .neko-search-field{min-width:0;width:100%"));
+assert.ok(!nekoControls.includes('input.closest(".if-search")'));
+assert.ok(nekoControls.includes("input.dataset.nekoSearchClear"));
+const finderMarkup=read("games/ffxiv-finder.html");
+assert.ok(finderMarkup.includes('id="query" type="search" data-neko-search-clear="clear"'));
+assert.ok(finderMarkup.includes('class="card neko-search-panel neko-search-form" id="searchForm"'));
+for(const [name,id] of [["market","searchSection"],["craft","searchBox"]]){
+ const h=read("games/ffxiv-"+name+".html");
+ assert.ok(h.includes('class="neko-search-list" id="'+id+'"'));
+ assert.ok(h.includes('class="card neko-search-panel" id="nekoSearchPanel"'));
+ assert.ok(h.includes('class="status neko-search-status"'));
+}
+assert.ok(nekoStyle.includes(".neko-search-list:has(>[data-neko-search-panel].neko-search-collapsed)"));
+console.log("PASS — search field geometry and empty container regression");

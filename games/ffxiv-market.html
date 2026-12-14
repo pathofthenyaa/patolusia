@@ -56,8 +56,8 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=8">
-<script defer src="../js/ffxiv-neko-controls.js?v=6"></script></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=9">
+<script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -76,16 +76,16 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <label class="tax-option" for="includeTax"><input type="checkbox" id="includeTax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label>
 </div>
 <main class="market">
-<section class="card cardblock" id="searchSection">
-<div id="nekoSearchPanel" data-neko-search-panel>
+<section class="neko-search-list" id="searchSection">
+<div class="card neko-search-panel" id="nekoSearchPanel" data-neko-search-panel>
 
 <form id="searchForm">
 <div class="fields market-filter-fields"><div class="field wide"><input id="query" type="search" maxlength="80" autocomplete="off" placeholder="Szukaj…" aria-label="Nazwa przedmiotu"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div><div class="field" id="subcategoryField"><label for="searchSubcategory">Podkategoria</label><select id="searchSubcategory"></select></div><div class="field" id="roleField"><label for="searchRole">Rola</label><select id="searchRole"></select></div><div class="field" id="jobField"><label for="searchJob">Job</label><select id="searchJob"></select></div><div class="field" id="levelFromField"><label for="levelFrom">Poziom od</label><input id="levelFrom" type="number" min="1" max="999" step="1" placeholder="—"></div><div class="field" id="levelToField"><label for="levelTo">Poziom do</label><input id="levelTo" type="number" min="1" max="999" step="1" placeholder="—"></div></div>
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button><button class="btn" id="resetFilters" type="button">Wyczyść filtry</button></div>
 </form></div>
 
-<div id="searchStatus" class="status" role="status" aria-live="polite"></div>
-<div id="matches" class="picklist"></div><button id="moreMatches" class="btn hidden" type="button">Pokaż więcej</button>
+<div id="searchStatus" class="status neko-search-status" role="status" aria-live="polite"></div>
+<div id="matches" class="picklist neko-search-results"></div><button id="moreMatches" class="btn hidden" type="button">Pokaż więcej</button>
 </section>
 <section class="card cardblock hidden" id="resultSection">
 <button class="back-results" id="backToMatches" type="button" aria-label="Wróć do znalezionych przedmiotów">‹ Wstecz do wyników</button>

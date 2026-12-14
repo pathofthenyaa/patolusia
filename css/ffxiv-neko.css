@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 8.
+/* FFXIV Tools — compact Neko UI adapter, revision 9.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -63,8 +63,6 @@ html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(select,t
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) select{min-height:var(--neko-control-height)}
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(input[type=search],input[type=text],input[type=number]){min-height:var(--neko-control-height)}
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) input::placeholder{color:var(--muted)}
-html.ffxiv-neko .if-search{border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:none;min-height:42px}
-html.ffxiv-neko .if-search input[type=search]{border:0;background:transparent;min-height:36px;padding:0;box-shadow:none;outline-offset:0}
 html.ffxiv-neko :is(.filters,.fate-filters,.g-panel,.h-panel,.vista-panel,.field,.settings) label{font-size:12px;color:var(--muted)}
 /* Fixed module choices use the Kit segmented pattern (not the document tabs strip). */
 html.ffxiv-neko :is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs){
@@ -101,10 +99,9 @@ html.ffxiv-neko .neko-search-field{
 html.ffxiv-neko .neko-search-field>svg{width:20px;height:20px;flex:none;color:var(--muted)}
 html.ffxiv-neko .neko-search-field:focus-within{border-color:var(--accent)}
 html.ffxiv-neko body .neko-search-field input[type=search]{
- flex:1;width:100%;min-width:0;min-height:0;height:100%;padding:0!important;margin:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;font-size:13px;color:var(--text);
+ flex:1 1 0%;width:0;min-width:0;min-height:0;height:100%;padding:0!important;margin:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;font-size:13px;color:var(--text);
 }
 html.ffxiv-neko .neko-search-field input::placeholder{color:var(--muted)}
-html.ffxiv-neko .if-search.neko-search-field input::-webkit-search-cancel-button{display:none}
 html.ffxiv-neko .neko-choice{position:relative;display:block;min-width:0;max-width:100%;flex:1}
 html.ffxiv-neko .neko-choice[hidden]{display:none!important}
 html.ffxiv-neko .neko-choice .neko-native-choice{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)}
@@ -152,8 +149,8 @@ html.ffxiv-neko .neko-number-stepper:has(input:disabled){opacity:.42}
 
 /* SearchField + adjacent Neko IconButton; never a text submit below filters. */
 html.ffxiv-neko .neko-search-group{display:grid;gap:4px;min-width:0}
-html.ffxiv-neko .neko-search-row{display:flex;align-items:center;gap:8px;min-width:0;width:100%;flex:1}
-html.ffxiv-neko .neko-search-row .neko-search-field{flex:1;min-width:0;width:0}
+html.ffxiv-neko .neko-search-row{display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;gap:8px;min-width:0;width:100%;max-width:100%;flex:1}
+html.ffxiv-neko .neko-search-row .neko-search-field{min-width:0;width:100%;max-width:100%}
 html.ffxiv-neko body .neko-search-row .neko-search-button{
  box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--muted);box-shadow:none;cursor:pointer;text-decoration:none;
 }
@@ -161,10 +158,19 @@ html.ffxiv-neko .neko-search-button svg{width:23px;height:23px}
 html.ffxiv-neko body .neko-search-row .neko-search-button:active:not(:disabled){background:var(--neko-pressed)}
 html.ffxiv-neko body .neko-search-row .neko-search-button:disabled{opacity:.42;cursor:not-allowed}
 html.ffxiv-neko .neko-search-with-clear input::-webkit-search-cancel-button{display:none}
-html.ffxiv-neko .neko-search-form{margin:0;min-width:0}
+html.ffxiv-neko .neko-search-form{display:block;width:100%;margin:0;min-width:0}
 html.ffxiv-neko .catalog-tools>.neko-search-row{grid-column:1/-1}
 
 /* Search panels collapse without changing the result list or the current module. */
 html.ffxiv-neko [data-neko-search-panel].neko-search-collapsed{display:none!important}
 html.ffxiv-neko :is(.shell-head,.appbar-inner) .neko-header-search{background:transparent;border:0;box-shadow:none}
 html.ffxiv-neko :is(.shell-head,.appbar-inner) .neko-header-search[aria-expanded=true]{color:var(--accent)}
+
+/* Search surface belongs to the collapsible panel, not the result host. */
+html.ffxiv-neko .neko-search-panel{padding:14px;min-width:0}
+html.ffxiv-neko .neko-search-list{display:grid;gap:8px;min-width:0}
+html.ffxiv-neko .neko-search-list .neko-search-status{margin:0}
+html.ffxiv-neko :is(.neko-search-status,.neko-search-results):empty{display:none}
+html.ffxiv-neko .neko-search-list:has(>[data-neko-search-panel].neko-search-collapsed):not(:has(>.neko-search-status:not(:empty),>.neko-search-results:not(:empty),>button:not([hidden]):not(.hidden))){display:none}
+html.ffxiv-neko .neko-search-with-clear{gap:6px;padding-right:4px}
+html.ffxiv-neko .neko-search-with-clear>button{flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none}
