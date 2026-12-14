@@ -113,3 +113,17 @@ for(const name of ["market","craft","housing","gear","fate","collections","treas
 for(const name of ["housing","gear"]){const h=read("games/ffxiv-"+name+".html");assert.ok(!h.includes('<main id="resultsScreen"'));assert.ok(h.includes('<section id="resultsScreen"'));}
 assert.ok(!read("games/ffxiv-finder.html").includes('setTimeout(()=>search(),250)'));
 console.log("PASS — explicit search, collapsible panels and shared header action");
+
+const searchModules=["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder"];
+let fieldCount=0;
+for(const name of searchModules){
+ const h=read("games/ffxiv-"+name+".html");
+ for(const m of h.matchAll(/<input\b[^>]*type="search"[^>]*>/g)){fieldCount++;assert.ok(m[0].includes('placeholder="Szukaj…"'),name);assert.match(m[0],/aria-label="[^"]+"/);}
+ assert.ok(!/data-neko-search-panel>\s*<h[1-6]\b/.test(h),name);
+ assert.ok(!/<label\b[^>]*>[^<]*<input\b[^>]*type="search"/.test(h),name);
+ assert.ok(!/Wpisz (?:co najmniej|przynajmniej) dwa znaki/.test(h),name);
+}
+assert.equal(fieldCount,11);
+assert.ok(craftControls.includes('<form id="searchForm" novalidate>'));
+assert.ok(!read("games/ffxiv-market.html").includes('<label for="query">'));
+console.log("PASS — minimal search sections and silent query validation");

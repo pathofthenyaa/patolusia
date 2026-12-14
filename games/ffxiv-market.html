@@ -77,10 +77,10 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 </div>
 <main class="market">
 <section class="card cardblock" id="searchSection">
-<div id="nekoSearchPanel" data-neko-search-panel><h2>Znajdź przedmiot</h2>
+<div id="nekoSearchPanel" data-neko-search-panel>
 
 <form id="searchForm">
-<div class="fields market-filter-fields"><div class="field wide"><label for="query">Nazwa przedmiotu (EN)</label><input id="query" type="search" placeholder="np. Dark Matter" maxlength="80" autocomplete="off"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div><div class="field" id="subcategoryField"><label for="searchSubcategory">Podkategoria</label><select id="searchSubcategory"></select></div><div class="field" id="roleField"><label for="searchRole">Rola</label><select id="searchRole"></select></div><div class="field" id="jobField"><label for="searchJob">Job</label><select id="searchJob"></select></div><div class="field" id="levelFromField"><label for="levelFrom">Poziom od</label><input id="levelFrom" type="number" min="1" max="999" step="1" placeholder="—"></div><div class="field" id="levelToField"><label for="levelTo">Poziom do</label><input id="levelTo" type="number" min="1" max="999" step="1" placeholder="—"></div></div>
+<div class="fields market-filter-fields"><div class="field wide"><input id="query" type="search" maxlength="80" autocomplete="off" placeholder="Szukaj…" aria-label="Nazwa przedmiotu"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div><div class="field" id="subcategoryField"><label for="searchSubcategory">Podkategoria</label><select id="searchSubcategory"></select></div><div class="field" id="roleField"><label for="searchRole">Rola</label><select id="searchRole"></select></div><div class="field" id="jobField"><label for="searchJob">Job</label><select id="searchJob"></select></div><div class="field" id="levelFromField"><label for="levelFrom">Poziom od</label><input id="levelFrom" type="number" min="1" max="999" step="1" placeholder="—"></div><div class="field" id="levelToField"><label for="levelTo">Poziom do</label><input id="levelTo" type="number" min="1" max="999" step="1" placeholder="—"></div></div>
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button><button class="btn" id="resetFilters" type="button">Wyczyść filtry</button></div>
 </form></div>
 
@@ -336,7 +336,7 @@ async function findItems(ev,more=false){
  let search;if(more){if(!matchCursor)return;}else{
  const query=$("query").value.trim(),category=$("searchCategory").value;
  try{search=marketSearchQuery(query,category,$("searchSubcategory").value,$("searchRole").value,$("searchJob").value,$("levelFrom").value,$("levelTo").value);}catch(e){message("searchStatus",e.message,true);return;}
- if(!search||query&&FFXIVSearch.folded(query).length<2){message("searchStatus","Wpisz przynajmniej dwa znaki lub wybierz kategorię.");return;}
+ if(!search||query&&FFXIVSearch.folded(query).length<2){$("query").focus();return;}
  window.FFXIVSearchUI?.collapse("nekoSearchPanel");
  }
  const token=++searchRequest,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram wyniki XIVAPI…");selectedItem=null;matchBusy=true;
