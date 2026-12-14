@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "modules": {
-    "market": "1.198",
-    "craft": "1.199",
-    "housing": "1.201",
-    "fate": "1.198",
-    "gear": "1.200",
-    "dresser": "1.197",
-    "collections": "1.199",
-    "treasure": "1.199",
-    "vistas": "1.201",
-    "gathering": "1.21",
-    "hunts": "1.19",
-    "finder": "1.25"
+    "market": "1.199",
+    "craft": "1.200",
+    "housing": "1.202",
+    "fate": "1.199",
+    "gear": "1.201",
+    "dresser": "1.198",
+    "collections": "1.200",
+    "treasure": "1.200",
+    "vistas": "1.202",
+    "gathering": "1.22",
+    "hunts": "1.20",
+    "finder": "1.26"
   }
 }

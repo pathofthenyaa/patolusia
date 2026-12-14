@@ -24,7 +24,7 @@ function recipe(r,itemName,job){
 }
 function action(body,button){button.classList.add("neko-source-action");body.append(button);return button;}
 function marketFields(body){
- const server=node("div","neko-source-meta","Serwer: —"),price=node("div","neko-source-name","Pobieram cenę…");body.append(server,price);
+ const line=node("div","neko-source-market-line"),server=node("div","neko-source-name neko-source-market-server",""),price=node("div","neko-source-name neko-source-market-price","Pobieram cenę…");line.append(server,price);body.append(line);
  return {server,price};
 }
 function marketScope(storage){
@@ -38,7 +38,7 @@ function lowest(payload,tax){
 let worlds=null;
 async function loadMarket(fields,id,request,valid=()=>true){
  const prefs=marketScope(localStorage),{server,price}=fields;
- server.textContent="Serwer: —";price.textContent="Pobieram cenę…";
+ server.textContent="";price.textContent="Pobieram cenę…";
  if(!prefs.scope){price.textContent="Wybierz rynek w ustawieniach.";return;}
  try{
   const result=lowest(await request("https://universalis.app/api/v2/"+encodeURIComponent(prefs.scope)+"/"+id+"?listings=20&entries=0"),prefs.tax);
@@ -47,8 +47,8 @@ async function loadMarket(fields,id,request,valid=()=>true){
   let world=result.world;
   if(!world&&result.worldId!=null){try{if(!worlds)worlds=await request("https://universalis.app/api/v2/worlds");if(Array.isArray(worlds))world=worlds.find(w=>Number(w.id)===Number(result.worldId))?.name||"";}catch(e){}}
   if(!valid())return;
-  server.textContent="Serwer: "+(world||prefs.world||"Nieznany");
-  price.textContent="Najniższa cena: "+result.price.toLocaleString("pl-PL")+" gil/szt."+(prefs.tax?" (+5%)":"");
+  server.textContent=world||prefs.world||"Nieznany";
+  price.textContent=result.price.toLocaleString("pl-PL")+" gil/szt."+(prefs.tax?" (+5%)":"");
  }catch(e){if(valid())price.textContent="Cena niedostępna";}
 }
 window.FFXIVSourceUI={title,card,row,rows,recipe,action,marketFields,marketScope,lowest,loadMarket};

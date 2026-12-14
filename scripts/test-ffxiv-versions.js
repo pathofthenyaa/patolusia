@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=10"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=11"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=10"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=10"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=11"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=11"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -161,8 +161,8 @@ console.log("PASS — Finder equipment levels and jobs");
 
 const sourceUI=read("js/ffxiv-neko-sources.js");
 new vm.Script(sourceUI);
-assert.ok(sw.includes('"./js/ffxiv-neko-sources.js?v=1"'));
-for(const n of ["housing","gear","finder","collections","treasure"]){const h=read("games/ffxiv-"+n+".html");assert.ok(h.includes('src="../js/ffxiv-neko-sources.js?v=1"'));assert.ok(h.includes("FFXIVSourceUI.card"));}
+assert.ok(sw.includes('"./js/ffxiv-neko-sources.js?v=2"'));
+for(const n of ["housing","gear","finder","collections","treasure"]){const h=read("games/ffxiv-"+n+".html");assert.ok(h.includes('src="../js/ffxiv-neko-sources.js?v=2"'));assert.ok(h.includes("FFXIVSourceUI.card"));}
 const sourceTest=new Function("window",sourceUI+";return window.FFXIVSourceUI;")({});
 assert.equal(sourceTest.title(1),"Craft");assert.equal(sourceTest.title("Marketboard"),"Market Board");
 assert.deepEqual(sourceTest.lowest({listings:[{quantity:1,pricePerUnit:100,worldName:"Alpha"},{quantity:2,pricePerUnit:80,worldName:"Raiden"}]},true),{price:84,world:"Raiden",worldId:null});
@@ -185,3 +185,13 @@ assert.ok(housingFavoritesMarkup.includes('localStorage.setItem(FAVORITES_KEY'))
 assert.ok(housingFavoritesMarkup.includes('openFavorite:row=>'));
 assert.ok(housingFavoritesMarkup.includes('id="catalogStatus"'));
 console.log("PASS — Housing favorites live on the home screen, detail toggle retained");
+
+const marketCard=sourceDom.card("market"),marketFields=sourceDom.marketFields(marketCard.body);
+assert.equal(marketCard.body.children.length,1);
+assert.equal(marketCard.body.children[0].className,"neko-source-market-line");
+assert.equal(marketCard.body.children[0].children.length,2);
+assert.equal(marketFields.server.textContent,"");
+assert.ok(!sourceUI.includes('server.textContent="Serwer:'));
+assert.ok(!sourceUI.includes('price.textContent="Najniższa cena:'));
+assert.ok(nekoStyle.includes(".neko-source-market-line{display:flex"));
+console.log("PASS — compact market quote in one row");
