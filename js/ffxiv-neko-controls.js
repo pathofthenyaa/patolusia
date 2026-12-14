@@ -1,0 +1,111 @@
+/* Production Neko search-field and choice-menu adapter. Native controls remain the state/event source. */
+(() => {
+"use strict";
+const choices=new Map(), searches=new Set();
+let active=null, serial=0, scheduled=false;
+const make=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e;};
+function icon(kind){
+ const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.8");svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");svg.setAttribute("aria-hidden","true");
+ const path=document.createElementNS(svg.namespaceURI,"path");
+ path.setAttribute("d",kind==="search"?"M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0":kind==="check"?"m5 12 4 4 10-10":"m9 5 7 7-7 7");
+ svg.append(path);return svg;
+}
+function search(input){
+ if(searches.has(input))return;
+ searches.add(input);
+ const existing=input.closest(".if-search");
+ if(existing){existing.classList.add("neko-search-field");return;}
+ const wrap=make("span","neko-search-field");
+ input.before(wrap);wrap.append(icon("search"),input);
+}
+function labelOf(select){
+ return select.getAttribute("aria-label")||Array.from(select.labels||[]).map(l=>Array.from(l.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim()).filter(Boolean).join(" ")||select.title||"Wybierz opcję";
+}
+function sync(record){
+ const {select,trigger,value,wrap}=record;
+ const label=select.selectedOptions[0]?.label||"—";
+ if(value.textContent!==label)value.textContent=label;
+ if(trigger.disabled!==select.disabled)trigger.disabled=select.disabled;
+ const hidden=select.hidden||select.classList.contains("hidden")||select.style.display==="none";
+ if(wrap.hidden!==hidden)wrap.hidden=hidden;
+ trigger.setAttribute("aria-label",labelOf(select)+": "+label);
+ if(active?.record===record&&(trigger.disabled||hidden||!trigger.getClientRects().length))close();
+}
+function close(focus=false){
+ if(!active)return;
+ const {record,menu}=active;active=null;
+ menu.remove();record.trigger.setAttribute("aria-expanded","false");
+ if(focus&&record.trigger.isConnected)record.trigger.focus({preventScroll:true});
+}
+function place(){
+ if(!active)return;
+ const {record,menu}=active,r=record.trigger.getBoundingClientRect();
+ const v=window.visualViewport,w=v?.width||innerWidth,h=v?.height||innerHeight,x=v?.offsetLeft||0,y=v?.offsetTop||0;
+ const width=Math.min(Math.max(r.width,188),280,w-16);
+ menu.style.width=width+"px";menu.style.left=Math.max(x+8,Math.min(r.right-width,x+w-width-8))+"px";
+ const below=y+h-r.bottom-14,above=r.top-y-14,up=menu.scrollHeight>below&&above>below;
+ const max=Math.max(0,up?above:below);
+ menu.style.maxHeight=Math.min(y+h-16,Math.max(46,max))+"px";
+ const height=menu.getBoundingClientRect().height;
+ menu.style.top=Math.max(y+8,Math.min(up?r.top-6-height:r.bottom+6,y+h-height-8))+"px";
+}
+function open(record){
+ if(active?.record===record){close(true);return;}
+ close();sync(record);
+ const {select,trigger}=record;if(trigger.disabled)return;
+ const menu=make("div","neko-choice-menu");menu.id=record.id;menu.setAttribute("role","menu");menu.setAttribute("aria-label",labelOf(select));
+ const items=[];
+ for(const option of select.options){
+  if(option.hidden||option.closest("optgroup")?.hidden)continue;
+  const row=make("button","neko-choice-option");row.type="button";row.setAttribute("role","menuitemradio");row.setAttribute("aria-checked",String(option.selected));row.disabled=option.disabled||!!option.closest("optgroup")?.disabled;
+  const label=make("span");label.textContent=option.label;row.append(label,icon("check"));menu.append(row);items.push(row);
+  row.addEventListener("click",()=>{const index=Array.from(select.options).indexOf(option);close(true);if(index<0||select.disabled)return;if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event("input",{bubbles:true}));select.dispatchEvent(new Event("change",{bubbles:true}));}sync(record);});
+ }
+ const host=trigger.closest("dialog[open]")||trigger.closest("#alarmOverlay")||document.body;
+ host.append(menu);active={record,menu,items};trigger.setAttribute("aria-expanded","true");place();
+ (items.find(b=>!b.disabled&&b.getAttribute("aria-checked")==="true")||items.find(b=>!b.disabled))?.focus({preventScroll:true});
+ menu.querySelector('[aria-checked="true"]')?.scrollIntoView({block:"nearest"});
+ menu.addEventListener("keydown",e=>{
+  const enabled=items.filter(b=>!b.disabled),i=enabled.indexOf(document.activeElement);
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);return;}
+  if(e.key==="Tab"){close(true);return;}
+  if(["ArrowDown","ArrowUp","Home","End"].includes(e.key)){e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?enabled.length-1:e.key==="ArrowDown"?(i+1)%enabled.length:(i+enabled.length-1)%enabled.length;enabled[n]?.focus();}
+  else if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key!==" "){const match=enabled.slice(i+1).concat(enabled.slice(0,i+1)).find(b=>b.textContent.trim().toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase()));if(match){e.preventDefault();match.focus();}}
+ });
+}
+function choice(select){
+ if(choices.has(select)||select.multiple||select.size>1)return;
+ const wrap=make("span","neko-choice"),trigger=make("button","neko-choice-trigger"),value=make("span","neko-choice-value");
+ const id="neko-choice-menu-"+(++serial);
+ trigger.type="button";trigger.setAttribute("aria-haspopup","menu");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls",id);
+ trigger.append(value,icon("chevron"));
+ select.before(wrap);wrap.append(select,trigger);select.classList.add("neko-native-choice");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
+ const record={select,wrap,trigger,value,id};choices.set(select,record);sync(record);
+ trigger.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();open(record);});
+ trigger.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();open(record);}});
+ select.addEventListener("change",()=>sync(record));select.addEventListener("input",()=>sync(record));select.addEventListener("focus",()=>trigger.focus());
+}
+function refresh(){
+ scheduled=false;
+ document.querySelectorAll('input[type="search"]').forEach(search);
+ document.querySelectorAll("select").forEach(choice);
+ for(const [select,record] of choices){if(!select.isConnected){if(active?.record===record)close();choices.delete(select);}else sync(record);}
+ for(const input of searches)if(!input.isConnected)searches.delete(input);
+}
+function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh);}}
+ function start(){
+ refresh();
+ new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".neko-choice-menu,.neko-choice-trigger")))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","class","style","selected","label"]});
+ // Programmatic .value and .selectedIndex writes do not fire mutations or events.
+ setInterval(()=>{if(!document.hidden)for(const record of choices.values())sync(record);},200);
+ document.addEventListener("pointerdown",e=>{if(active&&!active.menu.contains(e.target)&&!active.record.trigger.contains(e.target))close();},true);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active){e.preventDefault();e.stopPropagation();close(true);}},true);
+ document.addEventListener("scroll",e=>{if(active&&!active.menu.contains(e.target))close();},true);
+ document.addEventListener("reset",schedule,true);
+ window.addEventListener("resize",()=>{if(active)place();});
+ window.visualViewport?.addEventListener("resize",()=>{if(active)place();});
+ window.addEventListener("blur",()=>close());
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();

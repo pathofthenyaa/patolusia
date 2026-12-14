@@ -30,15 +30,21 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=1"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=2"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=1"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=1"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=2"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=2"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
 assert.ok(nekoStyle.includes("dialog:not(.drawer):not(.photo-viewer):not(.execution-map-dialog)"));
 assert.ok(nekoStyle.includes("html.ffxiv-neko .if-section .if-price{color:var(--text);font-weight:400}"));
 console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module");
+
+const nekoControls=read("js/ffxiv-neko-controls.js");
+new vm.Script(nekoControls);
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=2"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=2"'));
+console.log("PASS — Neko controls script and cache wiring");

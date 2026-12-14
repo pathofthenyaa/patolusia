@@ -4,12 +4,12 @@
 Źródło: `ui-kit/index.html`, `ui-kit/neko.css` (Neko Style v1.1, bazowe kontrolki). Galeria i prototypy nie są zależnością aplikacji. README galerii zawiera starszą deklarację statusu niż strona katalogu.
 
 ## Warstwa wspólna
-`css/ffxiv-neko.css?v=1` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
+`css/ffxiv-neko.css?v=2` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
 
 ## Zakres etapu 1
 - Wspólne tokeny, przyciski, pola, segmenty, karty, podstawowe dialogi i menu.
 - Nie zmieniono logiki, danych, nawigacji, zapisu ani zachowania alarmów.
-- Select pozostaje natywny; docelowy DropdownMenu Neko wymaga osobnego etapu z obsługą klawiatury, portalu i zdarzeń.
+- Etap 2: wspólny SearchField i DropdownMenu w `js/ffxiv-neko-controls.js`. Oryginalne selecty zachowują wartości, opcje i zdarzenia; menu jest warstwą prezentacji. Długie listy mają awaryjne przewijanie, aby wszystkie opcje były dostępne na telefonie. Wyszukiwarki mają geometrię 50/16 px z UI Kit.
 - Nie importować demonstracyjnego `neko.js`. Nie przenosić zakładek dokumentów NekoEdytora ani pływających paneli do modułów FFXIV.
 - Lokalne reguły układu są zachowane; przy kolejnych poprawkach przenosić powtarzalny styl do warstwy wspólnej, a nie dodawać osobnych wariantów.
 - Każda zmiana wersji wspólnego arkusza wymaga aktualizacji URL we wszystkich modułach, listy ASSETS service workera i wersji modułów.
