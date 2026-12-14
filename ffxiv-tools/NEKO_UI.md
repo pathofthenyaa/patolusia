@@ -4,7 +4,7 @@
 Źródło: `ui-kit/index.html`, `ui-kit/neko.css` (Neko Style v1.1, bazowe kontrolki). Galeria i prototypy nie są zależnością aplikacji. README galerii zawiera starszą deklarację statusu niż strona katalogu.
 
 ## Warstwa wspólna
-`css/ffxiv-neko.css?v=4` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
+`css/ffxiv-neko.css?v=5` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
 
 ## Zakres etapu 1
 - Wspólne tokeny, przyciski, pola, segmenty, karty, podstawowe dialogi i menu.
@@ -25,3 +25,6 @@ Wszystkie pola `input[type=number]`, również tworzone dynamicznie, otrzymują 
 
 ## Reguła przycisków standardowych
 Używać wspólnego Neko PrimaryButton, OutlineButton lub TextAction. Istniejące `btn primary`, `btn`, `action` i tekstowe `control` korzystają z tych samych wzorców. Standard: min. 43 px, radius 13 px, padding 9/15 px, font 13 px/750; PrimaryButton ma gradient akcentu i cień, OutlineButton neutralne obramowanie, TextAction brak ramki. Stany disabled i danger zachowane. Kontrolki ikonowe, segmenty, kafle, przyciski map i 3D oraz SpinEdit i DropdownMenu pozostają osobnymi komponentami. Nie tworzyć lokalnych wariantów standardowych przycisków.
+
+## Reguła akcji wyszukiwania
+Każde pole `input[type=search]` otrzymuje po prawej stronie wspólny Neko IconButton (lupa, 42×42 px, ikona 23 px, radius 13 px). Istniejący przycisk submit zostaje przeniesiony bez zmiany identyfikatora ani obsługi formularza. Wyszukiwanie na żywo pozostaje aktywne, a ikona i Enter ponawiają filtrowanie. Nie umieszczać tekstowych przycisków Szukaj/Pokaż pod filtrami. Pola i filtry zachowują dotychczasowe wartości i zdarzenia.

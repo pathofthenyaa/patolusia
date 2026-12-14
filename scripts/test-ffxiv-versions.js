@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=4"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=5"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=4"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=4"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=5"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=5"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -45,8 +45,8 @@ console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module"
 
 const nekoControls=read("js/ffxiv-neko-controls.js");
 new vm.Script(nekoControls);
-assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=4"'));
-for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=4"'));
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=5"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=5"'));
 console.log("PASS — Neko controls script and cache wiring");
 
 const craftControls=read("games/ffxiv-craft.html");
@@ -79,3 +79,9 @@ console.log("PASS — shared Neko standard button variants");
 
 for(const name of ["housing","gear"]){const h=read("games/ffxiv-"+name+".html");assert.ok(h.includes('class="btn primary wide" id="searchBtn"'));assert.ok(!h.includes(".housing-btn.primary{"));assert.ok(!h.includes('"housing-btn source-action'));}
 console.log("PASS — Housing and Gear use shared action buttons");
+
+assert.ok(nekoControls.includes('button.classList.add("neko-search-button")'));
+assert.ok(nekoControls.includes('button.type=form?"submit":"button"'));
+assert.ok(nekoControls.includes("row.append(button)"));
+assert.ok(nekoStyle.includes("width:42px;height:42px;min-width:42px"));
+console.log("PASS — shared adjacent search icon");

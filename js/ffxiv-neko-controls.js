@@ -14,10 +14,42 @@ function icon(kind){
 function search(input){
  if(searches.has(input))return;
  searches.add(input);
- const existing=input.closest(".if-search");
- if(existing){existing.classList.add("neko-search-field");return;}
- const wrap=make("span","neko-search-field");
- input.before(wrap);wrap.append(icon("search"),input);
+ const form=input.form,existing=form?.querySelector("#searchBtn");
+ const finder=input.closest(".if-search");
+ const row=make("span","neko-search-row"),field=make("span","neko-search-field");
+ if(finder){
+  finder.classList.remove("card","if-search");
+  finder.classList.add("neko-search-form");
+  const clear=finder.querySelector("#clear"),oldIcon=finder.querySelector(":scope > svg");
+  oldIcon?.remove();
+  finder.prepend(row);
+  field.classList.add("neko-search-with-clear");
+  row.append(field);field.append(icon("search"),input);
+  if(clear)field.append(clear);
+ }else{
+  const label=input.parentElement?.matches("label")?input.parentElement:null;
+  if(label){
+   // Keep the label association without nesting a second interactive control inside it.
+   const group=make("div","neko-search-group");
+   for(const cls of label.classList)group.classList.add(cls);
+   label.before(group);group.append(label,row);
+   if(input.id)label.htmlFor=input.id;
+  }else input.before(row);
+  row.append(field);field.append(icon("search"),input);
+ }
+ const button=existing||make("button");
+ button.classList.remove("btn","primary","wide");
+ button.classList.add("neko-search-button");
+ button.type=form?"submit":"button";
+ button.setAttribute("aria-label","Szukaj");
+ button.title="Szukaj";
+ button.replaceChildren(icon("search"));
+ row.append(button);
+ if(!form){
+  const apply=()=>{if(!input.disabled)input.dispatchEvent(new Event("input",{bubbles:true}));};
+  button.addEventListener("click",apply);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();apply();}});
+ }
 }
 function labelOf(select){
  return select.getAttribute("aria-label")||Array.from(select.labels||[]).map(l=>Array.from(l.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join(" ").trim()).filter(Boolean).join(" ")||select.title||"Wybierz opcję";

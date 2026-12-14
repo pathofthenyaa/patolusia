@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 4.
+/* FFXIV Tools — compact Neko UI adapter, revision 5.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -149,3 +149,17 @@ html.ffxiv-neko .neko-stepper-input::-webkit-outer-spin-button,html.ffxiv-neko .
 html.ffxiv-neko .neko-number-stepper:focus-within{outline:2px solid var(--accent);outline-offset:1px}
 html.ffxiv-neko .neko-number-stepper:has(input:disabled){opacity:.42}
 @media(max-width:360px){html.ffxiv-neko body .neko-number-stepper{grid-template-columns:30px minmax(0,1fr) 30px}}
+
+/* SearchField + adjacent Neko IconButton; never a text submit below filters. */
+html.ffxiv-neko .neko-search-group{display:grid;gap:4px;min-width:0}
+html.ffxiv-neko .neko-search-row{display:flex;align-items:center;gap:8px;min-width:0;width:100%;flex:1}
+html.ffxiv-neko .neko-search-row .neko-search-field{flex:1;min-width:0;width:0}
+html.ffxiv-neko body .neko-search-row .neko-search-button{
+ box-sizing:border-box;width:42px;height:42px;min-width:42px;min-height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:0;border-radius:13px;background:transparent;color:var(--muted);box-shadow:none;cursor:pointer;text-decoration:none;
+}
+html.ffxiv-neko .neko-search-button svg{width:23px;height:23px}
+html.ffxiv-neko body .neko-search-row .neko-search-button:active:not(:disabled){background:var(--neko-pressed)}
+html.ffxiv-neko body .neko-search-row .neko-search-button:disabled{opacity:.42;cursor:not-allowed}
+html.ffxiv-neko .neko-search-with-clear input::-webkit-search-cancel-button{display:none}
+html.ffxiv-neko .neko-search-form{margin:0;min-width:0}
+html.ffxiv-neko .catalog-tools>.neko-search-row{grid-column:1/-1}
