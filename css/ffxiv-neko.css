@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 3.
+/* FFXIV Tools — compact Neko UI adapter, revision 4.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -32,14 +32,23 @@ html.ffxiv-neko :is(.pick,.if-result,.housing-item,.gear-set-item,.home-favorite
  border-radius:var(--neko-row-radius);border:1px solid var(--line);background:var(--card);box-shadow:none
 }
 html.ffxiv-neko :is(button.pick,button.if-result,button.housing-item,button.gear-set-item):active{background:var(--neko-pressed)}
-/* Standard outline action and primary state; compact icon-only controls retain geometry. */
-html.ffxiv-neko :is(.btn,button.control,button.action,.execution-map-dialog-header button){
- border-radius:var(--neko-button-radius);border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:none;font-size:13px;font-weight:400;min-height:var(--neko-action-height)
+/* Neko Style v1.1 — standard primary, outline and text actions. */
+html.ffxiv-neko{--neko-primary-shadow:rgba(22,135,248,.18);--neko-button-radius:13px;--neko-action-height:43px}
+html.ffxiv-neko[data-theme=dark]{--neko-primary-shadow:rgba(22,135,248,.24)}
+@media(prefers-color-scheme:dark){html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]){--neko-primary-shadow:rgba(22,135,248,.24)}}
+html.ffxiv-neko body :is(button.btn,button.neko-outline-button,button.neko-primary-button,button.action,a.action,button.control:not([aria-pressed]):not([aria-label]),button.execution-map-trigger):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs,.catalog-item) *){
+ box-sizing:border-box;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--muted);font-size:13px;font-weight:750;line-height:1.35;box-shadow:none;text-decoration:none;cursor:pointer;overflow-wrap:anywhere
 }
-html.ffxiv-neko .btn.primary{border-color:var(--neko-accent-strong);background:var(--neko-accent-strong);color:white}
-html.ffxiv-neko .btn.danger{color:var(--danger)}
-html.ffxiv-neko :is(.btn,button.control,button.action):active:not(:disabled):not(.primary){background:var(--neko-pressed)}
-html.ffxiv-neko :is(.btn,.iconbtn):disabled{opacity:.42;cursor:not-allowed}
+html.ffxiv-neko body :is(button.btn.primary,button.neko-primary-button,button.control.primary,button.action.primary):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) *){
+ border:1px solid var(--accent);background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 18px var(--neko-primary-shadow)
+}
+html.ffxiv-neko body :is(button.btn,button.neko-outline-button,button.neko-primary-button,button.action,a.action,button.control:not([aria-pressed]):not([aria-label]),button.execution-map-trigger):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs,.catalog-item) *):active:not(:disabled):not(.primary):not(.neko-primary-button){background:var(--neko-pressed)}
+html.ffxiv-neko body :is(button.btn.primary,button.neko-primary-button,button.control.primary,button.action.primary):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) *):active:not(:disabled){filter:brightness(.92)}
+html.ffxiv-neko body :is(button.btn,button.neko-outline-button,button.neko-primary-button,button.action,a.action,button.control:not([aria-pressed]):not([aria-label]),button.execution-map-trigger):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs,.catalog-item) *).danger{color:var(--danger)}
+html.ffxiv-neko body :is(button.neko-text-action,button.return,button.back-results){
+ border:0;background:transparent;color:var(--accent);font-weight:750;font-size:12px;padding:6px 8px;box-shadow:none;cursor:pointer
+}
+html.ffxiv-neko body :is(:is(button.btn,button.neko-outline-button,button.neko-primary-button,button.action,a.action,button.control:not([aria-pressed]):not([aria-label]),button.execution-map-trigger):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs,.catalog-item) *),:is(button.neko-text-action,button.return,button.back-results),.iconbtn):is(:disabled,[aria-disabled=true]){opacity:.42;cursor:not-allowed}
 html.ffxiv-neko :is(.iconbtn,.back){border-radius:var(--neko-button-radius);box-shadow:none}
 html.ffxiv-neko :is(.shell-head,.appbar-inner) :is(.iconbtn,.back){
  width:42px;height:42px;min-height:42px;border:0;background:transparent;color:var(--muted);box-shadow:none;flex:none

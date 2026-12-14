@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=3"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=4"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=3"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=3"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=4"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=4"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -70,3 +70,9 @@ assert.deepEqual(spinBounds({min:"1",max:"9999"}),{min:1,max:9999});
 assert.ok(nekoControls.includes('input[type="number"]'));
 assert.ok(nekoStyle.includes(".neko-number-stepper"));
 console.log("PASS — shared SpinEdit wiring and bounds");
+
+assert.ok(nekoStyle.includes("linear-gradient(145deg,var(--accent),var(--accent2))"));
+assert.ok(nekoStyle.includes("min-height:43px;display:inline-flex"));
+assert.ok(nekoStyle.includes("button.neko-text-action"));
+assert.ok(craftControls.includes('class="neko-primary-button" id="goExecution"'));
+console.log("PASS — shared Neko standard button variants");
