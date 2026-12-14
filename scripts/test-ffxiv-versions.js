@@ -76,3 +76,6 @@ assert.ok(nekoStyle.includes("min-height:43px;display:inline-flex"));
 assert.ok(nekoStyle.includes("button.neko-text-action"));
 assert.ok(craftControls.includes('class="neko-primary-button" id="goExecution"'));
 console.log("PASS — shared Neko standard button variants");
+
+for(const name of ["housing","gear"]){const h=read("games/ffxiv-"+name+".html");assert.ok(h.includes('class="btn primary wide" id="searchBtn"'));assert.ok(!h.includes(".housing-btn.primary{"));assert.ok(!h.includes('"housing-btn source-action'));}
+console.log("PASS — Housing and Gear use shared action buttons");
