@@ -85,3 +85,10 @@ assert.ok(nekoControls.includes('button.type=form?"submit":"button"'));
 assert.ok(nekoControls.includes("row.append(button)"));
 assert.ok(nekoStyle.includes("width:42px;height:42px;min-width:42px"));
 console.log("PASS — shared adjacent search icon");
+
+const drawerMarkup=shell.slice(shell.indexOf('<dialog class="drawer"'),shell.indexOf("</dialog>",shell.indexOf('<dialog class="drawer"')));
+assert.ok(!drawerMarkup.includes("⚙"));
+for(const m of drawerMarkup.matchAll(/<button class="nav-button[^"]*"[^>]*>([\s\S]*?)<\/button>/g)){assert.ok(m[1].includes("<svg"));assert.ok(m[1].includes('class="menu-label"'));}
+assert.ok(drawerMarkup.includes('id="menuTheme"'));
+assert.ok(shell.includes('proxy.click()'));
+console.log("PASS — coherent shell menu rows");

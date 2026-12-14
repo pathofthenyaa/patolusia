@@ -28,3 +28,6 @@ Używać wspólnego Neko PrimaryButton, OutlineButton lub TextAction. Istniejąc
 
 ## Reguła akcji wyszukiwania
 Każde pole `input[type=search]` otrzymuje po prawej stronie wspólny Neko IconButton (lupa, 42×42 px, ikona 23 px, radius 13 px). Istniejący przycisk submit zostaje przeniesiony bez zmiany identyfikatora ani obsługi formularza. Wyszukiwanie na żywo pozostaje aktywne, a ikona i Enter ponawiają filtrowanie. Nie umieszczać tekstowych przycisków Szukaj/Pokaż pod filtrami. Pola i filtry zachowują dotychczasowe wartości i zdarzenia.
+
+## Reguła menu głównego
+Wszystkie pozycje menu używają jednolitego wiersza Neko: ikona SVG 19 px w kolumnie 24 px, stroke 1.8, tekst 13 px/400, min. wysokość 46 px, radius 11 px. Ustawienia i kolorystyka nie są wyjątkami. Kolorystyka jest pełnym klikalnym wierszem; wartość motywu znajduje się po prawej. Zachować nawigację oraz istniejące ustawienia.
