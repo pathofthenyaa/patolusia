@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=2"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=3"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=2"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=2"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=3"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=3"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -45,8 +45,8 @@ console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module"
 
 const nekoControls=read("js/ffxiv-neko-controls.js");
 new vm.Script(nekoControls);
-assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=3"'));
-for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=3"'));
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=4"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=4"'));
 console.log("PASS — Neko controls script and cache wiring");
 
 const craftControls=read("games/ffxiv-craft.html");
@@ -63,3 +63,10 @@ assert.equal(hasChoices({options:[option({hidden:true})]}),false);
 assert.equal(hasChoices({options:[option({value:""})]}),true);
 assert.equal(hasChoices({options:[option({dataset:{nekoPlaceholder:"true"}}),option()]}),true);
 console.log("PASS — shared empty dropdown policy");
+
+const spinBounds=new Function(nekoControls.slice(nekoControls.indexOf("function spinBounds("),nekoControls.indexOf("function spinBlocked("))+";return spinBounds;")();
+assert.deepEqual(spinBounds({min:"",max:""}),{min:-Infinity,max:Infinity});
+assert.deepEqual(spinBounds({min:"1",max:"9999"}),{min:1,max:9999});
+assert.ok(nekoControls.includes('input[type="number"]'));
+assert.ok(nekoStyle.includes(".neko-number-stepper"));
+console.log("PASS — shared SpinEdit wiring and bounds");

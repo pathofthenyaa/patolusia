@@ -1,7 +1,7 @@
 /* Production Neko search-field and choice-menu adapter. Native controls remain the state/event source. */
 (() => {
 "use strict";
-const choices=new Map(), searches=new Set();
+const choices=new Map(), searches=new Set(), spins=new Map();
 let active=null, serial=0, scheduled=false;
 const make=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e;};
 function icon(kind){
@@ -91,19 +91,65 @@ function choice(select){
  trigger.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();open(record);}});
  select.addEventListener("change",()=>sync(record));select.addEventListener("input",()=>sync(record));select.addEventListener("focus",()=>trigger.focus());
 }
+function spinBounds(input){
+ return {min:input.min===""?-Infinity:Number(input.min),max:input.max===""?Infinity:Number(input.max)};
+}
+function spinBlocked(input){
+ return input.matches(":disabled")||input.readOnly;
+}
+function syncSpin(record){
+ const {input,wrap,down,up}=record,{min,max}=spinBounds(input);
+ const n=input.value===""?NaN:input.valueAsNumber,blocked=spinBlocked(input);
+ down.disabled=blocked||(Number.isFinite(n)&&n<=min);
+ up.disabled=blocked||(Number.isFinite(n)&&n>=max);
+ wrap.hidden=input.hidden||input.classList.contains("hidden")||input.style.display==="none";
+}
+function changeSpin(record,direction){
+ const {input}=record;
+ if(spinBlocked(input)||(direction<0?record.down.disabled:record.up.disabled))return;
+ const before=input.value;
+ const {min,max}=spinBounds(input);
+ if(before===""){
+  input.value=String(Math.min(max,Math.max(min,Number.isFinite(min)?min:0)));
+ }else{
+  try{direction<0?input.stepDown():input.stepUp();}
+  catch(e){const n=input.valueAsNumber+direction;input.value=String(Math.min(max,Math.max(min,n)));}
+ }
+ if(input.value!==before){
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+  input.dispatchEvent(new Event("change",{bubbles:true}));
+ }
+ syncSpin(record);
+}
+function spin(input){
+ if(spins.has(input))return;
+ const wrap=make("span","neko-number-stepper"),down=make("button","neko-stepper-button"),up=make("button","neko-stepper-button");
+ for(const [button,direction] of [[down,-1],[up,1]]){
+  button.type="button";button.setAttribute("aria-label",direction<0?"Zmniejsz wartość":"Zwiększ wartość");
+  const svg=icon("check");svg.querySelector("path").setAttribute("d",direction<0?"M5 12h14":"M5 12h14M12 5v14");button.append(svg);
+ }
+ input.before(wrap);wrap.append(down,input,up);input.classList.add("neko-stepper-input");
+ if(!input.hasAttribute("inputmode"))input.inputMode=input.step&&input.step!=="1"?"decimal":"numeric";
+ const record={input,wrap,down,up};spins.set(input,record);
+ down.addEventListener("click",()=>changeSpin(record,-1));up.addEventListener("click",()=>changeSpin(record,1));
+ input.addEventListener("input",()=>syncSpin(record));input.addEventListener("change",()=>syncSpin(record));
+ syncSpin(record);
+}
 function refresh(){
  scheduled=false;
  document.querySelectorAll('input[type="search"]').forEach(search);
  document.querySelectorAll("select").forEach(choice);
+ document.querySelectorAll('input[type="number"]').forEach(spin);
+ for(const [input,record] of spins){if(!input.isConnected)spins.delete(input);else syncSpin(record);}
  for(const [select,record] of choices){if(!select.isConnected){if(active?.record===record)close();choices.delete(select);}else sync(record);}
  for(const input of searches)if(!input.isConnected)searches.delete(input);
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh);}}
  function start(){
  refresh();
- new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".neko-choice-menu,.neko-choice-trigger")))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","class","style","selected","label","data-neko-empty","data-neko-placeholder"]});
+ new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.(".neko-choice-menu,.neko-choice-trigger")))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["disabled","hidden","class","style","selected","label","data-neko-empty","data-neko-placeholder","min","max","step","readonly","value"]});
  // Programmatic .value and .selectedIndex writes do not fire mutations or events.
- setInterval(()=>{if(!document.hidden)for(const record of choices.values())sync(record);},200);
+ setInterval(()=>{if(!document.hidden){for(const record of choices.values())sync(record);for(const record of spins.values())syncSpin(record);}},200);
  document.addEventListener("pointerdown",e=>{if(active&&!active.menu.contains(e.target)&&!active.record.trigger.contains(e.target))close();},true);
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&active){e.preventDefault();e.stopPropagation();close(true);}},true);
  document.addEventListener("scroll",e=>{if(active&&!active.menu.contains(e.target))close();},true);

@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 2.
+/* FFXIV Tools — compact Neko UI adapter, revision 3.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -119,3 +119,24 @@ html.ffxiv-neko body .neko-choice-menu .neko-choice-option[aria-checked=true]{ba
 html.ffxiv-neko .neko-choice-option[aria-checked=true] svg{visibility:visible}
 html.ffxiv-neko .neko-choice-option:disabled{opacity:.42}
 html.ffxiv-neko body .neko-choice-menu .neko-choice-option:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* Neko SpinEdit: original numeric input remains editable and owns validation. */
+html.ffxiv-neko body .neko-number-stepper{
+ box-sizing:border-box;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:stretch;
+ height:36px;width:124px;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:var(--neko-shadow-sm);
+}
+html.ffxiv-neko .neko-number-stepper[hidden]{display:none!important}
+html.ffxiv-neko body .neko-number-stepper:has(input[max="2147483647"]),html.ffxiv-neko body .neko-number-stepper:has(input[max="999999999999"]){width:100%;max-width:240px}
+html.ffxiv-neko body .neko-number-stepper .neko-stepper-button{
+ box-sizing:border-box;display:grid;place-items:center;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:var(--accent);box-shadow:none;cursor:pointer;
+}
+html.ffxiv-neko .neko-stepper-button svg{width:16px;height:16px}
+html.ffxiv-neko body .neko-number-stepper .neko-stepper-button:disabled{opacity:.35;cursor:default}
+html.ffxiv-neko body .neko-number-stepper .neko-stepper-button:active:not(:disabled){background:var(--soft)}
+html.ffxiv-neko body .neko-number-stepper input.neko-stepper-input[type=number]{
+ box-sizing:border-box;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 4px!important;border:0!important;border-left:1px solid var(--line)!important;border-right:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;color:var(--text);text-align:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield;
+}
+html.ffxiv-neko .neko-stepper-input::-webkit-outer-spin-button,html.ffxiv-neko .neko-stepper-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+html.ffxiv-neko .neko-number-stepper:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+html.ffxiv-neko .neko-number-stepper:has(input:disabled){opacity:.42}
+@media(max-width:360px){html.ffxiv-neko body .neko-number-stepper{grid-template-columns:30px minmax(0,1fr) 30px}}

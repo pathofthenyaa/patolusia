@@ -4,7 +4,7 @@
 Źródło: `ui-kit/index.html`, `ui-kit/neko.css` (Neko Style v1.1, bazowe kontrolki). Galeria i prototypy nie są zależnością aplikacji. README galerii zawiera starszą deklarację statusu niż strona katalogu.
 
 ## Warstwa wspólna
-`css/ffxiv-neko.css?v=2` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
+`css/ffxiv-neko.css?v=3` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
 
 ## Zakres etapu 1
 - Wspólne tokeny, przyciski, pola, segmenty, karty, podstawowe dialogi i menu.
@@ -19,3 +19,6 @@ Sprawdzić telefon (jasny, ciemny, auto), 320/360/393/412 px, klawiaturę, przew
 
 ## Reguła DropdownMenu
 DropdownMenu pozostaje widoczne w każdym stanie danych. Jeśli nie istnieje żadna dostępna opcja (z wyłączeniem jawnie oznaczonego placeholdera `data-neko-placeholder="true"`), wspólny komponent wyłącza przycisk i pokazuje `Brak dostępnych opcji` lub opis przekazany w `data-neko-empty`. Nie ukrywać kontrolki tylko z powodu braku opcji. Prawidłowa opcja o pustej wartości, np. Wszystkie, pozostaje wybieralna. Po uzupełnieniu opcji komponent sam przywraca aktywność, o ile select nie jest wyłączony przez logikę modułu.
+
+## Reguła SpinEdit
+Wszystkie pola `input[type=number]`, również tworzone dynamicznie, otrzymują wspólny SpinEdit Neko (36 px, 124 px, przyciski −/+ po bokach). Zachować oryginalny input, min/max/step, pustą wartość, walidację, disabled/readonly i zdarzenia. Pola dużych kwot i ID są szersze. Suwaki oraz pola czasu pozostają osobnymi kontrolkami. Pierwsze naciśnięcie przy pustym polu ustawia minimum lub zero w granicach zakresu.
