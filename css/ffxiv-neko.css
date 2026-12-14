@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 11.
+/* FFXIV Tools — compact Neko UI adapter, revision 12.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -196,8 +196,8 @@ html.ffxiv-neko .neko-source-body>.neko-source-action{width:100%;margin:2px 0 0}
 html.ffxiv-neko .neko-source-card[hidden]{display:none!important}
 
 /* Compact market quote: neutral, single-line server and price. */
-html.ffxiv-neko .neko-source-market-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+html.ffxiv-neko .neko-source-market-line{display:flex;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0}
 html.ffxiv-neko .neko-source-market-server{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.ffxiv-neko .neko-source-market-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+html.ffxiv-neko .neko-source-market-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left}
 html.ffxiv-neko .neko-source-market-server:empty{display:none}
 html.ffxiv-neko .neko-source-market-server:empty+.neko-source-market-price{flex:1;white-space:normal;text-align:left}
