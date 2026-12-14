@@ -53,13 +53,13 @@ const {plainText,splitGathering}=new Function(source+";return {plainText,splitGa
 assert.equal(plainText('<span class="star">90</span> &lt;b&gt;★&lt;/b&gt;&nbsp;'),"90 ★");
 const fish={type:-5,level:"<span>50</span>"},mine={type:0,level:30};
 assert.deepEqual(splitGathering([{type:7,data:{nodes:[fish,mine]}}]),{fishing:[fish],gathering:[mine]});
-assert.ok(html.includes('appendRows(body,rows,[1,2,3,6].includes(src.type)?1:6)'));
+assert.ok(html.includes('appendRows(body,rows,[1,2,3,6,10].includes(src.type)?1:6)'));
 assert.ok(html.includes('if(nodes.length||gathering.length)'));
 assert.ok(gather.includes('Brak tego przedmiotu w lokalnym indeksie Gatheringu.'));
 console.log("PASS — recipe, exchange and vendor collapse, fishing text cleanup, separated gathering sources and exact-ID links");
 
-assert.ok(html.includes('appendRows(body,rows,[1,2,3,6].includes(src.type)?1:6)'));
-console.log("PASS — recipes, exchanges, vendors and duties show one row before collapsed remainder");
+assert.ok(html.includes('appendRows(body,rows,[1,2,3,6,10].includes(src.type)?1:6)'));
+console.log("PASS — recipes, exchanges, vendors, duties and mob drops show one row before collapsed remainder");
 
 const recipeRows=new Function(source+html.slice(html.indexOf("function line("),html.indexOf("const names=new Map()"))+";return sourceRows;")();
 recipeRows({type:1,data:[{itemId:42,id:12345,job:13,lvl:25,yield:2}]},42,null,"Cotton Yarn").then(rows=>{assert.equal(rows[0].text,"Weaver · Lv. 25");assert.equal(rows[0].sub,"Cotton Yarn · Wynik ×2");assert.ok(!rows[0].sub.includes("12345"));console.log("PASS — recipes display the crafted item name, not the internal recipe ID");}).catch(e=>{console.error(e);process.exitCode=1;});
