@@ -28,3 +28,17 @@ assert.equal(rare({meanActivationDays:14}),false);assert.equal(rare({meanActivat
 const data=JSON.parse(read("data/ffxiv-vistas.json")),restricted=Object.values(data.groups).flat().filter(v=>v.start||v.end||v.weather.length);
 assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite(v.meanActivationDays)));
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
+
+const nekoStyle=read("css/ffxiv-neko.css");
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=1"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
+ const h=read(p);
+ assert.match(h,/<html class="ffxiv-neko"/);
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=1"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=1"')>h.lastIndexOf("</style>"));
+}
+assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
+assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
+assert.ok(nekoStyle.includes("dialog:not(.drawer):not(.photo-viewer):not(.execution-map-dialog)"));
+assert.ok(nekoStyle.includes("html.ffxiv-neko .if-section .if-price{color:var(--text);font-weight:400}"));
+console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module");

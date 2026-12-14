@@ -1,0 +1,18 @@
+# FFXIV Tools — wspólny UI Neko
+
+## Podstawa
+Źródło: `ui-kit/index.html`, `ui-kit/neko.css` (Neko Style v1.1, bazowe kontrolki). Galeria i prototypy nie są zależnością aplikacji. README galerii zawiera starszą deklarację statusu niż strona katalogu.
+
+## Warstwa wspólna
+`css/ffxiv-neko.css?v=1` — załadowana na końcu head w shellu i 12 modułach. Zakres: wyłącznie `html.ffxiv-neko`, bez wpływu na pozostałe gry. Tokeny jasne/ciemne/auto z Neko; kompaktowa odmiana FFXIV zachowuje gęstość dotychczasowych list. Karty 18 px, wiersze 12 px, pola 12 px, przyciski 12 px, segmenty 11 px, zwykłe modale 18 px. Akcje 38 px, pola min. 40 px, ikony nagłówka 42 px, zamykanie modalu 38 px. Tekst neutralny; akcent dla aktywnej kontrolki, nie dla ceny. Specjalne mapy, grafika, 3D, statusy i rozmiary obrazów pozostają lokalne.
+
+## Zakres etapu 1
+- Wspólne tokeny, przyciski, pola, segmenty, karty, podstawowe dialogi i menu.
+- Nie zmieniono logiki, danych, nawigacji, zapisu ani zachowania alarmów.
+- Select pozostaje natywny; docelowy DropdownMenu Neko wymaga osobnego etapu z obsługą klawiatury, portalu i zdarzeń.
+- Nie importować demonstracyjnego `neko.js`. Nie przenosić zakładek dokumentów NekoEdytora ani pływających paneli do modułów FFXIV.
+- Lokalne reguły układu są zachowane; przy kolejnych poprawkach przenosić powtarzalny styl do warstwy wspólnej, a nie dodawać osobnych wariantów.
+- Każda zmiana wersji wspólnego arkusza wymaga aktualizacji URL we wszystkich modułach, listy ASSETS service workera i wersji modułów.
+
+## Odbiór
+Sprawdzić telefon (jasny, ciemny, auto), 320/360/393/412 px, klawiaturę, przewijanie, aktywne segmenty, ceny, dialogi i cofanie, alarmy, kamery/mapy oraz kontrolki 3D. Etap 1 nie jest pełną certyfikacją zgodności z UI Kit.

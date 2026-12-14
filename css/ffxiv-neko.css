@@ -1,0 +1,85 @@
+/* FFXIV Tools — compact Neko UI adapter, revision 1.
+ * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
+ * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
+ * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
+ */
+html.ffxiv-neko{
+ color-scheme:light;
+ --bg:#f7f9ff;--card:#fff;--text:#12213f;--muted:#53617b;--line:#dce5f2;--neko-line-strong:#cad7e8;
+ --accent:#1687f8;--accent2:#079adb;--neko-accent-strong:#0870dd;--soft:#e5f3ff;--neko-surface-soft:#f0f5fd;--neko-pressed:#e7f1ff;
+ --danger:#e9485e;--ok:#2ba56d;--shadow:0 12px 38px rgba(45,72,112,.14);--neko-shadow-sm:0 4px 16px rgba(51,78,118,.08);
+ --neko-card-radius:18px;--neko-row-radius:12px;--neko-field-radius:12px;--neko-button-radius:12px;--neko-tab-radius:11px;--neko-dialog-radius:18px;
+ --neko-font:Inter,ui-rounded,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+ --neko-control-height:40px;--neko-action-height:38px;--neko-gap:8px;
+}
+html.ffxiv-neko[data-theme=dark]{
+ color-scheme:dark;--bg:#111827;--card:#1b273b;--text:#f3f7ff;--muted:#b2c0d5;--line:#34435a;--neko-line-strong:#465a77;
+ --soft:#173a63;--neko-surface-soft:#223149;--neko-pressed:#293c59;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
+}
+@media(prefers-color-scheme:dark){
+ html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]){
+  color-scheme:dark;--bg:#111827;--card:#1b273b;--text:#f3f7ff;--muted:#b2c0d5;--line:#34435a;--neko-line-strong:#465a77;
+  --soft:#173a63;--neko-surface-soft:#223149;--neko-pressed:#293c59;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
+ }
+}
+html.ffxiv-neko body{font-family:var(--neko-font)}
+html.ffxiv-neko :is(button,input,select,textarea){font-family:inherit}
+html.ffxiv-neko :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html.ffxiv-neko :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--accent)}
+/* Surface and compact catalog rows. Layout, padding, image size stay in each module. */
+html.ffxiv-neko .card{border-radius:var(--neko-card-radius);box-shadow:none;border:1px solid var(--line);background:var(--card)}
+html.ffxiv-neko :is(.pick,.if-result,.housing-item,.gear-set-item,.home-favorite-card,.ffxiv-fav-entry,.index-card,.execution-item){
+ border-radius:var(--neko-row-radius);border:1px solid var(--line);background:var(--card);box-shadow:none
+}
+html.ffxiv-neko :is(button.pick,button.if-result,button.housing-item,button.gear-set-item):active{background:var(--neko-pressed)}
+/* Standard outline action and primary state; compact icon-only controls retain geometry. */
+html.ffxiv-neko :is(.btn,button.control,button.action,.execution-map-dialog-header button){
+ border-radius:var(--neko-button-radius);border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:none;font-size:13px;font-weight:400;min-height:var(--neko-action-height)
+}
+html.ffxiv-neko .btn.primary{border-color:var(--neko-accent-strong);background:var(--neko-accent-strong);color:white}
+html.ffxiv-neko .btn.danger{color:var(--danger)}
+html.ffxiv-neko :is(.btn,button.control,button.action):active:not(:disabled):not(.primary){background:var(--neko-pressed)}
+html.ffxiv-neko :is(.btn,.iconbtn):disabled{opacity:.42;cursor:not-allowed}
+html.ffxiv-neko :is(.iconbtn,.back){border-radius:var(--neko-button-radius);box-shadow:none}
+html.ffxiv-neko :is(.shell-head,.appbar-inner) :is(.iconbtn,.back){
+ width:42px;height:42px;min-height:42px;border:0;background:transparent;color:var(--muted);box-shadow:none;flex:none
+}
+html.ffxiv-neko :is(.shell-head,.appbar-inner) :is(.iconbtn,.back):active{background:var(--neko-pressed)}
+html.ffxiv-neko :is(.g-bell,.h-track,.vista-bell,.refresh-icon){border-radius:var(--neko-button-radius);box-shadow:none}
+html.ffxiv-neko :is(.g-bell,.h-track,.vista-bell)[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+/* Native input/dropdown appearance. Exclude checkbox, range, file and hidden inputs. */
+html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=hidden]):not([type=color]):not([type=button]):not([type=submit]):not([type=image])){
+ border:1px solid var(--line);border-radius:var(--neko-field-radius);background:var(--card);color:var(--text);font-size:13px;box-shadow:none
+}
+html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) select{min-height:var(--neko-control-height)}
+html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(input[type=search],input[type=text],input[type=number]){min-height:var(--neko-control-height)}
+html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) input::placeholder{color:var(--muted)}
+html.ffxiv-neko .if-search{border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:none;min-height:50px}
+html.ffxiv-neko .if-search input[type=search]{border:0;background:transparent;min-height:36px;padding:0;box-shadow:none;outline-offset:0}
+html.ffxiv-neko :is(.filters,.fate-filters,.g-panel,.h-panel,.vista-panel,.field,.settings) label{font-size:12px;color:var(--muted)}
+/* Fixed module choices use the Kit segmented pattern (not the document tabs strip). */
+html.ffxiv-neko :is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs){
+ gap:4px;padding:4px;border:1px solid var(--line);border-radius:15px;background:var(--neko-surface-soft)
+}
+html.ffxiv-neko :is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) button{
+ min-height:38px;border:1px solid transparent;border-radius:var(--neko-tab-radius);background:transparent;color:var(--muted);font-size:13px;font-weight:400;box-shadow:none;outline:0
+}
+html.ffxiv-neko :is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) button:is([aria-selected=true],[aria-pressed=true]){
+ background:var(--card);color:var(--accent);border-color:var(--line);box-shadow:var(--neko-shadow-sm);outline:0
+}
+html.ffxiv-neko :is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* Dialog families: native dialog plus the shell's custom alarm overlay. Keep media viewer geometry. */
+html.ffxiv-neko :is(dialog:not(.drawer):not(.photo-viewer):not(.execution-map-dialog),.settings){
+ border:1px solid var(--line);border-radius:var(--neko-dialog-radius);background:var(--card);color:var(--text);box-shadow:var(--shadow);padding:16px
+}
+html.ffxiv-neko .loading-card{border:1px solid var(--line);border-radius:var(--neko-dialog-radius);background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+html.ffxiv-neko dialog:not(.photo-viewer):not(.execution-map-dialog)::backdrop{background:rgba(0,0,0,.5);backdrop-filter:none}
+html.ffxiv-neko :is(.settings-head,.g-calendar-head,.vista-calendar-head,.if-head) h2{font-size:17px;font-weight:650;margin:0}
+html.ffxiv-neko :is(.settings-head,.g-calendar-head,.vista-calendar-head,.if-head) .iconbtn{
+ width:38px;height:38px;min-height:38px;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:var(--card);box-shadow:none;flex:none
+}
+html.ffxiv-neko :is(.settings-head,.g-calendar-head,.vista-calendar-head,.if-head) .iconbtn:active{background:var(--neko-pressed)}
+html.ffxiv-neko .drawer .nav-button{border-radius:var(--neko-row-radius);font-size:13px;font-weight:400}
+html.ffxiv-neko .drawer .nav-button[aria-current=page]{background:var(--soft);color:var(--accent)}
+html.ffxiv-neko .home-modules .nav-button{border-radius:var(--neko-row-radius);font-size:13px;font-weight:400}
+html.ffxiv-neko .if-section .if-price{color:var(--text);font-weight:400}
