@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.join(__dirname,".."),read=p=>fs.readFileSync(path.join(root,p),"utf8");
 const manifest=JSON.parse(read("ffxiv-tools/release.json")),names=Object.keys(manifest.modules);
-assert.equal(manifest.schema,1);assert.equal(names.length,12);assert.ok(!("version" in manifest));
+assert.equal(manifest.schema,1);assert.equal(names.length,13);assert.ok(!("version" in manifest));
 const shell=read("ffxiv-tools/index.html"),sw=read("service-worker.js");
 assert.ok(!shell.includes('name="ffxiv-release"'));assert.ok(!shell.includes('version:RELEASE'));
 const validation=shell.slice(shell.indexOf("function validateVersions("),shell.indexOf("async function fetchVersions("));
@@ -106,15 +106,15 @@ console.log("PASS — search field and button have equal height");
 assert.ok(shell.includes('id="moduleSearchBtn"'));
 assert.ok(shell.includes('searchChanged:paintSearch'));
 assert.ok(nekoStyle.includes('[data-neko-search-panel].neko-search-collapsed'));
-for(const name of ["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder"]){
+for(const name of ["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder","duty"]){
  const h=read("games/ffxiv-"+name+".html");assert.ok(h.includes("data-neko-search-panel"),name);
- if(["fate","collections","treasure","gathering","hunts"].includes(name))assert.ok(h.includes('addEventListener("neko-search-submit"'),name);
+ if(["fate","collections","treasure","gathering","hunts","duty"].includes(name))assert.ok(h.includes('addEventListener("neko-search-submit"'),name);
 }
 for(const name of ["housing","gear"]){const h=read("games/ffxiv-"+name+".html");assert.ok(!h.includes('<main id="resultsScreen"'));assert.ok(h.includes('<section id="resultsScreen"'));}
 assert.ok(!read("games/ffxiv-finder.html").includes('setTimeout(()=>search(),250)'));
 console.log("PASS — explicit search, collapsible panels and shared header action");
 
-const searchModules=["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder"];
+const searchModules=["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder","duty"];
 let fieldCount=0;
 for(const name of searchModules){
  const h=read("games/ffxiv-"+name+".html");
@@ -123,7 +123,7 @@ for(const name of searchModules){
  assert.ok(!/<label\b[^>]*>[^<]*<input\b[^>]*type="search"/.test(h),name);
  assert.ok(!/Wpisz (?:co najmniej|przynajmniej) dwa znaki/.test(h),name);
 }
-assert.equal(fieldCount,11);
+assert.equal(fieldCount,12);
 assert.ok(craftControls.includes('<form id="searchForm" novalidate>'));
 assert.ok(!read("games/ffxiv-market.html").includes('<label for="query">'));
 console.log("PASS — minimal search sections and silent query validation");
@@ -229,3 +229,25 @@ assert.equal(modeControls.groupLevel["aria-pressed"],"true");
 assert.equal(modeControls.groupZone["aria-pressed"],"false");
 assert.ok(!fateGroupingMarkup.match(/function captureFate\(\)\{[^}]*\}/)[0].includes("mode="));
 console.log("PASS — FATE grouping independent of search and immediately applied");
+
+const dutyMarkup=read("games/ffxiv-duty.html");
+assert.ok(dutyMarkup.includes("FFXIVIndices.load(\"duty\")"));
+assert.ok(dutyMarkup.includes('plainSection("Warunki odblokowania")'));
+assert.ok(dutyMarkup.includes('plainSection("Bossowie")'));
+assert.ok(dutyMarkup.includes('plainSection("Nagrody")'));
+assert.ok(!dutyMarkup.includes("TimeLimit")&&!dutyMarkup.includes("members"));
+assert.ok(shell.includes('duty:{name:"Duty Browser",file:"ffxiv-duty.html"}'));
+assert.ok(shell.includes("openDutyFromSource,openFinderFromDuty"));
+assert.ok(finderMarkup.includes("openItem:openFinderItem"));
+assert.ok(finderMarkup.includes("FFXIVShell.openDutyFromSource(id)"));
+assert.ok(sw.includes('"./ffxiv-tools/data/duty-catalogue.json"'));
+const filterDutyTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("function filterDuty("),dutyMarkup.indexOf("function fillSelects("))+";return filterDuty;")();
+assert.equal(filterDutyTest([{name:"Sastasha",expansion:"A Realm Reborn",type:"Dungeon",level:15},{name:"Test",expansion:"Endwalker",type:"Trial",level:90}],{query:"",expansion:"A Realm Reborn",type:"Dungeon",min:1,max:50},()=>true).length,1);
+console.log("PASS — Duty Browser registration, filtering, detail sections and links");
+
+assert.ok(dutyMarkup.includes("localRewardRows(r.loot,rewardIndex)"));
+assert.ok(!dutyMarkup.includes('batch("Item"'));
+const rewardRowsTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("function localRewardRows("),dutyMarkup.indexOf("function renderRewardList("))+";return localRewardRows;")();
+const rewardSample=rewardRowsTest([1,2],{1:{name:"Test",icon:"/api/asset?path=ui/icon/020000/020001_hr1.tex&format=png",category:"Materia"},2:{name:null,icon:null,category:"Inne"}});
+assert.equal(rewardSample.length,1);assert.equal(rewardSample[0].row_id,1);assert.equal(rewardSample[0].fields.Icon.path_hr1,"ui/icon/020000/020001_hr1.tex");
+console.log("PASS — local duty reward metadata");
