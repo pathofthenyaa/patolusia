@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=6"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=7"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=6"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=6"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=7"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=7"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -97,3 +97,8 @@ const searchButtonRule=nekoStyle.match(/\.neko-search-row \.neko-search-button\s
 assert.ok(searchButtonRule.includes("border:1px solid var(--line)"));
 assert.ok(searchButtonRule.includes("background:var(--card)"));
 console.log("PASS — search action has visible button surface");
+
+const searchFieldRule=nekoStyle.match(/\.neko-search-field\s*\{([^}]+)\}/)[1];
+assert.ok(searchFieldRule.includes("height:42px;min-height:42px"));
+assert.ok(searchButtonRule.includes("height:42px"));
+console.log("PASS — search field and button have equal height");

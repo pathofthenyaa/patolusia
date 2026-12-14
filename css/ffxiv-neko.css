@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 6.
+/* FFXIV Tools — compact Neko UI adapter, revision 7.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -63,7 +63,7 @@ html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(select,t
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) select{min-height:var(--neko-control-height)}
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) :is(input[type=search],input[type=text],input[type=number]){min-height:var(--neko-control-height)}
 html.ffxiv-neko :is(main,.settings,.options,.market-options,dialog) input::placeholder{color:var(--muted)}
-html.ffxiv-neko .if-search{border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:none;min-height:50px}
+html.ffxiv-neko .if-search{border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:none;min-height:42px}
 html.ffxiv-neko .if-search input[type=search]{border:0;background:transparent;min-height:36px;padding:0;box-shadow:none;outline-offset:0}
 html.ffxiv-neko :is(.filters,.fate-filters,.g-panel,.h-panel,.vista-panel,.field,.settings) label{font-size:12px;color:var(--muted)}
 /* Fixed module choices use the Kit segmented pattern (not the document tabs strip). */
@@ -93,9 +93,9 @@ html.ffxiv-neko .drawer .nav-button[aria-current=page]{background:var(--soft);co
 html.ffxiv-neko .home-modules .nav-button{border-radius:var(--neko-row-radius);font-size:13px;font-weight:400}
 html.ffxiv-neko .if-section .if-price{color:var(--text);font-weight:400}
 
-/* Neko Style v1.1: SearchField (50/16) and DropdownMenu (48/14 in forms). */
+/* Neko Style v1.1: SearchField (42/16) and DropdownMenu (48/14 in forms). */
 html.ffxiv-neko .neko-search-field{
- box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 14px;height:50px;min-height:50px;min-width:0;flex:1;
+ box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 14px;height:42px;min-height:42px;min-width:0;flex:1;
  border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--neko-shadow-sm);color:var(--text);font-size:13px;
 }
 html.ffxiv-neko .neko-search-field>svg{width:20px;height:20px;flex:none;color:var(--muted)}
