@@ -161,8 +161,8 @@ console.log("PASS — Finder equipment levels and jobs");
 
 const sourceUI=read("js/ffxiv-neko-sources.js");
 new vm.Script(sourceUI);
-assert.ok(sw.includes('"./js/ffxiv-neko-sources.js?v=2"'));
-for(const n of ["housing","gear","finder","collections","treasure"]){const h=read("games/ffxiv-"+n+".html");assert.ok(h.includes('src="../js/ffxiv-neko-sources.js?v=2"'));assert.ok(h.includes("FFXIVSourceUI.card"));}
+assert.ok(sw.includes('"./js/ffxiv-neko-sources.js?v=3"'));
+for(const n of ["housing","gear","finder","collections","treasure"]){const h=read("games/ffxiv-"+n+".html");assert.ok(h.includes('src="../js/ffxiv-neko-sources.js?v=3"'));assert.ok(h.includes("FFXIVSourceUI.card"));}
 const sourceTest=new Function("window",sourceUI+";return window.FFXIVSourceUI;")({});
 assert.equal(sourceTest.title(1),"Craft");assert.equal(sourceTest.title("Marketboard"),"Market Board");
 assert.deepEqual(sourceTest.lowest({listings:[{quantity:1,pricePerUnit:100,worldName:"Alpha"},{quantity:2,pricePerUnit:80,worldName:"Raiden"}]},true),{price:84,world:"Raiden",worldId:null});
@@ -198,3 +198,14 @@ console.log("PASS — compact market quote in one row");
 
 assert.ok(nekoStyle.includes(".neko-source-market-line{display:flex;align-items:baseline;justify-content:flex-start;gap:6px"));
 console.log("PASS — market server and price grouped at the left");
+
+const bookRecipe={itemId:42,job:13,lvl:70,yield:1,masterbook:{id:123,name:{en:"Master Weaver VI"}}};
+assert.deepEqual(sourceTest.recipe(bookRecipe,"Test Robe","Weaver"),{name:"Weaver · Lv 70 · Master Weaver VI",meta:"Test Robe"});
+assert.deepEqual(sourceTest.recipe({lvl:70,masterbook:{id:123}},"Test Robe","Weaver","Master Weaver VI"),{name:"Weaver · Lv 70 · Master Weaver VI",meta:"Test Robe"});
+assert.deepEqual(sourceTest.recipe({lvl:70,masterbook:{id:123}},"Test Robe","Weaver","#123"),{name:"Weaver · Lv 70 · Wymagana księga (nazwa niedostępna)",meta:"Test Robe"});
+const mixedBooks=[{type:1,data:[bookRecipe,{itemId:42,job:8,lvl:70}]},{type:12,data:[{id:123},{id:456}]}];
+assert.deepEqual(sourceTest.withoutCraftBooks(mixedBooks,42),[mixedBooks[0],{type:12,data:[{id:456}]}]);
+assert.deepEqual(sourceTest.withoutCraftBooks([mixedBooks[0],{type:12,data:[{id:"123"}]}],42),[mixedBooks[0]]);
+assert.deepEqual(sourceTest.withoutCraftBooks(mixedBooks,99),mixedBooks);
+assert.ok(finderMarkup.includes("FFXIVSourceUI.withoutCraftBooks(displaySources(sources),row.row_id)"));
+console.log("PASS — craft masterbook inline and recipe-specific deduplication");

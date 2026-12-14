@@ -20,7 +20,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 .loading-card h2{padding-right:44px}
 
 </style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=12">
-<script src="../js/ffxiv-neko-sources.js?v=2"></script><script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
+<script src="../js/ffxiv-neko-sources.js?v=3"></script><script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Housing Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main id="catalog"><section class="card panel" id="nekoSearchPanel" data-neko-search-panel><form id="filters" class="filters">
 <div class="wide"><input type="search" id="query" maxlength="80" placeholder="Szukaj…" aria-label="Nazwa mebla"></div>
@@ -220,7 +220,7 @@ function renderSourceRows(sources,id,signal,valid){
   const recipes=type===1?data.filter(r=>sourceId(r?.itemId)===id&&sourceId(r.yield)&&r.id!=null&&Array.isArray(r.ingredients)):data;
   if(!recipes.length)continue;
   const {box,body}=sourceGroup(sourceLabels[type]);
-  if(type===1){FFXIVSourceUI.rows(body,recipes.map(r=>{const x=FFXIVSourceUI.recipe(r,detailRow?.fields?.Name,sourceJobs[r.job]||"Crafter");return FFXIVSourceUI.row(x.name,x.meta);}));FFXIVSourceUI.action(body,sourceLink("ffxiv-craft.html",id,"Przejdź do planera"));}
+  if(type===1){FFXIVSourceUI.rows(body,recipes.map(r=>FFXIVSourceUI.recipeRow(r,detailRow?.fields?.Name,sourceJobs[r.job]||"Crafter",book=>resolveAcquisitionRef(acquisitionRef("Item",book),signal),valid)));FFXIVSourceUI.action(body,sourceLink("ffxiv-craft.html",id,"Przejdź do planera"));}
   else if(type===3){const rows=[];for(const n of data){const npc=sourceId(n?.npcId);if(!npc)continue;const line=make("div","neko-source-row"),name=make("div","neko-source-name","NPC #"+npc),meta=make("div","neko-source-meta",formatVendorLocation("",vendorCoordinates(n)));line.append(name,meta);if(typeof n.price==="number"&&n.price>=0)line.append(make("div","neko-source-name",sourceGil(n.price)));rows.push(line);pendingNames.push({name,meta,refs:[acquisitionRef("ENpcResident",npc,"Singular"),...npcLocationRefs(n)],coords:vendorCoordinates(n)});}FFXIVSourceUI.rows(body,rows);}
   else{body.append(make("div","neko-source-name",recipes.length+" "+(recipes.length===1?"pozycja":"pozycje / źródła")));FFXIVSourceUI.action(body,sourceLink("ffxiv-craft.html",id,"Szczegóły w Plannerze"));}
   container.append(box);

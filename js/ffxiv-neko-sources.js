@@ -17,10 +17,33 @@ function rows(body,items,visible=1){
  if(list.length>visible){const more=node("details","neko-source-more"),rest=node("div","neko-source-more-body");more.append(node("summary","","Pozostałe ("+(list.length-visible)+")"),rest);rest.append(...list.slice(visible));body.append(more);}
 }
 const nameOf=x=>typeof x==="string"&&x.trim()&&!/^#?\d+$/.test(x.trim())?x.trim():typeof x?.en==="string"?nameOf(x.en):"";
-function recipe(r,itemName,job){
+function bookKey(book){
+ const raw=book?.id??book;
+ if(typeof raw!=="string"&&typeof raw!=="number")return "";
+ const key=String(raw).trim();return key&&key!=="0"?key:"";
+}
+function recipeBookKey(r){return bookKey(r?.masterbook);}
+function recipeBookName(r){return nameOf(r?.masterbook?.name)||nameOf(r?.bookName)||nameOf(r?.masterBookName)||nameOf(r?.masterbookName);}
+function recipe(r,itemName,job,resolvedBook=""){
  const recipeName=nameOf(r.recipeName)||nameOf(r.name)||nameOf(itemName)||"Receptura";
- const book=nameOf(r.bookName)||nameOf(r.masterBookName)||nameOf(r.masterbookName);
- return {name:job+" · Lv "+(r.lvl??"—"),meta:[recipeName,book&&book!==recipeName?book:"",Number(r.yield)>1?"Wynik ×"+r.yield:""].filter(Boolean).join(" · ")};
+ const book=recipeBookName(r)||nameOf(resolvedBook)||(recipeBookKey(r)?"Wymagana księga (nazwa niedostępna)":"");
+ return {name:[job+" · Lv "+(r.lvl??"—"),book].filter(Boolean).join(" · "),meta:[recipeName,Number(r.yield)>1?"Wynik ×"+r.yield:""].filter(Boolean).join(" · ")};
+}
+async function recipeDetails(r,itemName,job,resolveBook){
+ const key=recipeBookKey(r);
+ let book="";
+ if(!recipeBookName(r)&&/^\d+$/.test(key)&&Number.isSafeInteger(Number(key))&&Number(key)>0&&resolveBook){try{book=await resolveBook(Number(key));}catch(e){}}
+ return recipe(r,itemName,job,book);
+}
+function recipeRow(r,itemName,job,resolveBook,valid=()=>true){
+ const initial=recipe(r,itemName,job),entry=row(initial.name,initial.meta);
+ if(recipeBookKey(r)&&!recipeBookName(r))void recipeDetails(r,itemName,job,resolveBook).then(x=>{if(valid())entry.children[0].textContent=x.name;});
+ return entry;
+}
+// Type 12 repeats masterbooks from individual crafted-by records; only suppress those exact keys.
+function withoutCraftBooks(sources,itemId){
+ const list=Array.isArray(sources)?sources:[],keys=new Set(list.filter(s=>s.type===1).flatMap(s=>Array.isArray(s.data)?s.data:[]).filter(r=>Number(r.itemId)===Number(itemId)).map(recipeBookKey).filter(Boolean));
+ return list.flatMap(s=>{if(s.type!==12||!Array.isArray(s.data))return [s];const data=s.data.filter(b=>!keys.has(bookKey(b)));return data.length?[{...s,data}]:[];});
 }
 function action(body,button){button.classList.add("neko-source-action");body.append(button);return button;}
 function marketFields(body){
@@ -51,5 +74,5 @@ async function loadMarket(fields,id,request,valid=()=>true){
   price.textContent=result.price.toLocaleString("pl-PL")+" gil/szt."+(prefs.tax?" (+5%)":"");
  }catch(e){if(valid())price.textContent="Cena niedostępna";}
 }
-window.FFXIVSourceUI={title,card,row,rows,recipe,action,marketFields,marketScope,lowest,loadMarket};
+window.FFXIVSourceUI={title,card,row,rows,recipe,recipeDetails,recipeRow,withoutCraftBooks,action,marketFields,marketScope,lowest,loadMarket};
 })();

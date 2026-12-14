@@ -20,7 +20,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 .loading-card h2{padding-right:44px}
 
 </style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=12">
-<script src="../js/ffxiv-neko-sources.js?v=2"></script><script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
+<script src="../js/ffxiv-neko-sources.js?v=3"></script><script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/#gear" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="detailBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Gear &amp; Glamour Browser</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <main id="catalog"><section class="card panel" id="nekoSearchPanel" data-neko-search-panel><form id="filters" class="filters">
 <div class="wide"><input type="search" id="query" maxlength="80" placeholder="Szukaj…" aria-label="Nazwa wyposażenia"></div>
@@ -220,7 +220,7 @@ function renderSourceRows(sources,id,signal,valid){
  const container=$("sourceList"),summary=acquisitionSummary(sources,id,detailRow?.row_id===id?detailRow.fields.Name:""),tasks=[];
  for(const group of summary.groups){
   const collapsible=group.type===2||group.type===3||group.type===18;const {box,body}=FFXIVSourceUI.card(group.type),rows=[];
-  if(group.type===1){for(const r of sources.filter(x=>x.type===1).flatMap(x=>sourceArr(x.data)).filter(r=>sourceId(r?.itemId)===id&&sourceId(r.yield)&&r.id!=null&&Array.isArray(r.ingredients)&&r.ingredients.every(p=>sourceId(p?.id)&&sourceId(p.amount)))){const x=FFXIVSourceUI.recipe(r,detailRow?.fields?.Name,sourceJobs[r.job]||"Crafter");rows.push(FFXIVSourceUI.row(x.name,x.meta));}}else for(const row of group.rows){const line=make("div","neko-source-row"),label=make("div","neko-source-name",row.title||"Wczytuję nazwę…");let meta=null;line.append(label);if(collapsible){meta=make("div","neko-source-meta");line.append(meta);}rows.push(line);if(row.refs.length)tasks.push({row,label,meta,type:group.type});}
+  if(group.type===1){for(const r of sources.filter(x=>x.type===1).flatMap(x=>sourceArr(x.data)).filter(r=>sourceId(r?.itemId)===id&&sourceId(r.yield)&&r.id!=null&&Array.isArray(r.ingredients)&&r.ingredients.every(p=>sourceId(p?.id)&&sourceId(p.amount)))){rows.push(FFXIVSourceUI.recipeRow(r,detailRow?.fields?.Name,sourceJobs[r.job]||"Crafter",book=>resolveAcquisitionRef(acquisitionRef("Item",book),signal),valid));}}else for(const row of group.rows){const line=make("div","neko-source-row"),label=make("div","neko-source-name",row.title||"Wczytuję nazwę…");let meta=null;line.append(label);if(collapsible){meta=make("div","neko-source-meta");line.append(meta);}rows.push(line);if(row.refs.length)tasks.push({row,label,meta,type:group.type});}
   FFXIVSourceUI.rows(body,rows);if(!rows.length)body.append(make("div","neko-source-meta","Brak szczegółowych danych."));if(group.type===1&&summary.craftable)FFXIVSourceUI.action(body,sourceLink("ffxiv-craft.html",id,"Przejdź do planera"));
   container.append(box);
  }
