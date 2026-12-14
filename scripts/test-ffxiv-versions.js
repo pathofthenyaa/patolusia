@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=12"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=13"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=12"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=12"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=13"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=13"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -213,3 +213,6 @@ console.log("PASS — craft masterbook inline and recipe-specific deduplication"
 assert.deepEqual(sourceTest.recipe({lvl:70,yield:3,name:"Repeated name"},"Repeated name","Weaver"),{name:"Weaver · Lv 70",meta:"Wynik ×3"});
 assert.equal(sourceDom.recipeRow(bookRecipe,"Test Robe","Weaver").children.length,1);
 console.log("PASS — no repeated recipe name in Craft card");
+
+assert.ok(nekoStyle.includes(".neko-source-market-server:not(:empty)+.neko-source-market-price::before{content:\"·\";margin-right:6px}"));
+console.log('PASS — market middle-dot separator only when a server is present');

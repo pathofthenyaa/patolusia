@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 12.
+/* FFXIV Tools — compact Neko UI adapter, revision 13.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -201,3 +201,5 @@ html.ffxiv-neko .neko-source-market-server{min-width:0;white-space:nowrap;overfl
 html.ffxiv-neko .neko-source-market-price{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:left}
 html.ffxiv-neko .neko-source-market-server:empty{display:none}
 html.ffxiv-neko .neko-source-market-server:empty+.neko-source-market-price{flex:1;white-space:normal;text-align:left}
+
+html.ffxiv-neko .neko-source-market-server:not(:empty)+.neko-source-market-price::before{content:"·";margin-right:6px}
