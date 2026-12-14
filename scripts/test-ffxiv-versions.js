@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=7"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=8"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=7"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=7"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=8"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=8"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -45,8 +45,8 @@ console.log("PASS — shared Neko UI stylesheet on shell and every FFXIV module"
 
 const nekoControls=read("js/ffxiv-neko-controls.js");
 new vm.Script(nekoControls);
-assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=5"'));
-for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=5"'));
+assert.ok(sw.includes('"./js/ffxiv-neko-controls.js?v=6"'));
+for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")])assert.ok(read(p).includes('src="../js/ffxiv-neko-controls.js?v=6"'));
 console.log("PASS — Neko controls script and cache wiring");
 
 const craftControls=read("games/ffxiv-craft.html");
@@ -102,3 +102,14 @@ const searchFieldRule=nekoStyle.match(/\.neko-search-field\s*\{([^}]+)\}/)[1];
 assert.ok(searchFieldRule.includes("height:42px;min-height:42px"));
 assert.ok(searchButtonRule.includes("height:42px"));
 console.log("PASS — search field and button have equal height");
+
+assert.ok(shell.includes('id="moduleSearchBtn"'));
+assert.ok(shell.includes('searchChanged:paintSearch'));
+assert.ok(nekoStyle.includes('[data-neko-search-panel].neko-search-collapsed'));
+for(const name of ["market","craft","housing","gear","fate","collections","treasure","gathering","hunts","finder"]){
+ const h=read("games/ffxiv-"+name+".html");assert.ok(h.includes("data-neko-search-panel"),name);
+ if(["fate","collections","treasure","gathering","hunts"].includes(name))assert.ok(h.includes('addEventListener("neko-search-submit"'),name);
+}
+for(const name of ["housing","gear"]){const h=read("games/ffxiv-"+name+".html");assert.ok(!h.includes('<main id="resultsScreen"'));assert.ok(h.includes('<section id="resultsScreen"'));}
+assert.ok(!read("games/ffxiv-finder.html").includes('setTimeout(()=>search(),250)'));
+console.log("PASS — explicit search, collapsible panels and shared header action");

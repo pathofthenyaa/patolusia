@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 7.
+/* FFXIV Tools — compact Neko UI adapter, revision 8.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -163,3 +163,8 @@ html.ffxiv-neko body .neko-search-row .neko-search-button:disabled{opacity:.42;c
 html.ffxiv-neko .neko-search-with-clear input::-webkit-search-cancel-button{display:none}
 html.ffxiv-neko .neko-search-form{margin:0;min-width:0}
 html.ffxiv-neko .catalog-tools>.neko-search-row{grid-column:1/-1}
+
+/* Search panels collapse without changing the result list or the current module. */
+html.ffxiv-neko [data-neko-search-panel].neko-search-collapsed{display:none!important}
+html.ffxiv-neko :is(.shell-head,.appbar-inner) .neko-header-search{background:transparent;border:0;box-shadow:none}
+html.ffxiv-neko :is(.shell-head,.appbar-inner) .neko-header-search[aria-expanded=true]{color:var(--accent)}

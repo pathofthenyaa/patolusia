@@ -56,8 +56,8 @@ html.ffxiv-embedded .appbar{display:none!important}
 html.ffxiv-embedded main{padding-top:12px}
 html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-height:calc(100dvh - 16px)}
 .ffxiv-fav-heart{flex:none;min-width:40px;height:40px;border:0;border-radius:9px;color:var(--muted);background:transparent;font:26px/1 sans-serif;cursor:pointer}.ffxiv-fav-heart[aria-pressed=true]{color:#e24b69}.ffxiv-fav-heart:disabled{opacity:.45}.ffxiv-fav-title{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.ffxiv-fav-title h2{flex:1;min-width:0;overflow-wrap:anywhere}.ffxiv-fav-list{display:grid;gap:6px;margin-top:12px}.ffxiv-fav-list:empty{display:none}.ffxiv-fav-entry{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:3px 6px}.ffxiv-fav-entry>button:first-child{flex:1;min-width:0;text-align:left;background:transparent;color:var(--text);border:0;font:inherit;padding:8px;overflow-wrap:anywhere}.mog-icon{width:34px;height:34px;flex:none;display:block}.mog-icon[hidden]{display:none}.mog-notice{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;font-size:14px;color:var(--text);background:var(--soft)}.mog-notice[hidden]{display:none}.mog-notice .mog-icon{width:30px;height:30px}</style>
-<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=7">
-<script defer src="../js/ffxiv-neko-controls.js?v=5"></script></head>
+<script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=8">
+<script defer src="../js/ffxiv-neko-controls.js?v=6"></script></head>
 <body>
 <header class="appbar"><div class="appbar-inner">
 <a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a>
@@ -77,12 +77,12 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 </div>
 <main class="market">
 <section class="card cardblock" id="searchSection">
-<h2>Znajdź przedmiot</h2>
+<div id="nekoSearchPanel" data-neko-search-panel><h2>Znajdź przedmiot</h2>
 
 <form id="searchForm">
 <div class="fields market-filter-fields"><div class="field wide"><label for="query">Nazwa przedmiotu (EN)</label><input id="query" type="search" placeholder="np. Dark Matter" maxlength="80" autocomplete="off"></div><div class="field"><label for="searchCategory">Kategoria</label><select id="searchCategory"><option value="">Wszystkie</option></select></div><div class="field" id="subcategoryField"><label for="searchSubcategory">Podkategoria</label><select id="searchSubcategory"></select></div><div class="field" id="roleField"><label for="searchRole">Rola</label><select id="searchRole"></select></div><div class="field" id="jobField"><label for="searchJob">Job</label><select id="searchJob"></select></div><div class="field" id="levelFromField"><label for="levelFrom">Poziom od</label><input id="levelFrom" type="number" min="1" max="999" step="1" placeholder="—"></div><div class="field" id="levelToField"><label for="levelTo">Poziom do</label><input id="levelTo" type="number" min="1" max="999" step="1" placeholder="—"></div></div>
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button><button class="btn" id="resetFilters" type="button">Wyczyść filtry</button></div>
-</form>
+</form></div>
 
 <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
 <div id="matches" class="picklist"></div><button id="moreMatches" class="btn hidden" type="button">Pokaż więcej</button>
@@ -281,7 +281,9 @@ async function loadWorlds(){
  finally{endLoading(loading);}
 }
 const refreshFavorite=FFXIVFavorites.bind($("marketFavorite"),"market",()=>selectedItem?FFXIVFavorites.item(selectedItem):null);
+let searchResultScroll=0;
 function pickItem(item){
+ if(!$("searchSection").classList.contains("hidden"))searchResultScroll=window.scrollY;
  selectedItem={id:Number(item.row_id),name:String(item.fields?.Name||"Przedmiot"),fields:{Icon:item.fields?.Icon,IsUntradable:item.fields?.IsUntradable}};
  $("itemName").textContent=selectedItem.name;refreshFavorite();
  $("selectedIcon").replaceChildren(createItemIcon(selectedItem));
@@ -294,7 +296,7 @@ function backToMatches(){
  selectedItem=null;
  $("resultSection").classList.add("hidden");
  $("searchSection").classList.remove("hidden");
- window.scrollTo(0,0);
+ window.scrollTo(0,searchResultScroll);
 }
 const roles={tank:["Tank",["PLD","WAR","DRK","GNB"]],healer:["Healer",["WHM","SCH","AST","SGE"]],melee:["Melee DPS",["MNK","DRG","NIN","SAM","RPR","VPR"]],ranged:["Ranged DPS",["BRD","MCH","DNC"]],magic:["Magical DPS",["BLM","SMN","RDM","PCT","BLU"]],craft:["Crafter",["CRP","BSM","ARM","GSM","LTW","WVR","ALC","CUL"]],gather:["Gatherer",["MIN","BTN","FSH"]]};
 const combat=["tank","healer","melee","ranged","magic"],allRoles=[...combat,"craft","gather"];
@@ -326,13 +328,17 @@ function updateFilters(){const group=categoryByKey.get($("searchCategory").value
 function fillMarketCategories(){for(const group of marketCategories)opt($("searchCategory"),group.key,group.name);updateFilters();}
 fillMarketCategories();
 let matchCursor=null,matchSeen=new Set(),matchBusy=false;
- function invalidateMatches(){searchRequest++;matchBusy=false;cancelLoading();matchCursor=null;matchSeen.clear();$("matches").replaceChildren();$("searchBtn").disabled=false;message("searchStatus","");paintMoreMatches();}
- $("searchCategory").onchange=()=>{$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";updateFilters();invalidateMatches();};$("searchSubcategory").onchange=()=>{$("searchRole").value="";$("searchJob").value="";updateFilters();invalidateMatches();};$("searchRole").onchange=()=>{$("searchJob").value="";updateFilters();invalidateMatches();};for(const id of ["query","levelFrom","levelTo","searchJob"])$(id).addEventListener("input",invalidateMatches);$("resetFilters").onclick=()=>{$("searchCategory").value="";$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";$("levelFrom").value="";$("levelTo").value="";updateFilters();invalidateMatches();};
+ 
+ $("searchCategory").onchange=()=>{$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";updateFilters();};$("searchSubcategory").onchange=()=>{$("searchRole").value="";$("searchJob").value="";updateFilters();};$("searchRole").onchange=()=>{$("searchJob").value="";updateFilters();};$("resetFilters").onclick=()=>{$("searchCategory").value="";$("searchSubcategory").value="";$("searchRole").value="";$("searchJob").value="";$("levelFrom").value="";$("levelTo").value="";updateFilters();};
 function paintMoreMatches(){$("moreMatches").classList.toggle("hidden",!matchCursor);$("moreMatches").disabled=matchBusy;}
 async function findItems(ev,more=false){
  ev?.preventDefault();if(matchBusy)return;
- const query=$("query").value.trim(),category=$("searchCategory").value;let search;try{search=marketSearchQuery(query,category,$("searchSubcategory").value,$("searchRole").value,$("searchJob").value,$("levelFrom").value,$("levelTo").value);}catch(e){message("searchStatus",e.message,true);return;}
- if(more?!matchCursor:!search||query&&FFXIVSearch.folded(query).length<2){if(!more)message("searchStatus","Wpisz przynajmniej dwa znaki lub wybierz kategorię.");return;}
+ let search;if(more){if(!matchCursor)return;}else{
+ const query=$("query").value.trim(),category=$("searchCategory").value;
+ try{search=marketSearchQuery(query,category,$("searchSubcategory").value,$("searchRole").value,$("searchJob").value,$("levelFrom").value,$("levelTo").value);}catch(e){message("searchStatus",e.message,true);return;}
+ if(!search||query&&FFXIVSearch.folded(query).length<2){message("searchStatus","Wpisz przynajmniej dwa znaki lub wybierz kategorię.");return;}
+ window.FFXIVSearchUI?.collapse("nekoSearchPanel");
+ }
  const token=++searchRequest,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram wyniki XIVAPI…");selectedItem=null;matchBusy=true;
  resetPrices();$("resultSection").classList.add("hidden");if(!more){matchCursor=null;matchSeen.clear();$("matches").replaceChildren();}
  message("searchStatus","Wyszukuję przedmioty…");$("searchBtn").disabled=true;paintMoreMatches();

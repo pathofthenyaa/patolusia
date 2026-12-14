@@ -2,7 +2,7 @@
 (() => {
 "use strict";
 const choices=new Map(), searches=new Set(), spins=new Map();
-let active=null, serial=0, scheduled=false;
+let active=null, serial=0, scheduled=false, searchHeader=null, lastSearchState=null;
 const make=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e;};
 function icon(kind){
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -11,6 +11,58 @@ function icon(kind){
  path.setAttribute("d",kind==="search"?"M17 17l4 4M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0":kind==="check"?"m5 12 4 4 10-10":"m9 5 7 7-7 7");
  svg.append(path);return svg;
 }
+// A search panel is a collapsible part of the current list, not a result screen.
+const searchPanelSelector="[data-neko-search-panel]";
+function panelAvailable(panel){
+ for(let n=panel;n;n=n.parentElement)if(n.hidden||n.classList.contains("hidden")||n.style.display==="none")return false;
+ return true;
+}
+function currentSearchPanel(){
+ return Array.from(document.querySelectorAll(searchPanelSelector)).find(panelAvailable)||null;
+}
+function searchPanelState(){
+ const panel=currentSearchPanel();
+ return panel?{available:true,expanded:!panel.classList.contains("neko-search-collapsed"),id:panel.id}: {available:false,expanded:false,id:null};
+}
+function syncSearchHeader(){
+ const state=searchPanelState(),signature=JSON.stringify(state);
+ if(!document.documentElement.classList.contains("ffxiv-embedded")&&!searchHeader&&document.querySelector(searchPanelSelector)){
+  const header=document.querySelector(".appbar .appbar-inner");
+  if(header){
+   searchHeader=make("button","iconbtn neko-header-search");searchHeader.type="button";searchHeader.append(icon("search"));
+   const theme=header.querySelector("[data-theme-button]");if(theme)theme.before(searchHeader);else header.append(searchHeader);
+   searchHeader.addEventListener("click",()=>toggleSearchPanel());
+  }
+ }
+ if(searchHeader){
+  if(searchHeader.hidden===state.available)searchHeader.hidden=!state.available;
+  searchHeader.setAttribute("aria-expanded",String(state.expanded));
+  searchHeader.setAttribute("aria-label",state.expanded?"Ukryj wyszukiwanie":"Pokaż wyszukiwanie");
+  searchHeader.title=searchHeader.getAttribute("aria-label");
+ }
+ if(signature!==lastSearchState){
+  lastSearchState=signature;
+  try{if(window.parent!==window)window.parent.FFXIVShell?.searchChanged?.();}catch(e){}
+ }
+}
+function setSearchPanel(id,expanded,scroll=false){
+ const panel=id?document.getElementById(id):currentSearchPanel();
+ if(!panel?.matches(searchPanelSelector))return false;
+ panel.classList.toggle("neko-search-collapsed",!expanded);
+ if(scroll)window.scrollTo(0,0);
+ syncSearchHeader();return true;
+}
+function toggleSearchPanel(){
+ const panel=currentSearchPanel();if(!panel)return false;
+ const expanded=panel.classList.contains("neko-search-collapsed");
+ return setSearchPanel(panel.id,expanded,expanded);
+}
+window.FFXIVSearchUI={
+ state:searchPanelState,toggle:toggleSearchPanel,
+ collapse:(id)=>setSearchPanel(id,false,true),
+ open:(id)=>setSearchPanel(id,true),
+ refresh:syncSearchHeader
+};
 function search(input){
  if(searches.has(input))return;
  searches.add(input);
@@ -46,7 +98,7 @@ function search(input){
  button.replaceChildren(icon("search"));
  row.append(button);
  if(!form){
-  const apply=()=>{if(!input.disabled)input.dispatchEvent(new Event("input",{bubbles:true}));};
+  const apply=()=>{if(!input.disabled)input.dispatchEvent(new CustomEvent(input.closest(searchPanelSelector)?"neko-search-submit":"input",{bubbles:true}));};
   button.addEventListener("click",apply);
   input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();apply();}});
  }
@@ -175,6 +227,7 @@ function refresh(){
  for(const [input,record] of spins){if(!input.isConnected)spins.delete(input);else syncSpin(record);}
  for(const [select,record] of choices){if(!select.isConnected){if(active?.record===record)close();choices.delete(select);}else sync(record);}
  for(const input of searches)if(!input.isConnected)searches.delete(input);
+ syncSearchHeader();
 }
 function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh);}}
  function start(){
