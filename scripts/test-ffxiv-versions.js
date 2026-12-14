@@ -30,12 +30,12 @@ assert.equal(restricted.length,82);assert.ok(restricted.every(v=>Number.isFinite
 console.log("PASS — registry, cache URLs, module scripts, rarity threshold");
 
 const nekoStyle=read("css/ffxiv-neko.css");
-assert.ok(sw.includes('"./css/ffxiv-neko.css?v=9"'));
+assert.ok(sw.includes('"./css/ffxiv-neko.css?v=10"'));
 for(const p of ["ffxiv-tools/index.html",...names.map(n=>"games/ffxiv-"+n+".html")]){
  const h=read(p);
  assert.match(h,/<html class="ffxiv-neko"/);
- assert.ok(h.includes('href="../css/ffxiv-neko.css?v=9"'));
- assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=9"')>h.lastIndexOf("</style>"));
+ assert.ok(h.includes('href="../css/ffxiv-neko.css?v=10"'));
+ assert.ok(h.indexOf('href="../css/ffxiv-neko.css?v=10"')>h.lastIndexOf("</style>"));
 }
 assert.ok(nekoStyle.includes("html.ffxiv-neko[data-theme=dark]"));
 assert.ok(nekoStyle.includes("@media(prefers-color-scheme:dark)"));
@@ -158,3 +158,14 @@ assert.equal(gearInfo({LevelEquip:100}),null);
 assert.deepEqual(gearInfo({EquipSlotCategory:1,LevelEquip:1,ClassJobCategory:{fields:{Name:"MIN"}}}),{level:1,itemLevel:null,jobs:"MIN"});
 assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("Marketboard")'));
 console.log("PASS — Finder equipment levels and jobs");
+
+const sourceUI=read("js/ffxiv-neko-sources.js");
+new vm.Script(sourceUI);
+assert.ok(sw.includes('"./js/ffxiv-neko-sources.js?v=1"'));
+for(const n of ["housing","gear","finder","collections","treasure"]){const h=read("games/ffxiv-"+n+".html");assert.ok(h.includes('src="../js/ffxiv-neko-sources.js?v=1"'));assert.ok(h.includes("FFXIVSourceUI.card"));}
+const sourceTest=new Function("window",sourceUI+";return window.FFXIVSourceUI;")({});
+assert.equal(sourceTest.title(1),"Craft");assert.equal(sourceTest.title("Marketboard"),"Market Board");
+assert.deepEqual(sourceTest.lowest({listings:[{quantity:1,pricePerUnit:100,worldName:"Alpha"},{quantity:2,pricePerUnit:80,worldName:"Raiden"}]},true),{price:84,world:"Raiden",worldId:null});
+assert.deepEqual(sourceTest.recipe({lvl:90,yield:1,name:"12345"},"Riviera Chair","Carpenter"),{name:"Carpenter · Lv 90",meta:"Riviera Chair"});
+assert.ok(nekoStyle.includes(".neko-source-card:not([open])>.neko-source-body{display:none}"));
+console.log("PASS — shared collapsed acquisition cards, market and recipe metadata");

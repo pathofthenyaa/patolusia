@@ -1,4 +1,4 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 9.
+/* FFXIV Tools — compact Neko UI adapter, revision 10.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
@@ -174,3 +174,23 @@ html.ffxiv-neko :is(.neko-search-status,.neko-search-results):empty{display:none
 html.ffxiv-neko .neko-search-list:has(>[data-neko-search-panel].neko-search-collapsed):not(:has(>.neko-search-status:not(:empty),>.neko-search-results:not(:empty),>button:not([hidden]):not(.hidden))){display:none}
 html.ffxiv-neko .neko-search-with-clear{gap:6px;padding-right:4px}
 html.ffxiv-neko .neko-search-with-clear>button{flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);box-shadow:none}
+
+/* Acquisition cards — shared by all item detail modules. Native details is closed initially. */
+html.ffxiv-neko details.neko-source-card{display:block;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0;color:var(--text);font-size:13px;overflow-wrap:anywhere;box-shadow:none}
+html.ffxiv-neko .neko-source-card>summary,html.ffxiv-neko .neko-source-more>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:var(--text);font-size:13px;line-height:1.4}
+html.ffxiv-neko .neko-source-card>summary{min-height:44px;padding:10px 12px;font-weight:650}
+html.ffxiv-neko .neko-source-card>summary::-webkit-details-marker,html.ffxiv-neko .neko-source-more>summary::-webkit-details-marker{display:none}
+html.ffxiv-neko .neko-source-card>summary::marker,html.ffxiv-neko .neko-source-more>summary::marker{content:""}
+html.ffxiv-neko .neko-source-card>summary::after,html.ffxiv-neko .neko-source-more>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 3px 3px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+html.ffxiv-neko .neko-source-card[open]>summary::after,html.ffxiv-neko .neko-source-more[open]>summary::after{transform:rotate(225deg);margin:3px 3px 0 0}
+html.ffxiv-neko .neko-source-body{display:grid;gap:8px;padding:0 12px 12px;min-width:0;font-size:13px;line-height:1.45;font-weight:400}
+html.ffxiv-neko .neko-source-card:not([open])>.neko-source-body{display:none}
+html.ffxiv-neko .neko-source-body>p{margin:0;font-size:13px;font-weight:400}
+html.ffxiv-neko .neko-source-row{display:grid;gap:3px;min-width:0;padding:0;color:var(--text);font-size:13px;font-weight:400;line-height:1.45}
+html.ffxiv-neko .neko-source-row+.neko-source-row{border-top:1px solid var(--line);padding-top:8px}
+html.ffxiv-neko .neko-source-name{font-size:13px;font-weight:400;color:var(--text);min-width:0;overflow-wrap:anywhere}
+html.ffxiv-neko .neko-source-meta{font-size:12px;font-weight:400;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+html.ffxiv-neko .neko-source-more>summary{padding:6px 0;color:var(--muted);font-weight:400}
+html.ffxiv-neko .neko-source-more-body{display:grid;gap:8px;padding-top:6px}
+html.ffxiv-neko .neko-source-body>.neko-source-action{width:100%;margin:2px 0 0}
+html.ffxiv-neko .neko-source-card[hidden]{display:none!important}
