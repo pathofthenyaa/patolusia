@@ -25,9 +25,8 @@ function bookKey(book){
 function recipeBookKey(r){return bookKey(r?.masterbook);}
 function recipeBookName(r){return nameOf(r?.masterbook?.name)||nameOf(r?.bookName)||nameOf(r?.masterBookName)||nameOf(r?.masterbookName);}
 function recipe(r,itemName,job,resolvedBook=""){
- const recipeName=nameOf(r.recipeName)||nameOf(r.name)||nameOf(itemName)||"Receptura";
  const book=recipeBookName(r)||nameOf(resolvedBook)||(recipeBookKey(r)?"Wymagana księga (nazwa niedostępna)":"");
- return {name:[job+" · Lv "+(r.lvl??"—"),book].filter(Boolean).join(" · "),meta:[recipeName,Number(r.yield)>1?"Wynik ×"+r.yield:""].filter(Boolean).join(" · ")};
+ return {name:[job+" · Lv "+(r.lvl??"—"),book].filter(Boolean).join(" · "),meta:Number(r.yield)>1?"Wynik ×"+r.yield:""};
 }
 async function recipeDetails(r,itemName,job,resolveBook){
  const key=recipeBookKey(r);

@@ -3,15 +3,15 @@
   "modules": {
     "market": "1.200",
     "craft": "1.201",
-    "housing": "1.204",
+    "housing": "1.205",
     "fate": "1.200",
-    "gear": "1.203",
+    "gear": "1.204",
     "dresser": "1.199",
-    "collections": "1.202",
-    "treasure": "1.202",
+    "collections": "1.203",
+    "treasure": "1.203",
     "vistas": "1.203",
     "gathering": "1.23",
     "hunts": "1.21",
-    "finder": "1.28"
+    "finder": "1.29"
   }
 }
