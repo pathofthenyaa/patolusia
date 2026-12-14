@@ -127,10 +127,10 @@ function renderCollectionSources(row){
  for(const g of groups){
   if(g.kind==="Market"){if(marketAvailable(row)){const box=renderMarketSource(row);box.dataset.sourceKind=g.kind;box.open=expanded.has(g.kind);root.append(box);}continue;}
   const {box,body}=FFXIVSourceUI.card(g.kind),rows=[];box.dataset.sourceKind=g.kind;box.open=expanded.has(g.kind);
-  for(const text of g.texts){const line=el("div","source-row"),parts=sourceTextParts(text,g.kind),copy=el("div","source-copy");
-   if(parts.title)copy.append(el("span","source-title",parts.title));
-   for(const detail of parts.details)copy.append(el("small","source-meta",detail));
-   line.append(copy);if(parts.cost)line.append(el("span","source-cost",parts.cost));rows.push(line);}
+  for(const text of g.texts){const line=el("div","neko-source-row"),parts=sourceTextParts(text,g.kind);
+   if(parts.title)line.append(el("div","neko-source-name",parts.title));
+   for(const detail of parts.details)line.append(el("div","neko-source-meta",detail));
+   if(parts.cost)line.append(el("div","neko-source-name",parts.cost));rows.push(line);}
   FFXIVSourceUI.rows(body,rows);root.append(box);
  }
 }
@@ -210,7 +210,7 @@ function beginPhotoLoading(total,label){endPhotoLoading();const run=++photoLoadi
 function updatePhotoLoading(run,done,total,label,restart=false){const p=photoLoadingActive;if(!p||p.run!==run)return;p.done=done;p.total=total;p.label=label;if(restart)p.deadline=Date.now()+PHOTO_TIMEOUT;photoLoadingPaint();}
 let detailImageKey=null;
 function renderDetail(){const row=currentItem(),cat=currentCategory();if(!cat)return;if(!row){endPhotoLoading();detailImageKey=null;$("detailTitle").textContent=catalogueState[cat.key]==="error"?"Katalog niedostępny":"…";$("detailCheck").disabled=true;$("detailImage").replaceChildren(icon(cat.icon));$("detailDescription").textContent="";$("detailSources").replaceChildren();return;}$("detailCheck").disabled=false;$("detailTitle").textContent=row.name;$("detailDescription").textContent=row.description||"";$("detailCheck").checked=ownedSet(state,cat.key).has(row.id);const img=$("detailImage"),key=cat.key+":"+row.id+":"+row.image;if(detailImageKey!==key){endPhotoLoading();detailImageKey=key;if(row.image){const n=el("img"),job=beginPhotoLoading(1,"Pobieram zdjęcie…");n.alt=row.name;let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);n.onload=null;n.onerror=null;if(detailImageKey!==key||!img.contains(n))return;if(!ok)img.replaceChildren(icon(cat.icon));updatePhotoLoading(job,1,1,"Pobieram zdjęcie…");endPhotoLoading(job);};const timer=setTimeout(()=>finish(false),PHOTO_TIMEOUT);n.onload=()=>finish(true);n.onerror=()=>finish(false);img.replaceChildren(n);n.src=row.image;}else img.replaceChildren(icon(cat.icon));}renderCollectionSources(row);}
-function render(){if(view.screen!=="detail"){endPhotoLoading();detailImageKey=null;}for(const key of ["home","list","detail"])$(key).hidden=view.screen!==key;$("localBack").hidden=view.screen==="home";$("toolsBack").hidden=view.screen!=="home";if(view.screen==="home")renderHome();else if(view.screen==="list")renderList();else renderDetail();}
+function render(){if(view.screen!=="detail"){endPhotoLoading();detailImageKey=null;delete $("detailSources").dataset.sourceItem;}for(const key of ["home","list","detail"])$(key).hidden=view.screen!==key;$("localBack").hidden=view.screen==="home";$("toolsBack").hidden=view.screen!=="home";if(view.screen==="home")renderHome();else if(view.screen==="list")renderList();else renderDetail();}
 let listScroll=0;
 function viewState(){return {...view,filter,query,kind,sort,limit,listScroll,scroll:Math.max(0,window.scrollY||0)};}
 function pushView(replace=false){const snapshot=viewState();if(embedded)window.parent.FFXIVShell.collectionsView(snapshot,replace);else if(replace)history.replaceState({...history.state,collectionsView:snapshot},"",location.href);else history.pushState({collectionsView:snapshot},"",location.href);}

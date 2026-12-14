@@ -156,7 +156,7 @@ assert.equal(gearInfo({EquipSlotCategory:0,LevelEquip:0,LevelItem:1}),null);
 assert.equal(gearInfo({EquipSlotCategory:4,LevelEquip:0}),null);
 assert.equal(gearInfo({LevelEquip:100}),null);
 assert.deepEqual(gearInfo({EquipSlotCategory:1,LevelEquip:1,ClassJobCategory:{fields:{Name:"MIN"}}}),{level:1,itemLevel:null,jobs:"MIN"});
-assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("Marketboard")'));
+assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("market").box'));
 console.log("PASS — Finder equipment levels and jobs");
 
 const sourceUI=read("js/ffxiv-neko-sources.js");
@@ -169,3 +169,11 @@ assert.deepEqual(sourceTest.lowest({listings:[{quantity:1,pricePerUnit:100,world
 assert.deepEqual(sourceTest.recipe({lvl:90,yield:1,name:"12345"},"Riviera Chair","Carpenter"),{name:"Carpenter · Lv 90",meta:"Riviera Chair"});
 assert.ok(nekoStyle.includes(".neko-source-card:not([open])>.neko-source-body{display:none}"));
 console.log("PASS — shared collapsed acquisition cards, market and recipe metadata");
+
+assert.ok(read("games/ffxiv-collections.html").includes('delete $("detailSources").dataset.sourceItem'));
+assert.ok(read("games/ffxiv-treasure.html").includes('delete $("mapMarketSource").dataset.item'));
+const fakeDocument={createElement(tag){return {tag,className:"",textContent:"",children:[],open:false,append(...children){this.children.push(...children);}};}};
+const sourceDom=new Function("window","document",sourceUI+";return window.FFXIVSourceUI;")({},fakeDocument);
+const sourceCard=sourceDom.card(1);assert.equal(sourceCard.box.tag,"details");assert.equal(sourceCard.box.open,false);assert.equal(sourceCard.box.children[0].tag,"summary");assert.equal(sourceCard.box.children[0].textContent,"Craft");
+sourceDom.rows(sourceCard.body,[sourceDom.row("A"),sourceDom.row("B")]);assert.equal(sourceCard.body.children[1].tag,"details");assert.equal(sourceCard.body.children[1].open,false);
+console.log("PASS — default collapsed sources and independent nested entries");
