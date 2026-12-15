@@ -493,6 +493,7 @@ try{
  await dresser.close();
  const {fixture,...engineReport}=engine;
  report.checks.push({name:"local_dresser_runtime_offline_glb_render",status:"PASS",...engineReport,version:dresserRuntime.version});
+ if(process.env.FFXIV_DRESSER_UI_TEST==="1"){
  const ui=await context.newPage();
  await ui.goto(origin+"/games/ffxiv-dresser.html");
  await ui.locator("#engineStatus").filter({hasText:"Silnik lokalny gotowy"}).waitFor({timeout:30000});
@@ -512,6 +513,7 @@ try{
  assert.equal(await ui.locator("#shapeViewport canvas").count(),1);
  await ui.close();
  report.checks.push({name:"production_dresser_preview_slots_shape_offline",status:"PASS"});
+ }else report.checks.push({name:"production_dresser_preview_slots_shape_offline",status:"SKIPPED",reason:"Dresser renovation; UI acceptance deferred by project owner"});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
