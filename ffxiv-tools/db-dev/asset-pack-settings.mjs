@@ -1,4 +1,4 @@
-import {createAssetPackStore,inspectAssetPack} from "./asset-pack.mjs";
+import {createAssetPackStore,inspectAssetSet} from "./asset-pack.mjs";
 const names={icons:"Ikony",maps:"Tekstury map",housing:"Zdjęcia Housing",gear:"Zdjęcia Gear",collections:"Grafiki kolekcji"};
 export function mountAssetPackSettings({document=globalThis.document,store=createAssetPackStore()}={}){
  const el=id=>document.getElementById(id);
@@ -19,12 +19,12 @@ export function mountAssetPackSettings({document=globalThis.document,store=creat
   finally{busy=false;controller=null;input.disabled=false;cancel.hidden=true;progress.hidden=true;input.value="";try{await refresh();}catch(e){message.textContent=String(e.message||e);}}
  }
  input.onchange=()=>{
-  const file=input.files?.[0];if(!file||busy)return;
+  const files=Array.from(input.files??[]);if(!files.length||busy)return;
   controller=new AbortController();
   void run(async()=>{
-   message.textContent="Sprawdzam pakiet…";const m=await inspectAssetPack(file);
+   message.textContent="Sprawdzam wszystkie części pakietu…";const m=await inspectAssetSet(files);
    message.textContent="Instaluję: "+names[m.kind];progress.hidden=false;progress.max=m.total;progress.value=0;
-   await store.install(file,{signal:controller.signal,onProgress:p=>{progress.value=p.bytesDone;message.textContent=names[m.kind]+" · "+p.done+" / "+p.total+" · "+fmt(p.bytesDone)+" / "+fmt(p.bytesTotal);}});
+   await store.installParts(files,{signal:controller.signal,onProgress:p=>{progress.value=p.bytesDone;message.textContent=names[m.kind]+" · część "+p.part+" / "+p.parts+" · "+p.done+" / "+p.total+" · "+fmt(p.bytesDone)+" / "+fmt(p.bytesTotal);}});
    message.textContent="Pakiet zainstalowany. Otwórz ponownie moduł, aby odświeżyć grafiki.";
   });
  };
