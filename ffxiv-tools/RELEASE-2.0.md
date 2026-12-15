@@ -4,6 +4,7 @@ Status: queued; do not implement until the current database migration, productio
 
 ## User requirements (2026-12-15)
 
+- Offline-first: everything technically possible must work offline, including static searches, details, photos, maps, recognition dependencies and 3D assets after their installation. Only genuinely live information, external destinations and updates require internet; document unavoidable technical/licensing exceptions. See `DB-OFFLINE.md`. This is a release gate, not a feature deferred until after 2.0.
 - Home screen: remove the module tiles; retain Favorites and their existing saved selections.
 - Add a News ("Newsy") section on the home screen, fetching news from the official FINAL FANTASY XIV website. News must always be the first section at the top of the home screen, above Favorites.
 - Settings: provide two left-navigation display modes: the existing behavior, and an always-visible collapsed icon-only rail.
