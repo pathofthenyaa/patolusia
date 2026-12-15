@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=5;
+PRAGMA user_version=6;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -78,7 +78,8 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     CREATE TABLE gear_set_item(set_id TEXT NOT NULL REFERENCES gear_set(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(set_id,source_item_id));
     CREATE INDEX gear_item_lookup ON gear_set_item(item_id);
     CREATE TABLE duty_catalogue(id INTEGER PRIMARY KEY,duty_id INTEGER REFERENCES duty(id),name TEXT NOT NULL,type TEXT NOT NULL,expansion TEXT,level INTEGER NOT NULL,payload TEXT NOT NULL);
-    CREATE TABLE duty_reward(catalogue_id INTEGER NOT NULL REFERENCES duty_catalogue(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(catalogue_id,source_item_id));
+    CREATE TABLE duty_item_display(source_item_id INTEGER PRIMARY KEY,item_id INTEGER REFERENCES item(id),name TEXT,icon TEXT,category TEXT NOT NULL);
+    CREATE TABLE duty_reward(catalogue_id INTEGER NOT NULL REFERENCES duty_catalogue(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,ordinal INTEGER NOT NULL,PRIMARY KEY(catalogue_id,source_item_id),UNIQUE(catalogue_id,ordinal));
     CREATE INDEX duty_reward_item ON duty_reward(item_id);
     CREATE TABLE duty_details(catalogue_id INTEGER PRIMARY KEY REFERENCES duty_catalogue(id),payload TEXT NOT NULL);
     CREATE TABLE local_source_metadata(path TEXT PRIMARY KEY,payload TEXT NOT NULL);
@@ -198,24 +199,29 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     def norm(s):
         s=html.unescape(re.sub(r"<[^>]*>","",s)).replace("*","")
         return "".join(c for c in unicodedata.normalize("NFKC",s).casefold().removeprefix("the ") if c.isalnum())
+    for key,r in d.get("items",{}).items():
+        v=int(key)
+        db.execute("INSERT INTO duty_item_display VALUES (?,?,?,?,?)",(v,ref(path,key,"display","Item",v,items),r["name"],r["icon"],r["category"]))
     ids=set()
-    for r in d["rows"]:
+    for ordinal,r in enumerate(d["rows"]):
         k=r["id"]
         ids.add(k)
         candidates={k,num(instance_content[k],"ContentFinderCondition") if k in instance_content else -1}
         matches={v for v in candidates if v in duties and norm(duties[v])==norm(r["name"])}
         target=next(iter(matches)) if len(matches)==1 else None
         if len(matches)>1: unresolved(path,k,"id","ambiguous duty",",".join(map(str,sorted(matches))))
-        db.execute("INSERT INTO duty_catalogue VALUES (?,?,?,?,?,?,?)",(k,target,r["name"],r["type"],r.get("expansion"),r["level"],payload(r,{"id","name","type","expansion","level","loot"})))
-        for v in dict.fromkeys(r["loot"]):
-            db.execute("INSERT INTO duty_reward VALUES (?,?,?)",(k,ref(path,k,"loot","Item",v,items),v))
+        extra={key:value for key,value in r.items() if key not in {"id","name","type","expansion","level","loot"}}
+        extra["_sourceOrdinal"]=ordinal
+        db.execute("INSERT INTO duty_catalogue VALUES (?,?,?,?,?,?,?)",(k,target,r["name"],r["type"],r.get("expansion"),r["level"],dump(extra)))
+        for position,v in enumerate(dict.fromkeys(r["loot"])):
+            db.execute("INSERT INTO duty_reward VALUES (?,?,?,?)",(k,ref(path,k,"loot","Item",v,items),v,position))
     for key,r in d["details"].items():
         k=int(key)
         if k not in ids:
             unresolved(path,k,"details","duty_catalogue",k)
             continue
         db.execute("INSERT INTO duty_details VALUES (?,?)",(k,dump(r)))
-    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_item_display","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
+    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_item_display","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_item_display","duty_reward","duty_details","local_source_metadata","fate_location")
 
 
 def import_acquisition(db, root, items, unresolved, ref):
@@ -316,7 +322,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v5; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v6; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
