@@ -7,6 +7,7 @@ import {resolve,join,extname,sep,relative} from "node:path";
 import {DatabaseSync} from "node:sqlite";
 import assert from "node:assert/strict";
 import {stageRuntime} from "./stage_runtime.mjs";
+import {stageDresserRuntime} from "./stage_dresser_runtime.mjs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {normalizeCraftSource,createCraftSession} from "../../ffxiv-tools/db-dev/craft-adapter.mjs";
 import {createHousingSession} from "../../ffxiv-tools/db-dev/housing-adapter.mjs";
@@ -15,10 +16,11 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"ffxiv-tools/db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs","item-access.mjs","asset-pack-contract.js","asset-pack.mjs","asset-pack-settings.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs","item-access.mjs","asset-pack-contract.js","asset-pack.mjs","asset-pack-settings.mjs","dresser-runtime-contract.mjs","dresser-runtime.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"ffxiv-tools/db-dev",f));
 }
 const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"ffxiv-tools/db-dev/vendor/sqlite-wasm"));
+const dresserRuntime=stageDresserRuntime(join(depsDir,"node_modules/three"),join(depsDir,"dresser-viewer/node_modules/@google/model-viewer"),join(root,"ffxiv-tools/db-dev/vendor/dresser-runtime"));
 const manifest=JSON.parse(readFileSync(join(packageDir,"manifest.json"),"utf8"));
 mkdirSync(join(root,"dataset"));
 cpSync(join(packageDir,"game.sqlite3"),join(root,"dataset/game.sqlite3"));
@@ -70,16 +72,19 @@ for(const url of moduleAssets){
  mkdirSync(resolve(destination,".."),{recursive:true});
  cpSync(new URL("../../"+path,import.meta.url),destination);
 }
-const assets=["/index.html","/panel.html",...moduleAssets.map(x=>"/"+x),...walk(join(root,"ffxiv-tools/db-dev")).filter(p=>!p.startsWith(join(root,"ffxiv-tools/db-dev/vendor")+sep)&&[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
+writeFileSync(join(root,"dresser-probe.html"),'<!doctype html><meta charset=utf-8><title>Local Dresser runtime</title><script type="importmap">{"imports":{"three":"/ffxiv-tools/db-dev/vendor/dresser-runtime/three/build/three.module.js","three/addons/":"/ffxiv-tools/db-dev/vendor/dresser-runtime/three/examples/jsm/"}}</script>');
+const assets=["/index.html","/panel.html","/dresser-probe.html",...moduleAssets.map(x=>"/"+x),...walk(join(root,"ffxiv-tools/db-dev")).filter(p=>!p.startsWith(join(root,"ffxiv-tools/db-dev/vendor")+sep)&&[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
 const productionSW=readFileSync(new URL("../../service-worker.js",import.meta.url),"utf8");
 const runtimeCacheName=productionSW.match(/^const RUNTIME_CACHE=.*;$/m)?.[0];
+const dresserCacheName=productionSW.match(/^const DRESSER_RUNTIME_CACHE=.*;$/m)?.[0];
+assert.ok(dresserCacheName);
 const routeStart=productionSW.indexOf("async function runtimeCachedResponse("),routeEnd=productionSW.indexOf('self.addEventListener("fetch"',routeStart);
 assert.ok(runtimeCacheName&&routeStart>=0&&routeEnd>routeStart);
 const runtimeRoute=productionSW.slice(routeStart,routeEnd);
 const crossStart=productionSW.indexOf(" if(u.origin!==location.origin){"),crossEnd=productionSW.indexOf(' if(u.searchParams.has("refresh"))return;',crossStart);
 assert.ok(crossStart>=0&&crossEnd>crossStart);
 const crossRoute=productionSW.slice(crossStart,crossEnd);
-writeFileSync(join(root,"service-worker.js"),'importScripts("./ffxiv-tools/db-dev/asset-pack-contract.js");\n'+runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;"+crossRoute+"if(!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
+writeFileSync(join(root,"service-worker.js"),'importScripts("./ffxiv-tools/db-dev/asset-pack-contract.js");\n'+runtimeCacheName+"\n"+dresserCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;"+crossRoute+"if(!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/sqlite-wasm/',self.registration.scope))||await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/dresser-runtime/',self.registration.scope),DRESSER_RUNTIME_CACHE)||await caches.match(e.request)||await fetch(e.request))());});");
 const mime={".css":"text/css",".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
 const server=createServer((req,res)=>{
  try{
@@ -165,6 +170,8 @@ try{
  assert.equal(update.rollback.datasetVersion,manifest.datasetVersion);
  report.checks.push({name:"independent_tab_update_and_rollback",status:"PASS"});
  await second.close();
+ const preparedDresser=await page.evaluate(async()=>{const {prepareDresserRuntime}=await import("/ffxiv-tools/db-dev/dresser-runtime.mjs");return prepareDresserRuntime();});
+ assert.equal(preparedDresser.version,dresserRuntime.version);
  await context.setOffline(true);
  await page.reload({waitUntil:"load"});
  const offlineRuntime=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/ffxiv-tools/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
@@ -438,6 +445,27 @@ try{
  },imagePack);
  assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1,housing:1,gear:1,collections:1});
  report.checks.push({name:"private_image_packs_offline_reload",status:"PASS",...loaded});
+ const dresser=await context.newPage();
+ await dresser.goto(origin+"/dresser-probe.html");
+ const engine=await dresser.evaluate(async()=>{
+  const T=await import("three"),{GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js"),{OrbitControls}=await import("three/addons/controls/OrbitControls.js");
+  // A generated triangle; no game model or external resources.
+  const positions=new Float32Array([0,0,0,1,0,0,0,1,0]);
+  const model={asset:{version:"2.0"},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:positions.byteLength}],bufferViews:[{buffer:0,byteOffset:0,byteLength:positions.byteLength,target:34962}],accessors:[{bufferView:0,componentType:5126,count:3,type:"VEC3",min:[0,0,0],max:[1,1,0]}]};
+  const raw=new TextEncoder().encode(JSON.stringify(model)),jsonSize=Math.ceil(raw.length/4)*4,total=12+8+jsonSize+8+positions.byteLength,bytes=new Uint8Array(total),view=new DataView(bytes.buffer);
+  view.setUint32(0,0x46546c67,true);view.setUint32(4,2,true);view.setUint32(8,total,true);view.setUint32(12,jsonSize,true);view.setUint32(16,0x4e4f534a,true);bytes.fill(32,20,20+jsonSize);bytes.set(raw,20);view.setUint32(20+jsonSize,positions.byteLength,true);view.setUint32(24+jsonSize,0x004e4942,true);bytes.set(new Uint8Array(positions.buffer),28+jsonSize);
+  const gltf=await new GLTFLoader().parseAsync(bytes.buffer,"");
+  const mesh=gltf.scene.children[0];if(!mesh?.isMesh||mesh.geometry.attributes.position.count!==3)throw Error("Local GLB parse failed");
+  const renderer=new T.WebGLRenderer({antialias:false});renderer.setSize(32,32);document.body.append(renderer.domElement);
+  const camera=new T.PerspectiveCamera(45,1,.1,10);camera.position.set(.5,.5,3);
+  const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(.5,.5,0);controls.update();renderer.render(gltf.scene,camera);
+  const calls=renderer.info.render.calls;controls.dispose();renderer.dispose();renderer.domElement.remove();
+  await import("/ffxiv-tools/db-dev/vendor/dresser-runtime/model-viewer/dist/model-viewer.min.js");await customElements.whenDefined("model-viewer");
+  return {revision:T.REVISION,vertices:mesh.geometry.attributes.position.count,drawCalls:calls,viewer:!!customElements.get("model-viewer")};
+ });
+ assert.equal(engine.revision,"179");assert.equal(engine.vertices,3);assert.ok(engine.drawCalls>0&&engine.viewer);
+ await dresser.close();
+ report.checks.push({name:"local_dresser_runtime_offline_glb_render",status:"PASS",...engine,version:dresserRuntime.version});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
