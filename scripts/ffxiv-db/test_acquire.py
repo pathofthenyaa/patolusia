@@ -139,6 +139,31 @@ class RelationalAdapterTests(unittest.TestCase):
                 self.assertEqual(gaps,[])
 
 
+
+    def test_finder_preserves_synthetic_ids_and_source_order(self):
+        import sqlite3
+        from unittest.mock import patch
+        import build_core as core
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            base=root/"teamcraft/libs/data/src/lib"
+            (base/"extracts").mkdir(parents=True)
+            (base/"json").mkdir()
+            (base/"extracts/extracts.json").write_text(json.dumps({"1":{"id":1,"sources":[{"type":3,"data":[{"npcId":7}]},{"type":1,"data":[{"id":"2"}]}]},"-10000":{"id":-10000,"contentType":2,"sources":[{"type":-1,"data":True}]},"8":{"id":8,"sources":[{"type":6,"data":[7]}]}}))
+            (base/"json/instances.json").write_text(json.dumps({"7":{"en":"Duty"}}))
+            with sqlite3.connect(":memory:") as db:
+                db.executescript(core.SCHEMA)
+                db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(1,"Item","",0,1,1,1,1,1,0))
+                gaps=[]
+                with patch.object(core,"index",return_value={}):
+                    core.import_finder(db,root,{1:{}},lambda *args:gaps.append(args))
+                self.assertEqual(db.execute("SELECT source_id,item_id FROM finder_extract ORDER BY source_id").fetchall(),[(-10000,None),(1,1),(8,None)])
+                self.assertEqual(db.execute("SELECT ordinal,type FROM finder_source WHERE source_id=1 ORDER BY ordinal").fetchall(),[(0,3),(1,1)])
+                self.assertEqual(db.execute("SELECT namespace,name FROM finder_reference").fetchall(),[("TeamcraftInstance","Duty")])
+                self.assertEqual(gaps,[("extracts","8","id","Item",8)])
+                self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+
+
 class PackageTests(unittest.TestCase):
     def test_package_validates_and_rejects_corruption(self):
         import sqlite3
