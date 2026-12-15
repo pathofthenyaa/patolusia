@@ -237,10 +237,18 @@ class AssetPackTests(unittest.TestCase):
             root=Path(t)
             path=root/"input.sqlite"
             with sqlite3.connect(path) as db:
-                db.executescript("CREATE TABLE item(icon INTEGER); INSERT INTO item VALUES(58),(58); CREATE TABLE event_item(icon INTEGER); INSERT INTO event_item VALUES(59); CREATE TABLE finder_location(namespace TEXT,id INTEGER,payload TEXT);")
+                db.executescript("CREATE TABLE item(icon INTEGER); INSERT INTO item VALUES(58),(58); CREATE TABLE event_item(icon INTEGER); INSERT INTO event_item VALUES(59); CREATE TABLE finder_location(namespace TEXT,id INTEGER,payload TEXT); CREATE TABLE housing_item(photo_hash TEXT); CREATE TABLE gear_set(id TEXT,payload TEXT); CREATE TABLE external_record(source TEXT,source_key TEXT,payload TEXT);")
                 db.execute("INSERT INTO finder_location VALUES('maps',1,?)",(json.dumps({"image":"https://v2.xivapi.com/api/asset/map/test/00"}),))
+                db.execute("INSERT INTO housing_item VALUES(?)",("abcdef12345",))
+                db.execute("INSERT INTO gear_set VALUES(?,?)",("gear",json.dumps({"shots":[{"url":"https://www.ffxivcollection.com/wp-content/uploads/images/patch-3/装備/写真.jpg"}],"members":[{"icon":"https://www.ffxivcollection.com/wp-content/uploads/images/patch-3/装備/icon.png"}]})))
+                db.execute("INSERT INTO external_record VALUES(?,?,?)",("collect-mounts","1",json.dumps({"icon":"/images/icons/mounts/1.png","image":"https://unknown.example/asset.png"})))
             inv=pack.inventory(path)
-            self.assertEqual(len(inv["icons"]),4)
+            self.assertEqual(len(inv["icons"]),6)
+            self.assertEqual(len(inv["housing"]),2)
+            self.assertEqual(len(inv["gear"]),2)
+            self.assertEqual(len(inv["collections"]),1)
+            self.assertEqual(inv["unsupported"],["https://unknown.example/asset.png"])
+            self.assertTrue(any("%E8%A3%85%E5%82%99" in r["url"] for r in inv["gear"]))
             self.assertEqual(len(inv["maps"]),1)
             png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
             for record in inv["icons"]:
@@ -252,9 +260,9 @@ class AssetPackTests(unittest.TestCase):
             data=out.read_bytes()
             n=struct.unpack("<I",data[:4])[0]
             m=json.loads(data[4:4+n])
-            self.assertEqual(result["count"],4)
+            self.assertEqual(result["count"],6)
             self.assertEqual(result["version"],hashlib.sha256(data[4:4+n]).hexdigest())
-            self.assertEqual(data[4+n:],png*4)
+            self.assertEqual(data[4+n:],png*6)
             self.assertTrue(all(x["sha256"]==hashlib.sha256(png).hexdigest() for x in m["entries"]))
             with self.assertRaises(FileExistsError): pack.build("icons",inv["icons"],root,out)
             with self.assertRaises(ValueError): pack.build("icons",[{"url":inv["icons"][0]["url"],"file":"../outside.png"}],root,root/"bad.ffpack")
