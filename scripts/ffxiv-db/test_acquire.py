@@ -164,6 +164,32 @@ class RelationalAdapterTests(unittest.TestCase):
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
 
 
+class HousingTests(unittest.TestCase):
+    def test_housing_filters_and_photo_dictionary(self):
+        import sqlite3
+        import build_core as core
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            (root/"lodestone").mkdir()
+            hashes=[""]*41833
+            hashes[6517]="cd1496f3220"
+            hashes[41832]="b24a70595b2"
+            (root/"lodestone/lodestone-item-id.txt").write_text("\n".join(hashes)+"\n")
+            items={6518:{"Name":"Chair","ItemUICategory":"57","ItemSearchCategory":"68","DyeCount":"2"},
+                   41833:{"Name":"Bed","ItemUICategory":"1","ItemSearchCategory":"68","DyeCount":"0"},
+                   8:{"Name":"Table","ItemUICategory":"77","ItemSearchCategory":"1","DyeCount":"1"},
+                   9:{"Name":"Weapon","ItemUICategory":"1","ItemSearchCategory":"1","DyeCount":"0"}}
+            with sqlite3.connect(":memory:") as db:
+                db.executescript(core.SCHEMA)
+                for k,r in items.items():
+                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,r["Name"],"",1,0,0,int(r["ItemUICategory"]),0,0,0))
+                core.import_housing(db,root,items)
+                self.assertEqual(db.execute("SELECT * FROM housing_item ORDER BY item_id").fetchall(),[(8,1,1,None),(6518,68,2,"cd1496f3220"),(41833,68,0,"b24a70595b2")])
+                self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+                (root/"lodestone/lodestone-item-id.txt").write_text("bad")
+                with self.assertRaises(ValueError):
+                    core.import_housing(db,root,items)
+
 class PackageTests(unittest.TestCase):
     def test_package_validates_and_rejects_corruption(self):
         import sqlite3
@@ -172,7 +198,7 @@ class PackageTests(unittest.TestCase):
             root=Path(t)
             path=root/"input.sqlite"
             with sqlite3.connect(path) as db:
-                db.execute("PRAGMA user_version=9")
+                db.execute("PRAGMA user_version=10")
                 for name in sorted(pkg.REQUIRED_TABLES-{"metadata","duty_catalogue"}):
                     db.execute("CREATE TABLE "+name+"(id INTEGER PRIMARY KEY)")
                 db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
