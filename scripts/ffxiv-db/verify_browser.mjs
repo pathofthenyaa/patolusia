@@ -10,7 +10,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -107,10 +107,12 @@ try{
    const {readHuntCatalogue}=await import("/db-dev/hunt-adapter.mjs");
    const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,readTreasureCatalogues,readGearCatalogue}=await import("/db-dev/static-adapters.mjs");
    const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c),duty=await readDutyCatalogue(c),treasure=await readTreasureCatalogues(c),gear=await readGearCatalogue(c);
+   const {readCollections}=await import("/db-dev/collections-adapter.mjs");
+   const collections=await readCollections(c);
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
    return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
      hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
-     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0)};
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0),collections:Object.fromEntries(Object.entries(collections.catalogue).map(([k,v])=>[k,v.length])),marketable:collections.marketable.length};
   }finally{c.close();}
  });
  assert.equal(offline.version,manifest.datasetVersion);
@@ -131,6 +133,9 @@ try{
  assert.equal(offline.gearSets,2485);
  assert.equal(offline.gearItems,10914);
  assert.equal(offline.gearLinks,11114);
+ assert.equal(Object.keys(offline.collections).length,5);
+ assert.ok(Object.values(offline.collections).every(n=>n>0));
+ assert.ok(offline.marketable>0);
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
