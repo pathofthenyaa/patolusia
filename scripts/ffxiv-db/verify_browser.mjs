@@ -15,7 +15,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"ffxiv-tools/db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs","item-access.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs","item-access.mjs","asset-pack-contract.js","asset-pack.mjs","asset-pack-settings.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"ffxiv-tools/db-dev",f));
 }
 const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"ffxiv-tools/db-dev/vendor/sqlite-wasm"));
@@ -73,7 +73,10 @@ const runtimeCacheName=productionSW.match(/^const RUNTIME_CACHE=.*;$/m)?.[0];
 const routeStart=productionSW.indexOf("async function runtimeCachedResponse("),routeEnd=productionSW.indexOf('self.addEventListener("fetch"',routeStart);
 assert.ok(runtimeCacheName&&routeStart>=0&&routeEnd>routeStart);
 const runtimeRoute=productionSW.slice(routeStart,routeEnd);
-writeFileSync(join(root,"service-worker.js"),runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin&&!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
+const crossStart=productionSW.indexOf(" if(u.origin!==location.origin){"),crossEnd=productionSW.indexOf(' if(u.searchParams.has("refresh"))return;',crossStart);
+assert.ok(crossStart>=0&&crossEnd>crossStart);
+const crossRoute=productionSW.slice(crossStart,crossEnd);
+writeFileSync(join(root,"service-worker.js"),'importScripts("./ffxiv-tools/db-dev/asset-pack-contract.js");\n'+runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;"+crossRoute+"if(!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
 const mime={".css":"text/css",".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
 const server=createServer((req,res)=>{
  try{
@@ -385,6 +388,35 @@ try{
  await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
  await panel.close();
  report.checks.push({name:"shell_database_panel_install_rollback_offline_status",status:"PASS"});
+ // Generated test PNG only: no game asset is published or transferred.
+ const imagePack=await page.evaluate(async()=>{
+  const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
+  const canvas=document.createElement("canvas");canvas.width=2;canvas.height=2;
+  const g=canvas.getContext("2d");g.fillStyle="#aabbcc";g.fillRect(0,0,2,2);
+  const png=await new Promise(r=>canvas.toBlob(r,"image/png"));
+  const bytes=new Uint8Array(await png.arrayBuffer()),sha256=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+  const url="https://v2.xivapi.com/api/asset?format=png&path=ui%2Ficon%2F000000%2F000058.tex";
+  const map="https://v2.xivapi.com/api/asset/map/test/00";
+  const store=createAssetPackStore();
+  for(const [kind,u] of [["icons",url],["maps",map]]){
+   const header=new TextEncoder().encode(JSON.stringify({schema:1,kind,entries:[{url:u,size:bytes.length,mime:"image/png",sha256}]})),prefix=new Uint8Array(4);new DataView(prefix.buffer).setUint32(0,header.length,true);
+   const result=await store.install(new Blob([prefix,header,bytes]));if(!result.complete)throw Error("Incomplete image pack");
+  }
+  return {url,map,sha256};
+ });
+ await page.reload({waitUntil:"load"});
+ const loaded=await page.evaluate(async({url,map,sha256})=>{
+  const img=new Image();img.src=url.replace("?format=png&path=","?path=")+"&format=png";await img.decode();
+  const r=await fetch(map,{mode:"cors"}),bytes=await r.arrayBuffer();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+  if(hash!==sha256)throw Error("Map image bytes mismatch");
+  const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
+  const store=createAssetPackStore(),icons=await store.status("icons"),maps=await store.status("maps");
+  if(!icons.complete||!maps.complete)throw Error("Image pack missing after reload");
+  return {width:img.naturalWidth,height:img.naturalHeight,icons:icons.count,maps:maps.count};
+ },imagePack);
+ assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1});
+ report.checks.push({name:"private_image_packs_offline_reload",status:"PASS",...loaded});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
