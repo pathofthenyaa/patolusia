@@ -195,3 +195,8 @@ PASS: owner visually accepted all eight composed high-resolution maps. Local exp
 ### Full local map export — 2026-12-15
 
 Owner report confirms 1,126 of 1,133 inventoried map URLs exported (6,424,610,373 image bytes), packaged into 25 original-container parts in `maps-full-partial-set`. Seven textures were missing locally and the targeted XIVAPI recovery returned HTTP 404 for each: c1w1/00, c1w2/00, c1w3/01, c1w4/01, n4fd/00, x6d9/04, x6d9/05. Coverage 99.38%; explicitly partial, not complete. Do not retry unchanged URLs or replace the missing textures with unrelated maps. This accepts the available export, not device installation or module coverage. Next: install all 25 parts together and verify actual map display offline and Treasure recognition separately. Device storage quota and file-picker behavior for the ~5.98 GiB payload remain unverified. Keep icon pack and SQLite active.
+
+
+### Map pack device display acceptance
+
+Owner confirmed that maps display after installing the 25-part, 1,126-map package. Display acceptance PASS; explicit offline cold-start confirmation and Treasure recognition remain open. No change to source-file placement is required after successful import: original packages are copied into OPFS. Seven unavailable map URLs remain documented; second-device acceptance remains open.
