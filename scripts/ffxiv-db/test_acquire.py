@@ -62,7 +62,9 @@ class RelationalAdapterTests(unittest.TestCase):
                 "Map":{3:{"TerritoryType":"8","PlaceName":"1","SizeFactor":"100","OffsetX":"0","OffsetY":"0","Id":"zone/00"}},
                 "Fate":{7:{"Name":"Fate","Description":"","ClassJobLevel":"1"}},
                 "Adventure":{12:{"Name":"Vista","PlaceName":"1","Description":"","Emote":"0","MinTime":"0","MaxTime":"0","Weather":"0"}},
-                "BNpcName":{4:{"Singular":"Monster"}}
+                "BNpcName":{4:{"Singular":"Monster"}},
+                "EventItem":{2000001:{"Name":"Quest item","Icon":"2","Quest":"0"}},
+                "InstanceContent":{20:{"ContentFinderCondition":"10"}}
             }
             with sqlite3.connect(":memory:") as db:
                 db.executescript(core.SCHEMA)
