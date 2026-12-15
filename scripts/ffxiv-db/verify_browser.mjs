@@ -445,6 +445,31 @@ try{
  },imagePack);
  assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1,housing:1,gear:1,collections:1});
  report.checks.push({name:"private_image_packs_offline_reload",status:"PASS",...loaded});
+ const multipart=await page.evaluate(async()=>{
+  const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
+  const store=createAssetPackStore(),old=await store.status("icons"),C=globalThis.FFXIVOfflineAssets;
+  const canvas=document.createElement("canvas");canvas.width=3;canvas.height=3;
+  const g=canvas.getContext("2d");g.fillStyle="#445566";g.fillRect(0,0,3,3);
+  const bytes=new Uint8Array(await (await new Promise(r=>canvas.toBlob(r,"image/png"))).arrayBuffer());
+  const digest=async v=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",v)),x=>x.toString(16).padStart(2,"0")).join("");
+  const sha256=await digest(bytes);
+  const urls=[58,59].map(n=>C.key("https://v2.xivapi.com/api/asset?format=png&path=ui/icon/000000/"+String(n).padStart(6,"0")+".tex").url);
+  const entries=urls.map(url=>({url,size:bytes.length,sha256,mime:"image/png"}));
+  const setId=await digest(new TextEncoder().encode(JSON.stringify({kind:"icons",entries})));
+  const parts=entries.map((entry,i)=>{
+   const header=new TextEncoder().encode(JSON.stringify({schema:2,kind:"icons",entries:[entry],part:{setId,index:i+1,count:2}}));
+   const prefix=new Uint8Array(4);new DataView(prefix.buffer).setUint32(0,header.length,true);return new Blob([prefix,header,bytes]);
+  });
+  let rejected=false;try{await store.installParts([parts[0]]);}catch{rejected=true;}
+  if(!rejected||(await store.status("icons")).version!==old.version)throw Error("Incomplete set changed active package");
+  const active=await store.installParts(parts.slice().reverse());
+  for(const url of urls){const img=new Image();img.src=url;await img.decode();if(img.naturalWidth!==3)throw Error("Wrong installed multipart asset");}
+  if((await store.rollback("icons")).version!==old.version)throw Error("Rollback failed");
+  const img=new Image();img.src=urls[0];await img.decode();if(img.naturalWidth!==2)throw Error("Wrong restored image");
+  return {count:active.count,parts:parts.length,incompleteRejected:rejected,rollback:true};
+ });
+ assert.deepEqual(multipart,{count:2,parts:2,incompleteRejected:true,rollback:true});
+ report.checks.push({name:"private_multipart_image_pack_atomic_offline",status:"PASS",...multipart});
  const dresser=await context.newPage();
  await dresser.goto(origin+"/dresser-probe.html");
  const engine=await dresser.evaluate(async()=>{
