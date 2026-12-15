@@ -61,7 +61,7 @@ const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
 // Stage unmodified production FATE/Hunt pages with their real relative URLs.
-const moduleAssets=["games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+const moduleAssets=["games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
 for(const url of moduleAssets){
  const path=url.split("?")[0],destination=join(root,path);
  mkdirSync(resolve(destination,".."),{recursive:true});
@@ -266,6 +266,30 @@ try{
  assert.deepEqual(afterUserData,savedUserData);
  await page.evaluate(()=>{document.querySelector("#fate").remove();document.querySelector("#hunts").remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
  report.checks.push({name:"production_fate_hunts_sqlite_offline_preserve_user_data",status:"PASS"});
+ await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
+  window.testDatasetOwner=attachDatasetService(window);window.FFXIVShell={};window.FFXIVVistaAlarms={remove(){},toggle(){}};
+  localStorage.setItem("patolusia.ffxivVistas.expansion.v1","arr");
+  for(const name of ["vistas","gathering","duty"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}
+ });
+ const vistasFrame=page.frameLocator("#vistas"),gatheringFrame=page.frameLocator("#gathering"),dutyFrame=page.frameLocator("#duty");
+ for(const frame of [vistasFrame,gatheringFrame,dutyFrame])await frame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await vistasFrame.locator(".vista-row").first().waitFor();
+ assert.equal(await vistasFrame.locator(".vista-row").count(),80);
+ await vistasFrame.locator(".vista-row input[type=checkbox]").first().check();
+ assert.equal(await vistasFrame.locator("#count").textContent(),"1 / 80");
+ await gatheringFrame.locator("#list .g-row").first().waitFor();
+ await dutyFrame.locator("#results .duty-result").first().click();
+ await dutyFrame.locator("#detail h1").waitFor();
+ await dutyFrame.locator("#detail .duty-heart").click();
+ const savedStatic=await page.evaluate(()=>({vistas:localStorage.getItem("patolusia.ffxivVistas.completed.v1"),duty:localStorage.getItem("patolusia.duty.favorites.v1")}));
+ assert.equal(JSON.parse(savedStatic.vistas).length,1);assert.equal(JSON.parse(savedStatic.duty).length,1);
+ await page.evaluate(()=>{for(const name of ["vistas","gathering","duty"])document.getElementById(name).contentWindow.location.reload();});
+ await vistasFrame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ assert.equal(await vistasFrame.locator("#count").textContent(),"1 / 80");
+ assert.deepEqual(await page.evaluate(()=>({vistas:localStorage.getItem("patolusia.ffxivVistas.completed.v1"),duty:localStorage.getItem("patolusia.duty.favorites.v1")})),savedStatic);
+ await page.evaluate(()=>{for(const name of ["vistas","gathering","duty"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
+ report.checks.push({name:"production_vistas_gathering_duty_sqlite_offline_preserve_user_data",status:"PASS"});
  const panel=await context.newPage();
  await panel.goto(origin+"/panel.html");
  await panel.locator("#datasetCheck").click();
