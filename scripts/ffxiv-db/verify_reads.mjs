@@ -11,6 +11,7 @@ import {readCollections,compareCollections,COLLECTION_CATEGORIES} from "../../ff
 import {isDeepStrictEqual} from "node:util";
 import {createFinderSession} from "../../ffxiv-tools/db-dev/finder-adapter.mjs";
 import {readBlueAndArmoire} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
+import {normalizeCraftSource,createCraftSession} from "../../ffxiv-tools/db-dev/craft-adapter.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json",snapshot]=process.argv.slice(2);
 if(!snapshot)throw Error("Missing source snapshot for Collections parity");
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
@@ -71,6 +72,12 @@ try{
  const finderSource=JSON.parse(readFileSync(join(snapshot,"teamcraft/libs/data/src/lib/extracts/extracts.json"),"utf8"));
  const sourceRows=db.prepare("SELECT source_id,ordinal,type,payload FROM finder_source ORDER BY source_id,ordinal").iterate();
  const cursor=sourceRows[Symbol.iterator]();
+ const craftPage=readFileSync("games/ffxiv-craft.html","utf8");
+ const normalizerStart=craftPage.indexOf("function normalize(row,id){"),normalizerEnd=craftPage.indexOf("async function loadSource",normalizerStart);
+ if(normalizerStart<0||normalizerEnd<0)throw Error("Cannot locate legacy Craft normalizer");
+ const legacyCraftNormalize=runInNewContext('const arr=x=>Array.isArray(x)?x:[];const pos=x=>Number.isSafeInteger(Number(x))&&Number(x)>0?Number(x):0;'+craftPage.slice(normalizerStart,normalizerEnd)+"\nnormalize");
+ const signature=r=>JSON.stringify({types:[...r.types],recipes:r.recipes});
+ let craftRecords=0,craftRecipes=0,craftSample=null;
  let next=cursor.next(),sourceCount=0,synthetic=0,matched=0,mismatches=[];
  for(const e of db.prepare("SELECT source_id,item_id,payload FROM finder_extract ORDER BY source_id").iterate()){
   const sources=[];
@@ -80,11 +87,24 @@ try{
    sources.push({...JSON.parse(s.payload),type:s.type});sourceCount++;next=cursor.next();
   }
   const expected=finderSource[e.source_id];
-  if(!isDeepStrictEqual({...JSON.parse(e.payload),id:e.source_id,sources},expected))mismatches.push(e.source_id);
+  const restored={...JSON.parse(e.payload),id:e.source_id,sources};
+  if(!isDeepStrictEqual(restored,expected))mismatches.push(e.source_id);
+  if(e.item_id>0&&expected){
+   const local=normalizeCraftSource(restored,e.item_id),old=legacyCraftNormalize(expected,e.item_id);
+   if(signature(local)!==signature(old))throw Error("Craft source parity mismatch "+e.item_id);
+   craftRecords++;craftRecipes+=local.recipes.length;
+   if(craftSample===null&&local.recipes.length)craftSample=e.item_id;
+  }
   if(e.source_id<0){synthetic++;if(e.item_id!==null)throw Error("Synthetic ID mapped to Item");}
   else if(e.item_id!==e.source_id)throw Error("Unmapped Finder item");
   matched++;
  }
+ if(!craftRecords||!craftRecipes||craftSample===null)throw Error("Empty Craft catalogue");
+ const craft=await createCraftSession(client);
+ if(signature(await craft.source(craftSample))!==signature(legacyCraftNormalize(finderSource[craftSample],craftSample)))throw Error("Craft session source mismatch");
+ const craftItem=await craft.metadata(craftSample);
+ if(craftItem.id!==craftSample||!craftItem.name)throw Error("Craft metadata mismatch");
+ report.craftParity={status:"PASS",records:craftRecords,recipes:craftRecipes,sample:craftSample};
  const catalogues=await readBlueAndArmoire(client);
  const expectedBlue=db.prepare("SELECT * FROM blue_spell ORDER BY number,id").all();
  const expectedCabinet=db.prepare("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id ORDER BY i.name,a.id").all();
