@@ -87,12 +87,7 @@ self.addEventListener("fetch",e=>{
  const u=new URL(e.request.url);
  if(u.origin!==location.origin){
   const c=globalThis.FFXIVOfflineAssets,k=c.key(u.href);
-  if(k)e.respondWith((async()=>{
-   try{const r=await (await caches.open(c.pointers)).match(c.marker(location.origin,k.kind)),p=r?await r.json():null;
-    if(p?.active&&/^[a-f0-9]{64}$/.test(p.active.version)){const asset=await (await caches.open(c.cacheName(k.kind,p.active.version))).match(k.url);if(asset)return asset;}
-   }catch{}
-   return fetch(e.request);
-  })());
+  if(k&&(e.request.destination==="image"||e.request.destination===""))e.respondWith((async()=>await c.readInstalledAsset(u.href)||await fetch(e.request))());
   return;
  }
  if(u.searchParams.has("refresh"))return;
