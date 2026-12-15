@@ -48,6 +48,9 @@ const expectedHousing=await nativeHousing.catalogue();
 const nativeMarket=await createMarketSession({status:async()=>({datasetVersion:manifest.datasetVersion}),query:async(name,p,v)=>{const {sql,bind}=buildQuery(name,p);return {datasetVersion:v,rows:updateDb.prepare(sql).all(...bind)};}});
 const expectedMarket={rows:await nativeMarket.search({category:"weapons",sub:"tank"}),topology:await nativeMarket.topology()};
 assert.ok(expectedMarket.rows.length);
+const expectedIronOre=await nativeMarket.search({name:"Iron Ore"},{limit:30,offset:0});
+assert.ok(expectedIronOre.some(r=>r.fields.Name==="Iron Ore"&&r.marketable),"Missing marketable Iron Ore in first native search page");
+const expectedIronNames=expectedIronOre.map(r=>r.fields.Name).sort((a,b)=>a.localeCompare(b,"en"));
 updateDb.close();
 const updateBytes=readFileSync(updatedPath);
 const hash=createHash("sha256").update(updateBytes).digest("hex");
@@ -354,10 +357,20 @@ try{
  await housingUI.locator("#searchBtn").click();
  await housingUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
  await housingUI.locator("#results .housing-item").first().waitFor();
+ // Wait for the initial topology operation, then compare the real DOM to the native SQLite page.
+ await page.waitForFunction(()=>!!document.querySelector("#market")?.contentWindow?.ffxivModule?.ready);
+ await page.evaluate(()=>document.querySelector("#market").contentWindow.ffxivModule.ready);
  await marketUI.locator("#query").fill("Iron Ore");
  await marketUI.locator("#searchBtn").click();
- await marketUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
- await marketUI.locator("#matches .pick").filter({hasText:/^Iron Ore$/}).first().click();
+ try{
+  await marketUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor({timeout:60000});
+  await page.waitForFunction(()=>{const d=document.querySelector("#market").contentDocument;return !d.querySelector("#searchBtn").disabled;},null,{timeout:60000});
+  assert.deepEqual(await marketUI.locator("#matches .pick-name").allTextContents(),expectedIronNames,"Market UI results differ from native SQLite");
+  await marketUI.locator("#matches .pick-name").filter({hasText:/^Iron Ore$/}).first().click({timeout:30000});
+ }catch(e){
+  const diagnostics=await page.evaluate(()=>{const d=document.querySelector("#market").contentDocument;return {status:d.querySelector("#searchStatus").textContent,source:d.querySelector("#catalogueSource").textContent,results:[...d.querySelectorAll("#matches .pick-name")].map(x=>x.textContent),worldStatus:d.querySelector("#worldStatus").textContent};});
+  throw Error("Market offline search regression: "+JSON.stringify(diagnostics),{cause:e});
+ }
  await marketUI.locator("#priceStatus").filter({hasText:"niedostępne offline"}).waitFor();
  await craftUI.locator("#query").fill("Iron");
  await craftUI.locator("#searchBtn").click();
