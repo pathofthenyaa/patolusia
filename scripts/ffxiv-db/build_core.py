@@ -112,9 +112,11 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     path="data/ffxiv-hunts.json"
     d=local(path)
     meta(path,d,{"entries"})
-    for r in d["entries"]:
+    for ordinal,r in enumerate(d["entries"]):
         k=str(r["id"])
-        db.execute("INSERT INTO hunt_entry VALUES (?,?,?,?,?,?)",(k,ref(path,k,"nameId","BNpcName",r["nameId"],monsters),ref(path,k,"mapId","Map",r["mapId"],maps),r["expansion"],r["stage"],payload(r,{"id","name","nameId","mapId","expansion","stage","points"})))
+        extra={key:value for key,value in r.items() if key not in {"id","nameId","mapId","expansion","stage","points"}}
+        extra["_sourceOrdinal"]=ordinal
+        db.execute("INSERT INTO hunt_entry VALUES (?,?,?,?,?,?)",(k,ref(path,k,"nameId","BNpcName",r["nameId"],monsters),ref(path,k,"mapId","Map",r["mapId"],maps),r["expansion"],r["stage"],dump(extra)))
         for i,p in enumerate(r["points"]):
             db.execute("INSERT INTO hunt_point VALUES (?,?,?,?,?,?)",(k,i,p.get("x"),p.get("y"),p.get("z"),payload(p,{"x","y","z"})))
     event_items=index(root,"EventItem")
