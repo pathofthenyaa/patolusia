@@ -1,0 +1,117 @@
+// Real browser test; all game files stay inside the private runner directory.
+import {createServer} from "node:http";
+import {createRequire} from "node:module";
+import {createHash} from "node:crypto";
+import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync,statSync} from "node:fs";
+import {resolve,join,extname,sep,relative} from "node:path";
+import {DatabaseSync} from "node:sqlite";
+import assert from "node:assert/strict";
+const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>resolve(p));
+const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
+const root=join(testRoot,"site");
+mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs"]){
+ cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
+}
+cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
+const manifest=JSON.parse(readFileSync(join(packageDir,"manifest.json"),"utf8"));
+mkdirSync(join(root,"dataset"));
+cpSync(join(packageDir,"game.sqlite3"),join(root,"dataset/game.sqlite3"));
+cpSync(join(packageDir,"manifest.json"),join(root,"dataset/manifest.json"));
+// Produce a second valid dataset with a deliberately different content hash.
+mkdirSync(join(root,"update"));
+const updatedPath=join(root,"update/game.sqlite3");
+cpSync(join(packageDir,"game.sqlite3"),updatedPath);
+const updateDb=new DatabaseSync(updatedPath);
+updateDb.exec("INSERT INTO metadata VALUES('browser_test_variant','B')");
+updateDb.close();
+const updateBytes=readFileSync(updatedPath);
+const hash=createHash("sha256").update(updateBytes).digest("hex");
+const updated={...manifest,datasetVersion:"s"+manifest.schemaVersion+"-"+hash,database:{...manifest.database,size:updateBytes.length,sha256:hash}};
+writeFileSync(join(root,"update/manifest.json"),JSON.stringify(updated));
+writeFileSync(join(root,"index.html"),"<!doctype html><meta charset=utf-8><title>Private SQLite browser test</title>");
+const walk=dir=>readdirSync(dir).flatMap(name=>{const p=join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
+const assets=["/index.html",...walk(join(root,"db-dev")).filter(p=>[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
+writeFileSync(join(root,"sw.js"),"const assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});");
+const mime={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
+const server=createServer((req,res)=>{
+ try{
+  const path=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname));
+  if(!path.startsWith(root+sep)||!statSync(path).isFile()){res.writeHead(404).end();return;}
+  res.writeHead(200,{"Content-Type":mime[extname(path)]||"application/octet-stream","Cache-Control":"no-store"}).end(readFileSync(path));
+ }catch{res.writeHead(404).end();}
+});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const origin="http://127.0.0.1:"+server.address().port;
+const report={status:"FAIL",checks:[],browser:"Chromium",productionOffline:false};
+let browser;
+try{
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext();
+ const page=await context.newPage();
+ page.setDefaultTimeout(180000);
+ await page.goto(origin+"/index.html");
+ await page.evaluate(async()=>{
+  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
+ });
+ const initial=await page.evaluate(async()=>{
+  const {createDatasetClient}=await import("/db-dev/client.mjs");
+  const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
+  const c=createDatasetClient({timeoutMs:180000});
+  try{
+   if(await c.status()!==null)throw Error("Expected clean storage");
+   const m=await (await fetch("/dataset/manifest.json")).json();
+   const bytes=new Uint8Array(await (await fetch("/dataset/game.sqlite3")).arrayBuffer());
+   const installed=await c.install(m,bytes);
+   const fates=await readFateCatalogue(c);
+   const corrupt=bytes.slice();corrupt[100]^=1;
+   let rejected=false;try{await c.install(m,corrupt);}catch(e){rejected=/checksum/.test(e.message);}
+   if(!rejected)throw Error("Corrupt database not rejected");
+   if((await c.status()).datasetVersion!==m.datasetVersion)throw Error("Active dataset changed");
+   return {installed,rows:fates.data.rows.length,unknownZones:fates.data.rows.filter(r=>r.zone===null).length};
+  }finally{c.close();}
+ });
+ assert.equal(initial.installed.datasetVersion,manifest.datasetVersion);
+ assert.equal(initial.rows,1712);
+ report.checks.push({name:"full_install_and_fate_reads",...initial},{name:"corruption_rejected",status:"PASS"});
+ // Independent worker and tab use the same persistent origin storage.
+ const second=await context.newPage();
+ await second.goto(origin+"/index.html");
+ const update=await second.evaluate(async()=>{
+  const {createDatasetClient}=await import("/db-dev/client.mjs");
+  const c=createDatasetClient({timeoutMs:180000});
+  try{
+   const before=await c.status();
+   const m=await (await fetch("/update/manifest.json")).json();
+   const bytes=new Uint8Array(await (await fetch("/update/game.sqlite3")).arrayBuffer());
+   const after=await c.install(m,bytes);
+   const rollback=await c.rollback();
+   return {before,after,rollback};
+  }finally{c.close();}
+ });
+ assert.equal(update.before.datasetVersion,manifest.datasetVersion);
+ assert.equal(update.after.datasetVersion,updated.datasetVersion);
+ assert.equal(update.rollback.datasetVersion,manifest.datasetVersion);
+ report.checks.push({name:"independent_tab_update_and_rollback",status:"PASS"});
+ await second.close();
+ await context.setOffline(true);
+ await page.reload({waitUntil:"load"});
+ const offline=await page.evaluate(async()=>{
+  const {createDatasetClient}=await import("/db-dev/client.mjs");
+  const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
+  const c=createDatasetClient({timeoutMs:180000});
+  try{
+   const status=await c.status(),fates=await readFateCatalogue(c);
+   const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
+   return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length};
+  }finally{c.close();}
+ });
+ assert.equal(offline.version,manifest.datasetVersion);
+ assert.equal(offline.fates,1712);
+ assert.ok(offline.items>0);
+ report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
+ report.status="PASS";
+}catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
+finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
