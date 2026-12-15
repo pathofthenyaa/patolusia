@@ -180,7 +180,7 @@ def main():
     elif args.cmd=="summary":
         data=inventory(args.database)
         from collections import Counter
-        report={"candidateCounts":{k:len(data[k]) for k in KINDS},"unsupportedCount":len(data["unsupported"]),"unsupportedHosts":dict(Counter(urlsplit(u).hostname or "(invalid)" for u in data["unsupported"])),"containsGameAssets":False}
+        report={"candidateCounts":{k:len(data[k]) for k in KINDS},"unsupportedCount":len(data["unsupported"]),"unsupportedHosts":dict(Counter(urlsplit(u).hostname or "(invalid)" for u in data["unsupported"])),"unsupportedPatterns":dict(Counter((urlsplit(u).hostname or "(invalid)") + " " + ("/api/asset" if urlsplit(u).path=="/api/asset" else "/api/asset/map/…" if urlsplit(u).path.startswith("/api/asset/map/") else "(other)") + " params="+",".join(sorted(parse_qs(urlsplit(u).query))) for u in data["unsupported"])),"containsGameAssets":False}
         with args.output.open("x",encoding="utf-8") as f: json.dump(report,f,indent=2)
         print(json.dumps(report,indent=2))
     elif args.cmd=="build-set":
