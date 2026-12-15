@@ -251,3 +251,16 @@ const rewardRowsTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("function 
 const rewardSample=rewardRowsTest([1,2],{1:{name:"Test",icon:"/api/asset?path=ui/icon/020000/020001_hr1.tex&format=png",category:"Materia"},2:{name:null,icon:null,category:"Inne"}});
 assert.equal(rewardSample.length,1);assert.equal(rewardSample[0].row_id,1);assert.equal(rewardSample[0].fields.Icon.path_hr1,"ui/icon/020000/020001_hr1.tex");
 console.log("PASS — local duty reward metadata");
+
+
+const dutyScopeTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("const DUTY_FINDER_TYPES="),dutyMarkup.indexOf("function filterDuty("))+";return dutyFinderRows;")();
+const dutyAllowed=["Dungeon","Trial","Guildhests","PvP","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid"];
+const dutyExcluded=["Quest Battles","Gold Saucer","Disciples of the Land","Disciples of the Hand","Treasure Hunt","Deep Dungeons","Variant / Criterion","The Masked Carnivale","Inne","●XBM","Future unknown"];
+assert.deepEqual(dutyScopeTest([...dutyAllowed,...dutyExcluded].map(type=>({type}))).map(r=>r.type),dutyAllowed);
+const dutySnapshot=JSON.parse(read("ffxiv-tools/data/duty-catalogue.json"));
+const visibleDuties=dutyScopeTest(dutySnapshot.rows);
+assert.ok(visibleDuties.length>0&&visibleDuties.length<dutySnapshot.rows.length);
+assert.ok(visibleDuties.every(r=>dutyAllowed.includes(r.type)));
+assert.ok(dutyMarkup.includes("rows=dutyFinderRows(v.data.rows);"));
+assert.ok(dutyMarkup.includes("byId=new Map(rows.map(r=>[r.id,r]))"));
+console.log("PASS — Duty Finder scope for local and previously downloaded indices");
