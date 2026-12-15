@@ -10,8 +10,8 @@ import sqlite3
 import tempfile
 
 RUNTIME_VERSION="3.54.1-build1"
-SCHEMA_VERSION=11
-REQUIRED_TABLES={"market_item","housing_item","metadata","item","recipe","recipe_ingredient","hunt_entry","hunt_point","fate","fate_location","vista","vista_hint","item_acquisition","shop_trade_line","duty_catalogue","duty_item_display","gear_set","gear_set_item","finder_extract","finder_source","finder_reference","treasure_map_display","treasure_reward_name","gathering_item_display","gathering_node_item","unresolved"}
+SCHEMA_VERSION=12
+REQUIRED_TABLES={"market_item","housing_item","metadata","item","recipe","recipe_ingredient","hunt_entry","hunt_point","fate","fate_location","vista","vista_hint","item_acquisition","shop_trade_line","duty_catalogue","duty_item_display","gear_set","gear_set_item","finder_extract","finder_source","finder_reference","finder_location","treasure_map_display","treasure_reward_name","gathering_item_display","gathering_node_item","unresolved"}
 
 def digest(path):
     h=hashlib.sha256()
