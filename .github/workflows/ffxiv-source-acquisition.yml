@@ -60,3 +60,18 @@ jobs:
           path: ${{ runner.temp }}/ffxiv-read-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Install pinned browser test dependencies in runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ffxiv-browser-deps" --no-audit --no-fund --save-exact @sqlite.org/sqlite-wasm@3.54.1-build1 playwright@1.56.1
+          "$RUNNER_TEMP/ffxiv-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify real WASM OPFS and offline reload in Chromium
+        timeout-minutes: 15
+        run: node scripts/ffxiv-db/verify_browser.mjs "$RUNNER_TEMP/ffxiv-development-package" "$RUNNER_TEMP/ffxiv-browser-deps" "$RUNNER_TEMP/ffxiv-browser-test" "$RUNNER_TEMP/ffxiv-browser-report.json"
+      - name: Upload browser test report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-browser-report
+          path: ${{ runner.temp }}/ffxiv-browser-report.json
+          if-no-files-found: warn
+          retention-days: 30
