@@ -46,13 +46,13 @@ class RelationalAdapterTests(unittest.TestCase):
             fixtures={
                 "data/ffxiv-vistas.json":{"groups":{"arr":[{"id":12,"n":1,"x":1,"y":2}]}},
                 "data/ffxiv-hunts.json":{"entries":[{"id":"4:3:arr","nameId":4,"mapId":3,"expansion":"arr","stage":0,"points":[{"x":2,"y":3}]}]},
-                "data/ffxiv-gathering.json":{"nodes":[{"id":5,"kind":"normal","level":1,"zone":"Zone","items":[1,1],"hiddenItems":[2]}]},
+                "data/ffxiv-gathering.json":{"nodes":[{"id":5,"kind":"normal","level":1,"zone":"Zone","items":[1,1,2000001],"hiddenItems":[2]}]},
                 "ffxiv-tools/data/fates.json":{"rows":[{"id":7,"zone":None}]},
                 "ffxiv-tools/data/treasure-catalogue.json":{"items":{"1":{"party":1,"loot":[2]}}},
                 "ffxiv-tools/data/treasure-index.json":{"spots":[{"id":"1.0","item":1,"map":3,"coords":{"x":2,"y":3}}]},
                 "ffxiv-tools/data/treasure-dungeons.json":{"dungeons":[{"id":9,"name":"Treasure","level":1,"expansion":"arr","mechanic":"doors","possible":[1],"guaranteed":[],"loot":[2]}]},
                 "ffxiv-tools/data/gear-index.json":{"sets":{"set":{"name":"Set"}},"items":{"1":["set"]}},
-                "ffxiv-tools/data/duty-catalogue.json":{"rows":[{"id":9,"name":"Other duty","type":"Treasure Hunt","expansion":"arr","level":1,"loot":[1]},{"id":10,"name":"The Test-Duty","type":"Dungeon","expansion":"arr","level":1,"loot":[2]}],"details":{"10":{"bosses":[]}}}
+                "ffxiv-tools/data/duty-catalogue.json":{"rows":[{"id":9,"name":"Other duty","type":"Treasure Hunt","expansion":"arr","level":1,"loot":[1]},{"id":10,"name":"The Test-Duty","type":"Dungeon","expansion":"arr","level":1,"loot":[2]},{"id":20,"name":"<i>The Test-Duty</i>","type":"Dungeon","expansion":"arr","level":1,"loot":[2]}],"details":{"10":{"bosses":[]}}}
             }
             for path,data in fixtures.items():
                 dest=root/"patolusia"/path
@@ -83,8 +83,8 @@ class RelationalAdapterTests(unittest.TestCase):
                 with patch.object(core,"index",side_effect=lambda root,name:tables[name]):
                     core.import_supplemental(db,root,{1:{},2:{}},{8:{}},unresolved,ref)
                 self.assertEqual(db.execute("SELECT zone FROM fate_location WHERE fate_id=7").fetchone(),(None,))
-                self.assertEqual(db.execute("SELECT duty_id FROM duty_catalogue ORDER BY id").fetchall(),[(None,),(10,)])
-                self.assertEqual(db.execute("SELECT item_id,hidden FROM gathering_node_item ORDER BY hidden").fetchall(),[(1,0),(2,1)])
+                self.assertEqual(db.execute("SELECT duty_id FROM duty_catalogue ORDER BY id").fetchall(),[(None,),(10,),(10,)])
+                self.assertEqual(db.execute("SELECT item_id,event_item_id,hidden FROM gathering_node_item ORDER BY source_item_id").fetchall(),[(1,None,0),(2,None,1),(None,2000001,0)])
                 self.assertEqual(db.execute("SELECT count(*) FROM local_source_metadata").fetchone(),(9,))
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
                 self.assertEqual(gaps,[])
