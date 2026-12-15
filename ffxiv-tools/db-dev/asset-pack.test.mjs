@@ -87,3 +87,33 @@ test("multipart requires complete coherent set; failed update keeps active packa
  assert.equal((await store.rollback("icons")).version,old.version);
  assert.equal((await store.installParts(parts)).version,current.version);
 });
+
+
+test("packed blocks reduce writes, retain exact bytes and support legacy cache entries",async()=>{
+ const {store,all}=fixture(),C=globalThis.FFXIVOfflineAssets;
+ const bytes=Buffer.concat([png,Buffer.alloc(4096,7)]);
+ const sha256=createHash("sha256").update(bytes).digest("hex");
+ const entries=Array.from({length:1024},(_,i)=>({url:C.key("https://v2.xivapi.com/api/asset?format=png&path=ui/icon/000000/"+String(i+1).padStart(6,"0")+".tex").url,size:bytes.length,mime:"image/png",sha256}));
+ const h=Buffer.from(JSON.stringify({schema:1,kind:"icons",entries})),prefix=Buffer.alloc(4);prefix.writeUInt32LE(h.length);
+ const active=await store.install(new Blob([prefix,h,...entries.map(()=>bytes)]));
+ assert.equal(active.backend,"packed-v1");assert.equal(active.count,1024);assert.ok(active.chunks<=5);
+ const cache=all.get(C.cacheName("icons",active.version));
+ assert.equal(cache.size,active.chunks+1);
+ // Adapt the same in-memory storage for read-side assertions.
+ const storage={async open(name){const m=all.get(name);return {async match(k){return m?.get(k)?.clone();}};}};
+ for(const n of [0,252,512,1023]){
+  const r=await C.readInstalledAsset(entries[n].url,{storage,origin});
+  assert.equal(r.headers.get("Content-Type"),"image/png");
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
+ }
+ const chunkKey=C.packedChunk(origin,0);cache.delete(chunkKey);
+ assert.equal((await store.status("icons")).complete,false);
+ assert.equal(await C.readInstalledAsset(entries[0].url,{storage,origin}),null);
+ const legacyVersion="a".repeat(64);
+ all.set(C.cacheName("icons",legacyVersion),new Map([[url,new Response(png,{headers:{"Content-Type":"image/png"}})]]));
+ all.get(C.pointers).set(C.marker(origin,"icons"),new Response(JSON.stringify({active:{version:legacyVersion,count:1,bytes:png.length},previous:null})));
+ assert.equal((await store.status("icons")).complete,true);
+ assert.deepEqual(Buffer.from(await (await C.readInstalledAsset(url,{storage,origin})).arrayBuffer()),png);
+ await store.remove("icons");
+ assert.equal(await store.status("icons"),null);
+});
