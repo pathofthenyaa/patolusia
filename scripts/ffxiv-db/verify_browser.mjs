@@ -451,6 +451,22 @@ try{
  },imagePack);
  assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1,housing:1,gear:1,collections:1});
  report.checks.push({name:"private_image_packs_offline_reload",status:"PASS",...loaded});
+ const diagnostics=await page.evaluate(async url=>{
+  const {readAssetDiagnostics}=await import("/ffxiv-tools/db-dev/asset-pack-settings.mjs");
+  const before=await readAssetDiagnostics();
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)throw Error("Local icon unavailable");
+  await response.arrayBuffer();
+  const after=await readAssetDiagnostics();
+  if(after.started!==before.started||after.counts.icons.local!==before.counts.icons.local+1||after.counts.icons.fallback!==before.counts.icons.fallback)throw Error("Icon source diagnostic mismatch");
+  const missing=url.replace("000058.tex","000099.tex");
+  try{await fetch(missing,{cache:"no-store"});}catch{}
+  const final=await readAssetDiagnostics();
+  if(final.started!==after.started||final.counts.icons.fallback!==after.counts.icons.fallback+1||final.counts.icons.failed!==after.counts.icons.failed+1)throw Error("Missing icon diagnostic mismatch");
+  return {local:after.counts.icons.local-before.counts.icons.local,fallback:final.counts.icons.fallback-after.counts.icons.fallback,failed:final.counts.icons.failed-after.counts.icons.failed};
+ },imagePack.url);
+ assert.deepEqual(diagnostics,{local:1,fallback:1,failed:1});
+ report.checks.push({name:"actual_asset_route_diagnostics",status:"PASS",...diagnostics});
  const multipart=await page.evaluate(async()=>{
   const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
   const store=createAssetPackStore(),old=await store.status("icons"),C=globalThis.FFXIVOfflineAssets;
