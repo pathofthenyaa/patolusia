@@ -36,7 +36,8 @@ export function mountAssetPackSettings({document=globalThis.document,store=creat
   void run(async()=>{
    message.textContent="Sprawdzam wszystkie części pakietu…";const m=await inspectAssetSet(files);
    message.textContent="Instaluję: "+names[m.kind];progress.hidden=false;progress.max=m.total;progress.value=0;
-   await store.installParts(files,{signal:controller.signal,onProgress:p=>{if(p.done!==p.total&&p.done%100!==0&&p.done!==1)return;progress.value=p.bytesDone;message.textContent=names[m.kind]+" · część "+p.part+" / "+p.parts+" · "+p.done+" / "+p.total+" · "+fmt(p.bytesDone)+" / "+fmt(p.bytesTotal);}});
+   let lastPaint=0;
+   await store.installParts(files,{signal:controller.signal,onProgress:p=>{const now=performance.now();if(p.done!==p.total&&lastPaint&&now-lastPaint<200)return;lastPaint=now;progress.value=p.bytesDone;message.textContent=names[m.kind]+" · część "+p.part+" / "+p.parts+" · "+p.done+" / "+p.total+" · "+fmt(p.bytesDone)+" / "+fmt(p.bytesTotal);}});
    message.textContent="Pakiet zainstalowany. Otwórz ponownie moduł, aby odświeżyć grafiki.";
   });
  };
