@@ -6,11 +6,13 @@ import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync,statSync} from "
 import {resolve,join,extname,sep,relative} from "node:path";
 import {DatabaseSync} from "node:sqlite";
 import assert from "node:assert/strict";
+import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
+import {normalizeCraftSource,createCraftSession} from "../../ffxiv-tools/db-dev/craft-adapter.mjs";
 const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>resolve(p));
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -27,6 +29,17 @@ updateDb.exec("INSERT INTO metadata VALUES('browser_test_variant','B')");
 const expectedBlue=updateDb.prepare("SELECT * FROM blue_spell ORDER BY number,id").all();
 const expectedCabinet=updateDb.prepare("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id ORDER BY i.name,a.id").all();
 const catalogueDigest=rows=>createHash("sha256").update(JSON.stringify(rows)).digest("hex");
+let craftId=null;
+for(const r of updateDb.prepare("SELECT source_id,payload FROM finder_source WHERE type=1 AND source_id>0 ORDER BY source_id,ordinal").iterate()){
+ if(normalizeCraftSource({id:r.source_id,sources:[{type:1,...JSON.parse(r.payload)}]},r.source_id).recipes.length){craftId=r.source_id;break;}
+}
+if(craftId===null)throw Error("Missing Craft browser fixture");
+const nativeCraft=await createCraftSession({status:async()=>({datasetVersion:manifest.datasetVersion}),query:async(name,p,v)=>{
+ const {sql,bind}=buildQuery(name,p);return {datasetVersion:v,rows:updateDb.prepare(sql).all(...bind)};
+}});
+const nativeSource=await nativeCraft.source(craftId),nativeMeta=await nativeCraft.metadata(craftId);
+const expectedCraft={types:[...nativeSource.types],recipes:nativeSource.recipes,metadata:nativeMeta};
+if(!expectedCraft.recipes.length)throw Error("Empty Craft browser fixture");
 updateDb.close();
 const updateBytes=readFileSync(updatedPath);
 const hash=createHash("sha256").update(updateBytes).digest("hex");
@@ -101,7 +114,7 @@ try{
  await second.close();
  await context.setOffline(true);
  await page.reload({waitUntil:"load"});
- const offline=await page.evaluate(async()=>{
+ const offline=await page.evaluate(async craftId=>{
   const {createDatasetClient}=await import("/db-dev/client.mjs");
   const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
   const c=createDatasetClient({timeoutMs:180000});
@@ -116,15 +129,18 @@ try{
    const finder=await createFinderSession(c),finderItem=await finder.item(2),finderExtract=await finder.extracts(2);
    const finderName=await finder.reference("Item",2);
    if(finderItem.fields.Name!==finderName||!finderExtract.sources.length)throw Error("Offline Finder mismatch");
+   const {createCraftSession}=await import("/db-dev/craft-adapter.mjs");
+   const craft=await createCraftSession(c),craftSource=await craft.source(craftId),craftMeta=await craft.metadata(craftId);
+   const craftData={types:[...craftSource.types],recipes:craftSource.recipes,metadata:craftMeta};
    const {blue,armoire}=await readBlueAndArmoire(c);
    const digest=async rows=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(rows)))),b=>b.toString(16).padStart(2,"0")).join("");
    const blueDigest=await digest(blue),armoireDigest=await digest(armoire);
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
    return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
      hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
-     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0),collections:Object.fromEntries(Object.entries(collections.catalogue).map(([k,v])=>[k,v.length])),marketable:collections.marketable.length,finderSources:finderExtract.sources.length,blue:blue.length,armoire:armoire.length,blueDigest,armoireDigest};
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0),collections:Object.fromEntries(Object.entries(collections.catalogue).map(([k,v])=>[k,v.length])),marketable:collections.marketable.length,finderSources:finderExtract.sources.length,blue:blue.length,armoire:armoire.length,blueDigest,armoireDigest,craftData};
   }finally{c.close();}
- });
+ },craftId);
  assert.equal(offline.version,manifest.datasetVersion);
  assert.equal(offline.fates,1712);
  assert.ok(offline.items>0);
@@ -151,7 +167,9 @@ try{
  assert.equal(offline.armoire,expectedCabinet.length);
  assert.equal(offline.blueDigest,catalogueDigest(expectedBlue));
  assert.equal(offline.armoireDigest,catalogueDigest(expectedCabinet));
- report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
+ assert.deepEqual(JSON.parse(JSON.stringify(offline.craftData)),JSON.parse(JSON.stringify(expectedCraft)));
+ const {craftData,...offlineSummary}=offline;
+ report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offlineSummary,craft:{itemId:craftId,recipes:craftData.recipes.length,sourceTypes:craftData.types.length}});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
