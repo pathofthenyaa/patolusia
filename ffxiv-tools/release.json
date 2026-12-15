@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "modules": {
-    "market": "1.202",
-    "craft": "1.203",
-    "housing": "1.206",
+    "market": "1.203",
+    "craft": "1.204",
+    "housing": "1.207",
     "fate": "1.204",
     "gear": "1.208",
     "dresser": "1.200",
