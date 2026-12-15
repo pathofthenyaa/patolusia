@@ -3,7 +3,8 @@ import {resolveDatasetAccess} from "./dataset-service.mjs";
 import {RUNTIME_CACHE} from "./runtime-cache.mjs";
 import {readFateCatalogue} from "./fate-adapter.mjs";
 import {readHuntCatalogue} from "./hunt-adapter.mjs";
-const readers=Object.freeze({fate:readFateCatalogue,hunts:readHuntCatalogue});
+import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue} from "./static-adapters.mjs";
+const readers=Object.freeze({fate:readFateCatalogue,hunts:readHuntCatalogue,vistas:readVistaCatalogue,gathering:readGatheringCatalogue,duty:readDutyCatalogue});
 export async function runtimePrepared(storage=globalThis.caches){
  if(!storage)return false;
  const cache=await storage.open(RUNTIME_CACHE);
