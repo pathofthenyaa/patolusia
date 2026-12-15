@@ -8,6 +8,8 @@ import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStati
 import {runInNewContext} from "node:vm";
 import {join} from "node:path";
 import {readCollections,compareCollections,COLLECTION_CATEGORIES} from "../../ffxiv-tools/db-dev/collections-adapter.mjs";
+import {isDeepStrictEqual} from "node:util";
+import {createFinderSession} from "../../ffxiv-tools/db-dev/finder-adapter.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json",snapshot]=process.argv.slice(2);
 if(!snapshot)throw Error("Missing source snapshot for Collections parity");
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
@@ -29,7 +31,7 @@ const parameters={
  itemSources:{itemId:first("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  fishing:{itemId:first("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  shops:{itemId:trade.item_id},trade:{type:trade.shop_type,id:trade.shop_id,ordinal:trade.trade_ordinal},shopNpcs:{type:npcShop.shop_type,id:npcShop.shop_id},
- collectionRecords:{category:"mounts",limit:10},marketableIds:{limit:10},armoire:{limit:10},blue:{limit:10},gearCatalogue:{limit:10},gearLinks:{limit:10},gearMetadata:{},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
+ finderItem:{id:itemId},finderExtract:{id:first("SELECT item_id FROM finder_extract WHERE item_id IS NOT NULL LIMIT 1","item_id")},finderSources:{id:first("SELECT item_id FROM finder_extract WHERE item_id IS NOT NULL LIMIT 1","item_id")},finderReference:{namespace:"Item",id:itemId},finderExtractPage:{limit:10},finderSourcePage:{limit:10},collectionRecords:{category:"mounts",limit:10},marketableIds:{limit:10},armoire:{limit:10},blue:{limit:10},gearCatalogue:{limit:10},gearLinks:{limit:10},gearMetadata:{},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
 };
 function query(name,p){
  const {sql,bind}=buildQuery(name,p);
@@ -65,6 +67,29 @@ try{
  const raw=source=>JSON.parse(readFileSync(join(snapshot,source,"response.json"),"utf8"));
  const legacyCollections={catalogue:Object.fromEntries(Object.entries(COLLECTION_CATEGORIES).map(([k,source])=>[k,legacyNormalize(raw("collect-"+source))])),marketable:raw("universalis-marketable")};
  report.collectionsParity=compareCollections(legacyCollections,await readCollections(client));
- if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity,report.gearParity,report.collectionsParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
+ const finderSource=JSON.parse(readFileSync(join(snapshot,"teamcraft/libs/data/src/lib/extracts/extracts.json"),"utf8"));
+ const sourceRows=db.prepare("SELECT source_id,ordinal,type,payload FROM finder_source ORDER BY source_id,ordinal").iterate();
+ const cursor=sourceRows[Symbol.iterator]();
+ let next=cursor.next(),sourceCount=0,synthetic=0,matched=0,mismatches=[];
+ for(const e of db.prepare("SELECT source_id,item_id,payload FROM finder_extract ORDER BY source_id").iterate()){
+  const sources=[];
+  while(!next.done&&next.value.source_id===e.source_id){
+   const s=next.value;
+   if(s.ordinal!==sources.length)throw Error("Finder source order mismatch");
+   sources.push({...JSON.parse(s.payload),type:s.type});sourceCount++;next=cursor.next();
+  }
+  const expected=finderSource[e.source_id];
+  if(!isDeepStrictEqual({...JSON.parse(e.payload),id:e.source_id,sources},expected))mismatches.push(e.source_id);
+  if(e.source_id<0){synthetic++;if(e.item_id!==null)throw Error("Synthetic ID mapped to Item");}
+  else if(e.item_id!==e.source_id)throw Error("Unmapped Finder item");
+  matched++;
+ }
+ const finder=await createFinderSession(client);
+ const sample=await finder.item(itemId);
+ if(sample.row_id!==itemId||!sample.fields.Name)throw Error("Finder item adapter mismatch");
+ const sourceId=parameters.finderExtract.id;
+ if(!isDeepStrictEqual(await finder.extracts(sourceId),finderSource[sourceId]))throw Error("Finder source adapter mismatch");
+ report.finderParity={status:matched===Object.keys(finderSource).length&&next.done&&!mismatches.length?"PASS":"DIFF",legacyRecords:Object.keys(finderSource).length,relationalRecords:matched,sources:sourceCount,synthetic,mismatches:mismatches.slice(0,30)};
+ if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity,report.gearParity,report.collectionsParity,report.finderParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
