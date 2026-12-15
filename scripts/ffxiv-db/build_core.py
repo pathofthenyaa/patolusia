@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=1;
+PRAGMA user_version=2;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -52,6 +52,151 @@ def num(r,k):
 def index(root,name):
     return {num(r,"#"):r for r in rows(root,name)}
 
+
+def import_supplemental(db, root, items, territories, unresolved, ref):
+    """Relational adapters for game tables and existing curated module data."""
+    db.executescript("""
+    PRAGMA foreign_keys=ON;
+    CREATE TABLE map(id INTEGER PRIMARY KEY,territory_id INTEGER REFERENCES territory(id),place_id INTEGER NOT NULL,scale INTEGER NOT NULL,offset_x INTEGER NOT NULL,offset_y INTEGER NOT NULL,asset_key TEXT NOT NULL);
+    CREATE TABLE fate(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,level INTEGER NOT NULL);
+    CREATE TABLE vista(id INTEGER PRIMARY KEY,name TEXT NOT NULL,place_id INTEGER NOT NULL,description TEXT NOT NULL,emote_id INTEGER NOT NULL,start_et INTEGER NOT NULL,end_et INTEGER NOT NULL,weather_id INTEGER NOT NULL);
+    CREATE TABLE vista_hint(vista_id INTEGER PRIMARY KEY REFERENCES vista(id),expansion TEXT NOT NULL,number INTEGER NOT NULL,x REAL,y REAL,payload TEXT NOT NULL);
+    CREATE TABLE monster(id INTEGER PRIMARY KEY,name TEXT NOT NULL);
+    CREATE TABLE hunt_entry(id TEXT PRIMARY KEY,monster_id INTEGER REFERENCES monster(id),map_id INTEGER REFERENCES map(id),expansion TEXT NOT NULL,stage INTEGER NOT NULL,payload TEXT NOT NULL);
+    CREATE TABLE hunt_point(entry_id TEXT NOT NULL REFERENCES hunt_entry(id),ordinal INTEGER NOT NULL,x REAL,y REAL,z REAL,payload TEXT NOT NULL,PRIMARY KEY(entry_id,ordinal));
+    CREATE TABLE gathering_node(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,level INTEGER NOT NULL,zone TEXT NOT NULL,x REAL,y REAL,payload TEXT NOT NULL);
+    CREATE TABLE gathering_node_item(node_id INTEGER NOT NULL REFERENCES gathering_node(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,hidden INTEGER NOT NULL,PRIMARY KEY(node_id,source_item_id,hidden));
+    CREATE INDEX gathering_item_lookup ON gathering_node_item(item_id);
+    CREATE TABLE treasure_map(item_id INTEGER PRIMARY KEY REFERENCES item(id),party INTEGER NOT NULL);
+    CREATE TABLE treasure_reward(map_item_id INTEGER NOT NULL REFERENCES treasure_map(item_id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(map_item_id,source_item_id));
+    CREATE TABLE treasure_spot(id TEXT PRIMARY KEY,item_id INTEGER REFERENCES item(id),map_id INTEGER REFERENCES map(id),x REAL,y REAL,z REAL,payload TEXT NOT NULL);
+    CREATE TABLE treasure_dungeon(id INTEGER PRIMARY KEY,name TEXT NOT NULL,level INTEGER NOT NULL,expansion TEXT NOT NULL,mechanic TEXT NOT NULL);
+    CREATE TABLE treasure_dungeon_item(dungeon_id INTEGER NOT NULL REFERENCES treasure_dungeon(id),kind TEXT NOT NULL,item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(dungeon_id,kind,source_item_id));
+    CREATE TABLE gear_set(id TEXT PRIMARY KEY,name TEXT NOT NULL,payload TEXT NOT NULL);
+    CREATE TABLE gear_set_item(set_id TEXT NOT NULL REFERENCES gear_set(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(set_id,source_item_id));
+    CREATE INDEX gear_item_lookup ON gear_set_item(item_id);
+    CREATE TABLE duty_catalogue(id INTEGER PRIMARY KEY,duty_id INTEGER REFERENCES duty(id),name TEXT NOT NULL,type TEXT NOT NULL,expansion TEXT,level INTEGER NOT NULL,payload TEXT NOT NULL);
+    CREATE TABLE duty_reward(catalogue_id INTEGER NOT NULL REFERENCES duty_catalogue(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(catalogue_id,source_item_id));
+    CREATE INDEX duty_reward_item ON duty_reward(item_id);
+    CREATE TABLE duty_details(catalogue_id INTEGER PRIMARY KEY REFERENCES duty_catalogue(id),payload TEXT NOT NULL);
+    CREATE TABLE local_source_metadata(path TEXT PRIMARY KEY,payload TEXT NOT NULL);
+    CREATE TABLE fate_location(fate_id INTEGER PRIMARY KEY REFERENCES fate(id),zone TEXT NOT NULL);
+    """)
+    def dump(v): return json.dumps(v,ensure_ascii=False,separators=(",",":"))
+    def local(path): return json.loads((root/"patolusia"/path).read_text(encoding="utf-8"))
+    def meta(path,d,exclude):
+        db.execute("INSERT INTO local_source_metadata VALUES (?,?)",(path,dump({k:v for k,v in d.items() if k not in exclude})))
+    def payload(r,exclude): return dump({k:v for k,v in r.items() if k not in exclude})
+    def require_unique(values, label):
+        if len(set(values))!=len(values): raise ValueError("duplicate IDs: "+label)
+    maps=index(root,"Map")
+    for k,r in maps.items():
+        db.execute("INSERT INTO map VALUES (?,?,?,?,?,?,?)",(k,ref("Map",k,"TerritoryType","TerritoryType",num(r,"TerritoryType"),territories),num(r,"PlaceName"),num(r,"SizeFactor"),num(r,"OffsetX"),num(r,"OffsetY"),r["Id"]))
+    fates=index(root,"Fate")
+    db.executemany("INSERT INTO fate VALUES (?,?,?,?)",[(k,r["Name"],r["Description"],num(r,"ClassJobLevel")) for k,r in fates.items()])
+    vistas=index(root,"Adventure")
+    db.executemany("INSERT INTO vista VALUES (?,?,?,?,?,?,?,?)",[(k,r["Name"],num(r,"PlaceName"),r["Description"],num(r,"Emote"),num(r,"MinTime"),num(r,"MaxTime"),num(r,"Weather")) for k,r in vistas.items()])
+    monsters=index(root,"BNpcName")
+    db.executemany("INSERT INTO monster VALUES (?,?)",[(k,r["Singular"]) for k,r in monsters.items()])
+    path="data/ffxiv-vistas.json"
+    d=local(path)
+    meta(path,d,{"groups"})
+    for group,entries in d["groups"].items():
+        for r in entries:
+            k=int(r["id"])
+            if k not in vistas:
+                unresolved(path,k,"id","Adventure",k)
+                continue
+            db.execute("INSERT INTO vista_hint VALUES (?,?,?,?,?,?)",(k,group,r["n"],r.get("x"),r.get("y"),payload(r,{"id","name","n","x","y"})))
+    path="data/ffxiv-hunts.json"
+    d=local(path)
+    meta(path,d,{"entries"})
+    for r in d["entries"]:
+        k=str(r["id"])
+        db.execute("INSERT INTO hunt_entry VALUES (?,?,?,?,?,?)",(k,ref(path,k,"nameId","BNpcName",r["nameId"],monsters),ref(path,k,"mapId","Map",r["mapId"],maps),r["expansion"],r["stage"],payload(r,{"id","name","nameId","mapId","expansion","stage","points"})))
+        for i,p in enumerate(r["points"]):
+            db.execute("INSERT INTO hunt_point VALUES (?,?,?,?,?,?)",(k,i,p.get("x"),p.get("y"),p.get("z"),payload(p,{"x","y","z"})))
+    path="data/ffxiv-gathering.json"
+    d=local(path)
+    meta(path,d,{"nodes","items"})
+    for r in d["nodes"]:
+        k=int(r["id"])
+        db.execute("INSERT INTO gathering_node VALUES (?,?,?,?,?,?,?)",(k,r["kind"],r["level"],r["zone"],r.get("x"),r.get("y"),payload(r,{"id","kind","level","zone","x","y","items","hiddenItems"})))
+        for hidden,key in [(0,"items"),(1,"hiddenItems")]:
+            for v in dict.fromkeys(r.get(key,[])):
+                db.execute("INSERT INTO gathering_node_item VALUES (?,?,?,?)",(k,ref(path,k,key,"Item",v,items),v,hidden))
+    path="ffxiv-tools/data/fates.json"
+    d=local(path)
+    meta(path,d,{"rows"})
+    for r in d["rows"]:
+        k=int(r["id"])
+        if k not in fates:
+            unresolved(path,k,"id","Fate",k)
+            continue
+        db.execute("INSERT INTO fate_location VALUES (?,?)",(k,r["zone"]))
+    path="ffxiv-tools/data/treasure-catalogue.json"
+    d=local(path)
+    meta(path,d,{"items"})
+    for key,r in d["items"].items():
+        k=int(key)
+        if k not in items:
+            unresolved(path,k,"id","Item",k)
+            continue
+        db.execute("INSERT INTO treasure_map VALUES (?,?)",(k,r["party"]))
+        for v in dict.fromkeys(r["loot"]):
+            db.execute("INSERT INTO treasure_reward VALUES (?,?,?)",(k,ref(path,k,"loot","Item",v,items),v))
+    path="ffxiv-tools/data/treasure-index.json"
+    d=local(path)
+    meta(path,d,{"spots","maps"})
+    for r in d["spots"]:
+        k=str(r["id"])
+        c=r["coords"]
+        db.execute("INSERT INTO treasure_spot VALUES (?,?,?,?,?,?,?)",(k,ref(path,k,"item","Item",r["item"],items),ref(path,k,"map","Map",r["map"],maps),c.get("x"),c.get("y"),c.get("z"),payload(r,{"id","item","map","coords"})))
+    path="ffxiv-tools/data/treasure-dungeons.json"
+    d=local(path)
+    meta(path,d,{"dungeons","rewardNames"})
+    for r in d["dungeons"]:
+        k=r["id"]
+        db.execute("INSERT INTO treasure_dungeon VALUES (?,?,?,?,?)",(k,r["name"],r["level"],r["expansion"],r["mechanic"]))
+        for field in ("possible","guaranteed","loot"):
+            for v in dict.fromkeys(r[field]):
+                db.execute("INSERT INTO treasure_dungeon_item VALUES (?,?,?,?)",(k,field,ref(path,k,field,"Item",v,items),v))
+    path="ffxiv-tools/data/gear-index.json"
+    d=local(path)
+    meta(path,d,{"items","sets"})
+    for k,r in d["sets"].items():
+        db.execute("INSERT INTO gear_set VALUES (?,?,?)",(k,r["name"],payload(r,{"name"})))
+    for key,sets in d["items"].items():
+        v=int(key)
+        for k in dict.fromkeys(sets):
+            if k not in d["sets"]:
+                unresolved(path,key,"set","gear_set",k)
+                continue
+            db.execute("INSERT INTO gear_set_item VALUES (?,?,?)",(k,ref(path,k,"item","Item",v,items),v))
+    path="ffxiv-tools/data/duty-catalogue.json"
+    d=local(path)
+    meta(path,d,{"rows","items","details"})
+    duties=dict(db.execute("SELECT id,name FROM duty"))
+    # ID + name guard: only link matching CFC IDs, never join by name alone.
+    import unicodedata
+    def norm(s):
+        return "".join(c for c in unicodedata.normalize("NFKC",s).casefold().removeprefix("the ") if c.isalnum())
+    ids=set()
+    for r in d["rows"]:
+        k=r["id"]
+        ids.add(k)
+        target=k if k in duties and norm(duties[k])==norm(r["name"]) else None
+        db.execute("INSERT INTO duty_catalogue VALUES (?,?,?,?,?,?,?)",(k,target,r["name"],r["type"],r.get("expansion"),r["level"],payload(r,{"id","name","type","expansion","level","loot"})))
+        for v in dict.fromkeys(r["loot"]):
+            db.execute("INSERT INTO duty_reward VALUES (?,?,?)",(k,ref(path,k,"loot","Item",v,items),v))
+    for key,r in d["details"].items():
+        k=int(key)
+        if k not in ids:
+            unresolved(path,k,"details","duty_catalogue",k)
+            continue
+        db.execute("INSERT INTO duty_details VALUES (?,?)",(k,dump(r)))
+    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
+
 def build(root, output):
     manifest=verify(root)
     if manifest["status"]!="PASS":
@@ -62,7 +207,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v1; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v2; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -140,6 +285,7 @@ def build(root, output):
                     key=str(record["id"]) if isinstance(record,dict) and record.get("id") is not None else str(i)
                     db.execute("INSERT INTO external_record VALUES (?,?,?)",(source,key,json.dumps(record,ensure_ascii=False,separators=(",",":"))))
         tables=("item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
+        tables+=import_supplemental(db,root,items,territories,unresolved,ref)
         counts={t:db.execute("SELECT count(*) FROM "+t).fetchone()[0] for t in tables}
         if any(counts[t]==0 for t in tables if t!="unresolved"):
             raise ValueError("empty required core table: "+str(counts))
@@ -147,7 +293,7 @@ def build(root, output):
             raise ValueError("database integrity failed")
         db.commit()
         gaps=db.execute("SELECT source,field,target,count(*) FROM unresolved GROUP BY source,field,target ORDER BY source,field,target").fetchall()
-        report={"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core only; supplemental adapters and module migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
+        report={"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core and curated module adapters; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
     finally:
         db.close()
     return report
