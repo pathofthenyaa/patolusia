@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=3;
+PRAGMA user_version=4;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -208,6 +208,70 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
         db.execute("INSERT INTO duty_details VALUES (?,?)",(k,dump(r)))
     return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
 
+
+def import_acquisition(db, root, items, unresolved, ref):
+    """Import typed acquisition relations from the pinned Teamcraft snapshot.
+    Source IDs are not assumed to be interchangeable across catalogues.
+    """
+    db.executescript("""
+    PRAGMA foreign_keys=ON;
+    CREATE TABLE item_ui_category(id INTEGER PRIMARY KEY,name TEXT NOT NULL,icon INTEGER NOT NULL);
+    CREATE TABLE item_acquisition(source TEXT NOT NULL,source_item_id INTEGER NOT NULL,ordinal INTEGER NOT NULL,item_id INTEGER REFERENCES item(id),source_target_id TEXT,payload TEXT NOT NULL,PRIMARY KEY(source,source_item_id,ordinal));
+    CREATE INDEX acquisition_item ON item_acquisition(item_id,source);
+    CREATE TABLE fishing_spot(id INTEGER PRIMARY KEY,map_id INTEGER REFERENCES map(id),place_id INTEGER,zone_id INTEGER,level INTEGER NOT NULL,x REAL,y REAL,payload TEXT NOT NULL);
+    CREATE TABLE fishing_spot_item(spot_id INTEGER NOT NULL REFERENCES fishing_spot(id),source_item_id INTEGER NOT NULL,item_id INTEGER REFERENCES item(id),PRIMARY KEY(spot_id,source_item_id));
+    CREATE INDEX fishing_spot_item_lookup ON fishing_spot_item(item_id);
+    CREATE TABLE source_npc(id INTEGER PRIMARY KEY,name TEXT NOT NULL,payload TEXT NOT NULL);
+    CREATE TABLE shop(type TEXT NOT NULL,id INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(type,id));
+    CREATE TABLE shop_npc(shop_type TEXT NOT NULL,shop_id INTEGER NOT NULL,source_npc_id INTEGER NOT NULL,npc_id INTEGER REFERENCES source_npc(id),PRIMARY KEY(shop_type,shop_id,source_npc_id),FOREIGN KEY(shop_type,shop_id) REFERENCES shop(type,id));
+    CREATE TABLE shop_trade(shop_type TEXT NOT NULL,shop_id INTEGER NOT NULL,ordinal INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(shop_type,shop_id,ordinal),FOREIGN KEY(shop_type,shop_id) REFERENCES shop(type,id));
+    CREATE TABLE shop_trade_line(shop_type TEXT NOT NULL,shop_id INTEGER NOT NULL,trade_ordinal INTEGER NOT NULL,role TEXT NOT NULL,line_ordinal INTEGER NOT NULL,source_id INTEGER NOT NULL,item_id INTEGER REFERENCES item(id),amount INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(shop_type,shop_id,trade_ordinal,role,line_ordinal),FOREIGN KEY(shop_type,shop_id,trade_ordinal) REFERENCES shop_trade(shop_type,shop_id,ordinal));
+    CREATE INDEX shop_trade_item ON shop_trade_line(item_id,role);
+    """)
+    def dump(v): return json.dumps(v,ensure_ascii=False,separators=(",",":"))
+    def tc(name):
+        return json.loads((root/"teamcraft"/"libs/data/src/lib/json"/name).read_text(encoding="utf-8-sig"))
+    categories=index(root,"ItemUICategory")
+    db.executemany("INSERT INTO item_ui_category VALUES (?,?,?)",[(k,r["Name"],num(r,"Icon")) for k,r in categories.items()])
+    for name in ("drop","fate","quest","instance","loot","fishing","spearfishing","gardening","venture","voyage","mogstation"):
+        data=tc(name+"-sources.json")
+        if not isinstance(data,dict): raise ValueError("unexpected acquisition source shape: "+name)
+        for key,records in data.items():
+            item_key=int(key)
+            canonical=ref(name+"-sources",key,"item","Item",item_key,items)
+            if not isinstance(records,list): records=[records]
+            for i,record in enumerate(records):
+                # Typed source-local ID, not a guessed canonical foreign key.
+                target=record if isinstance(record,int) else record.get("spot",record.get("id")) if isinstance(record,dict) else None
+                db.execute("INSERT INTO item_acquisition VALUES (?,?,?,?,?,?)",(name,item_key,i,canonical,str(target) if target is not None else None,dump(record)))
+    maps={k for k, in db.execute("SELECT id FROM map")}
+    for r in tc("fishing-spots.json"):
+        k=int(r["id"])
+        coords=r.get("coords") or {}
+        db.execute("INSERT INTO fishing_spot VALUES (?,?,?,?,?,?,?,?)",(k,ref("fishing-spots",k,"mapId","Map",int(r.get("mapId") or 0),maps),r.get("placeId"),r.get("zoneId"),r["level"],coords.get("x"),coords.get("y"),dump({key:v for key,v in r.items() if key not in {"id","mapId","placeId","zoneId","level","coords","fishes"}})))
+        for v in dict.fromkeys(r.get("fishes",[])):
+            db.execute("INSERT INTO fishing_spot_item VALUES (?,?,?)",(k,v,ref("fishing-spots",k,"fishes","Item",v,items)))
+    npcs=tc("npcs.json")
+    db.executemany("INSERT INTO source_npc VALUES (?,?,?)",[(int(k),r.get("en") or "",dump({key:v for key,v in r.items() if key!="en"})) for k,r in npcs.items()])
+    npc_ids={int(k) for k in npcs}
+    for shop in tc("shops.json"):
+        kind=str(shop["type"])
+        k=int(shop["id"])
+        db.execute("INSERT INTO shop VALUES (?,?,?)",(kind,k,dump({key:v for key,v in shop.items() if key not in {"id","type","npcs","trades"}})))
+        for v in dict.fromkeys(shop.get("npcs",[])):
+            db.execute("INSERT INTO shop_npc VALUES (?,?,?,?)",(kind,k,v,ref("shops",f"{kind}:{k}","npcs","Teamcraft:npcs",v,npc_ids)))
+        for ordinal,trade in enumerate(shop.get("trades",[])):
+            db.execute("INSERT INTO shop_trade VALUES (?,?,?,?)",(kind,k,ordinal,dump({key:v for key,v in trade.items() if key not in {"currencies","items"}})))
+            for role in ("currencies","items"):
+                for line_ordinal,line in enumerate(trade.get(role,[])):
+                    v=int(line["id"])
+                    # Non-item currencies can be source-specific; preserve their ID and payload.
+                    canonical=v if v in items else None
+                    if role=="items" and canonical is None:
+                        unresolved("shops",f"{kind}:{k}:{ordinal}:{line_ordinal}",role,"Item",v)
+                    db.execute("INSERT INTO shop_trade_line VALUES (?,?,?,?,?,?,?,?,?)",(kind,k,ordinal,role,line_ordinal,v,canonical,int(line["amount"]),dump({key:value for key,value in line.items() if key not in {"id","amount"}})))
+    return ("item_ui_category","item_acquisition","fishing_spot","fishing_spot_item","source_npc","shop","shop_npc","shop_trade","shop_trade_line")
+
 def build(root, output):
     manifest=verify(root)
     if manifest["status"]!="PASS":
@@ -218,7 +282,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v3; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v4; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -297,6 +361,7 @@ def build(root, output):
                     db.execute("INSERT INTO external_record VALUES (?,?,?)",(source,key,json.dumps(record,ensure_ascii=False,separators=(",",":"))))
         tables=("item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
         tables+=import_supplemental(db,root,items,territories,unresolved,ref)
+        tables+=import_acquisition(db,root,items,unresolved,ref)
         counts={t:db.execute("SELECT count(*) FROM "+t).fetchone()[0] for t in tables}
         if any(counts[t]==0 for t in tables if t!="unresolved"):
             raise ValueError("empty required core table: "+str(counts))
@@ -304,7 +369,7 @@ def build(root, output):
             raise ValueError("database integrity failed")
         db.commit()
         gaps=db.execute("SELECT source,field,target,count(*) FROM unresolved GROUP BY source,field,target ORDER BY source,field,target").fetchall()
-        report={"unknown_fate_zones":db.execute("SELECT count(*) FROM fate_location WHERE zone IS NULL").fetchone()[0],"unlinked_duty_catalogue":db.execute("SELECT count(*) FROM duty_catalogue WHERE duty_id IS NULL").fetchone()[0],"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core and curated module adapters; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
+        report={"acquisition_counts":dict(db.execute("SELECT source,count(*) FROM item_acquisition GROUP BY source ORDER BY source")),"unknown_shop_currency_lines":db.execute("SELECT count(*) FROM shop_trade_line WHERE role=\'currencies\' AND item_id IS NULL").fetchone()[0],"unknown_fate_zones":db.execute("SELECT count(*) FROM fate_location WHERE zone IS NULL").fetchone()[0],"unlinked_duty_catalogue":db.execute("SELECT count(*) FROM duty_catalogue WHERE duty_id IS NULL").fetchone()[0],"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core, curated module adapters and Teamcraft acquisition; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
     finally:
         db.close()
     return report
