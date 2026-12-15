@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
 import {readHuntCatalogue,compareHuntCatalogues} from "../../ffxiv-tools/db-dev/hunt-adapter.mjs";
-import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStaticCatalogues,readTreasureCatalogues,compareTreasureCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
+import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStaticCatalogues,readTreasureCatalogues,compareTreasureCatalogues,readGearCatalogue,compareGearCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json"]=process.argv.slice(2);
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
 const db=new DatabaseSync(database,{readOnly:true});
@@ -25,7 +25,7 @@ const parameters={
  itemSources:{itemId:first("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  fishing:{itemId:first("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  shops:{itemId:trade.item_id},trade:{type:trade.shop_type,id:trade.shop_id,ordinal:trade.trade_ordinal},shopNpcs:{type:npcShop.shop_type,id:npcShop.shop_id},
- armoire:{limit:10},blue:{limit:10},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
+ armoire:{limit:10},blue:{limit:10},gearCatalogue:{limit:10},gearLinks:{limit:10},gearMetadata:{},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
 };
 function query(name,p){
  const {sql,bind}=buildQuery(name,p);
@@ -52,6 +52,8 @@ try{
  const treasure=await readTreasureCatalogues(client);
  const oldTreasure=Object.fromEntries([["catalogue","treasure-catalogue"],["index","treasure-index"],["dungeon","treasure-dungeons"]].map(([key,file])=>[key,JSON.parse(readFileSync("ffxiv-tools/data/"+file+".json","utf8"))]));
  report.treasureParity=compareTreasureCatalogues(oldTreasure,treasure);
- if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
+ const gear=await readGearCatalogue(client);
+ report.gearParity=compareGearCatalogues(JSON.parse(readFileSync("ffxiv-tools/data/gear-index.json","utf8")),gear.data);
+ if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity,report.gearParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
