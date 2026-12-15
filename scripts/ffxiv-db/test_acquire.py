@@ -9,6 +9,31 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 
 class AcquisitionTests(unittest.TestCase):
+    def test_retry_transient_api_only(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError, URLError
+        source={"id":"test"}
+        delays=[]
+        with patch.object(m,"fetch_api_once",side_effect=[URLError("timeout"),TimeoutError("timeout"),{"status":"PASS"}]) as fetch:
+            self.assertEqual(m.retry_api(source,None,sleep=delays.append),{"status":"PASS"})
+            self.assertEqual(fetch.call_count,3)
+            self.assertEqual(delays,[5,10])
+        with patch.object(m,"fetch_api_once",side_effect=ValueError("incomplete response")) as fetch:
+            with self.assertRaises(ValueError):
+                m.retry_api(source,None,sleep=delays.append)
+            self.assertEqual(fetch.call_count,1)
+        with patch.object(m,"fetch_api_once",side_effect=HTTPError("https://ffxivcollect.com",404,"Not found",{},None)) as fetch:
+            with self.assertRaises(HTTPError):
+                m.retry_api(source,None,sleep=delays.append)
+            self.assertEqual(fetch.call_count,1)
+        with patch.object(m,"fetch_api_once",side_effect=HTTPError("https://ffxivcollect.com",429,"Rate limit",{"Retry-After":"180"},None)) as fetch:
+            with self.assertRaises(HTTPError):
+                m.retry_api(source,None,sleep=delays.append)
+            self.assertEqual(fetch.call_count,1)
+        with patch.object(m,"fetch_api_once",side_effect=TimeoutError("timeout")) as fetch:
+            with self.assertRaises(TimeoutError):
+                m.retry_api(source,None,sleep=lambda _:None)
+            self.assertEqual(fetch.call_count,3)
     def test_select(self):
         s = {"include":"csv/en/", "extensions":[".csv"]}
         self.assertTrue(m.matches("csv/en/Item.csv",s))
