@@ -5,7 +5,7 @@
 </style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=13">
 <script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head><body>
 <header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/" aria-label="Wróć">‹</a><div class="app-title">Visty</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
-<main class="vistas"><section class="card vista-panel"><label for="expansion">Dodatek<select id="expansion"><option value="arr">A Realm Reborn</option><option value="hw">Heavensward</option><option value="sb">Stormblood</option><option value="shb">Shadowbringers</option><option value="ew">Endwalker</option><option value="dt">Dawntrail</option></select></label><div class="vista-progress"><progress id="progress" max="1" value="0" aria-label="Postęp dodatku"></progress><span id="count">—</span></div><p class="vista-status" id="status" role="status">Wczytuję visty…</p></section><div class="vista-list" id="list"></div></main>
+<main class="vistas"><section class="card vista-panel"><label for="expansion">Dodatek<select id="expansion"><option value="arr">A Realm Reborn</option><option value="hw">Heavensward</option><option value="sb">Stormblood</option><option value="shb">Shadowbringers</option><option value="ew">Endwalker</option><option value="dt">Dawntrail</option></select></label><div class="vista-progress"><progress id="progress" max="1" value="0" aria-label="Postęp dodatku"></progress><span id="count">—</span></div><p class="vista-status" id="catalogueSource" aria-live="polite"></p><p class="vista-status" id="status" role="status">Wczytuję visty…</p></section><div class="vista-list" id="list"></div></main>
 <dialog class="vista-calendar-dialog" id="vistaCalendar" aria-labelledby="vistaCalendarTitle"><div class="vista-calendar-head"><h2 id="vistaCalendarTitle">Najbliższe terminy</h2><button class="iconbtn" id="vistaCalendarClose" type="button" aria-label="Zamknij kalendarz">✕</button></div><p class="vista-calendar-sub" id="vistaCalendarName"></p><ul class="vista-calendar-list" id="vistaCalendarList"></ul><p class="vista-calendar-sub" id="vistaCalendarStatus" role="status" hidden></p></dialog>
 <script src="../js/app.js"></script><script>(()=>{const v=new URLSearchParams(location.search).get("v");document.write('<script src="../js/ffxiv-alarms.js'+(v?'?v='+encodeURIComponent(v):'')+'"><\/script>');})();</script><script>
 "use strict";
@@ -44,6 +44,20 @@ function validate(d){if(d?.schema!==1)throw Error("Nieobsługiwany indeks");cons
 try{const exp=localStorage.getItem(EXP);if(Object.hasOwn(counts,exp))$("expansion").value=exp;}catch(e){}read();
 $("expansion").onchange=()=>{try{localStorage.setItem(EXP,$("expansion").value);}catch(e){}render();};
 window.addEventListener("storage",e=>{if(e.key===KEY||e.key===null){read();render();}if(e.key==="patolusia.ffxivTools.alarms.v1"||e.key===null)refreshBells();});try{if(window.parent!==window)window.parent.addEventListener("ffxiv-alarms-changed",refreshBells);}catch(e){}
-const ready=(async()=>{try{const res=await fetch("../data/ffxiv-vistas.json"+(new URLSearchParams(location.search).has("v")?"?v="+encodeURIComponent(new URLSearchParams(location.search).get("v")):""));if(!res.ok)throw Error("HTTP "+res.status);data=validate(await res.json());$("status").textContent="";render();return true;}catch(e){$("status").textContent="Nie udało się wczytać vist: "+e.message;return false;}})();
-window.ffxivModule={ready,home:()=>{closeCalendar();window.scrollTo(0,0);return true;},sync:()=>{read();render();},onHide:closeCalendar,canBack:()=>$('vistaCalendar').open,back:closeCalendar};
+let catalogueLoader=null,catalogueBusy=false,loadAgain=false;
+async function loadCatalogue(invalidate=false){
+ if(catalogueBusy){if(invalidate)loadAgain=true;return false;}catalogueBusy=true;
+ try{
+  if(!catalogueLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");catalogueLoader=createCatalogueLoader("vistas",{legacy:async()=>{const v=new URLSearchParams(location.search).get("v"),res=await fetch("../data/ffxiv-vistas.json"+(v?"?v="+encodeURIComponent(v):""));if(!res.ok)throw Error("HTTP "+res.status);return res.json();}});}
+  const {data:d,source}=await catalogueLoader.load({invalidate});
+  const next=validate(d);
+  $("catalogueSource").textContent=source==="sqlite"?"Źródło: lokalna baza SQLite":"Źródło: dotychczasowy indeks";
+  if(data===next){read();render();return true;}
+  closeCalendar();data=next;read();$("status").textContent="";render();return true;
+ }catch(e){$("status").textContent="Nie udało się wczytać vist: "+e.message;return false;}
+ finally{catalogueBusy=false;if(loadAgain){loadAgain=false;void loadCatalogue(true);}}
+}
+const ready=loadCatalogue();
+window.ffxivModule={ready,home:()=>{closeCalendar();window.scrollTo(0,0);return true;},sync:()=>loadCatalogue(),reloadIndex:()=>loadCatalogue(true),onHide:closeCalendar,canBack:()=>$('vistaCalendar').open,back:closeCalendar};
+window.addEventListener("pagehide",e=>{if(!e.persisted)catalogueLoader?.close();});
 </script></body></html>
