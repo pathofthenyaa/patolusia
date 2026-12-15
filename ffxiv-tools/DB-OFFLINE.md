@@ -200,3 +200,8 @@ Owner report confirms 1,126 of 1,133 inventoried map URLs exported (6,424,610,37
 ### Map pack device display acceptance
 
 Owner confirmed that maps display after installing the 25-part, 1,126-map package. Display acceptance PASS; explicit offline cold-start confirmation and Treasure recognition remain open. No change to source-file placement is required after successful import: original packages are copied into OPFS. Seven unavailable map URLs remain documented; second-device acceptance remains open.
+
+
+### Map pack offline restart acceptance
+
+Owner confirmed that maps remain visible after restarting the application with internet disconnected. PASS for the installed 25-part map set on the tested device, with seven previously documented unavailable textures. Treasure camera/gallery recognition and second-device acceptance remain separate gates. Next graphic category: Housing photographs (5,970 inventoried image URLs). Unlike game icons and maps, these are external website photographs; obtain them only through an authorized local export or permitted source, not a bulk crawl assumed to be authorized.
