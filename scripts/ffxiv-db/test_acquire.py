@@ -35,5 +35,59 @@ class AcquisitionTests(unittest.TestCase):
         lock=json.loads(m.LOCK.read_text())
         self.assertEqual(sum(s["expected"] for s in lock["sources"]),8310)
         self.assertEqual(len({s["id"] for s in lock["sources"]+lock["api"]}),len(lock["sources"]+lock["api"]))
+
+class RelationalAdapterTests(unittest.TestCase):
+    def test_curated_import_preserves_unknown_and_typed_ids(self):
+        import sqlite3
+        from unittest.mock import patch
+        import build_core as core
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            fixtures={
+                "data/ffxiv-vistas.json":{"groups":{"arr":[{"id":12,"n":1,"x":1,"y":2}]}},
+                "data/ffxiv-hunts.json":{"entries":[{"id":"4:3:arr","nameId":4,"mapId":3,"expansion":"arr","stage":0,"points":[{"x":2,"y":3}]}]},
+                "data/ffxiv-gathering.json":{"nodes":[{"id":5,"kind":"normal","level":1,"zone":"Zone","items":[1,1],"hiddenItems":[2]}]},
+                "ffxiv-tools/data/fates.json":{"rows":[{"id":7,"zone":None}]},
+                "ffxiv-tools/data/treasure-catalogue.json":{"items":{"1":{"party":1,"loot":[2]}}},
+                "ffxiv-tools/data/treasure-index.json":{"spots":[{"id":"1.0","item":1,"map":3,"coords":{"x":2,"y":3}}]},
+                "ffxiv-tools/data/treasure-dungeons.json":{"dungeons":[{"id":9,"name":"Treasure","level":1,"expansion":"arr","mechanic":"doors","possible":[1],"guaranteed":[],"loot":[2]}]},
+                "ffxiv-tools/data/gear-index.json":{"sets":{"set":{"name":"Set"}},"items":{"1":["set"]}},
+                "ffxiv-tools/data/duty-catalogue.json":{"rows":[{"id":9,"name":"Other duty","type":"Treasure Hunt","expansion":"arr","level":1,"loot":[1]},{"id":10,"name":"The Test-Duty","type":"Dungeon","expansion":"arr","level":1,"loot":[2]}],"details":{"10":{"bosses":[]}}}
+            }
+            for path,data in fixtures.items():
+                dest=root/"patolusia"/path
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                dest.write_text(json.dumps(data))
+            tables={
+                "Map":{3:{"TerritoryType":"8","PlaceName":"1","SizeFactor":"100","OffsetX":"0","OffsetY":"0","Id":"zone/00"}},
+                "Fate":{7:{"Name":"Fate","Description":"","ClassJobLevel":"1"}},
+                "Adventure":{12:{"Name":"Vista","PlaceName":"1","Description":"","Emote":"0","MinTime":"0","MaxTime":"0","Weather":"0"}},
+                "BNpcName":{4:{"Singular":"Monster"}}
+            }
+            with sqlite3.connect(":memory:") as db:
+                db.executescript(core.SCHEMA)
+                for k in (1,2):
+                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
+                db.execute("INSERT INTO territory VALUES (?,?,?,?,?)",(8,"Zone",1,3,0))
+                for k in (9,10):
+                    db.execute("INSERT INTO duty VALUES (?,?,?,?,?,?,?)",(k,"Test Duty",8,1,1,1,0))
+                gaps=[]
+                def unresolved(*args): gaps.append(args)
+                def ref(source,key,field,target,value,valid):
+                    if value<=0: return None
+                    if value in valid: return value
+                    unresolved(source,key,field,target,value)
+                    return None
+                with patch.object(core,"index",side_effect=lambda root,name:tables[name]):
+                    core.import_supplemental(db,root,{1:{},2:{}},{8:{}},unresolved,ref)
+                self.assertEqual(db.execute("SELECT zone FROM fate_location WHERE fate_id=7").fetchone(),(None,))
+                self.assertEqual(db.execute("SELECT duty_id FROM duty_catalogue ORDER BY id").fetchall(),[(None,),(10,)])
+                self.assertEqual(db.execute("SELECT item_id,hidden FROM gathering_node_item ORDER BY hidden").fetchall(),[(1,0),(2,1)])
+                self.assertEqual(db.execute("SELECT count(*) FROM local_source_metadata").fetchone(),(9,))
+                self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+                self.assertEqual(gaps,[])
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.execute("INSERT INTO treasure_reward VALUES (1,999,999)")
+
 if __name__=="__main__":
     unittest.main()
