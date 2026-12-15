@@ -147,7 +147,7 @@ class PackageTests(unittest.TestCase):
             root=Path(t)
             path=root/"input.sqlite"
             with sqlite3.connect(path) as db:
-                db.execute("PRAGMA user_version=8")
+                db.execute("PRAGMA user_version=9")
                 for name in sorted(pkg.REQUIRED_TABLES-{"metadata","duty_catalogue"}):
                     db.execute("CREATE TABLE "+name+"(id INTEGER PRIMARY KEY)")
                 db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
