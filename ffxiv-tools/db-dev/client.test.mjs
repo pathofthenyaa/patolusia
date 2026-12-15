@@ -91,3 +91,17 @@ test("Gear catalogue preserves set preference, members and image references",asy
  fixtures.gearLinks[1].ordinal=2;
  await assert.rejects(readGearCatalogue(client),/Invalid gear link order/);
 });
+
+test("Collections adapter preserves category-local IDs and existing presentation",async()=>{
+ const {readCollections,compareCollections,normalizeCatalogue,COLLECTION_CATEGORIES}=await import("./collections-adapter.mjs");
+ const raw={id:1,name:" Test ",sources:[{type:"Achievement",text:"A"},{type:"Achievement",text:"A"}],icon:"/icon.png",image:"",item_id:7,tradeable:true};
+ const fixtures=Object.fromEntries(Object.entries(COLLECTION_CATEGORIES).map(([k,source])=>[source,[{source_key:"1",payload:JSON.stringify(raw)}]]));
+ const c={status:async()=>({datasetVersion:"v8"}),query:async(name,p,version)=>({datasetVersion:version,rows:name==="marketableIds"?[{item_id:7}]:fixtures[p.category]})};
+ const actual=await readCollections(c);
+ const old={catalogue:Object.fromEntries(Object.keys(COLLECTION_CATEGORIES).map(k=>[k,normalizeCatalogue({count:1,results:[raw]})])),marketable:[7]};
+ assert.equal(compareCollections(old,actual).status,"PASS");
+ assert.equal(actual.catalogue.mounts[0].id,"1");
+ assert.deepEqual(actual.catalogue.mounts[0].sources,["Osiągnięcia · A"]);
+ fixtures.mounts[0].source_key="2";
+ await assert.rejects(readCollections(c),/Collection ID mismatch/);
+});
