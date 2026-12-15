@@ -1,6 +1,7 @@
 // Transitional database settings: legacy indexes remain independent.
 import {attachDatasetService} from "./dataset-service.mjs";
 import {prepareRuntimeCache} from "./runtime-cache.mjs";
+import {markDatasetRequired} from "./catalogue-loader.mjs";
 export function mountDatasetSettings({host=window,document=host.document,directory=new URL("../dataset/",import.meta.url).href,options}={}){
  const owner=attachDatasetService(host,options),service=owner.service;
  const el=id=>{const n=document.getElementById(id);if(!n)throw Error("Missing database panel: "+id);return n;};
@@ -12,12 +13,12 @@ export function mountDatasetSettings({host=window,document=host.document,directo
   check.disabled=busy;local.disabled=busy;install.disabled=busy||!ready;rollback.disabled=busy||!ready||!active;
   cancel.hidden=!busy||!controller||phase==="install";cancel.disabled=phase==="install";
  }
- function display(next){active=next;ready=true;paint();}
+ function display(next){active=next;ready=true;if(next?.datasetVersion)markDatasetRequired();paint();}
  function resetProgress(){progress.hidden=true;progress.removeAttribute("value");}
  async function refresh(){
   if(busy)return;busy=true;paint();status.textContent="Sprawdzam lokalną bazę…";
   try{await prepareRuntimeCache();display(await service.reader.status());status.textContent=active?"Baza gotowa do odczytu.":"Nie zainstalowano bazy.";}
-  catch(e){ready=false;active=null;try{service.reset();}catch{}status.textContent="Lokalny runtime lub baza niedostępne. Dotychczasowe indeksy pozostają bez zmian. "+String(e.message||e);}
+  catch(e){ready=false;active=null;try{service.reset();}catch{}status.textContent="Silnik SQLite lub baza niedostępne. "+String(e.message||e);}
   finally{busy=false;paint();}
  }
  async function mutate(kind,files=null){
