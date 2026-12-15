@@ -67,3 +67,14 @@ test("Vista and Gathering preserve timing, source order and item presentation",a
  result.data.nodes[0].items.reverse();
  assert.equal(compareStaticCatalogues(legacy,result.data,"gathering").status,"DIFF");
 });
+
+test("Duty adapter preserves original IDs, reward order, nullable display fields and unlock details",async()=>{
+ const {readDutyCatalogue,compareStaticCatalogues}=await import("./static-adapters.mjs");
+ const legacy={schema:1,rows:[{id:20,name:"Duty",type:"Dungeon",expansion:"A Realm Reborn",level:24,loot:[9,7],unlock:[66050],banner:null,patch:"2.0",ilvl:0}],items:{"7":{name:null,icon:null,category:"Other"},"9":{name:"Reward",icon:"icon",category:"Other"}},details:{"20":{quests:[{id:66050}],bosses:[{order:1,loot:[9]}]}}};
+ const fixtures={dutyMetadata:[{payload:'{"schema":1}'}],dutyDisplay:Object.entries(legacy.items).map(([k,r])=>({source_item_id:+k,...r})),dutyCatalogue:[{id:20,duty_id:10,name:"Duty",type:"Dungeon",expansion:"A Realm Reborn",level:24,loot:"[9,7]",payload:JSON.stringify({_sourceOrdinal:0,unlock:[66050],banner:null,patch:"2.0",ilvl:0})}],dutyAllDetails:[{catalogue_id:20,payload:JSON.stringify(legacy.details["20"])}]};
+ const client={status:async()=>({datasetVersion:"v6"}),query:async(name,p,version)=>({datasetVersion:version,rows:fixtures[name]})};
+ const actual=(await readDutyCatalogue(client)).data;
+ assert.equal(compareStaticCatalogues(legacy,actual,"duty").status,"PASS");
+ actual.rows[0].loot.reverse();
+ assert.equal(compareStaticCatalogues(legacy,actual,"duty").status,"DIFF");
+});
