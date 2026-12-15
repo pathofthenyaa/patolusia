@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
 import {readHuntCatalogue,compareHuntCatalogues} from "../../ffxiv-tools/db-dev/hunt-adapter.mjs";
-import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStaticCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
+import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStaticCatalogues,readTreasureCatalogues,compareTreasureCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json"]=process.argv.slice(2);
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
 const db=new DatabaseSync(database,{readOnly:true});
@@ -20,7 +20,7 @@ const parameters={
  itemSearch:{search:"Iron",limit:10},item:{id:itemId},recipes:{itemId},ingredients:{recipeId},categories:{},jobs:{},
  hunts:{limit:10},huntPoints:{id:huntId},huntCatalogue:{limit:10},huntMetadata:{},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},vistaCatalogue:{limit:10},vistaMetadata:{},gatheringCatalogue:{limit:10},gatheringDisplay:{limit:10},gatheringMetadata:{},
  gathering:{itemId:first("SELECT source_item_id FROM gathering_node_item LIMIT 1","source_item_id")},
- treasure:{limit:10},treasureSpots:{itemId:mapItem},treasureRewards:{itemId:first("SELECT map_item_id FROM treasure_reward LIMIT 1","map_item_id")},
+ treasure:{limit:10},treasureCatalogue:{limit:10},treasureAllSpots:{limit:10},treasureMapDisplay:{limit:10},treasureRewardNames:{limit:10},treasureDungeons:{limit:10},treasureCatalogueMetadata:{},treasureIndexMetadata:{},treasureDungeonMetadata:{},treasureSpots:{itemId:mapItem},treasureRewards:{itemId:first("SELECT map_item_id FROM treasure_reward LIMIT 1","map_item_id")},
  duty:{limit:10},dutyCatalogue:{limit:10},dutyDisplay:{limit:10},dutyAllDetails:{limit:10},dutyMetadata:{},dutyRewards:{id:first("SELECT catalogue_id FROM duty_reward LIMIT 1","catalogue_id")},dutyDetails:{id:first("SELECT catalogue_id FROM duty_details LIMIT 1","catalogue_id")},
  itemSources:{itemId:first("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  fishing:{itemId:first("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},
@@ -49,6 +49,9 @@ try{
  report.gatheringParity=compareStaticCatalogues(JSON.parse(readFileSync("data/ffxiv-gathering.json","utf8")),gathering.data,"gathering");
  const duty=await readDutyCatalogue(client);
  report.dutyParity=compareStaticCatalogues(JSON.parse(readFileSync("ffxiv-tools/data/duty-catalogue.json","utf8")),duty.data,"duty");
- if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
+ const treasure=await readTreasureCatalogues(client);
+ const oldTreasure=Object.fromEntries([["catalogue","treasure-catalogue"],["index","treasure-index"],["dungeon","treasure-dungeons"]].map(([key,file])=>[key,JSON.parse(readFileSync("ffxiv-tools/data/"+file+".json","utf8"))]));
+ report.treasureParity=compareTreasureCatalogues(oldTreasure,treasure);
+ if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
