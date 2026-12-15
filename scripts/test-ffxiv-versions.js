@@ -287,3 +287,11 @@ assert.ok(dutySnapshot.details[4].quests.some(q=>q.npc==="Baderon"&&q.zone==="Li
 assert.ok(Object.values(dutySnapshot.items).filter(x=>!x.name).length<100);
 assert.ok(dutyMarkup.includes("r.unlock.some(id=>!localQuests.some(q=>q.id===id&&q.npc))"));
 console.log("PASS — local NPC names, quest start coordinates and additional reward metadata");
+
+assert.ok(dutyMarkup.includes('<p class="duty-source">© SQUARE ENIX</p>'));
+const bossRowsCode=dutyMarkup.split("\n").find(line=>line.startsWith("function bossRows("));
+const dutyBossRows=new Function("FFXIVSourceUI",bossRowsCode+";return bossRows;")({row:(name)=>name});
+const bossOutput=[];dutyBossRows({append:x=>bossOutput.push(x)},[{order:1,names:["A","B"],loot:[1,2]},{order:2,names:["C"],loot:[2,3]}]);
+assert.deepEqual(bossOutput,["1. A / B","2. C"]);
+assert.equal(rewardRowsTest([1,1,1],{1:{name:"Test",icon:null,category:"Materia"}}).length,1);
+console.log("PASS — one common Duty reward list, deduplicated IDs, compact boss rows and copyright");
