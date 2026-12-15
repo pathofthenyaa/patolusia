@@ -1,3 +1,4 @@
+import {runQuery} from "./queries.mjs";
 // Isolated development installer. Does not access production data or user settings.
 export const SCHEMA_VERSION=4;
 export const RUNTIME_VERSION="3.54.1-build1";
@@ -119,6 +120,17 @@ export function createDatasetManager({sqlite,store=pointerStore(),locks=globalTh
       await store.write({active:pointer.previous,previous:pointer.active});
       return result;
     }),
-    // No arbitrary SQL accepted by this installer. Application queries will use a separate read-only contract.
+    query:(name,params={},expectedVersion=null)=>exclusive(async p=>{
+      const active=await current(p);
+      ensure(active,"No installed dataset");
+      const version=active.manifest.datasetVersion;
+      ensure(expectedVersion===null||expectedVersion===version,"Dataset changed; reload module");
+      const db=new p.OpfsSAHPoolDb(slotName(active.slot),"r");
+      try{
+        db.exec("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF");
+        return {datasetVersion:version,rows:runQuery(db,name,params)};
+      }finally{db.close();}
+    }),
+    // Named queries only; caller cannot provide SQL.
   };
 }
