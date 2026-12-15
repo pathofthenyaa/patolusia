@@ -13,6 +13,8 @@ from urllib.parse import quote, urlsplit, parse_qs
 BASE = "https://v2.xivapi.com"
 MAX_FILE = 32 * 1024**2
 MAX_PACK = 1024**3
+MAX_SET = 64*1024**3
+MAX_PARTS = 128
 KINDS = ("icons","maps","housing","gear","collections")
 
 def key(url):
@@ -90,7 +92,7 @@ def image_mime(data):
     if len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": return "image/webp"
     raise ValueError("Unsupported image bytes")
 
-def build(kind, records, root, output):
+def build(kind, records, root, output, part=None, expected=None):
     if kind not in KINDS or not 0<len(records)<=100000: raise ValueError("Invalid pack")
     root=root.resolve(); entries=[]; seen=set(); total=0
     # Spool each validated image once, avoiding an in-memory copy of the complete pack.
@@ -106,7 +108,10 @@ def build(kind, records, root, output):
             if len(data)!=size: raise ValueError("Image changed during import")
             entries.append({"url":url,"size":size,"sha256":hashlib.sha256(data).hexdigest(),"mime":image_mime(data)})
             spool.write(data);seen.add(url);total+=size
-        header=json.dumps({"schema":1,"kind":kind,"entries":entries},separators=(",",":"),ensure_ascii=True).encode()
+        if expected is not None and entries!=expected: raise ValueError("Source images changed after set inventory")
+        doc={"schema":2 if part else 1,"kind":kind,"entries":entries}
+        if part: doc["part"]=part
+        header=json.dumps(doc,separators=(",",":"),ensure_ascii=True).encode()
         if len(header)>16*1024**2: raise ValueError("Pack manifest too large")
         import shutil
         # A partial output must never look like a finished pack.
@@ -120,12 +125,55 @@ def build(kind, records, root, output):
             finally: stage.unlink(missing_ok=True)
     return {"kind":kind,"count":len(entries),"bytes":total,"version":hashlib.sha256(header).hexdigest()}
 
+def build_set(kind, records, root, output, part_limit=256*1024**2):
+    """Split one complete category into atomic, jointly verifiable parts."""
+    if kind not in KINDS or not 0<len(records)<=100000 or not 0<part_limit<=MAX_PACK:
+        raise ValueError("Invalid pack set")
+    root=root.resolve(); output=output.resolve()
+    if output.exists(): raise FileExistsError(output)
+    batches=[]; batch=[]; entries=[]; all_entries=[]; seen=set(); batch_bytes=0; total=0
+    for record in records:
+        category,url=key(record["url"])
+        path=(root/record["file"]).resolve()
+        if category!=kind or url in seen or not path.is_relative_to(root) or not path.is_file():
+            raise ValueError("Invalid or missing image: "+str(path))
+        size=path.stat().st_size
+        if not 0<size<=min(MAX_FILE,part_limit) or total+size>MAX_SET: raise ValueError("Set size limit exceeded")
+        data=path.read_bytes()
+        if len(data)!=size: raise ValueError("Image changed during inventory")
+        if batch and batch_bytes+size>part_limit:
+            batches.append((batch,entries));batch=[];entries=[];batch_bytes=0
+        entry={"url":url,"size":size,"sha256":hashlib.sha256(data).hexdigest(),"mime":image_mime(data)}
+        batch.append(record);entries.append(entry);all_entries.append(entry)
+        seen.add(url);batch_bytes+=size;total+=size
+    if batch: batches.append((batch,entries))
+    if len(batches)>MAX_PARTS: raise ValueError("Too many parts; choose a larger part size")
+    # Canonical field order is shared with inspectAssetSet in the browser.
+    fingerprint=hashlib.sha256(json.dumps({"kind":kind,"entries":all_entries},separators=(",",":"),ensure_ascii=True).encode()).hexdigest()
+    import shutil
+    stage=Path(tempfile.mkdtemp(prefix=".ffpack-set-",dir=output.parent))
+    try:
+        count=len(batches);reports=[]
+        for i,(records,expected) in enumerate(batches,1):
+            part={"setId":fingerprint,"index":i,"count":count} if count>1 else None
+            name=f"{kind}-{i:03d}-of-{count:03d}.ffpack"
+            result=build(kind,records,root,stage/name,part=part,expected=expected)
+            reports.append({"file":name,**result})
+        report={"kind":kind,"version":fingerprint if count>1 else reports[0]["version"],"count":len(all_entries),"bytes":total,"parts":reports}
+        (stage/"set-report.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+        if output.exists(): raise FileExistsError(output)
+        stage.rename(output)
+        return report
+    finally:
+        if stage.exists(): shutil.rmtree(stage)
+
 def main():
     parser=argparse.ArgumentParser()
     sub=parser.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("inventory");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
     p=sub.add_parser("summary");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
     p=sub.add_parser("build");p.add_argument("kind",choices=KINDS);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path)
+    p=sub.add_parser("build-set");p.add_argument("kind",choices=KINDS);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path);p.add_argument("--part-mib",type=int,default=256,choices=range(1,1025),metavar="1..1024")
     args=parser.parse_args()
     if args.cmd=="inventory":
         with args.output.open("x",encoding="utf-8") as f: json.dump(inventory(args.database),f,indent=2)
@@ -135,6 +183,8 @@ def main():
         report={"candidateCounts":{k:len(data[k]) for k in KINDS},"unsupportedCount":len(data["unsupported"]),"unsupportedHosts":dict(Counter(urlsplit(u).hostname or "(invalid)" for u in data["unsupported"])),"containsGameAssets":False}
         with args.output.open("x",encoding="utf-8") as f: json.dump(report,f,indent=2)
         print(json.dumps(report,indent=2))
+    elif args.cmd=="build-set":
+        print(json.dumps(build_set(args.kind,json.loads(args.inventory.read_text())[args.kind],args.root,args.output,args.part_mib*1024**2)))
     else:
         print(json.dumps(build(args.kind,json.loads(args.inventory.read_text())[args.kind],args.root,args.output)))
 
