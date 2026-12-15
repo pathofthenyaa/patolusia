@@ -59,7 +59,17 @@ export function createAssetPackStore({storage=globalThis.caches,locks=globalThis
  const kindCheck=kind=>check(C.kinds.includes(kind),"Unknown pack");
  async function pointer(kind){kindCheck(kind);const c=await storage.open(C.pointers),r=await c.match(C.marker(origin,kind));return r?await r.json():null;}
  const putPointer=async(kind,value)=>(await storage.open(C.pointers)).put(C.marker(origin,kind),new Response(JSON.stringify(value),{headers:{"Content-Type":"application/json"}}));
- async function status(kind){const p=await pointer(kind);if(!p?.active)return null;const c=await storage.open(C.cacheName(kind,p.active.version));const count=(await c.keys()).length;return {...p.active,complete:count===p.active.count,previous:!!p.previous};}
+ async function complete(kind,active){
+  const c=await storage.open(C.cacheName(kind,active.version));
+  const keys=await c.keys();
+  if(active.backend!=="packed-v1")return keys.length===active.count;
+  if(!Number.isSafeInteger(active.chunks)||active.chunks<1||keys.length!==active.chunks+1)return false;
+  const urls=new Set(keys.map(k=>typeof k==="string"?k:k.url));
+  if(!urls.has(C.packedIndex(origin)))return false;
+  for(let i=0;i<active.chunks;i++)if(!urls.has(C.packedChunk(origin,i)))return false;
+  return true;
+ }
+ async function status(kind){const p=await pointer(kind);if(!p?.active)return null;return {...p.active,complete:await complete(kind,p.active),previous:!!p.previous};}
  async function installParts(files,{signal,onProgress=()=>{}}={}){
   signal?.throwIfAborted();const m=await inspectAssetSet(files),kind=m.kind;
   return locks.request(C.pointers+"-"+kind,{mode:"exclusive"},async()=>{
@@ -67,31 +77,56 @@ export function createAssetPackStore({storage=globalThis.caches,locks=globalThis
    if(old?.active?.version===m.version){const current=await status(kind);if(current.complete)return current;throw Error("Installed pack incomplete; remove it and import again");}
    // Do not write to either retained version. Reuse an already complete rollback copy.
    if(old?.previous?.version===m.version){
-    const c=await storage.open(C.cacheName(kind,m.version));
-    if((await c.keys()).length===m.count){await putPointer(kind,{active:old.previous,previous:old.active});return status(kind);}
+    if(await complete(kind,old.previous)){await putPointer(kind,{active:old.previous,previous:old.active});return status(kind);}
     throw Error("Previous pack incomplete");
    }
    const name=C.cacheName(kind,m.version);
-   await storage.delete(name);const cache=await storage.open(name);let done=0,bytesDone=0,promoted=false;
+   await storage.delete(name);const cache=await storage.open(name);let done=0,bytesDone=0,promoted=false,chunks=0;
+   const index=[];
+   // Target 1 MiB per disk write; very large images occupy their own block.
+   // No full-part allocation. Verify all images using bounded concurrent hashes.
+   const BLOCK=1024*1024,HASH_BATCH=32;
    try{
     for(const part of m.parts){
-     let offset=part.offset;
-     for(const entry of part.entries){
-     signal?.throwIfAborted();const bytes=new Uint8Array(await part.file.slice(offset,offset+entry.size).arrayBuffer());offset+=entry.size;
-     check(bytes.length===entry.size&&signature(bytes,entry.mime)&&await digest(bytes)===entry.sha256,"Invalid asset: "+entry.url);
-     await cache.put(entry.url,new Response(bytes,{headers:{"Content-Type":entry.mime,"X-Content-Type-Options":"nosniff"}}));
-     done++;bytesDone+=entry.size;onProgress({done,total:m.count,bytesDone,bytesTotal:m.total,part:part.part?.index??1,parts:m.parts.length});
+     let offset=part.offset,at=0;
+     while(at<part.entries.length){
+      signal?.throwIfAborted();
+      const start=at;let length=0;
+      do{length+=part.entries[at++].size;}while(at<part.entries.length&&length+part.entries[at].size<=BLOCK);
+      const bytes=new Uint8Array(await part.file.slice(offset,offset+length).arrayBuffer());
+      check(bytes.length===length,"Asset block length mismatch");offset+=length;
+      let pos=0;
+      for(let i=start;i<at;){
+       const batch=[];
+       while(i<at&&batch.length<HASH_BATCH){
+        const e=part.entries[i++],entryOffset=pos;
+        const view=bytes.subarray(pos,pos+e.size);pos+=e.size;
+        batch.push((async()=>{
+         check(signature(view,e.mime)&&await digest(view)===e.sha256,"Invalid asset: "+e.url);
+         return {url:e.url,chunk:chunks,offset:entryOffset,size:e.size,mime:e.mime};
+        })());
+       }
+       index.push(...await Promise.all(batch));signal?.throwIfAborted();
+      }
+      check(pos===length,"Asset block offset mismatch");
+      await cache.put(C.packedChunk(origin,chunks),new Response(bytes,{headers:{"Content-Type":"application/octet-stream"}}));
+      chunks++;done+=at-start;bytesDone+=length;
+      onProgress({done,total:m.count,bytesDone,bytesTotal:m.total,part:part.part?.index??1,parts:m.parts.length});
      }
     }
     signal?.throwIfAborted();
-    const active={version:m.version,count:m.count,bytes:m.total};
+    check(done===m.count&&bytesDone===m.total,"Incomplete packed asset set");
+    await cache.put(C.packedIndex(origin),new Response(JSON.stringify({schema:1,version:m.version,chunks,entries:index}),{headers:{"Content-Type":"application/json"}}));
+    signal?.throwIfAborted();
+    const active={version:m.version,count:m.count,bytes:m.total,backend:"packed-v1",chunks};
+    check(await complete(kind,active),"Incomplete packed cache");
     await putPointer(kind,{active,previous:old?.active??null});promoted=true;
     if(old?.previous)try{await storage.delete(C.cacheName(kind,old.previous.version));}catch{}
     return {...active,complete:true,previous:!!old?.active};
    }finally{if(!promoted)await storage.delete(name);}
   });
  }
- async function rollback(kind){kindCheck(kind);return locks.request(C.pointers+"-"+kind,{mode:"exclusive"},async()=>{const p=await pointer(kind);check(p?.previous,"No previous pack");const c=await storage.open(C.cacheName(kind,p.previous.version));check((await c.keys()).length===p.previous.count,"Previous pack incomplete");await putPointer(kind,{active:p.previous,previous:p.active});return status(kind);});}
+ async function rollback(kind){kindCheck(kind);return locks.request(C.pointers+"-"+kind,{mode:"exclusive"},async()=>{const p=await pointer(kind);check(p?.previous,"No previous pack");check(await complete(kind,p.previous),"Previous pack incomplete");await putPointer(kind,{active:p.previous,previous:p.active});return status(kind);});}
  async function remove(kind){kindCheck(kind);return locks.request(C.pointers+"-"+kind,{mode:"exclusive"},async()=>{const p=await pointer(kind);await (await storage.open(C.pointers)).delete(C.marker(origin,kind));for(const e of [p?.active,p?.previous])if(e)await storage.delete(C.cacheName(kind,e.version));});}
  return {status,install:(file,options)=>installParts([file],options),installParts,rollback,remove};
 }
