@@ -1,6 +1,6 @@
 import {runQuery} from "./queries.mjs";
 // Isolated development installer. Does not access production data or user settings.
-export const SCHEMA_VERSION=11;
+export const SCHEMA_VERSION=12;
 export const RUNTIME_VERSION="3.54.1-build1";
 const hashRE=/^[a-f0-9]{64}$/;
 const MAX_BYTES=256*1024*1024;
@@ -45,7 +45,7 @@ function checkDatabase(pool,entry,full){
 // IndexedDB transaction completion, not request success, is the commit boundary.
 function pointerStore(){
   const open=()=>new Promise((resolve,reject)=>{
-    const req=indexedDB.open("patolusia-ffxiv-dev-dataset-pointer-v1",1);
+    const req=indexedDB.open("patolusia-ffxiv-dev-dataset-pointer-s12",1);
     req.onupgradeneeded=()=>req.result.createObjectStore("pointer");
     req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
     req.onerror=()=>reject(req.error);
@@ -67,8 +67,8 @@ function pointerStore(){
 export function createDatasetManager({sqlite,store=pointerStore(),locks=globalThis.navigator?.locks}){
   ensure(locks && typeof locks.request==="function","Web Locks required for safe concurrent access");
   let pool=null;
-  const exclusive=async fn=>locks.request("patolusia-ffxiv-dev-dataset-v1",{mode:"exclusive"},async()=>{
-    if(!pool)pool=await sqlite.installOpfsSAHPoolVfs({name:"ffxiv-dev-dataset-v1",directory:"patolusia-ffxiv-dev-dataset-v1",initialCapacity:8,clearOnInit:false,preserveOnInitFailure:true});
+  const exclusive=async fn=>locks.request("patolusia-ffxiv-dev-dataset-s12",{mode:"exclusive"},async()=>{
+    if(!pool)pool=await sqlite.installOpfsSAHPoolVfs({name:"ffxiv-dev-dataset-s12",directory:"patolusia-ffxiv-dev-dataset-s12",initialCapacity:8,clearOnInit:false,preserveOnInitFailure:true});
     else await pool.unpauseVfs();
     try{return await fn(pool);}finally{pool.pauseVfs();}
   });
