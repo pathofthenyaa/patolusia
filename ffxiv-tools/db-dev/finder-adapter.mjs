@@ -11,7 +11,7 @@ export async function createFinderSession(client){
   return r.rows;
  }
  function row(r){
-  const path=iconPath(r.icon),fields={Name:r.name,Description:r.description,Icon:{path,path_hr1:path?path.replace(".tex","_hr1.tex"):""},IsUntradable:!!r.untradable,"EquipSlotCategory@as(raw)":r.slot_id,LevelEquip:r.equip_level,"LevelItem@as(raw)":r.item_level,ClassJobCategory:{fields:{Name:r.job_category_name??"",...Object.fromEntries(JSON.parse(r.jobs).map(j=>[j,true]))}}};
+  const path=iconPath(r.icon),fields={Name:r.name,Description:r.description,Icon:{path,path_hr1:path?path.replace(".tex","_hr1.tex"):""},IsUntradable:!!r.untradable,DyeCount:r.dye_count,ItemUICategory:{fields:{Name:r.category_name??""}},EquipSlotCategory:r.slot_id,LevelItem:r.item_level,"EquipSlotCategory@as(raw)":r.slot_id,LevelEquip:r.equip_level,"LevelItem@as(raw)":r.item_level,ClassJobCategory:{fields:{Name:r.job_category_name??"",...Object.fromEntries(JSON.parse(r.jobs).map(j=>[j,true]))}}};
   return {row_id:r.id,fields,marketable:!!r.marketable};
  }
  return {
@@ -39,6 +39,9 @@ export async function createFinderSession(client){
    if(rows.length>1)throw Error("Ambiguous Finder reference");
    return rows[0]?.name||null;
   },
+  async catalogueSearch(params){return (await read("finderSearch",params)).map(row);},
+  async equipmentSearch(params){return (await read("equipmentSearch",params)).map(row);},
+  async locations(namespace,ids){return Object.fromEntries((await read("finderLocation",{namespace,ids})).map(r=>[r.id,JSON.parse(r.payload)]));},
   async search(params){
    // Same canonical IDs; existing live search ranking is not guaranteed here.
    const rows=await read("itemSearch",params);
