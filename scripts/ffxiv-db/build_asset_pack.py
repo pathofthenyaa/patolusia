@@ -33,10 +33,12 @@ def key(url):
         raise ValueError("Unsupported image URL: " + url)
     if u.path == "/api/asset":
         q = parse_qs(u.query, strict_parsing=True)
-        if set(q) == {"format", "path"} and q["format"] == ["png"] and len(q["path"]) == 1 and re.fullmatch(r"ui/icon/\d{6}/\d{6}(?:_hr1)?\.tex", q["path"][0]):
-            return "icons", BASE + "/api/asset?format=png&path=" + quote(q["path"][0], safe="")
-    if not u.query and re.fullmatch(r"/api/asset/map/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", u.path):
-        return "maps", BASE + u.path
+        if set(q) == {"format", "path"} and q["format"] in (["png"],["webp"],["jpg"]) and len(q["path"]) == 1 and re.fullmatch(r"ui/icon/\d{6}/\d{6}(?:_hr1)?\.tex", q["path"][0]):
+            return "icons", BASE + "/api/asset?format="+q["format"][0]+"&path=" + quote(q["path"][0], safe="")
+    if re.fullmatch(r"/api/asset/map/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", u.path):
+        if not u.query: return "maps", BASE + u.path
+        q=parse_qs(u.query,strict_parsing=True)
+        if set(q)=={"format"} and q["format"] in (["png"],["webp"],["jpg"]): return "maps", BASE+u.path+"?format="+q["format"][0]
     raise ValueError("Unsupported image URL: " + url)
 
 def inventory(database):
@@ -48,8 +50,10 @@ def inventory(database):
         try: kind,canonical=key(url)
         except ValueError:
             unsupported.add(url);return
-        ext=Path(urlsplit(canonical).path).suffix.lower()
-        groups[kind][canonical]=kind+"/"+hashlib.sha256(canonical.encode()).hexdigest()+(ext or ".png")
+        parsed=urlsplit(canonical)
+        ext=Path(parsed.path).suffix.lower()
+        if parsed.netloc=="v2.xivapi.com": ext="."+parse_qs(parsed.query).get("format",["png"])[0]
+        groups[kind].setdefault(canonical,kind+"/"+hashlib.sha256(canonical.encode()).hexdigest()+(ext or ".png"))
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
         for (icon,) in db.execute("SELECT DISTINCT icon FROM item WHERE icon>0 UNION SELECT DISTINCT icon FROM event_item WHERE icon>0 ORDER BY 1"):
             for suffix in ("", "_hr1"):
@@ -62,7 +66,9 @@ def inventory(database):
             try: _, canonical = key(url)
             except ValueError:
                 unsupported.add(url);continue
-            groups["maps"][canonical] = "maps/" + canonical.split("/api/asset/map/")[1] + ".png"
+            parsed=urlsplit(canonical)
+            fmt=parse_qs(parsed.query).get("format",["png"])[0]
+            groups["maps"][canonical] = "maps/" + parsed.path.split("/api/asset/map/")[1] + "."+fmt
         for icon in (58,59,67,86):
             path=f"ui/icon/000000/{icon:06d}.tex"
             _,url=key(BASE+"/api/asset?format=png&path="+quote(path,safe=""))
