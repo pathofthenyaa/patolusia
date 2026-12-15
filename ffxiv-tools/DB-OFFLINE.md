@@ -28,3 +28,10 @@ Map recognition, icons, maps and glamour previews require their respective local
 7. Verify alarms while app is active, including time change and resume; state browser background limitations explicitly.
 
 The isolated Android diagnostic passed SQLite/OPFS. Production installation, runtime caching, asset packs, migration and offline acceptance are outstanding.
+
+## Runtime staging and cache (development integration)
+
+- Stage the pinned npm package with `node scripts/ffxiv-db/stage_runtime.mjs PACKAGE_DIRECTORY ffxiv-tools/db-dev/vendor/sqlite-wasm`. The output is a runtime-only directory, including upstream notices and the SHA-256 inventory; the script refuses to overwrite an existing output.
+- The settings panel's explicit Check operation prepares the verified runtime cache from the same-origin directory. A completion marker is written only after every asset has been checked and cached. The service worker serves completed runtime files from a separate versioned cache that survives normal application-cache revisions. No automatic CDN fallback.
+- Browser CI uses the staged runtime and the production runtime-cache fetch route, without putting the runtime in the generic test precache. This is still a private development test, not deployment or mobile acceptance.
+- The runtime directory and database are not yet deployed to the public site. Review distribution terms before publishing; do not include game data in the runtime package. An activated compatible service worker is required for offline runtime reads.
