@@ -84,3 +84,36 @@ export async function readDutyCatalogue(client){
  }
  return {datasetVersion:s.version,data:{...meta,rows,items,details}};
 }
+
+export async function readTreasureCatalogues(client){
+ const s=await session(client),catalogue=await s.metadata("treasureCatalogueMetadata"),index=await s.metadata("treasureIndexMetadata"),dungeon=await s.metadata("treasureDungeonMetadata");
+ const items={},maps={},mapRows=[],spots=[],rows=[],dungeons=[],rewardNames={},dungeonNames={},ids=new Set();
+ for(const r of await s.pages("treasureCatalogue")){
+  if(!Number.isSafeInteger(r.item_id)||Object.hasOwn(items,r.item_id)||typeof r.display_name!=="string")throw Error("Invalid treasure item");
+  items[r.item_id]={id:r.item_id,name:r.display_name,party:r.party,loot:JSON.parse(r.loot)};
+ }
+ for(const r of await s.pages("treasureMapDisplay")){
+  if(!Number.isSafeInteger(r.map_id)||Object.hasOwn(maps,r.map_id)||r.ordinal!==mapRows.length)throw Error("Invalid treasure map");
+  maps[r.map_id]={id:r.map_id,name:r.name,image:r.image,size:r.size_factor};
+  mapRows.push({id:r.map_id,image:r.image,sizeFactor:r.size_factor,offsetX:r.offset_x,offsetY:r.offset_y,placeNameId:r.place_id,territoryId:r.territory_id,regionId:r.region_id});
+ }
+ for(const r of await s.pages("treasureAllSpots")){
+  const {_sourceOrdinal,...extra}=JSON.parse(r.payload);
+  if(ids.has(r.id)||_sourceOrdinal!==spots.length||!Object.hasOwn(items,r.item_id)||!Object.hasOwn(maps,r.map_id)||![r.x,r.y,r.z,extra.rawCoords?.x,extra.rawCoords?.y,extra.rawCoords?.z].every(Number.isFinite))throw Error("Invalid treasure spot");
+  ids.add(r.id);
+  spots.push({...extra,id:r.id,item:r.item_id,map:r.map_id,coords:{x:r.x,y:r.y,z:r.z}});
+  rows.push({id:r.id,item:r.item_id,map:r.map_id,x:r.x,y:r.y,rawX:extra.rawCoords.x,rawY:extra.rawCoords.y});
+ }
+ for(const r of await s.pages("treasureRewardNames")){
+  if(r.in_catalogue)rewardNames[r.item_id]=r.name;
+  if(r.in_dungeons)dungeonNames[r.item_id]=r.name;
+ }
+ for(const r of await s.pages("treasureDungeons")){
+  if(r.ordinal!==dungeons.length)throw Error("Invalid treasure dungeon order");
+  dungeons.push({id:r.id,name:r.name,level:r.level,expansion:r.expansion,mechanic:r.mechanic,possible:JSON.parse(r.possible),guaranteed:JSON.parse(r.guaranteed),loot:JSON.parse(r.loot)});
+ }
+ return {datasetVersion:s.version,catalogue:{...catalogue,items,maps,rows,rewardNames},index:{...index,spots,maps:mapRows},dungeon:{...dungeon,dungeons,rewardNames:dungeonNames}};
+}
+export function compareTreasureCatalogues(old,next){
+ return {status:["catalogue","index","dungeon"].every(k=>equal(old[k],next[k]))?"PASS":"DIFF",catalogueMatches:equal(old.catalogue,next.catalogue),indexMatches:equal(old.index,next.index),dungeonMatches:equal(old.dungeon,next.dungeon),spots:next.index.spots.length,maps:next.index.maps.length,dungeons:next.dungeon.dungeons.length};
+}
