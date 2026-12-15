@@ -61,7 +61,7 @@ const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
 // Stage unmodified production FATE/Hunt pages with their real relative URLs.
-const moduleAssets=["games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+const moduleAssets=["games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
 for(const url of moduleAssets){
  const path=url.split("?")[0],destination=join(root,path);
  mkdirSync(resolve(destination,".."),{recursive:true});
@@ -290,6 +290,34 @@ try{
  assert.deepEqual(await page.evaluate(()=>({vistas:localStorage.getItem("patolusia.ffxivVistas.completed.v1"),duty:localStorage.getItem("patolusia.duty.favorites.v1")})),savedStatic);
  await page.evaluate(()=>{for(const name of ["vistas","gathering","duty"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
  report.checks.push({name:"production_vistas_gathering_duty_sqlite_offline_preserve_user_data",status:"PASS"});
+ // Actual collection, treasure and gear catalogue pages; no external image packs.
+ await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
+  window.testDatasetOwner=attachDatasetService(window);window.FFXIVShell={changed(){},gearView(){},collectionsView(){},searchChanged(){}};
+  for(const name of ["gear","collections","treasure"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}
+ });
+ const gearFrame=page.frameLocator("#gear"),collectionsFrame=page.frameLocator("#collections"),treasureFrame=page.frameLocator("#treasure");
+ for(const frame of [gearFrame,collectionsFrame,treasureFrame])await frame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ assert.equal(await collectionsFrame.locator("#categoryList .category").count(),5);
+ await collectionsFrame.locator("#categoryList .category").first().click();
+ await collectionsFrame.locator("#items .item input[type=checkbox]").first().check();
+ const savedCollection=await page.evaluate(()=>localStorage.getItem("patolusia.ffxivCollections.state.v1"));
+ assert.ok(savedCollection);
+ await treasureFrame.locator("#templateLoading").waitFor({state:"hidden"});
+ await treasureFrame.locator('[data-tab="catalog"]').click();
+ assert.equal(await treasureFrame.locator("#catalog .catalog-item").count(),27);
+ await treasureFrame.locator("#catalog .ffxiv-fav-heart").first().click();
+ const savedTreasure=await page.evaluate(()=>localStorage.getItem("patolusia.treasure.favorites.v1"));
+ assert.equal(JSON.parse(savedTreasure).length,1);
+ await treasureFrame.locator('[data-tab="dungeons"]').click();
+ await treasureFrame.locator("#dungeonList").waitFor();
+ assert.ok((await treasureFrame.locator("#dungeonList").textContent()).trim().length>0);
+ await page.evaluate(()=>{for(const name of ["collections","treasure"])document.getElementById(name).contentWindow.location.reload();});
+ await collectionsFrame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await treasureFrame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>[localStorage.getItem("patolusia.ffxivCollections.state.v1"),localStorage.getItem("patolusia.treasure.favorites.v1")]),[savedCollection,savedTreasure]);
+ await page.evaluate(()=>{for(const name of ["gear","collections","treasure"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
+ report.checks.push({name:"production_gear_sets_collections_treasure_sqlite_offline",status:"PASS"});
  const panel=await context.newPage();
  await panel.goto(origin+"/panel.html");
  await panel.locator("#datasetCheck").click();
