@@ -14,8 +14,21 @@ function pack(n=0,bad=false){
 }
 function fixture(){
  const all=new Map();const storage={async open(name){if(!all.has(name))all.set(name,new Map());const m=all.get(name);return {async match(k){return m.get(k)?.clone();},async put(k,r){m.set(k,r.clone());},async delete(k){return m.delete(k);},async keys(){return [...m.keys()];}};},async delete(n){return all.delete(n);}};
- const store=createAssetPackStore({storage,origin,locks:{request:(n,o,fn)=>fn()}});
- return {store,all};
+ const directories=new Map();
+ const missing=()=>Object.assign(Error("Missing entry"),{name:"NotFoundError"});
+ const root={async removeEntry(name){if(!directories.delete(name))throw missing();},async getDirectoryHandle(name,{create=false}={}){
+  if(!directories.has(name)){if(!create)throw missing();directories.set(name,new Map());}
+  const files=directories.get(name);
+  return {async getFileHandle(n,{create=false}={}){
+   if(!files.has(n)){if(!create)throw missing();files.set(n,new Blob());}
+   return {async getFile(){if(!files.has(n))throw missing();return files.get(n);},async createWritable(){
+    const chunks=[];return {async write(data){chunks.push(data instanceof Uint8Array?data.slice():data);},async close(){files.set(n,new Blob(chunks));},async abort(){}};
+   }};
+  }};
+ }};
+ const getDirectory=async()=>root;
+ const store=createAssetPackStore({storage,origin,getDirectory,locks:{request:(n,o,fn)=>fn()}});
+ return {store,all,storage,getDirectory,directories};
 }
 test("canonical static URLs only; query order normalized; APIs excluded",()=>{
  const C=globalThis.FFXIVOfflineAssets;
@@ -89,31 +102,32 @@ test("multipart requires complete coherent set; failed update keeps active packa
 });
 
 
-test("packed blocks reduce writes, retain exact bytes and support legacy cache entries",async()=>{
- const {store,all}=fixture(),C=globalThis.FFXIVOfflineAssets;
+test("intact containers retain exact bytes, direct slices and legacy compatibility",async()=>{
+ const {store,all,storage,getDirectory,directories}=fixture(),C=globalThis.FFXIVOfflineAssets;
  const bytes=Buffer.concat([png,Buffer.alloc(4096,7)]);
  const sha256=createHash("sha256").update(bytes).digest("hex");
  const entries=Array.from({length:1024},(_,i)=>({url:C.key("https://v2.xivapi.com/api/asset?format=png&path=ui/icon/000000/"+String(i+1).padStart(6,"0")+".tex").url,size:bytes.length,mime:"image/png",sha256}));
  const h=Buffer.from(JSON.stringify({schema:1,kind:"icons",entries})),prefix=Buffer.alloc(4);prefix.writeUInt32LE(h.length);
- const active=await store.install(new Blob([prefix,h,...entries.map(()=>bytes)]));
- assert.equal(active.backend,"packed-v1");assert.equal(active.count,1024);assert.ok(active.chunks<=5);
+ const original=new Blob([prefix,h,...entries.map(()=>bytes)]);
+ const active=await store.install(original);
+ assert.equal(active.backend,"ffpack-opfs-v1");assert.equal(active.count,1024);assert.deepEqual(active.parts,[original.size]);
  const cache=all.get(C.cacheName("icons",active.version));
- assert.equal(cache.size,active.chunks+1);
- // Adapt the same in-memory storage for read-side assertions.
- const storage={async open(name){const m=all.get(name);return {async match(k){return m?.get(k)?.clone();}};}};
+ assert.equal(cache.size,1);
+ const dir=directories.get(C.packDirectory("icons",active.version));assert.equal(dir.size,1);
+ assert.deepEqual(Buffer.from(await dir.get(C.partName(0)).arrayBuffer()),Buffer.from(await original.arrayBuffer()));
  for(const n of [0,252,512,1023]){
-  const r=await C.readInstalledAsset(entries[n].url,{storage,origin});
+  const r=await C.readInstalledAsset(entries[n].url,{storage,origin,getDirectory});
   assert.equal(r.headers.get("Content-Type"),"image/png");
   assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
  }
- const chunkKey=C.packedChunk(origin,0);cache.delete(chunkKey);
+ dir.delete(C.partName(0));
  assert.equal((await store.status("icons")).complete,false);
- assert.equal(await C.readInstalledAsset(entries[0].url,{storage,origin}),null);
+ assert.equal(await C.readInstalledAsset(entries[0].url,{storage,origin,getDirectory}),null);
  const legacyVersion="a".repeat(64);
  all.set(C.cacheName("icons",legacyVersion),new Map([[url,new Response(png,{headers:{"Content-Type":"image/png"}})]]));
  all.get(C.pointers).set(C.marker(origin,"icons"),new Response(JSON.stringify({active:{version:legacyVersion,count:1,bytes:png.length},previous:null})));
  assert.equal((await store.status("icons")).complete,true);
- assert.deepEqual(Buffer.from(await (await C.readInstalledAsset(url,{storage,origin})).arrayBuffer()),png);
+ assert.deepEqual(Buffer.from(await (await C.readInstalledAsset(url,{storage,origin,getDirectory})).arrayBuffer()),png);
  await store.remove("icons");
  assert.equal(await store.status("icons"),null);
 });
