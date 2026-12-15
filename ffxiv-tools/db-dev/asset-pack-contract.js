@@ -8,11 +8,11 @@
   if(!u.search&&["ffxivcollect.com","www.ffxivcollect.com"].includes(u.hostname)&&u.pathname.startsWith("/images/")&&/\.(?:png|jpe?g|webp)$/i.test(u.pathname))return {kind:"collections",url:u.href};
   if(!u.search&&u.hostname==="xivapi.com"&&/^\/i\/\d{6}\/\d{6}(?:_hr1)?\.png$/.test(u.pathname))return {kind:"collections",url:u.href};
   if(u.hostname!=="v2.xivapi.com")return null;
-  if(u.pathname==="/api/asset"&&[...u.searchParams.keys()].length===2&&u.searchParams.getAll("path").length===1&&u.searchParams.getAll("format").length===1&&u.searchParams.get("format")==="png"){
+  if(u.pathname==="/api/asset"&&[...u.searchParams.keys()].length===2&&u.searchParams.getAll("path").length===1&&u.searchParams.getAll("format").length===1&&["png","webp","jpg"].includes(u.searchParams.get("format"))){
    const path=u.searchParams.get("path");
-   if(/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path))return {kind:"icons",url:"https://v2.xivapi.com/api/asset?format=png&path="+encodeURIComponent(path)};
+   if(/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path))return {kind:"icons",url:"https://v2.xivapi.com/api/asset?format="+u.searchParams.get("format")+"&path="+encodeURIComponent(path)};
   }
-  if(!u.search&&/^\/api\/asset\/map\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(u.pathname))return {kind:"maps",url:u.origin+u.pathname};
+  if(/^\/api\/asset\/map\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/.test(u.pathname)&&(!u.search||([...u.searchParams.keys()].length===1&&["png","webp","jpg"].includes(u.searchParams.get("format")))))return {kind:"maps",url:u.origin+u.pathname+(u.search?"?format="+u.searchParams.get("format"):"")};
   return null;
  }
  const kinds=Object.freeze(["icons","maps","housing","gear","collections"]);
