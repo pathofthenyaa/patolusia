@@ -411,14 +411,15 @@ try{
   const url="https://v2.xivapi.com/api/asset?format=png&path=ui%2Ficon%2F000000%2F000058.tex";
   const map="https://v2.xivapi.com/api/asset/map/test/00";
   const store=createAssetPackStore();
-  for(const [kind,u] of [["icons",url],["maps",map]]){
+  const photos={housing:"https://en.ff14housing.com/images/pic/abcdef12345_img1.jpg",gear:"https://www.ffxivcollection.com/wp-content/uploads/images/patch-3/装備/写真.jpg",collections:"https://ffxivcollect.com/images/icons/mounts/1.png"};
+  for(const [kind,u] of [["icons",url],["maps",map],...Object.entries(photos)]){
    const header=new TextEncoder().encode(JSON.stringify({schema:1,kind,entries:[{url:u,size:bytes.length,mime:"image/png",sha256}]})),prefix=new Uint8Array(4);new DataView(prefix.buffer).setUint32(0,header.length,true);
    const result=await store.install(new Blob([prefix,header,bytes]));if(!result.complete)throw Error("Incomplete image pack");
   }
-  return {url,map,sha256};
+  return {url,map,sha256,photos};
  });
  await page.reload({waitUntil:"load"});
- const loaded=await page.evaluate(async({url,map,sha256})=>{
+ const loaded=await page.evaluate(async({url,map,sha256,photos})=>{
   const img=new Image();img.src=url.replace("?format=png&path=","?path=")+"&format=png";await img.decode();
   const r=await fetch(map,{mode:"cors"}),bytes=await r.arrayBuffer();
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -426,9 +427,16 @@ try{
   const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
   const store=createAssetPackStore(),icons=await store.status("icons"),maps=await store.status("maps");
   if(!icons.complete||!maps.complete)throw Error("Image pack missing after reload");
-  return {width:img.naturalWidth,height:img.naturalHeight,icons:icons.count,maps:maps.count};
+  const photoCounts={};
+  for(const [kind,u] of Object.entries(photos)){
+   const photo=new Image();photo.src=u;await photo.decode();
+   if(photo.naturalWidth!==2||photo.naturalHeight!==2)throw Error("Invalid offline photo");
+   const installed=await store.status(kind);if(!installed?.complete)throw Error("Missing photo pack "+kind);
+   photoCounts[kind]=installed.count;
+  }
+  return {width:img.naturalWidth,height:img.naturalHeight,icons:icons.count,maps:maps.count,...photoCounts};
  },imagePack);
- assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1});
+ assert.deepEqual(loaded,{width:2,height:2,icons:1,maps:1,housing:1,gear:1,collections:1});
  report.checks.push({name:"private_image_packs_offline_reload",status:"PASS",...loaded});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
