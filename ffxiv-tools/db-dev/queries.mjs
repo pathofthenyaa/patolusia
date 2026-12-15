@@ -77,6 +77,17 @@ const definitions={
  gearSets:p=>q("SELECT s.id,s.name,s.payload FROM gear_set_item i JOIN gear_set s ON s.id=i.set_id WHERE i.item_id=? ORDER BY i.ordinal",[int(p.itemId)]),
  housingCatalogue:p=>q("SELECT i.id,i.name,i.description,i.icon,i.category_id,c.name AS category_name,h.search_category_id,h.dye_count,i.untradable,h.photo_hash,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM housing_item h JOIN item i ON i.id=h.item_id LEFT JOIN item_ui_category c ON c.id=i.category_id ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",page(p)),
  housingItem:p=>q("SELECT i.id,i.name,i.description,i.icon,i.category_id,c.name AS category_name,h.search_category_id,h.dye_count,i.untradable,h.photo_hash,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM housing_item h JOIN item i ON i.id=h.item_id LEFT JOIN item_ui_category c ON c.id=i.category_id WHERE i.id=?",[int(p.id,1)]),
+ marketCatalogue:p=>{
+  const list=(v,fn)=>{if(!Array.isArray(v)||v.length>100)throw Error("Invalid filter list");return JSON.stringify(v.map(fn));};
+  const cats=list(p.categories??[],v=>int(v)),jobs=list(p.jobs??[],v=>str(v,8)),terms=list(p.terms??[],v=>str(v,200));
+  const min=int(p.minLevel??0,0,999),max=int(p.maxLevel??999,0,999);
+  if(min>max)throw Error("Invalid level range");
+  return q("SELECT i.id,i.name,i.icon,i.untradable,i.equip_level,m.search_category_id,EXISTS(SELECT 1 FROM marketable x WHERE x.item_id=i.id) AS marketable,CASE WHEN NOT EXISTS(SELECT 1 FROM finder_extract e WHERE e.item_id=i.id) THEN NULL ELSE EXISTS(SELECT 1 FROM finder_extract e JOIN finder_source s ON s.source_id=e.source_id WHERE e.item_id=i.id AND s.type=21) END AS mog FROM market_item m JOIN item i ON i.id=m.item_id WHERE (json_array_length(?)=0 OR m.search_category_id IN (SELECT value FROM json_each(?))) AND i.equip_level BETWEEN ? AND ? AND (json_array_length(?)=0 OR EXISTS(SELECT 1 FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id AND j.abbreviation IN (SELECT value FROM json_each(?)))) AND (instr(m.folded_name,?)>0 OR NOT EXISTS(SELECT 1 FROM json_each(?) t WHERE instr(m.folded_name,t.value)=0)) ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",[cats,cats,min,max,jobs,jobs,str(p.folded??"",200),terms,...page(p)]);
+ },
+ marketTopology:p=>{
+  if(!["worlds","data-centers"].includes(p.kind))throw Error("Invalid Market topology");
+  return q("SELECT payload FROM external_record WHERE source=? ORDER BY rowid LIMIT ? OFFSET ?",["universalis-"+p.kind,...page(p)]);
+ },
  map:p=>q("SELECT * FROM map WHERE id=?",[int(p.id)])
 };
 export function buildQuery(name,params={}){
