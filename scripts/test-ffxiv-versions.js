@@ -281,3 +281,9 @@ assert.ok(dutySnapshot.details&&Object.keys(dutySnapshot.details).length>200);
 assert.ok(dutySnapshot.details[4].quests.length>0&&dutySnapshot.details[4].bosses.length>0);
 for(const r of dutySnapshot.rows){const detail=dutySnapshot.details[r.id];if(!detail)continue;for(const q of detail.quests){assert.ok(r.unlock.includes(q.id)&&q.name);}for(const b of detail.bosses){assert.ok(b.names.length&&b.order>0&&b.loot.every(id=>r.loot.includes(id)&&Object.hasOwn(dutySnapshot.items,id)));}}
 console.log("PASS — local duty quest and encounter data, loot references");
+
+assert.ok(Object.values(dutySnapshot.details).filter(d=>d.quests.some(q=>q.npc)).length>=200);
+assert.ok(dutySnapshot.details[4].quests.some(q=>q.npc==="Baderon"&&q.zone==="Limsa Lominsa Upper Decks"));
+assert.ok(Object.values(dutySnapshot.items).filter(x=>!x.name).length<100);
+assert.ok(dutyMarkup.includes("r.unlock.some(id=>!localQuests.some(q=>q.id===id&&q.npc))"));
+console.log("PASS — local NPC names, quest start coordinates and additional reward metadata");
