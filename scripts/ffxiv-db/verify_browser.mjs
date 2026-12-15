@@ -14,7 +14,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -85,9 +85,15 @@ try{
   const c=createDatasetClient({timeoutMs:180000});
   try{
    if(await c.status()!==null)throw Error("Expected clean storage");
+   const {createPackageInstaller}=await import("/db-dev/package-installer.mjs");
+   const installer=createPackageInstaller({client:c,directory:"/dataset/"});
+   const phases=[];
+   const result=await installer.install({onProgress:p=>{if(phases.at(-1)!==p.phase)phases.push(p.phase);}});
+   if(result.status!=="installed"||phases.join(",")!=="manifest,download,verify,install,complete")throw Error("Unexpected install phases");
+   const installed=result.dataset;
+   if((await installer.install()).status!=="current")throw Error("Unnecessary dataset update");
    const m=await (await fetch("/dataset/manifest.json")).json();
    const bytes=new Uint8Array(await (await fetch("/dataset/game.sqlite3")).arrayBuffer());
-   const installed=await c.install(m,bytes);
    const fates=await readFateCatalogue(c);
    const corrupt=bytes.slice();corrupt[100]^=1;
    let rejected=false;try{await c.install(m,corrupt);}catch(e){rejected=/checksum/.test(e.message);}
@@ -107,9 +113,10 @@ try{
   const c=createDatasetClient({timeoutMs:180000});
   try{
    const before=await c.status();
-   const m=await (await fetch("/update/manifest.json")).json();
-   const bytes=new Uint8Array(await (await fetch("/update/game.sqlite3")).arrayBuffer());
-   const after=await c.install(m,bytes);
+   const {createPackageInstaller}=await import("/db-dev/package-installer.mjs");
+   const result=await createPackageInstaller({client:c,directory:"/update/"}).install();
+   if(result.status!=="installed")throw Error("Expected dataset update");
+   const after=result.dataset;
    const rollback=await c.rollback();
    return {before,after,rollback};
   }finally{c.close();}
