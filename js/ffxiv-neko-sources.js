@@ -61,6 +61,7 @@ let worlds=null;
 async function loadMarket(fields,id,request,valid=()=>true){
  const prefs=marketScope(localStorage),{server,price}=fields;
  server.textContent="";price.textContent="Pobieram cenę…";
+ if(navigator.onLine===false){price.textContent="Cena niedostępna offline";return;}
  if(!prefs.scope){price.textContent="Wybierz rynek w ustawieniach.";return;}
  try{
   const result=lowest(await request("https://universalis.app/api/v2/"+encodeURIComponent(prefs.scope)+"/"+id+"?listings=20&entries=0"),prefs.tax);
