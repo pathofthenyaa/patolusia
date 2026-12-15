@@ -94,7 +94,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     for k,r in maps.items():
         db.execute("INSERT INTO map VALUES (?,?,?,?,?,?,?)",(k,ref("Map",k,"TerritoryType","TerritoryType",num(r,"TerritoryType"),territories),num(r,"PlaceName"),num(r,"SizeFactor"),num(r,"OffsetX"),num(r,"OffsetY"),r["Id"]))
     fates=index(root,"Fate")
-    db.executemany("INSERT INTO fate VALUES (?,?,?,?)",[(k,r["Name"],r["Description"],num(r,"ClassJobLevel")) for k,r in fates.items()])
+    db.executemany("INSERT INTO fate VALUES (?,?,?,?)",[(k,r["Name"].strip(),r["Description"],num(r,"ClassJobLevel")) for k,r in fates.items()])
     vistas=index(root,"Adventure")
     db.executemany("INSERT INTO vista VALUES (?,?,?,?,?,?,?,?)",[(k,r["Name"],num(r,"PlaceName"),r["Description"],num(r,"Emote"),num(r,"MinTime"),num(r,"MaxTime"),num(r,"Weather")) for k,r in vistas.items()])
     monsters=index(root,"BNpcName")
