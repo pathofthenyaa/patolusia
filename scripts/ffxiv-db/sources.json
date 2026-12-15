@@ -121,11 +121,6 @@
       "required": false
     },
     {
-      "id": "collect-armoire",
-      "url": "https://ffxivcollect.com/api/armoire?language=en",
-      "required": false
-    },
-    {
       "id": "collect-facewear",
       "url": "https://ffxivcollect.com/api/facewear?language=en",
       "required": false
@@ -137,8 +132,8 @@
     },
     {
       "id": "collect-blue",
-      "url": "https://ffxivcollect.com/api/blue?language=en",
-      "required": false
+      "url": "https://ffxivcollect.com/api/spells?language=en",
+      "required": true
     },
     {
       "id": "universalis-marketable",
