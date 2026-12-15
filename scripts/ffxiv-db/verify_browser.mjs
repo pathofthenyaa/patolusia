@@ -14,7 +14,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -54,7 +54,12 @@ const updated={...manifest,datasetVersion:"s"+manifest.schemaVersion+"-"+hash,da
 writeFileSync(join(root,"update/manifest.json"),JSON.stringify(updated));
 writeFileSync(join(root,"index.html"),"<!doctype html><meta charset=utf-8><title>Private SQLite browser test</title>");
 const walk=dir=>readdirSync(dir).flatMap(name=>{const p=join(dir,name);return statSync(p).isDirectory()?walk(p):[p];});
-const assets=["/index.html",...walk(join(root,"db-dev")).filter(p=>[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
+const shellMarkup=readFileSync(new URL("../../ffxiv-tools/index.html",import.meta.url),"utf8");
+const panelStart=shellMarkup.indexOf('<section class="index-card" id="datasetPanel">');
+const panelEnd=shellMarkup.indexOf("</section>",panelStart);
+assert.ok(panelStart>=0&&panelEnd>panelStart);
+writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
+const assets=["/index.html","/panel.html",...walk(join(root,"db-dev")).filter(p=>[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
 writeFileSync(join(root,"sw.js"),"const assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});");
 const mime={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
 const server=createServer((req,res)=>{
@@ -216,6 +221,21 @@ try{
  assert.equal(shared.version,manifest.datasetVersion);
  assert.equal(shared.fates,5);assert.ok(shared.items>0);
  report.checks.push({name:"shared_shell_reader_two_iframes_offline",status:"PASS",...shared});
+ const panel=await context.newPage();
+ await panel.goto(origin+"/panel.html");
+ await panel.locator("#datasetCheck").click();
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
+ await context.setOffline(false);
+ await panel.locator("#datasetInstall").click();
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,updated.datasetVersion);
+ await panel.locator("#datasetRollback").click();
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
+ await context.setOffline(true);
+ await panel.reload({waitUntil:"load"});
+ await panel.locator("#datasetCheck").click();
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
+ await panel.close();
+ report.checks.push({name:"shell_database_panel_install_rollback_offline_status",status:"PASS"});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
