@@ -89,3 +89,18 @@ Pinned Three.js 0.179.1 and @google/model-viewer 4.1.0 are staged in a separate 
 ## Dresser runtime UI integration
 
 CI 49589094119 verified the local Three.js and Model Viewer runtime probe. Dresser 1.201 now resolves the engine exclusively from the verified same-origin runtime directory/cache, including preview and slot/shape labs. The local runtime status/install action is available in the module; opening a model also attempts runtime preparation when online. Until the pinned runtime files are staged at the private deployment origin, a first-time installation cannot succeed; there is no silent CDN fallback. The supported initial GLB format is self-contained and does not use external decoder extensions (Draco, BasisU, Meshopt). The new acceptance test exercises the actual Dresser page with generated GLB fixtures offline. Game-model library/import pipeline, additional decoders if required, mobile acceptance, and private distribution remain open. The count-only inventory from CI 49589094119 identified 52,674 icons, 1,133 maps, 5,970 housing photos, 18,908 gear images and 476 collection images, plus 4,008 unsupported XIVAPI URLs. These are candidates, not acquired images.
+
+## Image packs stage 3 — multipart and XIVAPI formats
+
+XIVAPI icon assets support PNG, WebP and JPEG, and composed maps support the default or explicitly requested PNG/WebP/JPEG formats. Format remains part of the canonical URL; the inventory does not merge different encodings. FFXIV Collect uses WebP in published API examples. See https://v2.xivapi.com/api/docs and the next count-only CI report for the measured remaining unsupported URLs. This change does not assert that every earlier unsupported URL is now covered.
+
+A single category can now be packaged into multiple .ffpack files. Schema 1 single files remain supported; schema 2 part headers contain a shared SHA-256 set ID, 1-based part index and total part count. The set ID hashes the canonical ordered entries (including URL, size, content hash and MIME); all parts must be selected together, any order, no missing/duplicate parts or duplicate assets, maximum 128 parts, 100,000 assets, 64 GiB total, 1 GiB per part. Install verifies and stages all bytes before switching the category's pointer; cancellation, failure or quota error leaves the previous active pack intact. The UI shows total progress and current part. Actual supported capacity and mobile file-picker behavior remain device-test gates.
+
+Build from authorized locally exported images, using the inventory created earlier:
+
+```sh
+python3 scripts/ffxiv-db/build_asset_pack.py build-set icons /private/image-inventory.json /private/export /private/icons-set --part-mib 256
+````
+Repeat for maps, housing, gear and collections. Select all .ffpack parts of one category simultaneously; do not select the informational set-report.json. A missing candidate remains a blocker for a complete pack; acquisition and source availability are not verified yet. The builder refuses incomplete or changed source files, duplicate assets and an existing destination directory. No real game asset was downloaded or published in this step.
+
+Dresser renovation: user requested that Dresser development be deferred. Retain the completed runtime work, but do not require unfinished Dresser UI acceptance for the remaining catalogue and image-pack work. CI reports the actual UI test as SKIPPED by default; it remains available through the dresser_ui workflow_dispatch flag. The independently tested engine probe remains active. Dresser models and further 3D work are out of this phase.
