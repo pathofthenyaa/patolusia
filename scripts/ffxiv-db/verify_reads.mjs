@@ -3,7 +3,8 @@ import {DatabaseSync} from "node:sqlite";
 import {readFileSync,writeFileSync} from "node:fs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
-const [database,legacy,output]=process.argv.slice(2);
+import {readHuntCatalogue,compareHuntCatalogues} from "../../ffxiv-tools/db-dev/hunt-adapter.mjs";
+const [database,legacy,output,hunts="data/ffxiv-hunts.json"]=process.argv.slice(2);
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
 const db=new DatabaseSync(database,{readOnly:true});
 db.exec("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF");
@@ -16,7 +17,7 @@ const trade=db.prepare("SELECT shop_type,shop_id,trade_ordinal,item_id FROM shop
 const npcShop=db.prepare("SELECT shop_type,shop_id FROM shop_npc WHERE npc_id IS NOT NULL LIMIT 1").get();
 const parameters={
  itemSearch:{search:"Iron",limit:10},item:{id:itemId},recipes:{itemId},ingredients:{recipeId},categories:{},jobs:{},
- hunts:{limit:10},huntPoints:{id:huntId},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},
+ hunts:{limit:10},huntPoints:{id:huntId},huntCatalogue:{limit:10},huntMetadata:{},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},
  gathering:{itemId:first("SELECT source_item_id FROM gathering_node_item LIMIT 1","source_item_id")},
  treasure:{limit:10},treasureSpots:{itemId:mapItem},treasureRewards:{itemId:first("SELECT map_item_id FROM treasure_reward LIMIT 1","map_item_id")},
  duty:{limit:10},dutyRewards:{id:first("SELECT catalogue_id FROM duty_reward LIMIT 1","catalogue_id")},dutyDetails:{id:first("SELECT catalogue_id FROM duty_details LIMIT 1","catalogue_id")},
@@ -39,6 +40,8 @@ try{
  const adapter=await readFateCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
  const legacyRows=JSON.parse(readFileSync(legacy,"utf8")).rows;
  report.fateParity=compareFateCatalogues(legacyRows,adapter.data.rows);
- if(report.fateParity.status!=="PASS"){report.status="PARITY_DIFF";process.exitCode=1;}
+ const hunt=await readHuntCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
+ report.huntParity=compareHuntCatalogues(JSON.parse(readFileSync(hunts,"utf8")),hunt.data);
+ if(report.fateParity.status!=="PASS"||report.huntParity.status!=="PASS"){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
