@@ -1,0 +1,44 @@
+// Read-only named query contract. No caller-supplied SQL.
+const int=(v,min=0,max=2147483647)=>{if(!Number.isSafeInteger(v)||v<min||v>max)throw Error("Invalid integer");return v;};
+const str=(v,max=200)=>{if(typeof v!=="string"||v.length>max)throw Error("Invalid text");return v;};
+const page=p=>[int(p.limit??50,1,500),int(p.offset??0,0,1000000)];
+const like=v=>"%"+str(v??"").replace(/[\\%_]/g,x=>"\\"+x)+"%";
+const q=(sql,bind=[])=>({sql,bind});
+const definitions={
+ itemSearch:p=>q("SELECT i.id,i.name,i.icon,i.equip_level,i.item_level,i.category_id,CASE WHEN m.item_id IS NULL THEN 0 ELSE 1 END AS marketable FROM item i LEFT JOIN marketable m ON m.item_id=i.id WHERE i.name<>'' AND i.name LIKE ? ESCAPE '\\' AND (? IS NULL OR i.category_id=?) AND i.equip_level BETWEEN ? AND ? AND (? IS NULL OR EXISTS (SELECT 1 FROM item_job j WHERE j.item_id=i.id AND j.job_id=?)) AND (?=0 OR m.item_id IS NOT NULL) ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",[like(p.search),p.category==null?null:int(p.category),p.category==null?null:int(p.category),int(p.minLevel??0),int(p.maxLevel??999),p.job==null?null:int(p.job),p.job==null?null:int(p.job),p.marketableOnly===true?1:0,...page(p)]),
+ item:p=>q("SELECT i.*,c.name AS category,CASE WHEN m.item_id IS NULL THEN 0 ELSE 1 END AS marketable FROM item i LEFT JOIN item_ui_category c ON c.id=i.category_id LEFT JOIN marketable m ON m.item_id=i.id WHERE i.id=?",[int(p.id)]),
+ recipes:p=>q("SELECT r.*,i.name,i.icon FROM recipe r JOIN item i ON i.id=r.result_item_id WHERE r.result_item_id=? ORDER BY r.level,r.id",[int(p.itemId)]),
+ ingredients:p=>q("SELECT g.slot,g.item_id,g.amount,i.name,i.icon FROM recipe_ingredient g LEFT JOIN item i ON i.id=g.item_id WHERE g.recipe_id=? ORDER BY g.slot",[int(p.recipeId)]),
+ categories:()=>q("SELECT id,name,icon FROM item_ui_category WHERE name<>'' ORDER BY name,id"),
+ jobs:()=>q("SELECT id,name,abbreviation FROM job WHERE abbreviation<>'' ORDER BY id"),
+ hunts:p=>q("SELECT h.id,h.monster_id,h.map_id,h.expansion,h.stage,h.payload,m.name FROM hunt_entry h LEFT JOIN monster m ON m.id=h.monster_id WHERE (? IS NULL OR h.expansion=?) AND (? IS NULL OR h.stage=?) AND COALESCE(m.name,'') LIKE ? ESCAPE '\\' ORDER BY m.name COLLATE NOCASE,h.id LIMIT ? OFFSET ?",[p.expansion==null?null:str(p.expansion,16),p.expansion==null?null:str(p.expansion,16),p.stage==null?null:int(p.stage),p.stage==null?null:int(p.stage),like(p.search),...page(p)]),
+ huntPoints:p=>q("SELECT ordinal,x,y,z,payload FROM hunt_point WHERE entry_id=? ORDER BY ordinal",[str(p.id)]),
+ fates:p=>q("SELECT f.id,f.name,f.level,f.description,l.zone FROM fate f LEFT JOIN fate_location l ON l.fate_id=f.id WHERE f.name<>'' AND f.name LIKE ? ESCAPE '\\' AND (? IS NULL OR l.zone=?) AND f.level BETWEEN ? AND ? ORDER BY f.name COLLATE NOCASE,f.id LIMIT ? OFFSET ?",[like(p.search),p.zone==null?null:str(p.zone),p.zone==null?null:str(p.zone),int(p.minLevel??0),int(p.maxLevel??999),...page(p)]),
+ fateZones:()=>q("SELECT DISTINCT zone FROM fate_location WHERE zone IS NOT NULL ORDER BY zone COLLATE NOCASE"),
+ vistas:p=>q("SELECT v.*,h.expansion,h.number,h.x,h.y,h.payload FROM vista v JOIN vista_hint h ON h.vista_id=v.id WHERE (? IS NULL OR h.expansion=?) ORDER BY h.expansion,h.number,v.id LIMIT ? OFFSET ?",[p.expansion==null?null:str(p.expansion,16),p.expansion==null?null:str(p.expansion,16),...page(p)]),
+ gathering:p=>q("SELECT n.*,g.source_item_id,g.hidden,COALESCE(i.name,e.name) AS item_name FROM gathering_node_item g JOIN gathering_node n ON n.id=g.node_id LEFT JOIN item i ON i.id=g.item_id LEFT JOIN event_item e ON e.id=g.event_item_id WHERE g.source_item_id=? ORDER BY n.level,n.id,g.hidden",[int(p.itemId)]),
+ treasure:p=>q("SELECT t.*,i.name,i.icon FROM treasure_map t JOIN item i ON i.id=t.item_id WHERE i.name LIKE ? ESCAPE '\\' ORDER BY i.name,i.id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
+ treasureSpots:p=>q("SELECT * FROM treasure_spot WHERE item_id=? ORDER BY map_id,id",[int(p.itemId)]),
+ treasureRewards:p=>q("SELECT r.item_id,i.name,i.icon FROM treasure_reward r LEFT JOIN item i ON i.id=r.item_id WHERE r.map_item_id=? ORDER BY i.name,r.source_item_id",[int(p.itemId)]),
+ duty:p=>q("SELECT c.id,c.duty_id,c.name,c.type,c.expansion,c.level,c.payload FROM duty_catalogue c WHERE c.name LIKE ? ESCAPE '\\' AND (? IS NULL OR c.type=?) ORDER BY c.level,c.name,c.id LIMIT ? OFFSET ?",[like(p.search),p.type==null?null:str(p.type),p.type==null?null:str(p.type),...page(p)]),
+ dutyRewards:p=>q("SELECT r.item_id,i.name,i.icon FROM duty_reward r LEFT JOIN item i ON i.id=r.item_id WHERE r.catalogue_id=? ORDER BY i.name,r.source_item_id",[int(p.id)]),
+ dutyDetails:p=>q("SELECT payload FROM duty_details WHERE catalogue_id=?",[int(p.id)]),
+ itemSources:p=>q("SELECT source,source_target_id,payload FROM item_acquisition WHERE item_id=? ORDER BY source,ordinal LIMIT ? OFFSET ?",[int(p.itemId),...page(p)]),
+ fishing:p=>q("SELECT s.* FROM fishing_spot_item i JOIN fishing_spot s ON s.id=i.spot_id WHERE i.item_id=? ORDER BY s.level,s.id",[int(p.itemId)]),
+ shops:p=>q("SELECT s.shop_type,s.shop_id,s.trade_ordinal,s.amount,s.payload FROM shop_trade_line s WHERE s.role='items' AND s.item_id=? ORDER BY s.shop_type,s.shop_id,s.trade_ordinal LIMIT ? OFFSET ?",[int(p.itemId),...page(p)]),
+ trade:p=>q("SELECT t.role,t.source_id,t.item_id,t.amount,t.payload,i.name,i.icon FROM shop_trade_line t LEFT JOIN item i ON i.id=t.item_id WHERE t.shop_type=? AND t.shop_id=? AND t.trade_ordinal=? ORDER BY t.role,t.line_ordinal",[str(p.type),int(p.id),int(p.ordinal)]),
+ shopNpcs:p=>q("SELECT n.id,n.name,n.payload FROM shop_npc s JOIN source_npc n ON n.id=s.npc_id WHERE s.shop_type=? AND s.shop_id=? ORDER BY n.name,n.id",[str(p.type),int(p.id)]),
+ armoire:p=>q("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id WHERE i.name LIKE ? ESCAPE '\\' ORDER BY i.name,a.id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
+ blue:p=>q("SELECT * FROM blue_spell WHERE name LIKE ? ESCAPE '\\' ORDER BY number,id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
+ gearSets:p=>q("SELECT s.id,s.name,s.payload FROM gear_set_item i JOIN gear_set s ON s.id=i.set_id WHERE i.item_id=? ORDER BY s.name,s.id",[int(p.itemId)]),
+ map:p=>q("SELECT * FROM map WHERE id=?",[int(p.id)])
+};
+export function buildQuery(name,params={}){
+ if(typeof name!=="string"||!Object.hasOwn(definitions,name))throw Error("Unknown query");
+ if(!params||typeof params!=="object"||Array.isArray(params))throw Error("Invalid parameters");
+ return definitions[name](params);
+}
+export function runQuery(db,name,params={}){
+ const {sql,bind}=buildQuery(name,params);
+ return db.exec({sql,bind,rowMode:"object",returnValue:"resultRows"});
+}
