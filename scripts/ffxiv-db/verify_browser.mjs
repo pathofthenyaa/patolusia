@@ -463,9 +463,10 @@ try{
   let rejected=false;try{await store.installParts([parts[0]]);}catch{rejected=true;}
   if(!rejected||(await store.status("icons")).version!==old.version)throw Error("Incomplete set changed active package");
   const active=await store.installParts(parts.slice().reverse());
-  for(const url of urls){const img=new Image();img.src=url;await img.decode();if(img.naturalWidth!==3)throw Error("Wrong installed multipart asset");}
+  async function width(url){const response=await fetch(url,{cache:"no-store"}),object=URL.createObjectURL(await response.blob());try{const img=new Image();img.src=object;await img.decode();return img.naturalWidth;}finally{URL.revokeObjectURL(object);}}
+  for(const url of urls)if(await width(url)!==3)throw Error("Wrong installed multipart asset");
   if((await store.rollback("icons")).version!==old.version)throw Error("Rollback failed");
-  const img=new Image();img.src=urls[0];await img.decode();if(img.naturalWidth!==2)throw Error("Wrong restored image");
+  if(await width(urls[0])!==2)throw Error("Wrong restored image");
   return {count:active.count,parts:parts.length,incompleteRejected:rejected,rollback:true};
  });
  assert.deepEqual(multipart,{count:2,parts:2,incompleteRejected:true,rollback:true});
