@@ -39,6 +39,6 @@ try{
  const adapter=await readFateCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
  const legacyRows=JSON.parse(readFileSync(legacy,"utf8")).rows;
  report.fateParity=compareFateCatalogues(legacyRows,adapter.data.rows);
- if(report.fateParity.status!=="PASS")report.status="PARITY_DIFF";
+ if(report.fateParity.status!=="PASS"){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
