@@ -10,7 +10,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -104,13 +104,23 @@ try{
   const c=createDatasetClient({timeoutMs:180000});
   try{
    const status=await c.status(),fates=await readFateCatalogue(c);
+   const {readHuntCatalogue}=await import("/db-dev/hunt-adapter.mjs");
+   const {readVistaCatalogue,readGatheringCatalogue}=await import("/db-dev/static-adapters.mjs");
+   const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c);
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
-   return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length};
+   return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
+     hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length};
   }finally{c.close();}
  });
  assert.equal(offline.version,manifest.datasetVersion);
  assert.equal(offline.fates,1712);
  assert.ok(offline.items>0);
+ assert.equal(offline.hunts,1079);
+ assert.equal(offline.huntPoints,26474);
+ assert.equal(offline.vistas,340);
+ assert.equal(offline.gatheringNodes,592);
+ assert.equal(offline.gatheringItems,1127);
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
