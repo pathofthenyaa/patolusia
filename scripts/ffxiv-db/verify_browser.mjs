@@ -105,12 +105,12 @@ try{
   try{
    const status=await c.status(),fates=await readFateCatalogue(c);
    const {readHuntCatalogue}=await import("/db-dev/hunt-adapter.mjs");
-   const {readVistaCatalogue,readGatheringCatalogue}=await import("/db-dev/static-adapters.mjs");
-   const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c);
+   const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue}=await import("/db-dev/static-adapters.mjs");
+   const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c),duty=await readDutyCatalogue(c);
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
    return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
      hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
-     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length};
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length};
   }finally{c.close();}
  });
  assert.equal(offline.version,manifest.datasetVersion);
@@ -121,6 +121,9 @@ try{
  assert.equal(offline.vistas,340);
  assert.equal(offline.gatheringNodes,592);
  assert.equal(offline.gatheringItems,1127);
+ assert.equal(offline.duties,669);
+ assert.equal(offline.dutyItems,7015);
+ assert.equal(offline.dutyDetails,418);
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
