@@ -15,7 +15,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"));
@@ -60,8 +60,13 @@ const panelStart=shellMarkup.indexOf('<section class="index-card" id="datasetPan
 const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
-const assets=["/index.html","/panel.html",...walk(join(root,"db-dev")).filter(p=>[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
-writeFileSync(join(root,"sw.js"),"const assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});");
+const assets=["/index.html","/panel.html",...walk(join(root,"db-dev")).filter(p=>!p.startsWith(join(root,"db-dev/vendor")+sep)&&[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
+const productionSW=readFileSync(new URL("../../service-worker.js",import.meta.url),"utf8");
+const runtimeCacheName=productionSW.match(/^const RUNTIME_CACHE=.*;$/m)?.[0];
+const routeStart=productionSW.indexOf("async function runtimeCachedResponse("),routeEnd=productionSW.indexOf('self.addEventListener("fetch"',routeStart);
+assert.ok(runtimeCacheName&&routeStart>=0&&routeEnd>routeStart);
+const runtimeRoute=productionSW.slice(routeStart,routeEnd);
+writeFileSync(join(root,"sw.js"),runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin&&!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
 const mime={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
 const server=createServer((req,res)=>{
  try{
@@ -85,6 +90,9 @@ try{
   await navigator.serviceWorker.ready;
   if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
  });
+ const prepared=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
+ assert.equal(prepared.version,runtimeManifest.version);assert.equal(prepared.files,runtimeManifest.files.length);
+ report.checks.push({name:"verified_runtime_cache",status:"PASS",...prepared});
  const initial=await page.evaluate(async()=>{
   const {createDatasetClient}=await import("/db-dev/client.mjs");
   const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
@@ -134,6 +142,8 @@ try{
  await second.close();
  await context.setOffline(true);
  await page.reload({waitUntil:"load"});
+ const offlineRuntime=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
+ assert.deepEqual(offlineRuntime,prepared);
  const offline=await page.evaluate(async craftId=>{
   const {createDatasetClient}=await import("/db-dev/client.mjs");
   const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
