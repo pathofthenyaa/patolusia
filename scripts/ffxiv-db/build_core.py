@@ -80,7 +80,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     CREATE INDEX duty_reward_item ON duty_reward(item_id);
     CREATE TABLE duty_details(catalogue_id INTEGER PRIMARY KEY REFERENCES duty_catalogue(id),payload TEXT NOT NULL);
     CREATE TABLE local_source_metadata(path TEXT PRIMARY KEY,payload TEXT NOT NULL);
-    CREATE TABLE fate_location(fate_id INTEGER PRIMARY KEY REFERENCES fate(id),zone TEXT NOT NULL);
+    CREATE TABLE fate_location(fate_id INTEGER PRIMARY KEY REFERENCES fate(id),zone TEXT);
     """)
     def dump(v): return json.dumps(v,ensure_ascii=False,separators=(",",":"))
     def local(path): return json.loads((root/"patolusia"/path).read_text(encoding="utf-8"))
@@ -293,7 +293,7 @@ def build(root, output):
             raise ValueError("database integrity failed")
         db.commit()
         gaps=db.execute("SELECT source,field,target,count(*) FROM unresolved GROUP BY source,field,target ORDER BY source,field,target").fetchall()
-        report={"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core and curated module adapters; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
+        report={"unknown_fate_zones":db.execute("SELECT count(*) FROM fate_location WHERE zone IS NULL").fetchone()[0],"unlinked_duty_catalogue":db.execute("SELECT count(*) FROM duty_catalogue WHERE duty_id IS NULL").fetchone()[0],"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core and curated module adapters; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
     finally:
         db.close()
     return report
@@ -308,9 +308,15 @@ def main():
     if a.output.exists(): raise FileExistsError(a.output)
     with tempfile.TemporaryDirectory(dir=a.output.parent) as tmp:
         staged=Path(tmp)/"core.sqlite"
-        report=build(a.snapshot,staged)
+        try:
+            report=build(a.snapshot,staged)
+        except Exception as exc:
+            a.report.parent.mkdir(parents=True,exist_ok=True)
+            a.report.write_text(json.dumps({"status":"FAIL","error_type":type(exc).__name__,"error":str(exc)},indent=2)+"\n")
+            raise
         report["database"]=digest(staged)
         staged.replace(a.output)
+    a.report.parent.mkdir(parents=True,exist_ok=True)
     a.report.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
 if __name__=="__main__":
