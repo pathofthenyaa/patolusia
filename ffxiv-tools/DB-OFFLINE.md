@@ -123,3 +123,18 @@ python3 scripts/ffxiv-db/build_asset_pack.py build-set icons /private/image-inve
 ```
 
 Repeat the final command for each fully covered category. Optional --mapping accepts an explicitly prepared local mapping JSON; --kind limits the preparation to selected categories. Do not treat an incomplete coverage report or a generated fixture as a production asset package. Real image collection and actual export sizes cannot be verified without access to the authorized source files. No raw image data was published.
+
+
+## Local game icon exporter and probe
+
+The read-only exporter uses pinned Lumina 7.6.1 (.NET SDK 10) to decode the first BGRA mip from each explicitly inventoried `ui/icon/...tex` texture and encode PNG with alpha. No game archive is modified; no game graphics are downloaded by the icon exporter. Source: https://github.com/NotAdam/Lumina/tree/7.6.1. Actual game decoding requires the local installation and remains a device-side acceptance gate.
+
+Run from the root of a current local Patolusia checkout:
+
+```sh
+python3 scripts/ffxiv-db/export_assets.py
+```
+
+The script discovers common Steam install locations, or accepts `--game /path/to/FINAL FANTASY XIV Online`. Its working directory defaults to ~/FFXIV-Offline-Assets; use --work for a separate directory outside the repository and game installation. An existing local SQLite database can be passed with --db. Otherwise the script acquires the locked metadata sources and builds the core locally. By default it selects 40 distinct game texture paths, deduplicating alternate requested encodings. It creates icon-export-report.json under export/, result-sample.json, a prepared sample directory and, only if every selected icon candidate is present, a sample icon package. Sample packs are not production-complete categories and must not replace an installed production pack.
+
+An optional `--map-samples 3` retrieves up to three composed XIVAPI map images sequentially for the diagnostic, only if permitted by the provider and rights holder. It is not a bulk downloader or an implementation of local map composition. Full icon export is enabled by --full-icons; do not activate a full category if any expected texture is missing. Housing/Gear/Collection photos and complete composed maps still require separate authorized exports. No full image library or game asset is published. CI compiles the exporter and tests the planning code without acquiring game images.
