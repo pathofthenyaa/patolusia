@@ -50,6 +50,21 @@ const definitions={
  shopNpcs:p=>q("SELECT n.id,n.name,n.payload FROM shop_npc s JOIN source_npc n ON n.id=s.npc_id WHERE s.shop_type=? AND s.shop_id=? ORDER BY n.name,n.id",[str(p.type),int(p.id)]),
  armoire:p=>q("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id WHERE i.name LIKE ? ESCAPE '\\' ORDER BY i.name,a.id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
  blue:p=>q("SELECT * FROM blue_spell WHERE name LIKE ? ESCAPE '\\' ORDER BY number,id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
+ finderItem:p=>q("SELECT i.*,c.name AS job_category_name,(SELECT json_group_array(abbreviation) FROM (SELECT j.abbreviation FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id ORDER BY j.id)) AS jobs,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM item i LEFT JOIN finder_reference c ON c.namespace='ClassJobCategory' AND c.id=i.job_category_id WHERE i.id=?",[int(p.id,1)]),
+ finderExtract:p=>q("SELECT source_id,item_id,payload FROM finder_extract WHERE item_id=?",[int(p.id,1)]),
+ finderSources:p=>q("SELECT s.ordinal,s.type,s.payload FROM finder_extract e JOIN finder_source s ON s.source_id=e.source_id WHERE e.item_id=? ORDER BY s.ordinal",[int(p.id,1)]),
+ finderReference:p=>{
+  const id=int(p.id,1);
+  switch(p.namespace){
+   case "Item":return q("SELECT name FROM item WHERE id=?",[id]);
+   case "BNpcName":return q("SELECT name FROM monster WHERE id=?",[id]);
+   case "Fate":return q("SELECT name FROM fate WHERE id=?",[id]);
+   case "PlaceName":case "Quest":case "Achievement":case "ENpcResident":case "TeamcraftInstance":return q("SELECT name FROM finder_reference WHERE namespace=? AND id=?",[p.namespace,id]);
+   default:throw Error("Unsupported Finder namespace");
+  }
+ },
+ finderExtractPage:p=>q("SELECT source_id,item_id,payload FROM finder_extract ORDER BY source_id LIMIT ? OFFSET ?",page(p)),
+ finderSourcePage:p=>q("SELECT source_id,ordinal,type,payload FROM finder_source ORDER BY source_id,ordinal LIMIT ? OFFSET ?",page(p)),
  collectionRecords:p=>{
   const sources=["mounts","minions","orchestrions","hairstyles","fashions","achievements","emotes","bardings","titles","facewear","triad-cards","blue"];
   if(!sources.includes(p.category))throw Error("Invalid collection category");
