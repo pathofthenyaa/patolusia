@@ -9,16 +9,19 @@ import json
 from pathlib import Path
 import sqlite3
 import tempfile
+import unicodedata
 from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=10;
+PRAGMA user_version=11;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
 CREATE INDEX item_name ON item(name COLLATE NOCASE);
 CREATE INDEX item_category ON item(category_id,equip_level);
+CREATE TABLE market_item(item_id INTEGER PRIMARY KEY REFERENCES item(id),search_category_id INTEGER NOT NULL,folded_name TEXT NOT NULL);
+CREATE INDEX market_item_category ON market_item(search_category_id,item_id);
 CREATE TABLE housing_item(item_id INTEGER PRIMARY KEY REFERENCES item(id),search_category_id INTEGER NOT NULL,dye_count INTEGER NOT NULL CHECK(dye_count>=0),photo_hash TEXT);
 CREATE TABLE job(id INTEGER PRIMARY KEY,name TEXT NOT NULL,abbreviation TEXT NOT NULL);
 CREATE TABLE item_job(item_id INTEGER NOT NULL REFERENCES item(id),job_id INTEGER NOT NULL REFERENCES job(id),PRIMARY KEY(item_id,job_id));
@@ -404,7 +407,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v10; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v11; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -481,8 +484,9 @@ def build(root, output):
                     # Preserve upstream record without assuming cross-source ID equivalence.
                     key=str(record["id"]) if isinstance(record,dict) and record.get("id") is not None else str(i)
                     db.execute("INSERT INTO external_record VALUES (?,?,?)",(source,key,json.dumps(record,ensure_ascii=False,separators=(",",":"))))
+        db.executemany("INSERT INTO market_item VALUES (?,?,?)",[(k,num(r,"ItemSearchCategory"),"".join(c for c in unicodedata.normalize("NFKD",r["Name"]).lower() if unicodedata.category(c)[0] in ("L","N"))) for k,r in items.items() if k>0 and r["Name"].strip()])
         import_housing(db,root,items)
-        tables=("housing_item","item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
+        tables=("market_item","housing_item","item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
         tables+=import_supplemental(db,root,items,territories,unresolved,ref)
         tables+=import_acquisition(db,root,items,unresolved,ref)
         tables+=import_finder(db,root,items,unresolved)
