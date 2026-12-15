@@ -2,9 +2,11 @@
 import {runtimePrepared} from "./catalogue-loader.mjs";
 import {resolveDatasetAccess} from "./dataset-service.mjs";
 import {createFinderSession} from "./finder-adapter.mjs";
+import {createHousingSession} from "./housing-adapter.mjs";
+import {createMarketSession} from "./market-adapter.mjs";
 import {readGatheringCatalogue} from "./static-adapters.mjs";
 export function createItemAccess({prepared=runtimePrepared,accessFactory=resolveDatasetAccess}={}){
- let access=null,session=null,gathering=null;
+ let access=null,session=null,gathering=null,housing=null,market=null;
  async function local(){
   if(!await prepared())return null;
   access??=accessFactory();
@@ -13,7 +15,7 @@ export function createItemAccess({prepared=runtimePrepared,accessFactory=resolve
   if(session?.datasetVersion!==status.datasetVersion){
    session=await createFinderSession(access.reader);
    if(session.datasetVersion!==status.datasetVersion)throw Error("Dataset changed");
-   gathering=null;
+   gathering=null;housing=null;market=null;
   }
   return session;
  }
@@ -27,7 +29,8 @@ export function createItemAccess({prepared=runtimePrepared,accessFactory=resolve
   if(kind==="instances")return Object.fromEntries(await Promise.all(ids.map(async id=>[id,{en:await s.reference("TeamcraftInstance",id)}])));
   throw Error("Unsupported source");
  }
- return {local,gather,tc,close(){access?.close();access=null;session=null;gathering=null;}};
+ async function extra(kind){const s=await local();if(!s)return null;const result=kind==="housing"?(housing??=await createHousingSession(access.reader)):(market??=await createMarketSession(access.reader));if(result.datasetVersion!==s.datasetVersion){housing=null;market=null;throw Error("Dataset changed");}return result;}
+ return {local,gather,tc,housing:()=>extra("housing"),market:()=>extra("market"),close(){access?.close();access=null;session=null;gathering=null;housing=null;market=null;}};
 }
 export function localSearchTerms(value){
  const folded=v=>String(v??"").normalize("NFKD").toLowerCase().replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu,"");
