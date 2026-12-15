@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=7;
+PRAGMA user_version=8;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -77,7 +77,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     CREATE TABLE treasure_dungeon(id INTEGER PRIMARY KEY,name TEXT NOT NULL,level INTEGER NOT NULL,expansion TEXT NOT NULL,mechanic TEXT NOT NULL,ordinal INTEGER NOT NULL UNIQUE);
     CREATE TABLE treasure_dungeon_item(dungeon_id INTEGER NOT NULL REFERENCES treasure_dungeon(id),kind TEXT NOT NULL,item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,ordinal INTEGER NOT NULL,PRIMARY KEY(dungeon_id,kind,source_item_id),UNIQUE(dungeon_id,kind,ordinal));
     CREATE TABLE gear_set(id TEXT PRIMARY KEY,name TEXT NOT NULL,payload TEXT NOT NULL);
-    CREATE TABLE gear_set_item(set_id TEXT NOT NULL REFERENCES gear_set(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(set_id,source_item_id));
+    CREATE TABLE gear_set_item(set_id TEXT NOT NULL REFERENCES gear_set(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,ordinal INTEGER NOT NULL,PRIMARY KEY(set_id,source_item_id),UNIQUE(source_item_id,ordinal));
     CREATE INDEX gear_item_lookup ON gear_set_item(item_id);
     CREATE TABLE duty_catalogue(id INTEGER PRIMARY KEY,duty_id INTEGER REFERENCES duty(id),name TEXT NOT NULL,type TEXT NOT NULL,expansion TEXT,level INTEGER NOT NULL,payload TEXT NOT NULL);
     CREATE TABLE duty_item_display(source_item_id INTEGER PRIMARY KEY,item_id INTEGER REFERENCES item(id),name TEXT,icon TEXT,category TEXT NOT NULL);
@@ -208,11 +208,11 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
         db.execute("INSERT INTO gear_set VALUES (?,?,?)",(k,r["name"],payload(r,{"name"})))
     for key,sets in d["items"].items():
         v=int(key)
-        for k in dict.fromkeys(sets):
+        for ordinal,k in enumerate(dict.fromkeys(sets)):
             if k not in d["sets"]:
                 unresolved(path,key,"set","gear_set",k)
                 continue
-            db.execute("INSERT INTO gear_set_item VALUES (?,?,?)",(k,ref(path,k,"item","Item",v,items),v))
+            db.execute("INSERT INTO gear_set_item VALUES (?,?,?,?)",(k,ref(path,k,"item","Item",v,items),v,ordinal))
     path="ffxiv-tools/data/duty-catalogue.json"
     d=local(path)
     meta(path,d,{"rows","items","details"})
@@ -348,7 +348,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v7; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v8; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
