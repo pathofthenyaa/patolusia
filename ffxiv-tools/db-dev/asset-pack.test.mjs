@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash,webcrypto} from "node:crypto";
-import {inspectAssetPack,createAssetPackStore,validateAssetManifest} from "./asset-pack.mjs";
+import {inspectAssetPack,inspectAssetSet,createAssetPackStore,validateAssetManifest} from "./asset-pack.mjs";
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 const url="https://v2.xivapi.com/api/asset?format=png&path=ui%2Ficon%2F000000%2F000058.tex";
 const origin="https://local.test";
@@ -49,4 +49,41 @@ test("photo keys preserve Unicode paths and reject unrelated resources",()=>{
  assert.equal(C.key("https://ffxivcollect.com/api/mounts"),null);
  assert.equal(C.key("https://www.ffxivcollection.com/en/abes-jacket/"),null);
  assert.equal(C.key("https://en.ff14housing.com/images/pic/abcdef12345_img1.jpg?x=1"),null);
+});
+
+test("XIVAPI WebP and JPEG are distinct canonical assets",()=>{
+ const C=globalThis.FFXIVOfflineAssets;
+ const webp="https://v2.xivapi.com/api/asset?format=webp&path=ui%2Ficon%2F068000%2F068352_hr1.tex";
+ assert.equal(C.key("https://v2.xivapi.com/api/asset?path=ui/icon/068000/068352_hr1.tex&format=webp").url,webp);
+ assert.equal(C.key(webp.replace("webp","jpg")).kind,"icons");
+ assert.notEqual(C.key(webp.replace("webp","png")).url,webp);
+ assert.equal(C.key("https://v2.xivapi.com/api/asset/map/s1d1/00?format=webp").kind,"maps");
+ assert.equal(C.key(webp.replace("webp","html")),null);
+});
+function multipart({bad=false,duplicate=false,wrongGroup=false}={}){
+ const entries=[0,1].map(i=>({url:i&&!duplicate?url.replace("000058.tex","000059.tex"):url,size:png.length,sha256:createHash("sha256").update(png).digest("hex"),mime:"image/png"}));
+ const setId=wrongGroup?"0".repeat(64):createHash("sha256").update(JSON.stringify({kind:"icons",entries})).digest("hex");
+ return entries.map((entry,i)=>{
+  const h=Buffer.from(JSON.stringify({schema:2,kind:"icons",entries:[entry],part:{setId,index:i+1,count:2}}));
+  const prefix=Buffer.alloc(4);prefix.writeUInt32LE(h.length);
+  const bytes=Buffer.from(png);if(bad&&i===1)bytes[bytes.length-1]^=1;
+  return new Blob([prefix,h,bytes]);
+ });
+}
+test("multipart requires complete coherent set; failed update keeps active package",async()=>{
+ const {store}=fixture(),old=await store.install(pack(4)),parts=multipart();
+ const inspected=await inspectAssetSet(parts.slice().reverse());
+ assert.equal(inspected.count,2);assert.equal(inspected.parts[0].part.index,1);
+ await assert.rejects(store.installParts([parts[0]]),/Incomplete/);
+ await assert.rejects(store.installParts([parts[0],parts[0]]),/Duplicate/);
+ await assert.rejects(store.installParts(multipart({duplicate:true})),/Invalid multipart entries/);
+ await assert.rejects(store.installParts(multipart({wrongGroup:true})),/checksum/);
+ await assert.rejects(store.installParts(multipart({bad:true})),/Invalid asset/);
+ assert.equal((await store.status("icons")).version,old.version);
+ const controller=new AbortController();
+ await assert.rejects(store.installParts(parts,{signal:controller.signal,onProgress:p=>{if(p.part===2)controller.abort();}}),/abort/i);
+ assert.equal((await store.status("icons")).version,old.version);
+ const current=await store.installParts(parts.slice().reverse());assert.equal(current.count,2);assert.equal(current.version,inspected.version);
+ assert.equal((await store.rollback("icons")).version,old.version);
+ assert.equal((await store.installParts(parts)).version,current.version);
 });
