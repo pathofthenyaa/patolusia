@@ -59,8 +59,28 @@ function canonical(value){
 }
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
 export function compareStaticCatalogues(old,next,kind){
- const count=d=>kind==="vista"?Object.values(d.groups).reduce((n,g)=>n+g.length,0):d.nodes.length;
+ const count=d=>kind==="vista"?Object.values(d.groups).reduce((n,g)=>n+g.length,0):kind==="duty"?d.rows.length:d.nodes.length;
  const result={status:equal(old,next)?"PASS":"DIFF",legacyRows:count(old),relationalRows:count(next)};
- if(kind==="gathering"){result.legacyItems=Object.keys(old.items).length;result.relationalItems=Object.keys(next.items).length;}
+ if(kind==="gathering"||kind==="duty"){result.legacyItems=Object.keys(old.items).length;result.relationalItems=Object.keys(next.items).length;}
+ if(kind==="duty"){result.legacyDetails=Object.keys(old.details).length;result.relationalDetails=Object.keys(next.details).length;}
  return result;
+}
+
+export async function readDutyCatalogue(client){
+ const s=await session(client),meta=await s.metadata("dutyMetadata"),items={},rows=[],details={},ids=new Set();
+ for(const r of await s.pages("dutyDisplay")){
+  if(!Number.isSafeInteger(r.source_item_id)||Object.hasOwn(items,r.source_item_id)||(r.name!==null&&typeof r.name!=="string")||(r.icon!==null&&typeof r.icon!=="string")||typeof r.category!=="string")throw Error("Invalid Duty item");
+  items[r.source_item_id]={name:r.name,icon:r.icon,category:r.category};
+ }
+ for(const row of await s.pages("dutyCatalogue")){
+  const {_sourceOrdinal,...extra}=JSON.parse(row.payload);
+  const r={...extra,id:row.id,name:row.name,type:row.type,expansion:row.expansion,level:row.level,loot:JSON.parse(row.loot)};
+  if(!Number.isSafeInteger(r.id)||ids.has(r.id)||_sourceOrdinal!==rows.length||!Number.isSafeInteger(row.duty_id)||!r.name||!Array.isArray(r.loot)||!r.loot.every(id=>Object.hasOwn(items,id))||!Array.isArray(r.unlock))throw Error("Invalid Duty row");
+  ids.add(r.id);rows.push(r);
+ }
+ for(const row of await s.pages("dutyAllDetails")){
+  if(!ids.has(row.catalogue_id)||Object.hasOwn(details,row.catalogue_id))throw Error("Invalid Duty details");
+  details[row.catalogue_id]=JSON.parse(row.payload);
+ }
+ return {datasetVersion:s.version,data:{...meta,rows,items,details}};
 }
