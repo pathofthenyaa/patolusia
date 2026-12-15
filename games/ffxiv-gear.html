@@ -86,7 +86,7 @@ function goResults(){restoreGeneration++;if(housingScreen==="search")searchScrol
 function goSearch(){restoreGeneration++;showHousingScreen("search");renderFavorites();window.scrollTo(0,searchScroll);updateHousingShell();}
 let detailRow=null,detailAbort=null,listScroll=0;
 function setDescription(f){const desc=typeof f?.Description==="string"?f.Description.trim():"";$("detailDescription").textContent=desc;$("descriptionPanel").hidden=!desc;}
-async function loadDescription(id,token){const abort=new AbortController();detailAbort=abort;const timer=setTimeout(()=>abort.abort(),6000);try{const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields","Description");url.searchParams.set("language","en");const res=await fetch(url,{signal:abort.signal,headers:{Accept:"application/json"}});if(!res.ok)return;const data=await res.json();if(token===detailToken)setDescription(data.fields);}catch(e){/* Optional description. */}finally{clearTimeout(timer);if(detailAbort===abort)detailAbort=null;}}
+async function loadDescription(id,token){try{const local=await localGear();if(local){const r=await local.item(id);if(token===detailToken)setDescription(r.fields);return;}}catch(e){return;}const abort=new AbortController();detailAbort=abort;const timer=setTimeout(()=>abort.abort(),6000);try{const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields","Description");url.searchParams.set("language","en");const res=await fetch(url,{signal:abort.signal,headers:{Accept:"application/json"}});if(!res.ok)return;const data=await res.json();if(token===detailToken)setDescription(data.fields);}catch(e){/* Optional description. */}finally{clearTimeout(timer);if(detailAbort===abort)detailAbort=null;}}
 function buildQuery(opts){
  const ids=slots.find(x=>x[0]===opts.category)?.[2]||allSlots;
  const clauses=[ids.length===1?"+EquipSlotCategory="+ids[0]:"+("+ids.map(id=>"EquipSlotCategory="+id).join(" ")+")","+LevelEquip>0"];
@@ -118,6 +118,15 @@ function itemCard(row,origin="results"){
  b.append(imgFor(f.Icon?.path_hr1||f.Icon?.path),make("strong","",f.Name),make("small","",categoryName(f)),make("small","",levelText(f)),make("small","",typeof f.DyeCount!=="number"?"Barwienie: nieznane":f.DyeCount>0?"Barwienie: "+f.DyeCount:"Bez barwienia"));
  b.onclick=()=>openDetail(row,{origin});return b;
 }
+let gearItemAccess=null,gearSearchVersion=null,gearDetailVersion=null;
+async function localGear(){if(!gearItemAccess){const {createItemAccess}=await import("../ffxiv-tools/db-dev/item-access.mjs");gearItemAccess=createItemAccess();}return gearItemAccess.local();}
+async function equipmentParams(){
+ const opts=Object.fromEntries(FILTER_IDS.map(id=>[id,filterValue(id)]));
+ buildQuery(opts);
+ const {localSearchTerms}=await import("../ffxiv-tools/db-dev/item-access.mjs");
+ return {...localSearchTerms(opts.query),slots:slots.find(x=>x[0]===opts.category)?.[2]||allSlots,job:jobs.includes(opts.job)?opts.job:"",minLevel:opts.levelOne?1:Number(opts.levelMin)||1,maxLevel:opts.levelOne?1:Number(opts.levelMax)||999,minItemLevel:Number(opts.ilvlMin)||0,maxItemLevel:Number(opts.ilvlMax)||9999,dye:opts.dye||"",trade:opts.trade||""};
+}
+let gearLocalFilters=null;
 async function load(reset){
  if(busy)return;
  if(reset){let next;try{next=buildQuery(Object.fromEntries(FILTER_IDS.map(id=>[id,filterValue(id)])));}catch(e){if(housingScreen!=="results")goResults();seen.clear();catalogRows.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;$("more").hidden=true;status(e.message,true);$("nekoSearchPanel").classList.remove("neko-search-collapsed");return;}if(housingScreen!=="results")goResults();$("nekoSearchPanel").classList.add("neko-search-collapsed");window.scrollTo(0,0);seen.clear();catalogRows.clear();cursor=null;$("results").replaceChildren();$("resultsPanel").hidden=true;activeQuery=next;}
@@ -127,9 +136,7 @@ async function load(reset){
  const start=performance.now(),abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);
  let http="brak",raw="";
  try{
-  const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();
-  if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));
-  const data=JSON.parse(raw);if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
+  let data;const local=await localGear();if(!reset&&gearSearchVersion!==(local?.datasetVersion??null))throw Error("Baza zmieniona; rozpocznij wyszukiwanie ponownie");gearSearchVersion=local?.datasetVersion??null;if(local){if(reset)gearLocalFilters=await equipmentParams();const offset=reset?0:Number(cursor);const results=await local.equipmentSearch({...gearLocalFilters,limit:40,offset});data={results,next:results.length===40?String(offset+40):null};}else{const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));data=JSON.parse(raw);}if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
   for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
   cursor=typeof data.next==="string"&&data.next!==cursor?data.next:null;
   status(seen.size?"Wczytano "+seen.size+" pozycji"+(cursor?" · są kolejne":""):"Brak wyników.");
@@ -195,14 +202,14 @@ function questAcquisitionFields(f){
  const location=sourceName(place?.Map?.fields?.PlaceName?.fields?.Name,"")||sourceName(place?.Territory?.fields?.PlaceName?.fields?.Name,"")||sourceName(f?.PlaceName?.fields?.Name,"");
  return {name:sourceName(f?.Name,""),npc,location};
 }
-async function resolveQuestAcquisition(id,signal){
+async function resolveQuestAcquisition(id,signal){const local=await localGear();if(local){return {name:await local.reference("Quest",id)||"",npc:"",location:""};}
  const url=new URL(API+"sheet/Quest/"+id);url.searchParams.set("language","en");url.searchParams.set("fields","Name,IssuerStart.Singular,IssuerLocation.Map.PlaceName.Name,IssuerLocation.Territory.PlaceName.Name,PlaceName.Name");
  try{const r=await sourceRequest(url,signal);if(Number(r.row_id)===id){const q=questAcquisitionFields(r.fields);if(q.name)return q;}}catch(e){if(signal.aborted)throw e;}
  const name=await resolveAcquisitionRef(acquisitionRef("Quest",id),signal);return {name,npc:"",location:""};
 }
 async function resolveAcquisitionRef(ref,signal){
  const key=ref.sheet+":"+ref.id+":"+ref.field;if(acquisitionNames.has(key))return acquisitionNames.get(key);
- let name="";
+ let name="";const local=await localGear();if(local){if(signal?.aborted)throw Error("Anulowano");if(ref.sheet==="QuestDetails")return {name:await local.reference("Quest",ref.id)||"",npc:"",location:""};if(ref.sheet==="MapPlace"){const maps=await local.locations("maps",[ref.id]),place=sourceId(maps[ref.id]?.placename_id);if(!place)return "";const places=await local.locations("places",[place]);return sourceName(places[place],"")||await local.reference("PlaceName",place)||"";}if(ref.sheet==="TeamcraftPlace"){const places=await local.locations("places",[ref.id]);return sourceName(places[ref.id],"")||await local.reference("PlaceName",ref.id)||"";}return await local.reference(ref.sheet==="Instance"?"TeamcraftInstance":ref.sheet,ref.id)||"";}
  if(ref.sheet==="QuestDetails"){name=await resolveQuestAcquisition(ref.id,signal);if(!name.name)return "";}
  else if(ref.sheet==="Instance"){const r=await sourceRequest(TC_INSTANCES+ref.id,signal);const v=r?.[ref.id];name=sourceName(v?.name??v?.Name??v,"");}
  else if(ref.sheet==="MapPlace"){const r=await sourceRequest(TC_MAPS+ref.id,signal),place=sourceId(r?.[ref.id]?.placename_id);if(place)name=await resolveAcquisitionRef(acquisitionRef("TeamcraftPlace",place),signal);}
@@ -230,8 +237,8 @@ function renderSourceRows(sources,id,signal,valid){
 async function loadSources(row,token){
  sourceAbort?.abort();const abort=new AbortController();sourceAbort=abort;const run=++sourceRun,valid=()=>token===detailToken&&run===sourceRun&&!abort.signal.aborted;const id=row.row_id;const list=$("sourceList"),status=$("sourceStatus"),retry=$("sourceRetry");list.replaceChildren();status.textContent="Sprawdzam źródła…";retry.hidden=true;
  const errors=[];
- const sources=(async()=>{try{const result=await sourceRequest(TC_EXTRACTS+id,abort.signal);if(!valid())return;const item=result?.[id];if(!item||Number(item.id)!==id||!Array.isArray(item.sources))throw Error("Brak rekordu Teamcraft");renderSourceRows(item.sources,id,abort.signal,valid);}catch(e){if(valid())errors.push("Źródła Teamcraft niedostępne.");}})();
- const market=(async()=>{if(row.fields.IsUntradable===true)return;try{const items=await marketableItems();if(!valid()||!items.has(id))return;const {box,body}=FFXIVSourceUI.card("market");box.classList.add("market-source");const fields=FFXIVSourceUI.marketFields(body);FFXIVSourceUI.action(body,sourceLink("ffxiv-market.html",id,"Sprawdź ceny"));list.append(box);void FFXIVSourceUI.loadMarket(fields,id,url=>sourceRequest(url,abort.signal),valid);}catch(e){if(valid())errors.push("Nie udało się potwierdzić dostępności na Market Board.");}})();
+ const sources=(async()=>{try{const local=await localGear(),item=local?await local.extracts(id):(await sourceRequest(TC_EXTRACTS+id,abort.signal))?.[id];if(!valid())return;if(!item||Number(item.id)!==id||!Array.isArray(item.sources))throw Error("Brak rekordu Teamcraft");renderSourceRows(item.sources,id,abort.signal,valid);}catch(e){if(valid())errors.push("Źródła Teamcraft niedostępne.");}})();
+ const market=(async()=>{if(row.fields.IsUntradable===true)return;try{const local=await localGear(),available=local?(await local.item(id)).marketable:(await marketableItems()).has(id);if(!valid()||!available)return;const {box,body}=FFXIVSourceUI.card("market");box.classList.add("market-source");const fields=FFXIVSourceUI.marketFields(body);FFXIVSourceUI.action(body,sourceLink("ffxiv-market.html",id,"Sprawdź ceny"));list.append(box);void FFXIVSourceUI.loadMarket(fields,id,url=>sourceRequest(url,abort.signal),valid);}catch(e){if(valid())errors.push("Nie udało się potwierdzić dostępności na Market Board.");}})();
  await Promise.all([sources,market]);if(!valid())return;
  const marketBox=list.querySelector(".market-source");if(marketBox)list.append(marketBox);
 
@@ -249,7 +256,7 @@ function gearKeys(row){return (publishedGearIndex?.items[String(row.row_id)]||[]
 function chooseGearSet(row,preferred){const keys=gearKeys(row);return keys.includes(preferred)?preferred:keys.find(k=>publishedGearIndex.sets[k].name===row.fields.Name)||keys[0]||null;}
 function gearSetFor(row){const key=chooseGearSet(row,activeGearSet);return key?publishedGearIndex.sets[key]:null;}
 function otherGearMembers(row){return (gearSetFor(row)?.members||[]).filter(member=>member.id!==row.row_id);}
-function resolveGearName(member){const id=member.id,known=member.name||gearNames.get(id)||gearDetailCache.get(id)?.fields.Name||catalogRows.get(id)?.fields.Name||favorites.get(id)?.fields.Name;if(known){cacheGearName(id,known);return Promise.resolve(known);}if(gearNameRequests.has(id))return gearNameRequests.get(id);const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields","Name");url.searchParams.set("language","en");const p=sourceRequest(url).then(r=>{if(Number(r.row_id)!==id||typeof r.fields?.Name!=="string"||!r.fields.Name.trim())throw Error("Brak nazwy");cacheGearName(id,r.fields.Name);return r.fields.Name;}).finally(()=>gearNameRequests.delete(id));gearNameRequests.set(id,p);return p;}
+function resolveGearName(member){const id=member.id,known=member.name||gearNames.get(id)||gearDetailCache.get(id)?.fields.Name||catalogRows.get(id)?.fields.Name||favorites.get(id)?.fields.Name;if(known){cacheGearName(id,known);return Promise.resolve(known);}if(gearNameRequests.has(id))return gearNameRequests.get(id);const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields","Name");url.searchParams.set("language","en");const p=(async()=>{const local=await localGear();return local?local.item(id):sourceRequest(url);})().then(r=>{if(Number(r.row_id)!==id||typeof r.fields?.Name!=="string"||!r.fields.Name.trim())throw Error("Brak nazwy");cacheGearName(id,r.fields.Name);return r.fields.Name;}).finally(()=>gearNameRequests.delete(id));gearNameRequests.set(id,p);return p;}
 function renderGearIndex(row){const panel=$("gearIndexPanel"),picker=$("gearSetPicker"),select=$("gearSetSelect"),note=$("gearIndexStatus"),retry=$("gearIndexRetry");const keys=gearKeys(row);if(publishedGearIndex)activeGearSet=chooseGearSet(row,activeGearSet);panel.hidden=keys.length<2&&indexState!=="error";picker.hidden=keys.length<2;select.replaceChildren();for(const k of keys){const o=make("option","",publishedGearIndex.sets[k].name);o.value=k;select.append(o);}if(activeGearSet&&keys.includes(activeGearSet))select.value=activeGearSet;retry.hidden=indexState!=="error";note.textContent=indexState==="loading"?"Wczytuję indeks…":indexState==="error"?"Nie udało się wczytać indeksu.":"";renderGearPhotos(row,detailToken);renderGearSet(row);}
 $("gearSetSelect").onchange=()=>{if(!detailRow||!gearKeys(detailRow).includes($("gearSetSelect").value))return;activeGearSet=$("gearSetSelect").value;renderGearIndex(detailRow);pushHousingView();};
 $("gearIndexRetry").onclick=()=>refreshGearIndex(true);
@@ -260,12 +267,12 @@ function refreshGearIndex(invalidate=false){
  try{
   if(!gearCatalogueLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");gearCatalogueLoader=createCatalogueLoader("gear",{legacy:async invalidate=>{if(invalidate)FFXIVIndices.invalidate("gear");return (await FFXIVIndices.load("gear")).data;}});}
   const next=await gearCatalogueLoader.load({invalidate});if(run!==indexRun)return;
-  publishedGearIndex=next.data;indexState="ready";$("catalogueSource").textContent=next.source==="sqlite"?"Zestawy: lokalna baza SQLite · wyszukiwanie przedmiotów online":"Zestawy: dotychczasowy indeks";
+  publishedGearIndex=next.data;indexState="ready";$("catalogueSource").textContent=next.source==="sqlite"?"Źródło: lokalna baza SQLite":"Zestawy: dotychczasowy indeks";
  }catch(e){if(run!==indexRun)return;indexState="error";$("catalogueSource").textContent="Nie udało się odczytać zestawów wyposażenia.";}
  if(detailRow)renderGearIndex(detailRow);
  })().finally(()=>{gearIndexTask=null;});return gearIndexTask;
 }
-async function openGearMember(id,setKey){if(!detailRow||!otherGearMembers(detailRow).some(m=>m.id===id))return;const generation=++restoreGeneration,token=detailToken,run=memberRun;const status=$("gearMemberStatus");status.textContent="Wczytuję przedmiot…";try{let row=gearDetailCache.get(id)||catalogRows.get(id)||favorites.get(id);if(!validHousingRow(row)){const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields",fields);url.searchParams.set("language","en");const r=await sourceRequest(url);if(Number(r.row_id)!==id)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}if(!validHousingRow(row))throw Error("Brak danych");if(generation!==restoreGeneration||token!==detailToken||run!==memberRun)return;const origin=detailOrigin,savedListScroll=listScroll;closeDetail(origin);openDetail(row,{restore:true,origin,savedListScroll,setKey});pushHousingView();}catch(e){if(generation===restoreGeneration&&token===detailToken&&run===memberRun)status.textContent="Nie udało się wczytać przedmiotu. Spróbuj ponownie.";}}
+async function openGearMember(id,setKey){if(!detailRow||!otherGearMembers(detailRow).some(m=>m.id===id))return;const generation=++restoreGeneration,token=detailToken,run=memberRun;const status=$("gearMemberStatus");status.textContent="Wczytuję przedmiot…";try{let row=gearDetailCache.get(id)||catalogRows.get(id)||favorites.get(id);if(!validHousingRow(row)){const url=new URL(API+"sheet/Item/"+id);url.searchParams.set("fields",fields);url.searchParams.set("language","en");const local=await localGear(),r=local?await local.item(id):await sourceRequest(url);if(Number(r.row_id)!==id)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}if(!validHousingRow(row))throw Error("Brak danych");if(generation!==restoreGeneration||token!==detailToken||run!==memberRun)return;const origin=detailOrigin,savedListScroll=listScroll;closeDetail(origin);openDetail(row,{restore:true,origin,savedListScroll,setKey});pushHousingView();}catch(e){if(generation===restoreGeneration&&token===detailToken&&run===memberRun)status.textContent="Nie udało się wczytać przedmiotu. Spróbuj ponownie.";}}
 function renderGearSet(row){const run=++memberRun,panel=$("gearSetPanel"),list=$("gearSetItems"),entry=gearSetFor(row),members=otherGearMembers(row),token=detailToken;panel.hidden=!members.length;list.replaceChildren();$("gearMemberStatus").textContent="";for(const member of members){const tile=make("button","gear-set-item"),icon=make("img"),name=make("strong","",member.name||gearNames.get(member.id)||"Przedmiot #"+member.id);tile.type="button";tile.onclick=()=>openGearMember(member.id,entry.source);icon.alt="";icon.loading="lazy";icon.onerror=()=>{icon.hidden=true;};if(member.icon)icon.src=member.icon;else icon.hidden=true;tile.append(icon,name);list.append(tile);resolveGearName(member).then(value=>{if(token===detailToken&&run===memberRun)name.textContent=value;}).catch(()=>{});}}
 refreshGearIndex();
 const PHOTO_TIMEOUT=12000;let photoLoadingSeq=0,photoLoadingActive=null;
@@ -309,7 +316,7 @@ async function restoreHousingDetail(id,{origin,fromHistory=false,setKey=null}={}
  const generation=++restoreGeneration,saved=readReturn(id);recoverResults(saved);const source=origin||saved?.origin||(saved?.rows?.length?"results":"search");
  let row=gearDetailCache.get(id)||catalogRows.get(id)||favorites.get(id)||saved?.row;
  if(!validHousingRow(row)||row.row_id!==id){
-  try{const u=new URL(API+"sheet/Item/"+id);u.searchParams.set("fields",fields);u.searchParams.set("language","en");const r=await sourceRequest(u);if(Number(r.row_id)!==id||!r.fields?.Name)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}
+  try{const u=new URL(API+"sheet/Item/"+id);u.searchParams.set("fields",fields);u.searchParams.set("language","en");const local=await localGear(),r=local?await local.item(id):await sourceRequest(u);if(Number(r.row_id)!==id||!r.fields?.Name)throw Error("Nieprawidłowy przedmiot");row={...r,row_id:id};}
   catch(e){if(generation===restoreGeneration){showHousingScreen("search");$("favoriteStatus").textContent="Nie udało się przywrócić szczegółów przedmiotu.";updateHousingShell();}return;}
  }
  if(detailRow||generation!==restoreGeneration)return;
@@ -330,5 +337,5 @@ renderFavorites();
 if(embedded)window.ffxivModule={home:()=>{restoreView({screen:"search"});window.scrollTo(0,0);return true;},reloadIndex:()=>refreshGearIndex(true),sync:()=>refreshGearIndex(),itemId:()=>detailRow?.row_id||null,viewState,canBack:()=>housingScreen!=="search",back:localBack,restoreView,openFavorite:row=>{if(!validHousingRow(row))return false;if(detailRow)closeDetail("search");goSearch();openDetail(row,{restore:true,origin:"search"});return true;},restoreItem:id=>restoreView(id?{screen:"detail",id}:null)};
 if(!embedded){if(history.state?.housingView)restoreView(history.state.housingView);else if(Number.isSafeInteger(history.state?.housingDetail)&&history.state.housingDetail>0)restoreHousingDetail(history.state.housingDetail,{fromHistory:true});else if(returnItem&&/^\d+$/.test(returnItem)&&Number.isSafeInteger(Number(returnItem))&&Number(returnItem)>0)restoreHousingDetail(Number(returnItem));}
 
-window.addEventListener("pagehide",e=>{if(!e.persisted)gearCatalogueLoader?.close();});
+window.addEventListener("pagehide",e=>{if(!e.persisted){gearCatalogueLoader?.close();gearItemAccess?.close();}});
 </script></body></html>
