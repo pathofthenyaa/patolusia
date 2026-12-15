@@ -53,3 +53,27 @@ The isolated Android diagnostic passed SQLite/OPFS. Production installation, run
 ## Schema 12 development migration
 
 Schema 12 adds equipment dye counts and typed Teamcraft map/place payloads. The unpublished development database uses a separate OPFS/IndexedDB namespace from schema 11: old development files are retained, schema 12 requires a fresh installation. This is not a production schema-upgrade mechanism. User settings, completion and favorites keep their existing storage. Full production upgrade/rollback across schemas remains an acceptance gate. Local item queries and source hydration do not make remote image packs available. Quest issuer/location and unsupported reference namespaces must be completed from verified data before full offline acceptance.
+
+## Static network inventory and private asset packs (stage 1)
+
+| Area | Remaining work after catalogue migration |
+| --- | --- |
+| FATE, Hunts, Vistas | Offline cold-start and mobile acceptance; no live spawn promise. |
+| Gathering, Duty, Finder, Craft, Market | XIVAPI icons; source-reference gaps (including quest issuer/location, missing names); live prices only online; audit cross-module and shell settings. |
+| Treasure | Map textures for recognition and location display; icons and dependencies of camera/gallery/worker pipeline. Texture import is wired but real recognition with installed assets remains untested. |
+| Gear | Item icons, set/member photos from Armoury Collection; all filters and local references must be tested. |
+| Housing | Item icons and ff14housing photographs; local photo identifiers already in SQLite. |
+| Collections | FFXIV Collect icons/images; linked Market item metadata still has a network path. |
+| Glamour Dresser | Pinned Three.js and model-viewer CDN dependencies, model/texture/dye packs and complete local renderer. |
+| Shell | Offline data/asset installation, private delivery, alarm and navigation acceptance, cached news (future). |
+
+Initial private image pack implementation: `.ffpack` is a little-endian uint32 header length, UTF-8 JSON manifest (schema 1, kind, entries with canonical URL, size, SHA-256, MIME) and sequential image bytes. Icons and maps only; no scripts, HTML, JSON APIs, or price data. One file up to 1 GiB of payload, individual assets up to 32 MiB. The browser imports explicitly selected local files, verifies each checksum, stages into a versioned cache and switches the pointer after completion; retains one prior pack, supports cancellation/removal/rollback, independent of user data. Cache status checks manifest-relative entry count, not total game coverage or continuous byte integrity. The service worker resolves supported XIVAPI image requests; Treasure also checks installed textures directly. Other image sources and local 3D libraries are not yet integrated. Browser quota and actual mobile support remain to be tested.
+
+Private build workflow (never commit generated files):
+
+```sh
+python3 scripts/ffxiv-db/build_asset_pack.py inventory /private/game.sqlite3 /private/image-inventory.json
+python3 scripts/ffxiv-db/build_asset_pack.py build icons /private/image-inventory.json /private/export /private/icons.ffpack
+python3 scripts/ffxiv-db/build_asset_pack.py build maps /private/image-inventory.json /private/export /private/maps.ffpack
+````
+The inventory enumerates normal/high-resolution item and event-item icon paths and canonical Teamcraft map URLs. Supply authorized local image exports at the listed paths first. The builder does not download assets. Missing files fail the build; the inventory does not yet include every special UI icon, collection image or all map variants. A complete inventory and coverage comparison are required before final acceptance. The 1 GiB per-pack cap is provisional: actual sizes/phone quotas determine final partitioning. No asset or generated game database has been published by this change.
