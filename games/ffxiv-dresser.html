@@ -36,7 +36,7 @@ async function searchEquipment(more){
    const f=row.fields,b=document.createElement("button"),img=document.createElement("img"),meta=document.createElement("div"),name=document.createElement("strong"),small=document.createElement("small");
    b.className="control gear-choice";b.type="button";b.dataset.itemId=String(row.row_id);name.textContent=f.Name;small.textContent="Lv "+f.LevelEquip+" · iLv "+f.LevelItem+" · "+(f.ClassJobCategory?.fields?.Name||"—");
    if(f.Icon?.path){img.alt="";img.loading="lazy";img.onerror=()=>img.remove();img.src="https://v2.xivapi.com/api/asset?format=png&path="+encodeURIComponent(f.Icon.path);b.append(img);}
-   meta.append(name,small);b.append(meta);b.onclick=()=>{if(selected!==key||run!==searchRun)return;itemNames.set(row.row_id,f.Name);state.equipment[key]={id:row.row_id};save();chooseSlot(null);};$("gearSearchResults").append(b);
+   meta.append(name,small);b.append(meta);b.onclick=()=>{if(selected!==key||!$("gearSearchResults").contains(b))return;itemNames.set(row.row_id,f.Name);state.equipment[key]={id:row.row_id};save();chooseSlot(null);};$("gearSearchResults").append(b);
   }
   searchPage={params,offset:offset+rows.length,version:session.datasetVersion};$("gearSearchMore").hidden=rows.length!==30;$("gearSearchStatus").textContent=rows.length||offset?"Lokalna baza SQLite · "+searchPage.offset+" wyników":"Brak pasujących przedmiotów.";
  }catch(e){if(run===searchRun)$("gearSearchStatus").textContent="Katalog niedostępny: "+e.message;}
