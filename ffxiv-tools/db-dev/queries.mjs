@@ -50,7 +50,10 @@ const definitions={
  shopNpcs:p=>q("SELECT n.id,n.name,n.payload FROM shop_npc s JOIN source_npc n ON n.id=s.npc_id WHERE s.shop_type=? AND s.shop_id=? ORDER BY n.name,n.id",[str(p.type),int(p.id)]),
  armoire:p=>q("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id WHERE i.name LIKE ? ESCAPE '\\' ORDER BY i.name,a.id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
  blue:p=>q("SELECT * FROM blue_spell WHERE name LIKE ? ESCAPE '\\' ORDER BY number,id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
- gearSets:p=>q("SELECT s.id,s.name,s.payload FROM gear_set_item i JOIN gear_set s ON s.id=i.set_id WHERE i.item_id=? ORDER BY s.name,s.id",[int(p.itemId)]),
+ gearCatalogue:p=>q("SELECT id,name,payload FROM gear_set ORDER BY id LIMIT ? OFFSET ?",page(p)),
+ gearLinks:p=>q("SELECT source_item_id,set_id,ordinal FROM gear_set_item ORDER BY source_item_id,ordinal LIMIT ? OFFSET ?",page(p)),
+ gearMetadata:()=>q("SELECT payload FROM local_source_metadata WHERE path='ffxiv-tools/data/gear-index.json'"),
+ gearSets:p=>q("SELECT s.id,s.name,s.payload FROM gear_set_item i JOIN gear_set s ON s.id=i.set_id WHERE i.item_id=? ORDER BY i.ordinal",[int(p.itemId)]),
  map:p=>q("SELECT * FROM map WHERE id=?",[int(p.id)])
 };
 export function buildQuery(name,params={}){
