@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=4;
+PRAGMA user_version=5;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -66,7 +66,8 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     CREATE TABLE hunt_point(entry_id TEXT NOT NULL REFERENCES hunt_entry(id),ordinal INTEGER NOT NULL,x REAL,y REAL,z REAL,payload TEXT NOT NULL,PRIMARY KEY(entry_id,ordinal));
     CREATE TABLE gathering_node(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,level INTEGER NOT NULL,zone TEXT NOT NULL,x REAL,y REAL,payload TEXT NOT NULL);
     CREATE TABLE event_item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,icon INTEGER NOT NULL,quest_id INTEGER NOT NULL);
-    CREATE TABLE gathering_node_item(node_id INTEGER NOT NULL REFERENCES gathering_node(id),item_id INTEGER REFERENCES item(id),event_item_id INTEGER REFERENCES event_item(id),source_item_id INTEGER NOT NULL,hidden INTEGER NOT NULL,CHECK(item_id IS NULL OR event_item_id IS NULL),PRIMARY KEY(node_id,source_item_id,hidden));
+    CREATE TABLE gathering_item_display(source_item_id INTEGER PRIMARY KEY,item_id INTEGER REFERENCES item(id),event_item_id INTEGER REFERENCES event_item(id),name TEXT NOT NULL,market INTEGER NOT NULL,icon TEXT NOT NULL,CHECK(item_id IS NULL OR event_item_id IS NULL));
+    CREATE TABLE gathering_node_item(node_id INTEGER NOT NULL REFERENCES gathering_node(id),item_id INTEGER REFERENCES item(id),event_item_id INTEGER REFERENCES event_item(id),source_item_id INTEGER NOT NULL,hidden INTEGER NOT NULL,ordinal INTEGER NOT NULL,CHECK(item_id IS NULL OR event_item_id IS NULL),PRIMARY KEY(node_id,source_item_id,hidden),UNIQUE(node_id,hidden,ordinal));
     CREATE INDEX gathering_item_lookup ON gathering_node_item(item_id);
     CREATE TABLE treasure_map(item_id INTEGER PRIMARY KEY REFERENCES item(id),party INTEGER NOT NULL);
     CREATE TABLE treasure_reward(map_item_id INTEGER NOT NULL REFERENCES treasure_map(item_id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(map_item_id,source_item_id));
@@ -108,7 +109,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
             if k not in vistas:
                 unresolved(path,k,"id","Adventure",k)
                 continue
-            db.execute("INSERT INTO vista_hint VALUES (?,?,?,?,?,?)",(k,group,r["n"],r.get("x"),r.get("y"),payload(r,{"id","name","n","x","y"})))
+            db.execute("INSERT INTO vista_hint VALUES (?,?,?,?,?,?)",(k,group,r["n"],r.get("x"),r.get("y"),payload(r,{"id","n","x","y"})))
     path="data/ffxiv-hunts.json"
     d=local(path)
     meta(path,d,{"entries"})
@@ -124,13 +125,19 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     path="data/ffxiv-gathering.json"
     d=local(path)
     meta(path,d,{"nodes","items"})
-    for r in d["nodes"]:
+    for key,r in d.get("items",{}).items():
+        v=int(key)
+        item_id,event_id=(None,v) if v in event_items and v not in items else (ref(path,key,"display","Item",v,items),None)
+        db.execute("INSERT INTO gathering_item_display VALUES (?,?,?,?,?,?)",(v,item_id,event_id,r["name"],int(r["market"]),r["icon"]))
+    for ordinal,r in enumerate(d["nodes"]):
         k=int(r["id"])
-        db.execute("INSERT INTO gathering_node VALUES (?,?,?,?,?,?,?)",(k,r["kind"],r["level"],r["zone"],r.get("x"),r.get("y"),payload(r,{"id","kind","level","zone","x","y","items","hiddenItems"})))
+        extra={key:value for key,value in r.items() if key not in {"id","kind","level","zone","x","y","items","hiddenItems"}}
+        extra["_sourceOrdinal"]=ordinal
+        db.execute("INSERT INTO gathering_node VALUES (?,?,?,?,?,?,?)",(k,r["kind"],r["level"],r["zone"],r.get("x"),r.get("y"),dump(extra)))
         for hidden,key in [(0,"items"),(1,"hiddenItems")]:
-            for v in dict.fromkeys(r.get(key,[])):
+            for position,v in enumerate(dict.fromkeys(r.get(key,[]))):
                 item_id,event_id=(None,v) if v in event_items and v not in items else (ref(path,k,key,"Item",v,items),None)
-                db.execute("INSERT INTO gathering_node_item VALUES (?,?,?,?,?)",(k,item_id,event_id,v,hidden))
+                db.execute("INSERT INTO gathering_node_item VALUES (?,?,?,?,?,?)",(k,item_id,event_id,v,hidden,position))
     path="ffxiv-tools/data/fates.json"
     d=local(path)
     meta(path,d,{"rows"})
@@ -208,7 +215,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
             unresolved(path,k,"details","duty_catalogue",k)
             continue
         db.execute("INSERT INTO duty_details VALUES (?,?)",(k,dump(r)))
-    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
+    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_item_display","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
 
 
 def import_acquisition(db, root, items, unresolved, ref):
@@ -309,7 +316,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v4; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v5; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
