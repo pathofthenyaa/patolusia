@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Build a private image pack from local, authorized files. No downloads or publication."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sqlite3
+import struct
+import tempfile
+from urllib.parse import quote, urlsplit, parse_qs
+
+BASE = "https://v2.xivapi.com"
+MAX_FILE = 32 * 1024**2
+MAX_PACK = 1024**3
+
+def key(url):
+    u = urlsplit(url)
+    if u.scheme != "https" or u.netloc != "v2.xivapi.com" or u.fragment:
+        raise ValueError("Unsupported image URL: " + url)
+    if u.path == "/api/asset":
+        q = parse_qs(u.query, strict_parsing=True)
+        if set(q) == {"format", "path"} and q["format"] == ["png"] and len(q["path"]) == 1 and re.fullmatch(r"ui/icon/\d{6}/\d{6}(?:_hr1)?\.tex", q["path"][0]):
+            return "icons", BASE + "/api/asset?format=png&path=" + quote(q["path"][0], safe="")
+    if not u.query and re.fullmatch(r"/api/asset/map/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+", u.path):
+        return "maps", BASE + u.path
+    raise ValueError("Unsupported image URL: " + url)
+
+def inventory(database):
+    groups = {"icons": {}, "maps": {}}
+    with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        for (icon,) in db.execute("SELECT DISTINCT icon FROM item WHERE icon>0 UNION SELECT DISTINCT icon FROM event_item WHERE icon>0 ORDER BY 1"):
+            for suffix in ("", "_hr1"):
+                path = f"ui/icon/{icon//1000*1000:06d}/{icon:06d}{suffix}.tex"
+                _, url = key(BASE + "/api/asset?format=png&path=" + quote(path, safe=""))
+                groups["icons"][url] = f"icons/{icon:06d}{suffix}.png"
+        for (payload,) in db.execute("SELECT payload FROM finder_location WHERE namespace='maps' ORDER BY id"):
+            url = json.loads(payload).get("image")
+            if not url: continue
+            try: _, canonical = key(url)
+            except ValueError: continue
+            groups["maps"][canonical] = "maps/" + canonical.split("/api/asset/map/")[1] + ".png"
+    return {k:[{"url":u,"file":p} for u,p in sorted(v.items())] for k,v in groups.items()}
+
+def image_mime(data):
+    if len(data)>=24 and data.startswith(b"\x89PNG\r\n\x1a\n"): return "image/png"
+    if len(data)>=4 and data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9"): return "image/jpeg"
+    if len(data)>=12 and data[:4]==b"RIFF" and data[8:12]==b"WEBP": return "image/webp"
+    raise ValueError("Unsupported image bytes")
+
+def build(kind, records, root, output):
+    if kind not in ("icons","maps") or not 0<len(records)<=100000: raise ValueError("Invalid pack")
+    root=root.resolve(); entries=[]; seen=set(); total=0
+    # Spool each validated image once, avoiding an in-memory copy of the complete pack.
+    with tempfile.TemporaryFile() as spool:
+        for record in records:
+            category,url=key(record["url"])
+            path=(root/record["file"]).resolve()
+            if category!=kind or url in seen or not path.is_relative_to(root) or not path.is_file():
+                raise ValueError("Invalid or missing image: "+str(path))
+            size=path.stat().st_size
+            if not 0<size<=MAX_FILE or total+size>MAX_PACK: raise ValueError("Pack size limit exceeded")
+            data=path.read_bytes()
+            if len(data)!=size: raise ValueError("Image changed during import")
+            entries.append({"url":url,"size":size,"sha256":hashlib.sha256(data).hexdigest(),"mime":image_mime(data)})
+            spool.write(data);seen.add(url);total+=size
+        header=json.dumps({"schema":1,"kind":kind,"entries":entries},separators=(",",":"),ensure_ascii=True).encode()
+        if len(header)>16*1024**2: raise ValueError("Pack manifest too large")
+        import shutil
+        # A partial output must never look like a finished pack.
+        with tempfile.NamedTemporaryFile(dir=output.parent,prefix=".ffpack-",delete=False) as tmp:
+            stage=Path(tmp.name)
+            try:
+                tmp.write(struct.pack("<I",len(header)));tmp.write(header);spool.seek(0);shutil.copyfileobj(spool,tmp)
+                tmp.flush()
+                if output.exists(): raise FileExistsError(output)
+                tmp.close();stage.replace(output)
+            finally: stage.unlink(missing_ok=True)
+    return {"kind":kind,"count":len(entries),"bytes":total,"version":hashlib.sha256(header).hexdigest()}
+
+def main():
+    parser=argparse.ArgumentParser()
+    sub=parser.add_subparsers(dest="cmd",required=True)
+    p=sub.add_parser("inventory");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
+    p=sub.add_parser("build");p.add_argument("kind",choices=["icons","maps"]);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path)
+    args=parser.parse_args()
+    if args.cmd=="inventory":
+        with args.output.open("x",encoding="utf-8") as f: json.dump(inventory(args.database),f,indent=2)
+    else:
+        print(json.dumps(build(args.kind,json.loads(args.inventory.read_text())[args.kind],args.root,args.output)))
+
+if __name__=="__main__": main()
