@@ -27,6 +27,7 @@ const mapItem=first("SELECT item_id FROM treasure_spot WHERE item_id IS NOT NULL
 const trade=db.prepare("SELECT shop_type,shop_id,trade_ordinal,item_id FROM shop_trade_line WHERE role='items' AND item_id IS NOT NULL LIMIT 1").get();
 const npcShop=db.prepare("SELECT shop_type,shop_id FROM shop_npc WHERE npc_id IS NOT NULL LIMIT 1").get();
 const parameters={
+ equipmentSearch:{slots:[3],dye:"yes",limit:10},finderSearch:{folded:"iron",terms:["iron"],limit:10},finderLocation:{namespace:"maps",ids:[first("SELECT id FROM finder_location WHERE namespace=\'maps\' LIMIT 1","id")]},
  itemSearch:{search:"Iron",limit:10},item:{id:itemId},recipes:{itemId},ingredients:{recipeId},categories:{},jobs:{},
  hunts:{limit:10},huntPoints:{id:huntId},huntCatalogue:{limit:10},huntMetadata:{},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},vistaCatalogue:{limit:10},vistaMetadata:{},gatheringCatalogue:{limit:10},gatheringDisplay:{limit:10},gatheringMetadata:{},
  gathering:{itemId:first("SELECT source_item_id FROM gathering_node_item LIMIT 1","source_item_id")},
@@ -54,6 +55,11 @@ try{
  const hunt=await readHuntCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
  report.huntParity=compareHuntCatalogues(JSON.parse(readFileSync(hunts,"utf8")),hunt.data);
  const client={status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})};
+ const equipment=await createFinderSession(client),gearRows=await equipment.equipmentSearch({slots:[3],dye:"yes",limit:10});
+ if(!gearRows.length||gearRows.some(r=>r.fields.EquipSlotCategory!==3||r.fields.DyeCount<=0))throw Error("Equipment filter mismatch");
+ const finderRows=await equipment.catalogueSearch({folded:"iron",terms:["iron"],limit:30});
+ if(!finderRows.length||finderRows.some(r=>!r.fields.Name.toLowerCase().includes("iron")))throw Error("Finder search mismatch");
+ report.equipmentSearch={status:"PASS",rows:gearRows.length,finderRows:finderRows.length};
  const vista=await readVistaCatalogue(client),gathering=await readGatheringCatalogue(client);
  report.vistaParity=compareStaticCatalogues(JSON.parse(readFileSync("data/ffxiv-vistas.json","utf8")),vista.data,"vista");
  report.gatheringParity=compareStaticCatalogues(JSON.parse(readFileSync("data/ffxiv-gathering.json","utf8")),gathering.data,"gathering");
