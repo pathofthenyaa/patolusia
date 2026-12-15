@@ -180,3 +180,8 @@ The original per-image Cache Storage writer was too slow on the actual device. I
 ### Icon pack device acceptance — 2026-12-15
 
 PASS reported by the owner: existing full icon set imported in a few seconds using the intact .ffpack OPFS backend; icons work and overall module loading is very fast. CI 49652142190 also passed byte-for-byte container preservation, offline direct reads, multipart rollback, source diagnostics and all 13 metadata cold-start checks. Installation duration is an informal device observation, not a benchmark. Second-device/iOS acceptance is still unconfirmed. Keep original icon export; proceed with map assets using the same container backend.
+
+
+### Icons — device PASS, 2026-12-15
+
+CI 49652142190 passed intact container storage, direct reads, atomic multipart installation, rollback, diagnostics and production metadata regression. Owner reports that installing the existing full icon set now takes only a few seconds and that the application loads extremely quickly; subsequent functional check confirmed working icons. Timing is a user observation, not an instrumented benchmark. No separate iOS acceptance was reported. Next category: maps, using the same intact-container backend. Local extraction must reproduce the composed map images used by the modules, rather than blindly treating raw map textures as equivalent to XIVAPI output.
