@@ -493,6 +493,26 @@ try{
  await dresser.close();
  const {fixture,...engineReport}=engine;
  report.checks.push({name:"local_dresser_runtime_offline_glb_render",status:"PASS",...engineReport,version:dresserRuntime.version});
+ // Model-independent outfit UI is required even while 3D assets are in development.
+ const outfit=await context.newPage();
+ await outfit.goto(origin+"/games/ffxiv-dresser.html");
+ await outfit.locator("#previewEmpty").filter({hasText:"Podgląd 3D w przygotowaniu"}).waitFor();
+ await outfit.locator('[data-slot="body"]').click();
+ const firstBody=outfit.locator("#gearSearchResults .gear-choice").first();
+ await firstBody.waitFor({timeout:60000});
+ const bodyId=Number(await firstBody.getAttribute("data-item-id")),bodyName=await firstBody.locator("strong").textContent();
+ await firstBody.click();
+ assert.ok((await outfit.locator('[data-slot="body"]').textContent()).includes(bodyName));
+ assert.equal(await outfit.locator("#outfitCount").textContent(),"1 / 12 slotów");
+ await outfit.reload({waitUntil:"load"});
+ await outfit.locator('[data-slot="body"]').filter({hasText:bodyName}).waitFor({timeout:30000});
+ const savedOutfit=await outfit.evaluate(()=>JSON.parse(localStorage.getItem("ffxiv-dresser-draft-v1")));
+ assert.equal(savedOutfit.equipment.body.id,bodyId);
+ await outfit.locator('[data-slot="body"]').click();
+ await outfit.locator("#remove").click();
+ assert.equal(await outfit.locator("#outfitCount").textContent(),"0 / 12 slotów");
+ await outfit.close();
+ report.checks.push({name:"dresser_outfit_catalogue_offline_without_models",status:"PASS"});
  if(process.env.FFXIV_DRESSER_UI_TEST==="1"){
  const ui=await context.newPage();
  await ui.goto(origin+"/games/ffxiv-dresser.html");
