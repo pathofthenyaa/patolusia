@@ -269,5 +269,38 @@ class AssetPackTests(unittest.TestCase):
             self.assertFalse((root/"bad.ffpack").exists())
             with self.assertRaises(ValueError): pack.key("https://universalis.app/api/v2/marketable")
 
+    def test_multipart_builder_and_new_formats(self):
+        import base64
+        import hashlib
+        import struct
+        import build_asset_pack as pack
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
+            records=[]
+            for n in (58,59,60):
+                path=root/f"{n}.png";path.write_bytes(png)
+                records.append({"url":f"https://v2.xivapi.com/api/asset?format=png&path=ui/icon/000000/{n:06d}.tex","file":path.name})
+            out=root/"set"
+            report=pack.build_set("icons",records,root,out,part_limit=len(png)*2)
+            self.assertEqual(len(report["parts"]),2)
+            entries=[]
+            for i,part in enumerate(report["parts"],1):
+                data=(out/part["file"]).read_bytes()
+                n=struct.unpack("<I",data[:4])[0]
+                header=json.loads(data[4:4+n])
+                self.assertEqual(header["schema"],2)
+                self.assertEqual(header["part"],{"index":i,"count":2,"setId":report["version"]})
+                entries.extend(header["entries"])
+                self.assertEqual(data[4+n:],png*len(header["entries"]))
+            self.assertEqual(report["count"],3)
+            self.assertEqual(hashlib.sha256(json.dumps({"kind":"icons","entries":entries},separators=(",",":"),ensure_ascii=True).encode()).hexdigest(),report["version"])
+            with self.assertRaises(FileExistsError): pack.build_set("icons",records,root,out)
+            with self.assertRaises(ValueError): pack.build_set("icons",[records[0],records[0]],root,root/"bad")
+            self.assertFalse((root/"bad").exists())
+            kind,url=pack.key("https://v2.xivapi.com/api/asset?path=ui/icon/068000/068352_hr1.tex&format=webp")
+            self.assertEqual((kind,url),("icons","https://v2.xivapi.com/api/asset?format=webp&path=ui%2Ficon%2F068000%2F068352_hr1.tex"))
+            self.assertEqual(pack.key("https://v2.xivapi.com/api/asset/map/s1d1/00?format=jpg")[0],"maps")
+
 if __name__=="__main__":
     unittest.main()
