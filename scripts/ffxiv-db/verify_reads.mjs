@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
 import {readHuntCatalogue,compareHuntCatalogues} from "../../ffxiv-tools/db-dev/hunt-adapter.mjs";
+import {readVistaCatalogue,readGatheringCatalogue,compareStaticCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json"]=process.argv.slice(2);
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
 const db=new DatabaseSync(database,{readOnly:true});
@@ -17,7 +18,7 @@ const trade=db.prepare("SELECT shop_type,shop_id,trade_ordinal,item_id FROM shop
 const npcShop=db.prepare("SELECT shop_type,shop_id FROM shop_npc WHERE npc_id IS NOT NULL LIMIT 1").get();
 const parameters={
  itemSearch:{search:"Iron",limit:10},item:{id:itemId},recipes:{itemId},ingredients:{recipeId},categories:{},jobs:{},
- hunts:{limit:10},huntPoints:{id:huntId},huntCatalogue:{limit:10},huntMetadata:{},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},
+ hunts:{limit:10},huntPoints:{id:huntId},huntCatalogue:{limit:10},huntMetadata:{},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},vistaCatalogue:{limit:10},vistaMetadata:{},gatheringCatalogue:{limit:10},gatheringDisplay:{limit:10},gatheringMetadata:{},
  gathering:{itemId:first("SELECT source_item_id FROM gathering_node_item LIMIT 1","source_item_id")},
  treasure:{limit:10},treasureSpots:{itemId:mapItem},treasureRewards:{itemId:first("SELECT map_item_id FROM treasure_reward LIMIT 1","map_item_id")},
  duty:{limit:10},dutyRewards:{id:first("SELECT catalogue_id FROM duty_reward LIMIT 1","catalogue_id")},dutyDetails:{id:first("SELECT catalogue_id FROM duty_details LIMIT 1","catalogue_id")},
@@ -42,6 +43,10 @@ try{
  report.fateParity=compareFateCatalogues(legacyRows,adapter.data.rows);
  const hunt=await readHuntCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
  report.huntParity=compareHuntCatalogues(JSON.parse(readFileSync(hunts,"utf8")),hunt.data);
- if(report.fateParity.status!=="PASS"||report.huntParity.status!=="PASS"){report.status="PARITY_DIFF";process.exitCode=1;}
+ const client={status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})};
+ const vista=await readVistaCatalogue(client),gathering=await readGatheringCatalogue(client);
+ report.vistaParity=compareStaticCatalogues(JSON.parse(readFileSync("data/ffxiv-vistas.json","utf8")),vista.data,"vista");
+ report.gatheringParity=compareStaticCatalogues(JSON.parse(readFileSync("data/ffxiv-gathering.json","utf8")),gathering.data,"gathering");
+ if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
