@@ -38,3 +38,15 @@ test("private asset pack validation, atomic activation, bad hash, cancellation, 
  await store.remove("icons");assert.equal(await store.status("icons"),null);
  await assert.rejects(inspectAssetPack(new Blob([new Uint8Array(12)])),/Invalid pack header/);
 });
+
+test("photo keys preserve Unicode paths and reject unrelated resources",()=>{
+ const C=globalThis.FFXIVOfflineAssets;
+ assert.equal(C.key("https://en.ff14housing.com/images/pic/abcdef12345_img1.jpg").kind,"housing");
+ const photo=C.key("https://www.ffxivcollection.com/wp-content/uploads/images/patch-3/装備/写真.jpg");
+ assert.equal(photo.kind,"gear");assert.match(photo.url,/%E8%A3%85%E5%82%99/);
+ assert.equal(C.key("https://ffxivcollect.com/images/icons/mounts/1.png").kind,"collections");
+ assert.equal(C.key("https://xivapi.com/i/004000/004501.png").kind,"collections");
+ assert.equal(C.key("https://ffxivcollect.com/api/mounts"),null);
+ assert.equal(C.key("https://www.ffxivcollection.com/en/abes-jacket/"),null);
+ assert.equal(C.key("https://en.ff14housing.com/images/pic/abcdef12345_img1.jpg?x=1"),null);
+});
