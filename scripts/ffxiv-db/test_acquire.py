@@ -91,5 +91,52 @@ class RelationalAdapterTests(unittest.TestCase):
                 with self.assertRaises(sqlite3.IntegrityError):
                     db.execute("INSERT INTO treasure_reward VALUES (1,999,999)")
 
+
+    def test_acquisition_preserves_source_namespaces_and_trade_roles(self):
+        import sqlite3
+        from unittest.mock import patch
+        import build_core as core
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            base=root/"teamcraft/libs/data/src/lib/json"
+            base.mkdir(parents=True)
+            fixtures={name+"-sources.json":{} for name in ("drop","fate","quest","instance","loot","fishing","spearfishing","gardening","venture","voyage","mogstation")}
+            fixtures.update({
+                "drop-sources.json":{"1":[3]},
+                "instance-sources.json":{"1":[3]},
+                "fishing-sources.json":{"2":[{"spot":3,"bait":1,"hookset":2}]},
+                "mogstation-sources.json":{"1":{"id":3,"price":5}},
+                "fishing-spots.json":[{"id":3,"mapId":4,"placeId":5,"zoneId":6,"level":10,"coords":{"x":2.5,"y":3.5},"fishes":[2,2]}],
+                "npcs.json":{"7":{"en":"Merchant"}},
+                "shops.json":[
+                    {"id":8,"type":"GilShop","npcs":[7,7],"trades":[{"items":[{"id":2,"amount":1}],"currencies":[{"id":1,"amount":25}]}]},
+                    {"id":8,"type":"SpecialShop","npcs":[],"trades":[{"items":[{"id":2,"amount":2}],"currencies":[{"id":999,"amount":10}]}]}
+                ]
+            })
+            for name,data in fixtures.items():
+                (base/name).write_text(json.dumps(data))
+            with sqlite3.connect(":memory:") as db:
+                db.executescript(core.SCHEMA)
+                for k in (1,2):
+                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
+                db.executescript("CREATE TABLE map(id INTEGER PRIMARY KEY); INSERT INTO map VALUES(4);")
+                gaps=[]
+                def unresolved(*args): gaps.append(args)
+                def ref(source,key,field,target,value,valid):
+                    if value<=0: return None
+                    if value in valid: return value
+                    unresolved(source,key,field,target,value)
+                    return None
+                with patch.object(core,"index",return_value={1:{"Name":"Category","Icon":"2"}}):
+                    core.import_acquisition(db,root,{1:{},2:{}},unresolved,ref)
+                self.assertEqual(db.execute("SELECT source,source_target_id FROM item_acquisition WHERE item_id=1 ORDER BY source").fetchall(),[("drop","3"),("instance","3"),("mogstation","3")])
+                self.assertEqual(db.execute("SELECT count(*) FROM fishing_spot_item").fetchone(),(1,))
+                self.assertEqual(db.execute("SELECT count(*) FROM shop").fetchone(),(2,))
+                self.assertEqual(db.execute("SELECT count(*) FROM shop_npc").fetchone(),(1,))
+                self.assertEqual(db.execute("SELECT item_id,source_id FROM shop_trade_line WHERE shop_type='SpecialShop' AND role='currencies'").fetchone(),(None,999))
+                self.assertEqual(db.execute("SELECT item_id,amount FROM shop_trade_line WHERE shop_type='GilShop' AND role='currencies'").fetchone(),(1,25))
+                self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
+                self.assertEqual(gaps,[])
+
 if __name__=="__main__":
     unittest.main()
