@@ -9,7 +9,7 @@ async function fixture(marker){
  bytes.set(new TextEncoder().encode("SQLite format 3\u0000"));
  bytes[20]=marker;
  const sha256=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
- return {bytes,manifest:{manifestVersion:1,channel:"development",schemaVersion:7,runtimeVersion:"3.54.1-build1",sourceSnapshotSha256:"a".repeat(64),datasetVersion:"s7-"+sha256,database:{file:"game.sqlite3",size:bytes.length,sha256}}};
+ return {bytes,manifest:{manifestVersion:1,channel:"development",schemaVersion:8,runtimeVersion:"3.54.1-build1",sourceSnapshotSha256:"a".repeat(64),datasetVersion:"s8-"+sha256,database:{file:"game.sqlite3",size:bytes.length,sha256}}};
 }
 function fake(){
  let pointer=null,failWrite=false,failImport=false,failIntegrity=false;
@@ -23,7 +23,7 @@ function fake(){
    constructor(name,mode){assert.equal(mode,"r");assert.ok(files.has(name));open++;}
    exec(options){if(typeof options==="object"){assert.equal(options.rowMode,"object");return [{id:1,name:"Test"}];}}
    selectValue(sql){
-    if(sql==="PRAGMA user_version")return 7;
+    if(sql==="PRAGMA user_version")return 8;
     if(sql.includes("snapshot_sha256"))return "a".repeat(64);
     if(sql==="PRAGMA integrity_check")return failIntegrity?"bad":"ok";
     if(sql.includes("count(*) FROM item"))return 3;
