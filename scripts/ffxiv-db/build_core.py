@@ -14,10 +14,10 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=11;
+PRAGMA user_version=12;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
-CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
+CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL,dye_count INTEGER NOT NULL DEFAULT 0 CHECK(dye_count>=0));
 CREATE INDEX item_name ON item(name COLLATE NOCASE);
 CREATE INDEX item_category ON item(category_id,equip_level);
 CREATE TABLE market_item(item_id INTEGER PRIMARY KEY REFERENCES item(id),search_category_id INTEGER NOT NULL,folded_name TEXT NOT NULL);
@@ -371,7 +371,13 @@ def import_finder(db, root, items, unresolved):
         db.executemany("INSERT INTO finder_reference VALUES (?,?,?)",[(sheet,k,r[column]) for k,r in index(root,sheet).items() if r[column]])
     instances=json.loads((root/"teamcraft/libs/data/src/lib/json/instances.json").read_text(encoding="utf-8-sig"))
     db.executemany("INSERT INTO finder_reference VALUES (?,?,?)",[("TeamcraftInstance",int(k),r["en"]) for k,r in instances.items() if r.get("en")])
-    return ("finder_extract","finder_source","finder_reference")
+    # Retain exact source-local records for map/area hydration, never conflate IDs.
+    db.execute("CREATE TABLE finder_location(namespace TEXT NOT NULL,id INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(namespace,id))")
+    for namespace,file in (("maps","maps.json"),("places","places.json")):
+        data=json.loads((root/"teamcraft/libs/data/src/lib/json"/file).read_text(encoding="utf-8-sig"))
+        if not isinstance(data,dict) or not data: raise ValueError("invalid Teamcraft "+namespace)
+        db.executemany("INSERT INTO finder_location VALUES (?,?,?)",[(namespace,int(k),dump(v)) for k,v in data.items() if int(k)>0])
+    return ("finder_extract","finder_source","finder_reference","finder_location")
 
 def benchmark_queries(db):
     """Read-only smoke tests on actual imported data, not a mobile benchmark."""
@@ -407,7 +413,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v11; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v12; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -421,7 +427,7 @@ def build(root, output):
         jobs=index(root,"ClassJob")
         categories=index(root,"ClassJobCategory")
         db.executemany("INSERT INTO job VALUES (?,?,?)",[(k,r["NameEnglish"],r["Abbreviation"]) for k,r in jobs.items()])
-        db.executemany("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",[(k,r["Name"],r["Description"],num(r,"Icon"),num(r,"LevelEquip"),num(r,"LevelItem"),num(r,"ItemUICategory"),num(r,"ClassJobCategory"),num(r,"EquipSlotCategory"),int(r["IsUntradable"]=="True")) for k,r in items.items()])
+        db.executemany("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?,?)",[(k,r["Name"],r["Description"],num(r,"Icon"),num(r,"LevelEquip"),num(r,"LevelItem"),num(r,"ItemUICategory"),num(r,"ClassJobCategory"),num(r,"EquipSlotCategory"),int(r["IsUntradable"]=="True"),num(r,"DyeCount")) for k,r in items.items()])
         for k,r in items.items():
             cat=num(r,"ClassJobCategory")
             if cat not in categories:
