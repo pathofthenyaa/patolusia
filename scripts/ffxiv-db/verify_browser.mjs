@@ -66,7 +66,7 @@ const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
 // Stage unmodified production FATE/Hunt pages with their real relative URLs.
-const moduleAssets=["games/ffxiv-housing.html","games/ffxiv-market.html","games/ffxiv-craft.html","games/ffxiv-finder.html","games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+const moduleAssets=["games/ffxiv-dresser.html","js/ffxiv-dresser.js","js/ffxiv-dresser-slots.js","games/ffxiv-housing.html","games/ffxiv-market.html","games/ffxiv-craft.html","games/ffxiv-finder.html","games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
 for(const url of moduleAssets){
  const path=url.split("?")[0],destination=join(root,path);
  mkdirSync(resolve(destination,".."),{recursive:true});
@@ -461,11 +461,31 @@ try{
   const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(.5,.5,0);controls.update();renderer.render(gltf.scene,camera);
   const calls=renderer.info.render.calls;controls.dispose();renderer.dispose();renderer.domElement.remove();
   await import("/ffxiv-tools/db-dev/vendor/dresser-runtime/model-viewer/dist/model-viewer.min.js");await customElements.whenDefined("model-viewer");
-  return {revision:T.REVISION,vertices:mesh.geometry.attributes.position.count,drawCalls:calls,viewer:!!customElements.get("model-viewer")};
+  return {revision:T.REVISION,vertices:mesh.geometry.attributes.position.count,drawCalls:calls,viewer:!!customElements.get("model-viewer"),fixture:Array.from(bytes)};
  });
  assert.equal(engine.revision,"179");assert.equal(engine.vertices,3);assert.ok(engine.drawCalls>0&&engine.viewer);
  await dresser.close();
- report.checks.push({name:"local_dresser_runtime_offline_glb_render",status:"PASS",...engine,version:dresserRuntime.version});
+ const {fixture,...engineReport}=engine;
+ report.checks.push({name:"local_dresser_runtime_offline_glb_render",status:"PASS",...engineReport,version:dresserRuntime.version});
+ const ui=await context.newPage();
+ await ui.goto(origin+"/games/ffxiv-dresser.html");
+ await ui.locator("#engineStatus").filter({hasText:"Silnik lokalny gotowy"}).waitFor({timeout:30000});
+ const sample=Buffer.from(fixture);
+ await ui.locator("#previewFile").setInputFiles({name:"offline-triangle.glb",mimeType:"model/gltf-binary",buffer:sample});
+ await ui.locator("#previewStatus").filter({hasText:"model lokalny"}).waitFor({timeout:60000});
+ assert.equal(await ui.locator("#rotateRight").isEnabled(),true);
+ await ui.locator("#rotateRight").click();
+ await ui.locator("#slotTab").click();
+ await ui.locator("#slotFiles").setInputFiles(["keeper-base.glb",...["body","hands","legs","feet"].map(x=>"keeper-"+x+"-0000.glb")].map(name=>({name,mimeType:"model/gltf-binary",buffer:sample})));
+ await ui.locator("#slotStatus").filter({hasText:"5 aktywnych modeli"}).waitFor({timeout:60000});
+ assert.equal(await ui.locator("#slotViewport canvas").count(),1);
+ await ui.locator("#slotRight").click();
+ await ui.locator("#shapeTab").click();
+ await ui.locator("#shapeFiles").setInputFiles(["keeper-base.glb",...["body","hands","legs","feet"].map(x=>"keeper-"+x+"-0000.glb")].map(name=>({name,mimeType:"model/gltf-binary",buffer:sample})));
+ await ui.locator("#shapeStatus").filter({hasText:"5 aktywnych modeli"}).waitFor({timeout:60000});
+ assert.equal(await ui.locator("#shapeViewport canvas").count(),1);
+ await ui.close();
+ report.checks.push({name:"production_dresser_preview_slots_shape_offline",status:"PASS"});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
