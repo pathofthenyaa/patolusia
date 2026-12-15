@@ -407,10 +407,7 @@ try{
  await panel.locator("#datasetCheck").click();
  await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
  // Both package files are selected with the browser offline.
- await panel.locator("#datasetLocalFiles").setInputFiles([
-  {name:"manifest.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(updated))},
-  {name:"game.sqlite3",mimeType:"application/octet-stream",buffer:Buffer.from(updateBytes)}
- ]);
+ await panel.locator("#datasetLocalFiles").setInputFiles([join(root,"update/manifest.json"),join(root,"update/game.sqlite3")]);
  await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&!document.querySelector("#datasetLocalFiles").disabled,updated.datasetVersion,{timeout:180000});
  assert.equal(await panel.evaluate(()=>localStorage.getItem("patolusia.ffxivTools.sqliteActive.v1")),"1");
  await panel.locator("#datasetRollback").click();
