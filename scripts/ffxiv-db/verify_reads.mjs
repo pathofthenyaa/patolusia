@@ -5,7 +5,11 @@ import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
 import {readHuntCatalogue,compareHuntCatalogues} from "../../ffxiv-tools/db-dev/hunt-adapter.mjs";
 import {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,compareStaticCatalogues,readTreasureCatalogues,compareTreasureCatalogues,readGearCatalogue,compareGearCatalogues} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
-const [database,legacy,output,hunts="data/ffxiv-hunts.json"]=process.argv.slice(2);
+import {runInNewContext} from "node:vm";
+import {join} from "node:path";
+import {readCollections,compareCollections,COLLECTION_CATEGORIES} from "../../ffxiv-tools/db-dev/collections-adapter.mjs";
+const [database,legacy,output,hunts="data/ffxiv-hunts.json",snapshot]=process.argv.slice(2);
+if(!snapshot)throw Error("Missing source snapshot for Collections parity");
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
 const db=new DatabaseSync(database,{readOnly:true});
 db.exec("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF");
@@ -25,7 +29,7 @@ const parameters={
  itemSources:{itemId:first("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  fishing:{itemId:first("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},
  shops:{itemId:trade.item_id},trade:{type:trade.shop_type,id:trade.shop_id,ordinal:trade.trade_ordinal},shopNpcs:{type:npcShop.shop_type,id:npcShop.shop_id},
- armoire:{limit:10},blue:{limit:10},gearCatalogue:{limit:10},gearLinks:{limit:10},gearMetadata:{},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
+ collectionRecords:{category:"mounts",limit:10},marketableIds:{limit:10},armoire:{limit:10},blue:{limit:10},gearCatalogue:{limit:10},gearLinks:{limit:10},gearMetadata:{},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
 };
 function query(name,p){
  const {sql,bind}=buildQuery(name,p);
@@ -54,6 +58,13 @@ try{
  report.treasureParity=compareTreasureCatalogues(oldTreasure,treasure);
  const gear=await readGearCatalogue(client);
  report.gearParity=compareGearCatalogues(JSON.parse(readFileSync("ffxiv-tools/data/gear-index.json","utf8")),gear.data);
- if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity,report.gearParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
+ const page=readFileSync("games/ffxiv-collections.html","utf8");
+ const start=page.indexOf("const sourceTypes="),end=page.indexOf("function validateCachedRows",start);
+ if(start<0||end<0)throw Error("Cannot locate legacy collection normalizer");
+ const legacyNormalize=runInNewContext(page.slice(start,end)+"\nnormalizeCatalogue");
+ const raw=source=>JSON.parse(readFileSync(join(snapshot,source,"response.json"),"utf8"));
+ const legacyCollections={catalogue:Object.fromEntries(Object.entries(COLLECTION_CATEGORIES).map(([k,source])=>[k,legacyNormalize(raw("collect-"+source))])),marketable:raw("universalis-marketable")};
+ report.collectionsParity=compareCollections(legacyCollections,await readCollections(client));
+ if([report.fateParity,report.huntParity,report.vistaParity,report.gatheringParity,report.dutyParity,report.treasureParity,report.gearParity,report.collectionsParity].some(r=>r.status!=="PASS")){report.status="PARITY_DIFF";process.exitCode=1;}
 }catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
 finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
