@@ -105,12 +105,12 @@ try{
   try{
    const status=await c.status(),fates=await readFateCatalogue(c);
    const {readHuntCatalogue}=await import("/db-dev/hunt-adapter.mjs");
-   const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,readTreasureCatalogues}=await import("/db-dev/static-adapters.mjs");
-   const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c),duty=await readDutyCatalogue(c),treasure=await readTreasureCatalogues(c);
+   const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,readTreasureCatalogues,readGearCatalogue}=await import("/db-dev/static-adapters.mjs");
+   const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c),duty=await readDutyCatalogue(c),treasure=await readTreasureCatalogues(c),gear=await readGearCatalogue(c);
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
    return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
      hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
-     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length};
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0)};
   }finally{c.close();}
  });
  assert.equal(offline.version,manifest.datasetVersion);
@@ -128,6 +128,9 @@ try{
  assert.equal(offline.treasureMaps,46);
  assert.equal(offline.treasureItems,27);
  assert.equal(offline.treasureDungeons,10);
+ assert.equal(offline.gearSets,2485);
+ assert.equal(offline.gearItems,10914);
+ assert.equal(offline.gearLinks,11114);
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offline});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
