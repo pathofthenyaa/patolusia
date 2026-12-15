@@ -15,8 +15,11 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - run: python3 scripts/ffxiv-db/test_acquire.py
-      - run: node --test ffxiv-tools/db-dev/dataset-manager.test.mjs
+      - run: node --test ffxiv-tools/db-dev/*.test.mjs
       - name: Fetch and verify raw snapshot
         run: python3 scripts/ffxiv-db/acquire.py --output "$RUNNER_TEMP/ffxiv-source-snapshot" --report "$RUNNER_TEMP/ffxiv-source-report.json"
       - name: Upload source inventory and checksum report only
@@ -45,5 +48,15 @@ jobs:
         with:
           name: ffxiv-development-manifest
           path: ${{ runner.temp }}/ffxiv-development-package/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Verify named read queries and FATE parity
+        run: node scripts/ffxiv-db/verify_reads.mjs "$RUNNER_TEMP/ffxiv-core.sqlite" ffxiv-tools/data/fates.json "$RUNNER_TEMP/ffxiv-read-report.json"
+      - name: Upload named read and parity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-read-report
+          path: ${{ runner.temp }}/ffxiv-read-report.json
           if-no-files-found: warn
           retention-days: 30
