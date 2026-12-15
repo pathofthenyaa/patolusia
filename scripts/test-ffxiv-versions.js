@@ -303,3 +303,26 @@ for(const [raw,expected] of Object.entries({"Head":"Gear","Body":"Gear","Outfits
 }
 assert.equal(dutyCategoryTest({}),"Inne");
 console.log("PASS — broad Duty reward categories and no Wiki links");
+
+const finderReturnCode=finderMarkup.split("\n").find(line=>line.startsWith("function closeFinderDetails("));
+const closeFromDutyCode=shell.split("\n").find(line=>line.startsWith("function closeFinderFromDuty("));
+const checkShellReturn=new Function("active","history",closeFromDutyCode+";return closeFinderFromDuty();");
+let finderReturns=0;
+assert.equal(checkShellReturn("finder",{state:{linked:true,finderFromDuty:4},back(){finderReturns++;}}),true);
+assert.equal(checkShellReturn("finder",{state:{linked:false,finderFromDuty:4},back(){finderReturns++;}}),false);
+assert.equal(checkShellReturn("finder",{state:{linked:true},back(){finderReturns++;}}),false);
+assert.equal(checkShellReturn("duty",{state:{linked:true,finderFromDuty:4},back(){finderReturns++;}}),false);
+assert.equal(finderReturns,1);
+const userClose=new Function("closeDetails","window","location","URLSearchParams",finderReturnCode+";return closeFinderDetails();");
+let closeCount=0,returnCount=0;const embeddedFinder={parent:{FFXIVShell:{closeFinderFromDuty(){returnCount++;return true;}}}};
+assert.equal(userClose(()=>{closeCount++;return true;},embeddedFinder,{},URLSearchParams),true);
+assert.equal(userClose(()=>false,embeddedFinder,{},URLSearchParams),false);
+assert.equal(closeCount,1);assert.equal(returnCount,1);
+const standaloneFinder={};standaloneFinder.parent=standaloneFinder;let returnUrl="";
+assert.equal(userClose(()=>true,standaloneFinder,{search:"?item=21&fromDuty=4",replace(u){returnUrl=u;}},URLSearchParams),true);
+assert.equal(returnUrl,"ffxiv-duty.html?duty=4");
+assert.ok(finderMarkup.includes('$("close").onclick=closeFinderDetails'));
+assert.ok(finderMarkup.includes('back:closeDetails'));
+assert.ok(dutyMarkup.includes('"&fromDuty="+encodeURIComponent(selected.id)'));
+assert.ok(shell.includes('finderFromDuty:dutyId,finderItem:row.row_id'));
+console.log("PASS — closing a linked Finder item returns to its Duty; ordinary close remains local");

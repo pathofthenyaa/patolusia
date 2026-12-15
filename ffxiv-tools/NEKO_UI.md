@@ -60,3 +60,5 @@ Duty 1.7: uzupełniono NPC i miejsca rozpoczęcia z Teamcraft quest database / p
 Duty Browser 1.8: sekcja Bossowie zawiera wyłącznie nazwy i kolejność walk; powiązania nagród z bossami pozostają w danych, ale przedmioty wyświetlane są tylko w jednej sekcji Nagrody (unikalne ID). Stopka modułu zawiera wyłącznie © SQUARE ENIX; pełna atrybucja źródeł i licencje pozostają w dokumentacji i plikach danych.
 
 Duty Browser 1.9: bez linków do Wiki w szczegółach instancji. Nagrody grupowane w szerokie kategorie Gear, Akcesoria, Broń (także tarcze), Muzyczki, Miniony, Karty, Meble, Materiały, Inne. Oryginalna kategoria pozostaje w indeksie; filtr i etykiety nagród korzystają ze wspólnego mapowania. Pokazywane są tylko grupy dostępne dla danej instancji.
+
+Duty Browser 1.10 / Item Finder 1.32: zamknięcie modalu przedmiotu przyciskiem X lub zdarzeniem cancel wraca do instancji, jeśli Finder otwarto z Duty. Powrót przez historię zachowuje szczegóły i stan modułu; zwykłe zamknięcie wyników Findera oraz wewnętrzne home/back pozostają lokalne. Samodzielny moduł przekazuje ID instancji w fromDuty.
