@@ -99,3 +99,14 @@ jobs:
           path: ${{ runner.temp }}/ffxiv-browser-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Verify real production service worker and all modules offline (metadata only)
+        timeout-minutes: 20
+        run: node scripts/ffxiv-db/verify_production_offline.mjs "$RUNNER_TEMP/ffxiv-development-package" "$RUNNER_TEMP/ffxiv-browser-deps" "$RUNNER_TEMP/ffxiv-production-offline-report.json"
+      - name: Upload production offline report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-production-offline-report
+          path: ${{ runner.temp }}/ffxiv-production-offline-report.json
+          if-no-files-found: warn
+          retention-days: 30
