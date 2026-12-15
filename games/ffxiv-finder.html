@@ -12,6 +12,7 @@
 .if-gear-info{display:grid;gap:4px;min-width:0}
 .if-gear-info p{margin:0;font-size:13px;font-weight:400;line-height:1.45;color:var(--text);overflow-wrap:anywhere}
 .if-gear-info .if-gear-jobs{color:var(--muted)}
+.if-description{margin:0;font-size:13px;font-weight:400;line-height:1.5;color:var(--text);overflow-wrap:anywhere;white-space:pre-line}
 .if-source-list{display:grid;gap:12px}
 .if-section{border-top:1px solid var(--line);padding:10px 0 0;display:grid;gap:8px;min-width:0}
 .if-section h3{margin:0;font-size:14px;font-weight:650;color:var(--text)}
@@ -53,7 +54,7 @@ async function tc(kind,ids,signal){const list=[...new Set(ids.map(pos).filter(Bo
 let searchController=null,detailController=null,searchTimer=null,searchGeneration=0,detailGeneration=0,cursor=null,seen=new Set(),busy=false,selected=null,marketable=null,gatheringPromise=null,priceGeneration=0;
 function resetSearch(){clearTimeout(searchTimer);searchController?.abort();searchGeneration++;busy=false;cursor=null;seen.clear();$("results").replaceChildren();$("more").hidden=true;}
 let appliedFinderQuery="";
-const FINDER_ITEM_FIELDS="Name,Icon,IsUntradable,EquipSlotCategory@as(raw),LevelEquip,LevelItem@as(raw),ClassJobCategory";
+const FINDER_ITEM_FIELDS="Name,Description,Icon,IsUntradable,EquipSlotCategory@as(raw),LevelEquip,LevelItem@as(raw),ClassJobCategory";
 const FINDER_GEAR_JOBS=["PLD","WAR","DRK","GNB","WHM","SCH","AST","SGE","MNK","DRG","NIN","SAM","RPR","VPR","BRD","MCH","DNC","BLM","SMN","RDM","PCT","BLU","BST","GLA","PGL","MRD","LNC","ARC","CNJ","THM","ACN","ROG","CRP","BSM","ARM","GSM","LTW","WVR","ALC","CUL","MIN","BTN","FSH"];
 const FINDER_GEAR_SLOTS=new Set(Array.from({length:23},(_,i)=>i+1));
 function finderGearValue(value){
@@ -74,6 +75,8 @@ function finderGearInfo(fields){
  const jobs=/^all classes$/i.test(name)?"Wszystkie klasy i joby":allowed.length?allowed.join(" / "):name||"—";
  return {level,itemLevel,jobs};
 }
+function itemDescription(fields){return typeof fields?.Description==="string"?fields.Description.split(/\r?\n|<br\s*\/?\s*>/gi).map(plainText).filter(Boolean).join("\n"):"";}
+function appendItemDescription(body,fields){const description=itemDescription(fields);if(description)body.append(el("p","if-description",description));}
 function appendGearInfo(body,fields){
  const info=finderGearInfo(fields);if(!info)return;
  const box=el("div","if-gear-info");
@@ -138,7 +141,7 @@ if(sourceError)container.append(el("p","if-status","Nie udało się pobrać źr�
 if(gatherError)container.append(el("p","if-status","Indeks Gatheringu niedostępny."));
 }
 let marketSection=null;
-function openDetails(row){detailController?.abort();const gen=++detailGeneration,c=new AbortController();detailController=c;selected=row;$("itemName").textContent=row.fields.Name;$("itemIcon").replaceChildren(icon(row,true));const body=$("details");body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("market").box;const sources=el("div","if-source-list");sources.append(el("p","if-status","Pobieram źródła…"));body.append(marketSection,sources);if(!$("itemDetails").open)$("itemDetails").showModal();body.scrollTop=0;void fillMarket(marketSection,row,gen,c.signal);void fillSources(sources,row,gen,c.signal);}
+function openDetails(row){detailController?.abort();const gen=++detailGeneration,c=new AbortController();detailController=c;selected=row;$("itemName").textContent=row.fields.Name;$("itemIcon").replaceChildren(icon(row,true));const body=$("details");body.replaceChildren();appendGearInfo(body,row.fields);appendItemDescription(body,row.fields);marketSection=section("market").box;const sources=el("div","if-source-list");sources.append(el("p","if-status","Pobieram źródła…"));body.append(marketSection,sources);if(!$("itemDetails").open)$("itemDetails").showModal();body.scrollTop=0;void fillMarket(marketSection,row,gen,c.signal);void fillSources(sources,row,gen,c.signal);}
 $("searchForm").onsubmit=e=>{e.preventDefault();search();};$("clear").onclick=()=>{$("query").value="";$("query").focus();};$("more").onclick=()=>search(true);$("close").onclick=closeFinderDetails;$("itemDetails").addEventListener("cancel",e=>{e.preventDefault();closeFinderDetails();});$("itemDetails").addEventListener("close",()=>{if(!$("itemDetails").open&&selected)stopDetails();});
 window.ffxivModule={ready:Promise.resolve(true),openItem:openFinderItem,itemId:()=>selected?.row_id||null,home:()=>{closeDetails();$("query").value="";appliedFinderQuery="";resetSearch();window.FFXIVSearchUI?.open("searchForm");$("status").textContent="";window.scrollTo(0,0);return true;},sync:()=>{if(selected&&$("itemDetails").open)void fillMarket(marketSection,selected,detailGeneration,detailController.signal);},canBack:()=>$("itemDetails").open,back:closeDetails};
 </script><script>const standaloneItem=Number(new URLSearchParams(location.search).get("item"));if(Number.isSafeInteger(standaloneItem)&&standaloneItem>0)void window.ffxivModule.openItem({row_id:standaloneItem});</script></body></html>

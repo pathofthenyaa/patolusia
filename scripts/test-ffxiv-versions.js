@@ -156,7 +156,7 @@ assert.equal(gearInfo({EquipSlotCategory:0,LevelEquip:0,LevelItem:1}),null);
 assert.equal(gearInfo({EquipSlotCategory:4,LevelEquip:0}),null);
 assert.equal(gearInfo({LevelEquip:100}),null);
 assert.deepEqual(gearInfo({EquipSlotCategory:1,LevelEquip:1,ClassJobCategory:{fields:{Name:"MIN"}}}),{level:1,itemLevel:null,jobs:"MIN"});
-assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);marketSection=section("market").box'));
+assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);appendItemDescription(body,row.fields);marketSection=section("market").box'));
 console.log("PASS — Finder equipment levels and jobs");
 
 const sourceUI=read("js/ffxiv-neko-sources.js");
@@ -326,3 +326,18 @@ assert.ok(finderMarkup.includes('back:closeDetails'));
 assert.ok(dutyMarkup.includes('"&fromDuty="+encodeURIComponent(selected.id)'));
 assert.ok(shell.includes('finderFromDuty:dutyId,finderItem:row.row_id'));
 console.log("PASS — closing a linked Finder item returns to its Duty; ordinary close remains local");
+
+assert.ok(finderGearTest.FINDER_ITEM_FIELDS.split(",").includes("Description"));
+const finderPlainTextCode=finderMarkup.split("\n").find(line=>line.startsWith("function plainText("));
+const finderDescriptionCode=finderMarkup.slice(finderMarkup.indexOf("function itemDescription("),finderMarkup.indexOf("function appendGearInfo("));
+const descriptionAPI=new Function("el",finderPlainTextCode+"\n"+finderDescriptionCode+"\nreturn {itemDescription,appendItemDescription};")((tag,cls,value)=>({tag,cls,value}));
+assert.equal(descriptionAPI.itemDescription({Description:"A <i>small</i> minion.\nSecond line &amp; more."}),"A small minion.\nSecond line & more.");
+assert.equal(descriptionAPI.itemDescription({Description:"First<br/>Second"}),"First\nSecond");
+assert.equal(descriptionAPI.itemDescription({Description:"  "}),"");
+assert.equal(descriptionAPI.itemDescription({}),"");
+const descriptionNodes=[];const descriptionHost={append:n=>descriptionNodes.push(n)};
+descriptionAPI.appendItemDescription(descriptionHost,{Description:"<b> </b>"});
+descriptionAPI.appendItemDescription(descriptionHost,{Description:"An item."});
+assert.deepEqual(descriptionNodes,[{tag:"p",cls:"if-description",value:"An item."}]);
+assert.ok(finderMarkup.includes('body.replaceChildren();appendGearInfo(body,row.fields);appendItemDescription(body,row.fields);marketSection=section("market").box'));
+console.log("PASS — Finder item descriptions, markup removal, line breaks and missing descriptions");

@@ -62,3 +62,5 @@ Duty Browser 1.8: sekcja Bossowie zawiera wyłącznie nazwy i kolejność walk; 
 Duty Browser 1.9: bez linków do Wiki w szczegółach instancji. Nagrody grupowane w szerokie kategorie Gear, Akcesoria, Broń (także tarcze), Muzyczki, Miniony, Karty, Meble, Materiały, Inne. Oryginalna kategoria pozostaje w indeksie; filtr i etykiety nagród korzystają ze wspólnego mapowania. Pokazywane są tylko grupy dostępne dla danej instancji.
 
 Duty Browser 1.10 / Item Finder 1.32: zamknięcie modalu przedmiotu przyciskiem X lub zdarzeniem cancel wraca do instancji, jeśli Finder otwarto z Duty. Powrót przez historię zachowuje szczegóły i stan modułu; zwykłe zamknięcie wyników Findera oraz wewnętrzne home/back pozostają lokalne. Samodzielny moduł przekazuje ID instancji w fromDuty.
+
+Item Finder 1.33: opisy przedmiotów z pola Item.Description XIVAPI, dostępne zarówno po wyszukaniu, jak i po otwarciu z innych modułów. Opis wyświetlany bez osobnego nagłówka, pod poziomem/jobami (gdy dotyczy) i nad źródłami pozyskania. Brak opisu nie tworzy pustej sekcji; zachowane podziały wierszy, bez renderowania HTML.
