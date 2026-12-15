@@ -5,7 +5,7 @@ Status: queued; do not implement until the current database migration, productio
 ## User requirements (2026-12-15)
 
 - Home screen: remove the module tiles; retain Favorites and their existing saved selections.
-- Add a News ("Newsy") section on the home screen, fetching news from the official FINAL FANTASY XIV website.
+- Add a News ("Newsy") section on the home screen, fetching news from the official FINAL FANTASY XIV website. News must always be the first section at the top of the home screen, above Favorites.
 - Settings: provide two left-navigation display modes: the existing behavior, and an always-visible collapsed icon-only rail.
 - At the end, reset FFXIV Tools and all its module-facing versions to 2.0 as a coordinated release.
 
