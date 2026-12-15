@@ -4,9 +4,21 @@ Status: required acceptance criteria; not yet implemented or accepted.
 
 ## Scope
 
-After an explicit initial installation, the static catalogues, searches and relations must work without network access: Hunts, FATE catalogue, Gathering, Vistas, Treasure, Duty, Blue Magic, Armoury, Item Finder, Housing and Craft Planner. Market quotes, live market searches and other genuinely live data remain online-only. Never present stale prices as current. Hunts/FATE catalogue data is not live spawn tracking. Alarm evaluation and Eorzea time/weather computations run locally while the app is active; OS/browser background execution is not guaranteed.
+**User requirement (2026-12-15): everything technically possible must work offline after explicit installation of the relevant data and assets. Offline-first is a release requirement, not merely an optional catalogue feature.**
 
-Map recognition, icons, maps and glamour previews require their respective local assets; availability must be shown accurately. Optional large assets may be managed as separate offline packs. Full offline mode includes a locally available SQLite WASM runtime and its companion files, app modules, CSS and worker code; no CDN runtime dependency after installation.
+After an explicit initial installation, the static catalogues, searches and relations must work without network access: Hunts, FATE catalogue, Gathering, Vistas, Treasure, Duty, Blue Magic, Armoury, Item Finder, Housing and Craft Planner. Market Board item discovery, static filters, item details, marketability snapshot and server topology must also work offline. Only genuinely live information (current prices, listings, recent market history, new official news, and any real-time external state), remote destinations and downloading updates require connectivity. Never present stale prices as current. Hunts/FATE catalogue data is not live spawn tracking. Alarm evaluation and Eorzea time/weather computations run locally while the app is active; OS/browser background execution is not guaranteed.
+
+Map recognition, icons, maps and glamour previews require their respective local assets; availability must be shown accurately. Large assets may be managed as separate installable offline packs, but this is a delivery choice, not an exemption from offline functionality. Provide an explicit install-all option where storage and rights permit, per-pack sizes/status, integrity verification, update/rollback, and removal independent of user data. Do not equate browser opportunistic caching with an installed pack.
+
+### Required offline coverage
+
+- Gear & Glamour Browser: local equipment search, all filters, item details, acquisition sources, set membership and photos; no required XIVAPI query for static data.
+- Housing, collections, Item Finder, Craft Planner, Gathering, Duty and Market Board: static details, sources, icons, relevant images, maps and cross-module navigation; calculations and user lists remain local. Mark any unavailable live price explicitly.
+- Treasure Maps: all coordinates, catalogue, dungeons, rewards, source relations, maps/textures, templates, local recognition algorithms and their complete dependencies for camera/gallery/live recognition; missing assets must be clearly identified and installable. Camera permissions/device limitations are separate from network availability.
+- Glamour Dresser: offline model/texture and dye data, compatible local 3D runtime, rendering and supported equipment/race combinations once their assets are installed. This requirement does not assert that unfinished 3D features already work.
+- Vistas, Hunts, FATE, alarms, user completion, favorites, routes, trip planner and other local interactions must have no network prerequisite. Display previously cached news only with its last refresh time, never as current.
+- Inventory all network requests by module. Classify them as static (replace with local data/assets), genuinely live (explicit offline state), or blocked (document exact licensing, platform, missing source or technical constraint and proposed remedy). A static feature cannot be declared complete solely because its adapter exists or an external image happens to be cached.
+- Review rights for every distributable asset. If redistribution is not authorized, investigate permitted local import from user-owned game files or another authorized source; do not silently publish restricted assets or promise availability without verification. Full offline mode includes a locally available SQLite WASM runtime and its companion files, app modules, CSS and worker code; no CDN runtime dependency after installation.
 
 ## Data ownership and updates
 
@@ -22,8 +34,8 @@ Map recognition, icons, maps and glamour previews require their respective local
 1. Complete initial installation; reload offline from a cold browser start and open each supported static module. Test Android, iOS and desktop independently.
 2. Compare results and relationships against legacy data; test search, filters, saved selections and cross-module navigation without network.
 3. Interrupt download, corrupt bytes, mismatch schema, exhaust quota, and simulate concurrent tabs. Confirm the previous usable version and all user data survive.
-4. Disable network for Marketboard/price lookup. Show a clear unavailable state, no indefinite loading and no misleading prices.
-5. Check maps/icons/models that are installed versus missing; no hidden network dependency for an advertised installed offline pack.
+4. Disable network for Marketboard/price lookup. Static item search and filters must still work; live pricing/listings show a clear unavailable state, no indefinite loading and no misleading prices.
+5. Check maps/icons/photos/models, installed versus missing packs, camera/gallery recognition, and all static searches/details with network blocked from a cold start. Validate both an install-all configuration and individually selected packs, and record any unavoidable exceptions with reasons. No hidden network dependency for an advertised installed offline pack.
 6. Confirm update and rollback paths; only remove legacy indexes after regression and offline acceptance.
 7. Verify alarms while app is active, including time change and resume; state browser background limitations explicitly.
 
