@@ -32,7 +32,7 @@ export function mountDatasetSettings({host=window,document=host.document,directo
      if(p.total>0){progress.max=p.total;progress.value=p.received;}else progress.removeAttribute("value");
      paint();
     }});
-    status.textContent=result.status==="current"?"Baza jest aktualna.":"Pakiet zainstalowany. Moduły nadal używają dotychczasowych źródeł.";
+    status.textContent=result.status==="current"?"Baza jest aktualna.":"Pakiet zainstalowany. FATE i Hunty korzystają z lokalnej bazy po otwarciu modułu.";
    }else{await service.rollback();status.textContent="Przywrócono poprzednią bazę.";}
    display(await service.reader.status());
   }catch(e){
