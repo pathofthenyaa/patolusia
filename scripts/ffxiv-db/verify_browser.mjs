@@ -485,6 +485,13 @@ try{
   let rejected=false;try{await store.installParts([parts[0]]);}catch{rejected=true;}
   if(!rejected||(await store.status("icons")).version!==old.version)throw Error("Incomplete set changed active package");
   const active=await store.installParts(parts.slice().reverse());
+  if(active.backend!=="ffpack-opfs-v1"||active.parts.length!==2)throw Error("Original containers not installed");
+  const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle(C.packDirectory("icons",active.version));
+  for(let i=0;i<parts.length;i++){
+   const file=await (await dir.getFileHandle(C.partName(i))).getFile();
+   if(await digest(await file.arrayBuffer())!==await digest(await parts[i].arrayBuffer()))throw Error("Stored container differs from original");
+  }
+  if((await (await caches.open(C.cacheName("icons",active.version))).keys()).length!==1)throw Error("Unexpected per-image cache writes");
   async function width(url){const response=await fetch(url,{cache:"no-store"}),object=URL.createObjectURL(await response.blob());try{const img=new Image();img.src=object;await img.decode();return img.naturalWidth;}finally{URL.revokeObjectURL(object);}}
   for(const url of urls)if(await width(url)!==3)throw Error("Wrong installed multipart asset");
   if((await store.rollback("icons")).version!==old.version)throw Error("Rollback failed");
