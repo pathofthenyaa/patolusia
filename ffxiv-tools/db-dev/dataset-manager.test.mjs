@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
+import {buildQuery,runQuery} from "./queries.mjs";
 import {validateManifest,verifyBytes,createDatasetManager} from "./dataset-manager.mjs";
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 async function fixture(marker){
@@ -20,7 +21,7 @@ function fake(){
   pauseVfs(){assert.equal(open,0);},async unpauseVfs(){},
   OpfsSAHPoolDb:class{
    constructor(name,mode){assert.equal(mode,"r");assert.ok(files.has(name));open++;}
-   exec(){}
+   exec(options){if(typeof options==="object"){assert.equal(options.rowMode,"object");return [{id:1,name:"Test"}];}}
    selectValue(sql){
     if(sql==="PRAGMA user_version")return 4;
     if(sql.includes("snapshot_sha256"))return "a".repeat(64);
@@ -65,4 +66,27 @@ test("concurrent installs are serialized",async()=>{
  assert.ok(f.pointer().previous);
  assert.notEqual(f.pointer().active.slot,f.pointer().previous.slot);
  assert.equal(f.files.size,2);
+});
+
+test("named read contract binds user inputs and rejects unknown operations",()=>{
+ const value="a%'_\\";
+ const {sql,bind}=buildQuery("itemSearch",{search:value,limit:10,job:9});
+ assert.ok(!sql.includes(value));
+ assert.equal(bind[0],"%a\\%'\\_\\\\%");
+ assert.ok(bind.includes(9));
+ assert.throws(()=>buildQuery("DROP TABLE item"),/Unknown/);
+ assert.throws(()=>buildQuery("constructor"),/Unknown/);
+ assert.throws(()=>buildQuery("fates",{limit:501}),/Invalid integer/);
+ assert.throws(()=>buildQuery("item",{id:"1"}),/Invalid integer/);
+ assert.deepEqual(runQuery({exec:options=>options.bind},"item",{id:12}),[12]);
+});
+test("queries require installed version and reject stale session",async()=>{
+ const f=fake(),a=await fixture(1),b=await fixture(2);
+ await assert.rejects(f.manager.query("item",{id:1}),/No installed/);
+ await f.manager.install(a.manifest,a.bytes);
+ const result=await f.manager.query("item",{id:1},a.manifest.datasetVersion);
+ assert.equal(result.datasetVersion,a.manifest.datasetVersion);
+ assert.deepEqual(result.rows,[{id:1,name:"Test"}]);
+ await f.manager.install(b.manifest,b.bytes);
+ await assert.rejects(f.manager.query("item",{id:1},a.manifest.datasetVersion),/Dataset changed/);
 });
