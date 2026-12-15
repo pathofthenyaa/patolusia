@@ -172,7 +172,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" id="toolsBack" href="../ffxiv-tools/" aria-label="Wróć do FFXIV Tools">‹</a><div class="app-title">FFXIV Craft Planner</div><div class="spacer"></div><button class="btn" type="button" id="optsBtn">Opcje ▾</button><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
 <div id="options" class="options hidden"><h3>Rynek</h3><label>Region<select id="region" disabled></select></label><label>Centrum danych<select id="dc" disabled></select></label><label>Serwer<select id="world" disabled></select></label><label class="tax-option" for="tax"><input type="checkbox" id="tax"><span>Pokazuj ceny z podatkiem zakupowym (+5%)</span></label><div class="status" id="worldStatus"></div></div>
-<main><section class="neko-search-list" id="searchBox"><div class="card neko-search-panel" id="nekoSearchPanel" data-neko-search-panel><form id="searchForm" novalidate><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" required placeholder="Szukaj…" aria-label="Nazwa przedmiotu"><button class="btn primary" id="searchBtn">Szukaj</button></div></form></div><div id="searchStatus" class="status neko-search-status" role="status"></div><div id="matches" class="neko-search-results"></div></section>
+<main><section class="neko-search-list" id="searchBox"><div class="card neko-search-panel" id="nekoSearchPanel" data-neko-search-panel><form id="searchForm" novalidate><div class="formrow"><input id="query" type="search" minlength="2" maxlength="80" required placeholder="Szukaj…" aria-label="Nazwa przedmiotu"><button class="btn primary" id="searchBtn">Szukaj</button></div></form></div><div id="catalogueSource" class="status" role="status"></div><div id="searchStatus" class="status neko-search-status" role="status"></div><div id="matches" class="neko-search-results"></div></section>
 <section class="card block hidden" id="planBox"><button id="backBtn" type="button" class="return">‹ Wstecz do wyników</button><div class="itemhead"><span id="itemIcon"></span><div><div class="ffxiv-fav-title"><h2 id="itemName"></h2><button id="craftFavorite" class="ffxiv-fav-heart" type="button" aria-pressed="false">♡</button></div><div class="muted" id="recipeStatus"></div><div class="furniture-price" id="furniturePrice" aria-live="polite">Najniższa cena przedmiotu: pobieranie…</div></div></div>
 <div class="planner-target"><label>Ilość docelowa <input id="targetQty" type="number" min="1" max="9999" step="1" value="1"></label><button class="neko-outline-button" type="button" id="refreshBtn">↻ Odśwież ceny i źródła</button><label id="rootRecipeLabel" hidden>Receptura <select id="rootRecipe"></select></label></div>
 
@@ -300,10 +300,12 @@ function worldChange(){
  saved={region:$("region").value,dc:$("dc").value,world:$("world").value};
  save();invalidate();if(chosen&&!busy)loadPrices();
 }
-async function loadServers(){status("worldStatus","Pobieram serwery…");try{const [cs,ws]=await Promise.all([request("https://universalis.app/api/v2/data-centers"),request("https://universalis.app/api/v2/worlds")]);centers=Array.isArray(cs)?cs.filter(x=>x&&Array.isArray(x.worlds)&&typeof x.name==="string"):[];worlds=Array.isArray(ws)?ws.filter(x=>goodId(x.id)&&typeof x.name==="string"):[];if(!centers.length||!worlds.length)throw Error("empty");if(embedded)try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};}catch(e){}regionChange();status("worldStatus","");}catch(e){status("worldStatus","Nie udało się pobrać serwerów.",true);}}
+let craftAccess=null,craftLocal=null,craftVersion=null;
+async function localCraft(){if(!craftAccess){const {createItemAccess}=await import("../ffxiv-tools/db-dev/item-access.mjs");craftAccess=createItemAccess();}return craftAccess.local();}
+async function loadServers(){status("worldStatus","Pobieram serwery…");try{await localCraft();const m=await craftAccess.market();const [cs,ws]=m?await m.topology().then(t=>[t.centers,t.worlds]):await Promise.all([request("https://universalis.app/api/v2/data-centers"),request("https://universalis.app/api/v2/worlds")]);centers=Array.isArray(cs)?cs.filter(x=>x&&Array.isArray(x.worlds)&&typeof x.name==="string"):[];worlds=Array.isArray(ws)?ws.filter(x=>goodId(x.id)&&typeof x.name==="string"):[];if(!centers.length||!worlds.length)throw Error("empty");if(embedded)try{saved=JSON.parse(localStorage.getItem(marketKey)||"{}")||{};}catch(e){}regionChange();status("worldStatus","");}catch(e){status("worldStatus","Nie udało się pobrać serwerów.",true);}}
 function image(item,large=false){const obj=item?.fields?.Icon,path=obj?.path_hr1||obj?.path;if(typeof path!=="string"||!/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(path)){const x=document.createElement("span");x.className="ico fallback"+(large?" big":"");x.textContent="◇";return x;}const u=new URL("https://v2.xivapi.com/api/asset");u.searchParams.set("path",path);u.searchParams.set("format","png");const img=document.createElement("img");img.className="ico"+(large?" big":"");img.alt="";img.loading="lazy";img.src=u;img.onerror=()=>{const x=document.createElement("span");x.className="ico fallback"+(large?" big":"");x.textContent="◇";img.replaceWith(x);};return img;}
 async function search(e){e.preventDefault();const q=$("query").value.trim();if(FFXIVSearch.folded(q).length<2){$("query").focus();return;}window.FFXIVSearchUI?.collapse("nekoSearchPanel");const id=++searchId,loading=beginLoading("Wyszukiwanie przedmiotu","Pobieram pasujące przedmioty…");$("matches").replaceChildren();status("searchStatus","Wyszukuję…");$("searchBtn").disabled=true;
-try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("sheets","Item");u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");u.searchParams.set("limit","30");u.searchParams.set("query",FFXIVSearch.clauses(q));const r=await request(u);if(id!==searchId)return;const items=(r.results||[]).filter(x=>goodId(x.row_id)&&typeof x.fields?.Name==="string"&&x.fields.Name.trim()).sort((a,b)=>a.fields.Name.localeCompare(b.fields.Name,"en"));status("searchStatus",items.length?"Wybierz jeden przedmiot ("+items.length+" wyników):":"Brak wyników.");for(const x of items){const b=document.createElement("button");b.type="button";b.className="pick";const name=document.createElement("span");name.textContent=x.fields.Name;b.append(image(x),name);b.onclick=()=>choose(x);$("matches").append(b);}}
+try{const u=new URL("https://v2.xivapi.com/api/search");u.searchParams.set("sheets","Item");u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");u.searchParams.set("limit","30");u.searchParams.set("query",FFXIVSearch.clauses(q));const local=await localCraft();$("catalogueSource").textContent=local?"Źródło: lokalna baza SQLite":"Źródło: XIVAPI";const r=local?{results:await local.catalogueSearch({...((await import("../ffxiv-tools/db-dev/item-access.mjs")).localSearchTerms(q)),limit:30})}:await request(u);if(id!==searchId)return;const items=(r.results||[]).filter(x=>goodId(x.row_id)&&typeof x.fields?.Name==="string"&&x.fields.Name.trim()).sort((a,b)=>a.fields.Name.localeCompare(b.fields.Name,"en"));status("searchStatus",items.length?"Wybierz jeden przedmiot ("+items.length+" wyników):":"Brak wyników.");for(const x of items){const b=document.createElement("button");b.type="button";b.className="pick";const name=document.createElement("span");name.textContent=x.fields.Name;b.append(image(x),name);b.onclick=()=>choose(x);$("matches").append(b);}}
 catch(err){if(id===searchId)status("searchStatus","Nie udało się wyszukać przedmiotów.",true);}finally{if(id===searchId)$("searchBtn").disabled=false;endLoading(loading);}}
 
 let currentMapList=[],currentMapIndex=0,currentMapItemName="",currentMapSelectedPoint=0;
@@ -390,6 +392,7 @@ function openExecutionMap(maps,index,title){
 }
 
 async function fetchExecutionOffers(item){
+ if(navigator.onLine===false)throw Error("Ceny niedostępne offline");
  const scope=selectedMarketScope();
  if(!scope)throw Error("Nie wybrano rynku.");
  const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+item.id);
@@ -416,6 +419,7 @@ let selected=new Map(),acquired=new Map(),metadata=new Map(),sourceCache=new Map
 async function tc(kind,ids){
  const list=[...new Set(ids.map(pos).filter(Boolean))];
  if(!list.length)return {};
+ if(craftLocal)return craftAccess.tc(craftLocal,kind,list);
  const result=await request(TC+kind+"/"+hashes[kind]+"/"+list.join(","),6000);
  if(!result||typeof result!=="object"||Array.isArray(result))throw Error("Nieprawidłowa odpowiedź Teamcraft: "+kind);
  return result;
@@ -434,13 +438,13 @@ async function loadSource(id){
 }
 async function loadMeta(id){
  if(metadata.has(id))return;
- try{const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");const r=await request(u);metadata.set(id,{id,name:nameOf(r.fields?.Name,"Przedmiot #"+id),fields:r.fields||{}});}
+ try{const u=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);u.searchParams.set("fields","Name,Icon");u.searchParams.set("language","en");const r=craftLocal?await craftLocal.item(id):await request(u);metadata.set(id,{id,name:nameOf(r.fields?.Name,"Przedmiot #"+id),fields:r.fields||{}});}
  catch(e){metadata.set(id,{id,name:"Przedmiot #"+id,fields:{},error:true});}
 }
 async function loadMarketable(){
  if(marketable)return marketable;
  if(marketPromise)return marketPromise;
- marketPromise=(async()=>{try{const r=await request("https://universalis.app/api/v2/marketable");if(!Array.isArray(r)||!r.length||!r.every(x=>pos(x)))throw Error("Nieprawidłowy katalog Marketu");marketable=new Set(r.map(Number));marketError="";return marketable;}catch(e){marketError=e.message;return null;}finally{marketPromise=null;}})();return marketPromise;
+ marketPromise=(async()=>{try{const r=craftLocal?[...await craftLocal.marketableIds()]:await request("https://universalis.app/api/v2/marketable");if(!Array.isArray(r)||!r.length||!r.every(x=>pos(x)))throw Error("Nieprawidłowy katalog Marketu");marketable=new Set(r.map(Number));marketError="";return marketable;}catch(e){marketError=e.message;return null;}finally{marketPromise=null;}})();return marketPromise;
 }
 function methods(id){
  const s=sourceCache.get(id),out=[];
@@ -503,6 +507,7 @@ async function rebuild(withPrices=true){
  if(!chosen||busy)return;
  busy=true;const token=planId,loading=beginLoading("Przygotowanie planu","Sprawdzam źródła składników…");
  try{
+  const local=await localCraft();if(craftVersion!==(local?.datasetVersion??null)){metadata.clear();sourceCache.clear();resolved.clear();detailCache.clear();marketable=null;marketPromise=null;craftVersion=local?.datasetVersion??null;}craftLocal=local;metadata.set(chosen.id,chosen);
   await loadMarketable();if(token!==planId)return;
   await loadSource(chosen.id);if(token!==planId)return;updateRoot();
   for(let pass=0;pass<501;pass++){
@@ -593,6 +598,7 @@ async function loadPrices(parentLoading=null){
  if(!chosen)return;
  const scope=selectedMarketScope(),token=++priceId;
  quotes.clear();offers.clear();detailCache.clear();
+ if(navigator.onLine===false){status("priceStatus","Ceny niedostępne offline.",true);render();return;}
  if(!scope){status("priceStatus","Wybierz rynek w Opcjach.",true);return;}
  const allowed=await loadMarketable();if(token!==priceId||!chosen)return;
  if(!allowed){status("priceStatus","Market: nie udało się potwierdzić dostępności. "+marketError,true);render();return;}
@@ -611,7 +617,7 @@ async function loadPrices(parentLoading=null){
 async function resolveName(sheet,id,field="Name"){
  if(!pos(id))return "#"+id;
  const key=sheet+":"+id+":"+field;
- if(!resolved.has(key))resolved.set(key,(async()=>{try{const u=new URL("https://v2.xivapi.com/api/sheet/"+sheet+"/"+id);u.searchParams.set("fields",field);u.searchParams.set("language","en");const r=await request(u);return nameOf(r.fields?.[field],"#"+id);}catch(e){resolved.delete(key);return "#"+id;}})());
+ if(!resolved.has(key))resolved.set(key,(async()=>{try{const u=new URL("https://v2.xivapi.com/api/sheet/"+sheet+"/"+id);u.searchParams.set("fields",field);u.searchParams.set("language","en");if(craftLocal)return await craftLocal.reference(sheet,Number(id))||"#"+id;const r=await request(u);return nameOf(r.fields?.[field],"#"+id);}catch(e){resolved.delete(key);return "#"+id;}})());
  return resolved.get(key);
 }
 async function mapEntries(points){
@@ -741,7 +747,7 @@ $("tax").onchange=()=>{try{localStorage.setItem(taxKey,String($("tax").checked))
 async function openLinkedItem(){
  const raw=new URLSearchParams(location.search).get("item");if(!raw||!/^\d+$/.test(raw)||!goodId(Number(raw)))return;
  const id=Number(raw),token=++searchId;status("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
- try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const item=await request(url);if(token!==searchId)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;status("searchStatus","");await choose(item);}
+ try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon");url.searchParams.set("language","en");const local=await localCraft(),item=local?await local.item(id):await request(url);if(token!==searchId)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;status("searchStatus","");await choose(item);}
  catch(e){if(token===searchId)status("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchId)$("searchBtn").disabled=false;}
 }
 const originParams=new URLSearchParams(location.search),originItem=originParams.get("item");
@@ -767,4 +773,5 @@ if(embedded){
  moduleReady.then(()=>{sync();notify();});
 }else moduleReady.then(openLinkedItem);
 
+window.addEventListener("pagehide",e=>{if(!e.persisted)craftAccess?.close();});
 </script></body></html>
