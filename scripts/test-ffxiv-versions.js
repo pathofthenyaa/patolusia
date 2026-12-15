@@ -264,3 +264,7 @@ assert.ok(visibleDuties.every(r=>dutyAllowed.includes(r.type)));
 assert.ok(dutyMarkup.includes("rows=dutyFinderRows(v.data.rows);"));
 assert.ok(dutyMarkup.includes("byId=new Map(rows.map(r=>[r.id,r]))"));
 console.log("PASS — Duty Finder scope for local and previously downloaded indices");
+
+assert.match(dutyMarkup,/<div class="duty-filter-row"><label>Dodatek<select id="expansion">[\s\S]*?<\/select><\/label><label>Rodzaj instancji<select id="type">[\s\S]*?<\/select><\/label><\/div><div class="duty-levels">/);
+assert.ok(dutyMarkup.includes(".duty-filter-row,.duty-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));
+console.log("PASS — Duty expansion and instance type share a two-column filter row");
