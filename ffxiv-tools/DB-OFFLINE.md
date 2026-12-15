@@ -138,3 +138,20 @@ python3 scripts/ffxiv-db/export_assets.py
 The script discovers common Steam install locations, or accepts `--game /path/to/FINAL FANTASY XIV Online`. Its working directory defaults to ~/FFXIV-Offline-Assets; use --work for a separate directory outside the repository and game installation. An existing local SQLite database can be passed with --db. Otherwise the script acquires the locked metadata sources and builds the core locally. By default it selects 40 distinct game texture paths, deduplicating alternate requested encodings. It creates icon-export-report.json under export/, result-sample.json, a prepared sample directory and, only if every selected icon candidate is present, a sample icon package. Sample packs are not production-complete categories and must not replace an installed production pack.
 
 An optional `--map-samples 3` retrieves up to three composed XIVAPI map images sequentially for the diagnostic, only if permitted by the provider and rights holder. It is not a bulk downloader or an implementation of local map composition. Full icon export is enabled by --full-icons; do not activate a full category if any expected texture is missing. Housing/Gear/Collection photos and complete composed maps still require separate authorized exports. No full image library or game asset is published. CI compiles the exporter and tests the planning code without acquiring game images.
+
+
+## Production cutover — metadata first, images deferred
+
+The owner requested that metadata installation and module cutover be completed and accepted before adding any graphic package. The completed 56,681-icon export (three parts, 790,883,393 image bytes) is retained locally; no graphics are required for data acceptance.
+
+A private database can now be installed by selecting both manifest.json and game.sqlite3 in the application settings. The files are verified for size, version, SHA-256, SQLite header, source snapshot, integrity and foreign keys before the atomic OPFS pointer changes. A previously active database is retained on failed installation; rollback remains available where a valid previous slot exists. No database or graphic asset has been published. The pinned redistributable SQLite WASM runtime and its notices are staged in the repository by the separate Stage FFXIV SQLite runtime workflow (49642126362, PASS). A successful GitHub commit does not alone prove that the deployed site is updated; verify the live site and service-worker version before device acceptance.
+
+Prepare the local package from the database already built by the icon export (assuming the default export workspace and successful build report):
+
+```sh
+cd ~/patolusia
+git pull --ff-only
+python3 scripts/ffxiv-db/package_db.py --database "$HOME/FFXIV-Offline-Assets/ffxiv-core.sqlite" --build-report "$HOME/FFXIV-Offline-Assets/core-report.json" --output "$HOME/FFXIV-Offline-Assets/dataset"
+```
+
+Copy the two package files to each phone. Select both in Settings → Wspólna baza SQLite → Zainstaluj bazę z plików. First-time runtime preparation needs the updated website online; the database file itself is imported locally. After verified activation the application records that SQLite is required, retires the legacy index update UI, stops automatic legacy index update checks and invalidates previously opened module frames after a version change. Missing runtime/database is reported rather than silently reverting through the shared catalogue/item access layer. Legacy code and files are deliberately retained until acceptance. Remaining work: audit module-specific legacy paths and online enrichment, production service-worker cold-start/offline tests, and device acceptance on Samsung S24 Ultra and iPhone 15 Pro with no image pack. Database schema remains 12; release 2.0 is still deferred.
