@@ -12,6 +12,8 @@ import subprocess
 import tempfile
 import time
 import urllib.request
+import urllib.error
+import http.client
 import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +88,27 @@ def rows(payload):
 
 def fetch_api(source, dest):
     dest.mkdir()
+    return retry_api(source, dest)
+
+def retry_api(source, dest, attempts=3, sleep=time.sleep):
+    for attempt in range(1, attempts+1):
+        try:
+            return fetch_api_once(source, dest)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as exc:
+            if isinstance(exc, urllib.error.HTTPError) and exc.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            print(f"API {source['id']} attempt {attempt}/{attempts}: {type(exc).__name__}: {str(exc)[:500]}", flush=True)
+            if attempt==attempts:
+                raise
+            delay=5*attempt
+            if isinstance(exc, urllib.error.HTTPError) and exc.headers:
+                retry_after=exc.headers.get("Retry-After","")
+                if retry_after.isdigit():
+                    if int(retry_after)>120: raise
+                    delay=max(delay,int(retry_after))
+            sleep(delay)
+
+def fetch_api_once(source, dest):
     host = urllib.parse.urlsplit(source["url"]).hostname
     if host not in ("ffxivcollect.com", "universalis.app"):
         raise ValueError("unexpected API host")
@@ -146,6 +169,7 @@ def main():
                 result = git_snapshot(source, staging / source["id"]) if "repo" in source else fetch_api(source, staging / source["id"])
             except Exception as exc:
                 result = {"status": "FAIL", "error": str(exc)[:1000], "files": []}
+                print(f"Source {source['id']} ({'required' if source.get('required', True) else 'optional'}) FAIL: {type(exc).__name__}: {str(exc)[:1000]}", flush=True)
                 shutil.rmtree(staging / source["id"], ignore_errors=True)
             manifest["sources"].append({"id": source["id"], "required": source.get("required", True), **result})
             if "url" in source:
