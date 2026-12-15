@@ -13,10 +13,25 @@ from urllib.parse import quote, urlsplit, parse_qs
 BASE = "https://v2.xivapi.com"
 MAX_FILE = 32 * 1024**2
 MAX_PACK = 1024**3
+KINDS = ("icons","maps","housing","gear","collections")
 
 def key(url):
     u = urlsplit(url)
-    if u.scheme != "https" or u.netloc != "v2.xivapi.com" or u.fragment:
+    if u.scheme != "https" or u.fragment or u.username or u.password or u.port is not None:
+        raise ValueError("Unsupported image URL: " + url)
+    path=quote(u.path,safe="/%:@!    if u.scheme != "https" or u.netloc != "v2.xivapi.com" or u.fragment:
+        raise ValueError("Unsupported image URL: " + url)
+    if u.path == "/api/asset":'()*+,;=-._~")
+    # Match the browser's canonical HTTPS path for Unicode Gear photo names.
+    if not u.query and u.netloc=="en.ff14housing.com" and re.fullmatch(r"/images/pic/[a-f0-9]{11}_img[12]\.jpg",path):
+        return "housing","https://"+u.netloc+path
+    if not u.query and u.netloc=="www.ffxivcollection.com" and path.startswith("/wp-content/uploads/images/") and re.search(r"\.(?:png|jpe?g|webp)$",path,re.I):
+        return "gear","https://"+u.netloc+path
+    if not u.query and u.netloc in ("ffxivcollect.com","www.ffxivcollect.com") and path.startswith("/images/") and re.search(r"\.(?:png|jpe?g|webp)$",path,re.I):
+        return "collections","https://"+u.netloc+path
+    if not u.query and u.netloc=="xivapi.com" and re.fullmatch(r"/i/\d{6}/\d{6}(?:_hr1)?\.png",path):
+        return "collections","https://"+u.netloc+path
+    if u.netloc != "v2.xivapi.com":
         raise ValueError("Unsupported image URL: " + url)
     if u.path == "/api/asset":
         q = parse_qs(u.query, strict_parsing=True)
@@ -27,7 +42,16 @@ def key(url):
     raise ValueError("Unsupported image URL: " + url)
 
 def inventory(database):
-    groups = {"icons": {}, "maps": {}}
+    groups = {k:{} for k in KINDS}
+    unsupported=set()
+    def add(url):
+        if not url: return
+        if url.startswith("/") and not url.startswith("//"): url="https://ffxivcollect.com"+url
+        try: kind,canonical=key(url)
+        except ValueError:
+            unsupported.add(url);return
+        ext=Path(urlsplit(canonical).path).suffix.lower()
+        groups[kind][canonical]=kind+"/"+hashlib.sha256(canonical.encode()).hexdigest()+(ext or ".png")
     with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
         for (icon,) in db.execute("SELECT DISTINCT icon FROM item WHERE icon>0 UNION SELECT DISTINCT icon FROM event_item WHERE icon>0 ORDER BY 1"):
             for suffix in ("", "_hr1"):
@@ -38,9 +62,23 @@ def inventory(database):
             url = json.loads(payload).get("image")
             if not url: continue
             try: _, canonical = key(url)
-            except ValueError: continue
+            except ValueError:
+                unsupported.add(url);continue
             groups["maps"][canonical] = "maps/" + canonical.split("/api/asset/map/")[1] + ".png"
-    return {k:[{"url":u,"file":p} for u,p in sorted(v.items())] for k,v in groups.items()}
+        for icon in (58,59,67,86):
+            path=f"ui/icon/000000/{icon:06d}.tex"
+            _,url=key(BASE+"/api/asset?format=png&path="+quote(path,safe=""))
+            groups["icons"][url]=f"icons/{icon:06d}.png"
+        for (h,) in db.execute("SELECT DISTINCT photo_hash FROM housing_item WHERE photo_hash IS NOT NULL"):
+            for n in (1,2): add(f"https://en.ff14housing.com/images/pic/{h}_img{n}.jpg")
+        for (payload,) in db.execute("SELECT payload FROM gear_set ORDER BY id"):
+            row=json.loads(payload)
+            for shot in row.get("shots",[]): add(shot.get("url"))
+            for member in row.get("members",[]): add(member.get("icon"))
+        for (payload,) in db.execute("SELECT payload FROM external_record WHERE source LIKE 'collect-%' ORDER BY source,source_key"):
+            row=json.loads(payload)
+            add(row.get("icon"));add(row.get("image"))
+    return {**{k:[{"url":u,"file":p} for u,p in sorted(v.items())] for k,v in groups.items()},"unsupported":sorted(unsupported)}
 
 def image_mime(data):
     if len(data)>=24 and data.startswith(b"\x89PNG\r\n\x1a\n"): return "image/png"
@@ -49,7 +87,7 @@ def image_mime(data):
     raise ValueError("Unsupported image bytes")
 
 def build(kind, records, root, output):
-    if kind not in ("icons","maps") or not 0<len(records)<=100000: raise ValueError("Invalid pack")
+    if kind not in KINDS or not 0<len(records)<=100000: raise ValueError("Invalid pack")
     root=root.resolve(); entries=[]; seen=set(); total=0
     # Spool each validated image once, avoiding an in-memory copy of the complete pack.
     with tempfile.TemporaryFile() as spool:
@@ -82,7 +120,7 @@ def main():
     parser=argparse.ArgumentParser()
     sub=parser.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("inventory");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
-    p=sub.add_parser("build");p.add_argument("kind",choices=["icons","maps"]);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path)
+    p=sub.add_parser("build");p.add_argument("kind",choices=KINDS);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path)
     args=parser.parse_args()
     if args.cmd=="inventory":
         with args.output.open("x",encoding="utf-8") as f: json.dump(inventory(args.database),f,indent=2)
