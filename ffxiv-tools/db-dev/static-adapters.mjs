@@ -1,0 +1,66 @@
+// Migration candidates. The UI, completion data and alarm storage remain untouched.
+async function session(client){
+ const status=await client.status();
+ if(!status?.datasetVersion)throw Error("No installed dataset");
+ const version=status.datasetVersion;
+ async function read(name,params={}){
+  const r=await client.query(name,params,version);
+  if(r.datasetVersion!==version||!Array.isArray(r.rows))throw Error("Invalid catalogue response");
+  return r.rows;
+ }
+ async function metadata(name){
+  const rows=await read(name);
+  if(rows.length!==1)throw Error("Invalid catalogue metadata");
+  const m=JSON.parse(rows[0].payload);
+  if(m.schema!==1)throw Error("Invalid catalogue schema");
+  return m;
+ }
+ async function pages(name){
+  const result=[],limit=200;
+  for(let offset=0;offset<=20000;offset+=limit){
+   const rows=await read(name,{limit,offset});
+   if(rows.length>limit)throw Error("Invalid catalogue page");
+   result.push(...rows);
+   if(rows.length<limit){if(!result.length)throw Error("Empty catalogue");return result;}
+  }
+  throw Error("Catalogue exceeds supported size");
+ }
+ return {version,metadata,pages};
+}
+export async function readVistaCatalogue(client){
+ const s=await session(client),meta=await s.metadata("vistaMetadata"),groups={},ids=new Set();
+ for(const row of await s.pages("vistaCatalogue")){
+  const extra=JSON.parse(row.payload);
+  const r={...extra,id:row.vista_id,n:row.number,x:row.x,y:row.y};
+  if(!Object.hasOwn(groups,row.expansion))groups[row.expansion]=[];
+  if(!Number.isSafeInteger(r.id)||ids.has(r.id)||r.n!==groups[row.expansion].length+1||!r.name||!r.zone||!Number.isFinite(r.x)||!Number.isFinite(r.y)||typeof r.emote!=="string"||!Array.isArray(r.weather)||!Array.isArray(r.weatherRates)||!Number.isInteger(r.start)||!Number.isInteger(r.end))throw Error("Invalid Vista row");
+  ids.add(r.id);groups[row.expansion].push(r);
+ }
+ return {datasetVersion:s.version,data:{...meta,groups}};
+}
+export async function readGatheringCatalogue(client){
+ const s=await session(client),meta=await s.metadata("gatheringMetadata"),items={},nodes=[],ids=new Set();
+ for(const row of await s.pages("gatheringDisplay")){
+  if(!Number.isSafeInteger(row.source_item_id)||Object.hasOwn(items,row.source_item_id)||typeof row.name!=="string"||![0,1].includes(row.market)||typeof row.icon!=="string")throw Error("Invalid Gathering item");
+  items[row.source_item_id]={name:row.name,market:!!row.market,icon:row.icon};
+ }
+ for(const row of await s.pages("gatheringCatalogue")){
+  const {_sourceOrdinal,...extra}=JSON.parse(row.payload);
+  const r={...extra,id:row.id,kind:row.kind,level:row.level,zone:row.zone,x:row.x,y:row.y,items:JSON.parse(row.items),hiddenItems:JSON.parse(row.hiddenItems)};
+  if(!Number.isSafeInteger(r.id)||ids.has(r.id)||_sourceOrdinal!==nodes.length||!Array.isArray(r.items)||!Array.isArray(r.hiddenItems)||![...r.items,...r.hiddenItems].every(id=>Object.hasOwn(items,id))||!Array.isArray(r.spawns))throw Error("Invalid Gathering node");
+  ids.add(r.id);nodes.push(r);
+ }
+ return {datasetVersion:s.version,data:{...meta,items,nodes}};
+}
+function canonical(value){
+ if(Array.isArray(value))return value.map(canonical);
+ if(value&&typeof value==="object")return Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])]));
+ return value;
+}
+const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+export function compareStaticCatalogues(old,next,kind){
+ const count=d=>kind==="vista"?Object.values(d.groups).reduce((n,g)=>n+g.length,0):d.nodes.length;
+ const result={status:equal(old,next)?"PASS":"DIFF",legacyRows:count(old),relationalRows:count(next)};
+ if(kind==="gathering"){result.legacyItems=Object.keys(old.items).length;result.relationalItems=Object.keys(next.items).length;}
+ return result;
+}
