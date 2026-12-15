@@ -226,5 +226,40 @@ class PackageTests(unittest.TestCase):
                 pkg.package(path,report,root/"bad")
             self.assertFalse((root/"bad").exists())
 
+class AssetPackTests(unittest.TestCase):
+    def test_inventory_build_private_images(self):
+        import base64
+        import hashlib
+        import sqlite3
+        import struct
+        import build_asset_pack as pack
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            path=root/"input.sqlite"
+            with sqlite3.connect(path) as db:
+                db.executescript("CREATE TABLE item(icon INTEGER); INSERT INTO item VALUES(58),(58); CREATE TABLE event_item(icon INTEGER); INSERT INTO event_item VALUES(59); CREATE TABLE finder_location(namespace TEXT,id INTEGER,payload TEXT);")
+                db.execute("INSERT INTO finder_location VALUES('maps',1,?)",(json.dumps({"image":"https://v2.xivapi.com/api/asset/map/test/00"}),))
+            inv=pack.inventory(path)
+            self.assertEqual(len(inv["icons"]),4)
+            self.assertEqual(len(inv["maps"]),1)
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
+            for record in inv["icons"]:
+                target=root/record["file"]
+                target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(png)
+            out=root/"icons.ffpack"
+            result=pack.build("icons",inv["icons"],root,out)
+            data=out.read_bytes()
+            n=struct.unpack("<I",data[:4])[0]
+            m=json.loads(data[4:4+n])
+            self.assertEqual(result["count"],4)
+            self.assertEqual(result["version"],hashlib.sha256(data[4:4+n]).hexdigest())
+            self.assertEqual(data[4+n:],png*4)
+            self.assertTrue(all(x["sha256"]==hashlib.sha256(png).hexdigest() for x in m["entries"]))
+            with self.assertRaises(FileExistsError): pack.build("icons",inv["icons"],root,out)
+            with self.assertRaises(ValueError): pack.build("icons",[{"url":inv["icons"][0]["url"],"file":"../outside.png"}],root,root/"bad.ffpack")
+            self.assertFalse((root/"bad.ffpack").exists())
+            with self.assertRaises(ValueError): pack.key("https://universalis.app/api/v2/marketable")
+
 if __name__=="__main__":
     unittest.main()
