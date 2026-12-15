@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=8;
+PRAGMA user_version=9;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -314,6 +314,42 @@ def import_acquisition(db, root, items, unresolved, ref):
     return ("item_ui_category","item_acquisition","fishing_spot","fishing_spot_item","source_npc","shop","shop_npc","shop_trade","shop_trade_line")
 
 
+
+def import_finder(db, root, items, unresolved):
+    """Preserve the exact Teamcraft extract contract, including source-local synthetic IDs.
+    Source type and ordinal describe acquisition relationships, not new global item IDs.
+    """
+    db.executescript("""
+    PRAGMA foreign_keys=ON;
+    CREATE TABLE finder_extract(source_id INTEGER PRIMARY KEY,item_id INTEGER REFERENCES item(id),payload TEXT NOT NULL);
+    CREATE UNIQUE INDEX finder_extract_item ON finder_extract(item_id) WHERE item_id IS NOT NULL;
+    CREATE TABLE finder_source(source_id INTEGER NOT NULL REFERENCES finder_extract(source_id),ordinal INTEGER NOT NULL,type INTEGER NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(source_id,ordinal));
+    CREATE TABLE finder_reference(namespace TEXT NOT NULL,id INTEGER NOT NULL,name TEXT NOT NULL,PRIMARY KEY(namespace,id));
+    """)
+    def dump(v): return json.dumps(v,ensure_ascii=False,separators=(",",":"))
+    path=root/"teamcraft/libs/data/src/lib/extracts/extracts.json"
+    extracts=json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(extracts,dict) or not extracts:
+        raise ValueError("invalid Teamcraft extracts")
+    for key,r in extracts.items():
+        k=int(key)
+        if str(k)!=key or k==0 or type(r.get("id")) is not int or r["id"]!=k or not isinstance(r.get("sources"),list):
+            raise ValueError("invalid extract identity: "+key)
+        target=k if k>0 and k in items else None
+        if k>0 and target is None:
+            unresolved("extracts",key,"id","Item",k)
+        db.execute("INSERT INTO finder_extract VALUES (?,?,?)",(k,target,dump({x:v for x,v in r.items() if x not in {"id","sources"}})))
+        for ordinal,s in enumerate(r["sources"]):
+            if type(s.get("type")) is not int or "data" not in s:
+                raise ValueError("invalid extract source: "+key)
+            db.execute("INSERT INTO finder_source VALUES (?,?,?,?)",(k,ordinal,s["type"],dump({x:v for x,v in s.items() if x!="type"})))
+    # These are typed source references; a Teamcraft Instance ID is not a CFC ID.
+    for sheet,column in (("PlaceName","Name"),("ClassJobCategory","Name"),("Quest","Name"),("Achievement","Name"),("ENpcResident","Singular")):
+        db.executemany("INSERT INTO finder_reference VALUES (?,?,?)",[(sheet,k,r[column]) for k,r in index(root,sheet).items() if r[column]])
+    instances=json.loads((root/"teamcraft/libs/data/src/lib/json/instances.json").read_text(encoding="utf-8-sig"))
+    db.executemany("INSERT INTO finder_reference VALUES (?,?,?)",[("TeamcraftInstance",int(k),r["en"]) for k,r in instances.items() if r.get("en")])
+    return ("finder_extract","finder_source","finder_reference")
+
 def benchmark_queries(db):
     """Read-only smoke tests on actual imported data, not a mobile benchmark."""
     import time
@@ -348,7 +384,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v8; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v9; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -428,6 +464,7 @@ def build(root, output):
         tables=("item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
         tables+=import_supplemental(db,root,items,territories,unresolved,ref)
         tables+=import_acquisition(db,root,items,unresolved,ref)
+        tables+=import_finder(db,root,items,unresolved)
         counts={t:db.execute("SELECT count(*) FROM "+t).fetchone()[0] for t in tables}
         if any(counts[t]==0 for t in tables if t!="unresolved"):
             raise ValueError("empty required core table: "+str(counts))
