@@ -19,9 +19,7 @@ def key(url):
     u = urlsplit(url)
     if u.scheme != "https" or u.fragment or u.username or u.password or u.port is not None:
         raise ValueError("Unsupported image URL: " + url)
-    path=quote(u.path,safe="/%:@!    if u.scheme != "https" or u.netloc != "v2.xivapi.com" or u.fragment:
-        raise ValueError("Unsupported image URL: " + url)
-    if u.path == "/api/asset":'()*+,;=-._~")
+    path=quote(u.path,safe="/%:@!$&'()*+,;=-._~")
     # Match the browser's canonical HTTPS path for Unicode Gear photo names.
     if not u.query and u.netloc=="en.ff14housing.com" and re.fullmatch(r"/images/pic/[a-f0-9]{11}_img[12]\.jpg",path):
         return "housing","https://"+u.netloc+path
