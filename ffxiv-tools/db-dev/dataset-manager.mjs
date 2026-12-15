@@ -98,6 +98,12 @@ export function createDatasetManager({sqlite,store=pointerStore(),locks=globalTh
         if(active?.manifest.datasetVersion===m.datasetVersion)return checkDatabase(p,active,true);
         const slot=active?1-active.slot:0;
         const entry={slot,manifest:m};
+        // The inactive slot can hold the rollback copy. Invalidate its pointer
+        // before any overwrite so a failed import never leaves a stale rollback.
+        if(active){
+          const pointer=await store.read();
+          if(pointer?.previous?.slot===slot)await store.write({active,previous:null});
+        }
         // Only overwrite the inactive slot. The existing active pointer remains untouched.
         p.importDb(slotName(slot),owned);
         const result=checkDatabase(p,entry,true);
