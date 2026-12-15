@@ -120,10 +120,17 @@ def main():
     parser=argparse.ArgumentParser()
     sub=parser.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("inventory");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
+    p=sub.add_parser("summary");p.add_argument("database",type=Path);p.add_argument("output",type=Path)
     p=sub.add_parser("build");p.add_argument("kind",choices=KINDS);p.add_argument("inventory",type=Path);p.add_argument("root",type=Path);p.add_argument("output",type=Path)
     args=parser.parse_args()
     if args.cmd=="inventory":
         with args.output.open("x",encoding="utf-8") as f: json.dump(inventory(args.database),f,indent=2)
+    elif args.cmd=="summary":
+        data=inventory(args.database)
+        from collections import Counter
+        report={"candidateCounts":{k:len(data[k]) for k in KINDS},"unsupportedCount":len(data["unsupported"]),"unsupportedHosts":dict(Counter(urlsplit(u).hostname or "(invalid)" for u in data["unsupported"])),"containsGameAssets":False}
+        with args.output.open("x",encoding="utf-8") as f: json.dump(report,f,indent=2)
+        print(json.dumps(report,indent=2))
     else:
         print(json.dumps(build(args.kind,json.loads(args.inventory.read_text())[args.kind],args.root,args.output)))
 
