@@ -84,7 +84,7 @@ html.ffxiv-embedded .options,html.ffxiv-embedded .market-options{top:8px;max-hei
 <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Szukaj</button><button class="btn" id="resetFilters" type="button">Wyczyść filtry</button></div>
 </form></div>
 
-<div id="searchStatus" class="status neko-search-status" role="status" aria-live="polite"></div>
+<div id="catalogueSource" class="status" role="status"></div><div id="searchStatus" class="status neko-search-status" role="status" aria-live="polite"></div>
 <div id="matches" class="picklist neko-search-results"></div><button id="moreMatches" class="btn hidden" type="button">Pokaż więcej</button>
 </section>
 <section class="card cardblock hidden" id="resultSection">
@@ -122,6 +122,8 @@ const $=id=>document.getElementById(id);
 const fmt=new Intl.NumberFormat("pl-PL");
 let centers=[],worlds=[],selectedItem=null,marketRequest=0,searchRequest=0,lastMarketData=null;
 const TC_EXTRACTS="https://api.ffxivteamcraft.com/data/extracts/e962a48392a5c82fd79c6402c2feb88aadf1390f/";
+let marketAccess=null,marketVersion=null,localMarketFilters=null;
+async function localMarket(){if(!marketAccess){const {createItemAccess}=await import("../ffxiv-tools/db-dev/item-access.mjs");marketAccess=createItemAccess();}return marketAccess.market();}
 let marketablePromise=null;const mogCache=new Map(),mogPending=new Map();
 function marketableItems(){if(!marketablePromise)marketablePromise=getJSON("https://universalis.app/api/v2/marketable").then(data=>{if(!Array.isArray(data)||!data.length||!data.every(x=>Number.isSafeInteger(Number(x))&&Number(x)>0))throw Error("Nieprawidłowa lista Market Board");return new Set(data.map(Number));}).catch(()=>{marketablePromise=null;return null;});return marketablePromise;}
 function mogFromExtract(data,id){const item=data?.[id];if(!item||Number(item.id)!==id||!Array.isArray(item.sources))return null;return item.sources.some(source=>source?.type===21);}
@@ -270,7 +272,7 @@ async function loadWorlds(){
  const loading=beginLoading("Wybór rynku","Pobieram regiony i serwery Universalis…");let completed=0;
  message("worldStatus","Pobieram listę światów…");
  try{
- const [c,w]=await Promise.all([
+ const local=await localMarket();const [c,w]=local?await local.topology().then(t=>[t.centers,t.worlds]):await Promise.all([
   getJSON("https://universalis.app/api/v2/data-centers",loading).finally(()=>{completed++;setLoading(loading,"Pobrano dane serwerów: "+completed+" / 2",completed,2);}),
   getJSON("https://universalis.app/api/v2/worlds",loading).finally(()=>{completed++;setLoading(loading,"Pobrano dane serwerów: "+completed+" / 2",completed,2);})
  ]);
@@ -346,18 +348,20 @@ async function findItems(ev,more=false){
  const url=new URL("https://v2.xivapi.com/api/search");
  url.searchParams.set("fields","Name,Icon,IsUntradable");url.searchParams.set("limit","30");url.searchParams.set("language","en");
  if(more)url.searchParams.set("cursor",matchCursor);else{url.searchParams.set("sheets","Item");url.searchParams.set("query",search);}
- const data=await getJSON(url.toString(),loading);if(token!==searchRequest)return;
+ const local=await localMarket();if(more&&marketVersion!==(local?.datasetVersion??null))throw Error("Baza zmieniona; rozpocznij wyszukiwanie ponownie");
+ marketVersion=local?.datasetVersion??null;$("catalogueSource").textContent=local?"Źródło: lokalna baza SQLite":"Źródło: XIVAPI";
+ let data;if(local){if(!more)localMarketFilters={name:$("query").value.trim(),category:$("searchCategory").value,sub:$("searchSubcategory").value,role:$("searchRole").value,job:$("searchJob").value,from:$("levelFrom").value,to:$("levelTo").value};const offset=more?Number(matchCursor):0;const results=await local.search(localMarketFilters,{offset,limit:30});data={results,next:results.length===30?String(offset+30):null};}else data=await getJSON(url.toString(),loading);if(token!==searchRequest)return;
  setLoading(loading,"Wyszukiwanie zakończone.",1,1);
  const items=(Array.isArray(data.results)?data.results:[]).filter(x=>Number.isInteger(Number(x.row_id)) && typeof x.fields?.Name==="string" && x.fields.Name.trim()).sort((a,b)=>a.fields.Name.localeCompare(b.fields.Name,"en"));
  matchCursor=typeof data.next==="string"&&data.next!==matchCursor?data.next:null;
  const markers=[];for(const item of items){if(matchSeen.has(Number(item.row_id)))continue;matchSeen.add(Number(item.row_id));
  const btn=document.createElement("button");btn.type="button";btn.className="pick";
  const name=document.createElement("span");name.className="pick-name";name.textContent=item.fields.Name;
- const marker=mogIcon();marker.hidden=mogCache.get(Number(item.row_id))!==true;btn.append(createItemIcon(item),name,marker);markers.push({item,marker});
+ const marker=mogIcon();marker.hidden=local?item.mog!==true:mogCache.get(Number(item.row_id))!==true;btn.append(createItemIcon(item),name,marker);markers.push({item,marker});
  btn.addEventListener("click",()=>pickItem(item));$("matches").appendChild(btn);
  }
  message("searchStatus",matchSeen.size?"Wybierz przedmiot ("+matchSeen.size+" wyników"+(matchCursor?" · są kolejne":"") +"):":"Brak pasujących przedmiotów.");
- void annotateMog(markers,token);
+ if(!local)void annotateMog(markers,token);
  }catch(error){if(token===searchRequest)message("searchStatus","Nie udało się wyszukać przedmiotów: "+error.message,true);}
  finally{if(token===searchRequest){matchBusy=false;$("searchBtn").disabled=false;paintMoreMatches();}endLoading(loading);}
 }
@@ -403,10 +407,12 @@ async function loadPrices(){
  $("results").classList.add("hidden");$("offers").replaceChildren();
  message("priceStatus","Sprawdzam dostępność przedmiotu…");$("refreshBtn").disabled=true;showMogNotice(false);$("priceHeadline").hidden=false;
  try{
- const [mog,marketable]=await Promise.all([lookupMog(item.id),marketableItems()]);if(token!==marketRequest)return;
- showMogNotice(mog===true);
- const state=availability(mog,marketable?marketable.has(item.id):null,item.fields.IsUntradable);
+ const local=await localMarket();let mog,available;
+ if(local){const finder=await marketAccess.local();if(finder.datasetVersion!==local.datasetVersion)throw Error("Baza zmieniona");const [row,extract]=await Promise.all([local.item(item.id),finder.extracts(item.id)]);available=row.marketable;mog=extract.sources.some(s=>s.type===21);}else if(navigator.onLine!==false){const [m,list]=await Promise.all([lookupMog(item.id),marketableItems()]);mog=m;available=list?list.has(item.id):null;}
+ if(token!==marketRequest)return;showMogNotice(mog===true);
+ const state=availability(mog,available,item.fields.IsUntradable);
  if(state==="mog"||state==="unavailable"){$("priceHeadline").hidden=true;message("priceStatus",state==="mog"?"":"Przedmiot niedostępny na Market Board.");return;}
+ if(navigator.onLine===false){$("priceHeadline").hidden=true;message("priceStatus","Aktualne ceny i oferty niedostępne offline.");return;}
  if(!scope){message("priceStatus","Najpierw wybierz centrum danych.",true);return;}
  setLoading(loading,"Sprawdzam oferty Universalis…",0,0);message("priceStatus","Pobieram najnowszą odpowiedź Universalis…");
  const url=new URL("https://universalis.app/api/v2/"+encodeURIComponent(scope)+"/"+item.id);
@@ -439,7 +445,7 @@ $("marketOptionsBtn").addEventListener("click",()=>{
 async function openLinkedItem(){
  const raw=new URLSearchParams(location.search).get("item");if(!raw||!/^\d+$/.test(raw)||!Number.isSafeInteger(Number(raw))||Number(raw)<=0)return;
  const id=Number(raw),token=++searchRequest;message("searchStatus","Pobieram przedmiot…");$("searchBtn").disabled=true;
- try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon,IsUntradable");url.searchParams.set("language","en");const item=await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
+ try{const url=new URL("https://v2.xivapi.com/api/sheet/Item/"+id);url.searchParams.set("fields","Name,Icon,IsUntradable");url.searchParams.set("language","en");const local=await localMarket(),item=local?await local.item(id):await getJSON(url.toString());if(token!==searchRequest)return;if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");$("query").value=item.fields.Name;message("searchStatus","");pickItem(item);}
  catch(e){if(token===searchRequest)message("searchStatus","Nie udało się otworzyć przedmiotu: "+e.message,true);}finally{if(token===searchRequest)$("searchBtn").disabled=false;}
 }
 const originParams=new URLSearchParams(location.search),originItem=originParams.get("item");
@@ -463,5 +469,7 @@ if(embedded){
  new MutationObserver(()=>window.parent.FFXIVShell.changed()).observe($("resultSection"),{attributes:true,attributeFilter:["class"]});
  moduleReady.then(()=>{sync();window.parent.FFXIVShell.changed();});
 }else moduleReady.then(openLinkedItem);
+window.addEventListener("pagehide",e=>{if(!e.persisted)marketAccess?.close();});
+window.addEventListener("offline",()=>{if(selectedItem){resetPrices();void loadPrices();}});
 </script>
 </body></html>
