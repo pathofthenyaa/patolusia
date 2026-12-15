@@ -1,6 +1,6 @@
 import {runQuery} from "./queries.mjs";
 // Isolated development installer. Does not access production data or user settings.
-export const SCHEMA_VERSION=7;
+export const SCHEMA_VERSION=8;
 export const RUNTIME_VERSION="3.54.1-build1";
 const hashRE=/^[a-f0-9]{64}$/;
 const MAX_BYTES=256*1024*1024;
