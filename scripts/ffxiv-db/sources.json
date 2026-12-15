@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "language": "en",
+  "sources": [
+    {
+      "id": "game",
+      "repo": "xivapi/ffxiv-datamining",
+      "commit": "5d45773d35a859bf2ea25c20616554cb508bc5ae",
+      "paths": [
+        "csv/en"
+      ],
+      "include": "csv/en/",
+      "expected": 7912,
+      "license": "game data; distribution review required"
+    },
+    {
+      "id": "teamcraft",
+      "repo": "ffxiv-teamcraft/ffxiv-teamcraft",
+      "commit": "10df8f61cf94791a32526d6032e405284d68e8ae",
+      "paths": [
+        "libs/data/src/lib/json",
+        "libs/data/src/lib/extracts"
+      ],
+      "include": "libs/data/src/lib/",
+      "extensions": [
+        ".json"
+      ],
+      "expected": 329,
+      "license": "upstream LICENSE; game assets separately"
+    },
+    {
+      "id": "lumina",
+      "repo": "Critical-Impact/LuminaSupplemental",
+      "commit": "a0acea07fcf054799d295001d873b345a1821133",
+      "paths": [
+        "src/LuminaSupplemental.Excel/Generated"
+      ],
+      "include": "src/LuminaSupplemental.Excel/Generated/",
+      "extensions": [
+        ".csv"
+      ],
+      "expected": 34,
+      "license": "GPL-3.0"
+    },
+    {
+      "id": "todo",
+      "repo": "datamachine/ffxiv-todo",
+      "commit": "ef5f5bab3b0b2c601a14d6c00d2088f1a40f1894",
+      "paths": [
+        "FfxivTodo/Data"
+      ],
+      "include": "FfxivTodo/Data/",
+      "expected": 1,
+      "license": "upstream LICENSE"
+    },
+    {
+      "id": "tsukimichi",
+      "repo": "xenofei/Tsukimichi",
+      "commit": "a82116abee83a0fbf0356f3eaa29d5bb9fd800c1",
+      "paths": [
+        "Tsukimichi/Data"
+      ],
+      "include": "Tsukimichi/Data/",
+      "expected": 33,
+      "license": "MIT; curated source terms separately"
+    },
+    {
+      "id": "lodestone",
+      "repo": "Asvel/ffxiv-lodestone-item-id",
+      "commit": "0e74a4cd8e3845bc3e109eab1bdfed779ed6aa13",
+      "paths": [],
+      "include": "lodestone-item-id.txt",
+      "expected": 1,
+      "license": "no explicit license located; distribution review required"
+    }
+  ],
+  "api": [
+    {
+      "id": "collect-mounts",
+      "url": "https://ffxivcollect.com/api/mounts?language=en",
+      "required": true
+    },
+    {
+      "id": "collect-minions",
+      "url": "https://ffxivcollect.com/api/minions?language=en",
+      "required": true
+    },
+    {
+      "id": "collect-orchestrions",
+      "url": "https://ffxivcollect.com/api/orchestrions?language=en",
+      "required": true
+    },
+    {
+      "id": "collect-hairstyles",
+      "url": "https://ffxivcollect.com/api/hairstyles?language=en",
+      "required": true
+    },
+    {
+      "id": "collect-fashions",
+      "url": "https://ffxivcollect.com/api/fashions?language=en",
+      "required": true
+    },
+    {
+      "id": "collect-achievements",
+      "url": "https://ffxivcollect.com/api/achievements?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-emotes",
+      "url": "https://ffxivcollect.com/api/emotes?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-bardings",
+      "url": "https://ffxivcollect.com/api/bardings?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-titles",
+      "url": "https://ffxivcollect.com/api/titles?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-armoire",
+      "url": "https://ffxivcollect.com/api/armoire?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-facewear",
+      "url": "https://ffxivcollect.com/api/facewear?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-triad-cards",
+      "url": "https://ffxivcollect.com/api/triad/cards?language=en",
+      "required": false
+    },
+    {
+      "id": "collect-blue",
+      "url": "https://ffxivcollect.com/api/blue?language=en",
+      "required": false
+    },
+    {
+      "id": "universalis-marketable",
+      "url": "https://universalis.app/api/v2/marketable",
+      "required": true
+    },
+    {
+      "id": "universalis-worlds",
+      "url": "https://universalis.app/api/v2/worlds",
+      "required": true
+    },
+    {
+      "id": "universalis-data-centers",
+      "url": "https://universalis.app/api/v2/data-centers",
+      "required": true
+    }
+  ],
+  "local": [
+    "data/ffxiv-gathering.json",
+    "data/ffxiv-hunts.json",
+    "data/ffxiv-vistas.json",
+    "ffxiv-tools/data/duty-catalogue.json",
+    "ffxiv-tools/data/fates.json",
+    "ffxiv-tools/data/gear-index.json",
+    "ffxiv-tools/data/treasure-catalogue.json",
+    "ffxiv-tools/data/treasure-dungeons.json",
+    "ffxiv-tools/data/treasure-index.json"
+  ]
+}
