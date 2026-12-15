@@ -13,12 +13,13 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=9;
+PRAGMA user_version=10;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
 CREATE INDEX item_name ON item(name COLLATE NOCASE);
 CREATE INDEX item_category ON item(category_id,equip_level);
+CREATE TABLE housing_item(item_id INTEGER PRIMARY KEY REFERENCES item(id),search_category_id INTEGER NOT NULL,dye_count INTEGER NOT NULL CHECK(dye_count>=0),photo_hash TEXT);
 CREATE TABLE job(id INTEGER PRIMARY KEY,name TEXT NOT NULL,abbreviation TEXT NOT NULL);
 CREATE TABLE item_job(item_id INTEGER NOT NULL REFERENCES item(id),job_id INTEGER NOT NULL REFERENCES job(id),PRIMARY KEY(item_id,job_id));
 CREATE TABLE recipe(id INTEGER PRIMARY KEY,result_item_id INTEGER REFERENCES item(id),amount INTEGER NOT NULL,craft_type_id INTEGER NOT NULL,level INTEGER NOT NULL,book_id INTEGER NOT NULL);
@@ -52,6 +53,25 @@ def num(r,k):
 def index(root,name):
     return {num(r,"#"):r for r in rows(root,name)}
 
+
+HOUSING_CATEGORIES = frozenset((57,77,78,79,80,76,73,74,75,65,66,67,68,69,70,71,72,95,82,64))
+
+def import_housing(db, root, items):
+    raw=(root/"lodestone"/"lodestone-item-id.txt").read_text(encoding="utf-8-sig")
+    hashes=raw.split("\n")
+    if hashes[-1]=="": hashes.pop()
+    if len(hashes)<10000 or any(h and (len(h)!=11 or any(c not in "0123456789abcdef" for c in h)) for h in hashes):
+        raise ValueError("invalid Lodestone item dictionary")
+    if hashes[6517]!="cd1496f3220" or hashes[41832]!="b24a70595b2":
+        raise ValueError("Lodestone item dictionary indexing mismatch")
+    for k,r in items.items():
+        category=num(r,"ItemUICategory")
+        search=num(r,"ItemSearchCategory")
+        if k<=0 or not r["Name"] or (category not in HOUSING_CATEGORIES and search!=68):
+            continue
+        dye=num(r,"DyeCount")
+        photo=(hashes[k-1] or None) if k<=len(hashes) else None
+        db.execute("INSERT INTO housing_item VALUES (?,?,?,?)",(k,search,dye,photo))
 
 def import_supplemental(db, root, items, territories, unresolved, ref):
     """Relational adapters for game tables and existing curated module data."""
@@ -384,7 +404,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v9; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v10; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
@@ -461,7 +481,8 @@ def build(root, output):
                     # Preserve upstream record without assuming cross-source ID equivalence.
                     key=str(record["id"]) if isinstance(record,dict) and record.get("id") is not None else str(i)
                     db.execute("INSERT INTO external_record VALUES (?,?,?)",(source,key,json.dumps(record,ensure_ascii=False,separators=(",",":"))))
-        tables=("item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
+        import_housing(db,root,items)
+        tables=("housing_item","item","job","item_job","recipe","recipe_ingredient","territory","duty","armoire","blue_spell","marketable","external_record","source_file","unresolved")
         tables+=import_supplemental(db,root,items,territories,unresolved,ref)
         tables+=import_acquisition(db,root,items,unresolved,ref)
         tables+=import_finder(db,root,items,unresolved)
