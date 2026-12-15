@@ -32,7 +32,7 @@ export function mountDatasetSettings({host=window,document=host.document,directo
      if(p.total>0){progress.max=p.total;progress.value=p.received;}else progress.removeAttribute("value");
      paint();
     }});
-    status.textContent=result.status==="current"?"Baza jest aktualna.":"Pakiet zainstalowany. FATE, Hunty, Visty, Gathering i Duty korzystają z lokalnej bazy po otwarciu modułu.";
+    status.textContent=result.status==="current"?"Baza jest aktualna.":"Pakiet zainstalowany. FATE, Hunty, Visty, Gathering, Duty, Kolekcje, katalog skarbów i zestawy Gear korzystają z lokalnej bazy po otwarciu modułu.";
    }else{await service.rollback();status.textContent="Przywrócono poprzednią bazę.";}
    display(await service.reader.status());
   }catch(e){
