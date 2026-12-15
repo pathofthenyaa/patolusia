@@ -13,7 +13,7 @@ from acquire import verify, digest
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE source_file(source TEXT NOT NULL,path TEXT NOT NULL,sha256 TEXT NOT NULL,bytes INTEGER NOT NULL,PRIMARY KEY(source,path));
 CREATE TABLE item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL,icon INTEGER NOT NULL,equip_level INTEGER NOT NULL,item_level INTEGER NOT NULL,category_id INTEGER NOT NULL,job_category_id INTEGER NOT NULL,slot_id INTEGER NOT NULL,untradable INTEGER NOT NULL);
@@ -65,7 +65,8 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     CREATE TABLE hunt_entry(id TEXT PRIMARY KEY,monster_id INTEGER REFERENCES monster(id),map_id INTEGER REFERENCES map(id),expansion TEXT NOT NULL,stage INTEGER NOT NULL,payload TEXT NOT NULL);
     CREATE TABLE hunt_point(entry_id TEXT NOT NULL REFERENCES hunt_entry(id),ordinal INTEGER NOT NULL,x REAL,y REAL,z REAL,payload TEXT NOT NULL,PRIMARY KEY(entry_id,ordinal));
     CREATE TABLE gathering_node(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,level INTEGER NOT NULL,zone TEXT NOT NULL,x REAL,y REAL,payload TEXT NOT NULL);
-    CREATE TABLE gathering_node_item(node_id INTEGER NOT NULL REFERENCES gathering_node(id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,hidden INTEGER NOT NULL,PRIMARY KEY(node_id,source_item_id,hidden));
+    CREATE TABLE event_item(id INTEGER PRIMARY KEY,name TEXT NOT NULL,icon INTEGER NOT NULL,quest_id INTEGER NOT NULL);
+    CREATE TABLE gathering_node_item(node_id INTEGER NOT NULL REFERENCES gathering_node(id),item_id INTEGER REFERENCES item(id),event_item_id INTEGER REFERENCES event_item(id),source_item_id INTEGER NOT NULL,hidden INTEGER NOT NULL,CHECK(item_id IS NULL OR event_item_id IS NULL),PRIMARY KEY(node_id,source_item_id,hidden));
     CREATE INDEX gathering_item_lookup ON gathering_node_item(item_id);
     CREATE TABLE treasure_map(item_id INTEGER PRIMARY KEY REFERENCES item(id),party INTEGER NOT NULL);
     CREATE TABLE treasure_reward(map_item_id INTEGER NOT NULL REFERENCES treasure_map(item_id),item_id INTEGER REFERENCES item(id),source_item_id INTEGER NOT NULL,PRIMARY KEY(map_item_id,source_item_id));
@@ -116,6 +117,8 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
         db.execute("INSERT INTO hunt_entry VALUES (?,?,?,?,?,?)",(k,ref(path,k,"nameId","BNpcName",r["nameId"],monsters),ref(path,k,"mapId","Map",r["mapId"],maps),r["expansion"],r["stage"],payload(r,{"id","name","nameId","mapId","expansion","stage","points"})))
         for i,p in enumerate(r["points"]):
             db.execute("INSERT INTO hunt_point VALUES (?,?,?,?,?,?)",(k,i,p.get("x"),p.get("y"),p.get("z"),payload(p,{"x","y","z"})))
+    event_items=index(root,"EventItem")
+    db.executemany("INSERT INTO event_item VALUES (?,?,?,?)",[(k,r["Name"],num(r,"Icon"),num(r,"Quest")) for k,r in event_items.items()])
     path="data/ffxiv-gathering.json"
     d=local(path)
     meta(path,d,{"nodes","items"})
@@ -124,7 +127,8 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
         db.execute("INSERT INTO gathering_node VALUES (?,?,?,?,?,?,?)",(k,r["kind"],r["level"],r["zone"],r.get("x"),r.get("y"),payload(r,{"id","kind","level","zone","x","y","items","hiddenItems"})))
         for hidden,key in [(0,"items"),(1,"hiddenItems")]:
             for v in dict.fromkeys(r.get(key,[])):
-                db.execute("INSERT INTO gathering_node_item VALUES (?,?,?,?)",(k,ref(path,k,key,"Item",v,items),v,hidden))
+                item_id,event_id=(None,v) if v in event_items and v not in items else (ref(path,k,key,"Item",v,items),None)
+                db.execute("INSERT INTO gathering_node_item VALUES (?,?,?,?,?)",(k,item_id,event_id,v,hidden))
     path="ffxiv-tools/data/fates.json"
     d=local(path)
     meta(path,d,{"rows"})
@@ -179,13 +183,20 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
     duties=dict(db.execute("SELECT id,name FROM duty"))
     # ID + name guard: only link matching CFC IDs, never join by name alone.
     import unicodedata
+    import re
+    import html
+    instance_content=index(root,"InstanceContent")
     def norm(s):
+        s=html.unescape(re.sub(r"<[^>]*>","",s)).replace("*","")
         return "".join(c for c in unicodedata.normalize("NFKC",s).casefold().removeprefix("the ") if c.isalnum())
     ids=set()
     for r in d["rows"]:
         k=r["id"]
         ids.add(k)
-        target=k if k in duties and norm(duties[k])==norm(r["name"]) else None
+        candidates={k,num(instance_content[k],"ContentFinderCondition") if k in instance_content else -1}
+        matches={v for v in candidates if v in duties and norm(duties[v])==norm(r["name"])}
+        target=next(iter(matches)) if len(matches)==1 else None
+        if len(matches)>1: unresolved(path,k,"id","ambiguous duty",",".join(map(str,sorted(matches))))
         db.execute("INSERT INTO duty_catalogue VALUES (?,?,?,?,?,?,?)",(k,target,r["name"],r["type"],r.get("expansion"),r["level"],payload(r,{"id","name","type","expansion","level","loot"})))
         for v in dict.fromkeys(r["loot"]):
             db.execute("INSERT INTO duty_reward VALUES (?,?,?)",(k,ref(path,k,"loot","Item",v,items),v))
@@ -195,7 +206,7 @@ def import_supplemental(db, root, items, territories, unresolved, ref):
             unresolved(path,k,"details","duty_catalogue",k)
             continue
         db.execute("INSERT INTO duty_details VALUES (?,?)",(k,dump(r)))
-    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
+    return ("map","fate","vista","vista_hint","monster","hunt_entry","hunt_point","gathering_node","event_item","gathering_node_item","treasure_map","treasure_reward","treasure_spot","treasure_dungeon","treasure_dungeon_item","gear_set","gear_set_item","duty_catalogue","duty_reward","duty_details","local_source_metadata","fate_location")
 
 def build(root, output):
     manifest=verify(root)
@@ -207,7 +218,7 @@ def build(root, output):
     try:
         db.executescript(SCHEMA)
         db.execute("INSERT INTO metadata VALUES (?,?)",("snapshot_sha256",digest(root/"manifest.json")["sha256"]))
-        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v2; not production-ready"))
+        db.execute("INSERT INTO metadata VALUES (?,?)",("coverage","relational-core-v3; not production-ready"))
         for s in manifest["sources"]:
             db.executemany("INSERT INTO source_file VALUES (?,?,?,?)",[(s["id"],f["path"],f["sha256"],f["size"]) for f in s["files"]])
         def unresolved(source,key,field,target,value):
