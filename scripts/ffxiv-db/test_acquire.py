@@ -138,5 +138,40 @@ class RelationalAdapterTests(unittest.TestCase):
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
                 self.assertEqual(gaps,[])
 
+
+class PackageTests(unittest.TestCase):
+    def test_package_validates_and_rejects_corruption(self):
+        import sqlite3
+        import package_db as pkg
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            path=root/"input.sqlite"
+            with sqlite3.connect(path) as db:
+                db.execute("PRAGMA user_version=4")
+                for name in sorted(pkg.REQUIRED_TABLES-{"metadata","duty_catalogue"}):
+                    db.execute("CREATE TABLE "+name+"(id INTEGER PRIMARY KEY)")
+                db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+                db.execute("INSERT INTO metadata VALUES('snapshot_sha256',?)",("a"*64,))
+                db.execute("CREATE TABLE duty_catalogue(id INTEGER PRIMARY KEY,duty_id INTEGER)")
+                db.execute("INSERT INTO duty_catalogue VALUES(1,1)")
+            report=root/"report.json"
+            report.write_text(json.dumps({"status":"CORE_BUILT","integrity":"PASS","foreign_keys":"PASS","database":pkg.digest(path)}))
+            out=root/"dataset"
+            manifest=pkg.package(path,report,out)
+            self.assertEqual(pkg.verify_package(out),manifest)
+            self.assertEqual(manifest["channel"],"development")
+            with self.assertRaises(FileExistsError):
+                pkg.package(path,report,out)
+            with (out/"game.sqlite3").open("ab") as f:
+                f.write(b"corrupted")
+            with self.assertRaises(ValueError):
+                pkg.verify_package(out)
+            with sqlite3.connect(path) as db:
+                db.execute("PRAGMA user_version=999")
+            report.write_text(json.dumps({"status":"CORE_BUILT","integrity":"PASS","foreign_keys":"PASS","database":pkg.digest(path)}))
+            with self.assertRaises(ValueError):
+                pkg.package(path,report,root/"bad")
+            self.assertFalse((root/"bad").exists())
+
 if __name__=="__main__":
     unittest.main()
