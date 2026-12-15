@@ -33,3 +33,14 @@ test("FATE adapter rejects mixed dataset versions and duplicate IDs",async()=>{
  await assert.rejects(readFateCatalogue({status:async()=>({datasetVersion:"a"}),query:async()=>({datasetVersion:"b",rows:[row]})}),/Invalid FATE page/);
  await assert.rejects(readFateCatalogue({status:async()=>({datasetVersion:"a"}),query:async()=>({datasetVersion:"a",rows:[row,row]})}),/Invalid FATE row/);
 });
+
+test("Hunt adapter preserves source names, point order and route metadata",async()=>{
+ const {readHuntCatalogue,compareHuntCatalogues}=await import("./hunt-adapter.mjs");
+ const data={schema:1,groups:[{id:"arr"}],routeMaps:{"4":{zone:"Zone"}},entries:[{id:"2:4:arr",nameId:2,name:"Capitalized",mapId:4,expansion:"arr",stage:1,areas:[],kills:[1],points:[{x:2,y:3,z:4,source:"mob"}]}]};
+ const {entries,...meta}=data;
+ const c={status:async()=>({datasetVersion:"v1"}),query:async(name,p,v)=>({datasetVersion:v,rows:name==="huntMetadata"?[{payload:JSON.stringify(meta)}]:[{id:entries[0].id,monster_id:2,map_id:4,expansion:"arr",stage:1,payload:JSON.stringify({name:"Capitalized",_sourceOrdinal:0,areas:[],kills:[1]}),points:JSON.stringify([{x:2,y:3,z:4,payload:{source:"mob"}}])}]})};
+ const actual=await readHuntCatalogue(c);
+ assert.equal(compareHuntCatalogues(data,actual.data).status,"PASS");
+ actual.data.entries[0].points[0].x=5;
+ assert.equal(compareHuntCatalogues(data,actual.data).status,"DIFF");
+});
