@@ -1,0 +1,20 @@
+# FFXIV Tools — final release 2.0 backlog
+
+Status: queued; do not implement until the current database migration, production integration, offline/regression acceptance and legacy cleanup are complete.
+
+## User requirements (2026-12-15)
+
+- Home screen: remove the module tiles; retain Favorites and their existing saved selections.
+- Add a News ("Newsy") section on the home screen, fetching news from the official FINAL FANTASY XIV website.
+- Settings: provide two left-navigation display modes: the existing behavior, and an always-visible collapsed icon-only rail.
+- At the end, reset FFXIV Tools and all its module-facing versions to 2.0 as a coordinated release.
+
+## Proposed acceptance details (implementation decisions, not additional user requirements)
+
+- All existing modules remain reachable via navigation. Persist the selected navigation mode; ensure it works on phone and desktop and icons have accessible names.
+- Prefer an official feed or supported source; verify availability, language/region, redistribution terms and browser access before choosing an implementation. Link to original articles. Handle loading, empty, failed and offline states; do not show cached news as current.
+- Preserve user favorites, settings, lists, alarms and progress during the update. Verify PWA update/cache behavior and version labels across FFXIV Tools. Do not reset SQLite schema/dataset versions or other internal protocol versions to 2.0 merely for branding.
+- No changes to unrelated Patolusia tools.
+- Final release requires regression tests, offline acceptance and consistent 2.0 user-facing version labels.
+
+This file records the queue only; no implementation or release is authorized by its creation ahead of the preceding acceptance gates.
