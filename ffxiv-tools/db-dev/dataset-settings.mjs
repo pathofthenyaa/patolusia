@@ -2,7 +2,7 @@
 import {attachDatasetService} from "./dataset-service.mjs";
 import {prepareRuntimeCache} from "./runtime-cache.mjs";
 import {markDatasetRequired} from "./catalogue-loader.mjs";
-export function mountDatasetSettings({host=window,document=host.document,directory=new URL("../dataset/",import.meta.url).href,options}={}){
+export function mountDatasetSettings({host=window,document=host.document,directory=new URL("../dataset/",import.meta.url).href,options,onStatus=()=>{}}={}){
  const owner=attachDatasetService(host,options),service=owner.service;
  const el=id=>{const n=document.getElementById(id);if(!n)throw Error("Missing database panel: "+id);return n;};
  const status=el("datasetStatus"),version=el("datasetVersion"),count=el("datasetItems"),check=el("datasetCheck"),install=el("datasetInstall"),rollback=el("datasetRollback"),cancel=el("datasetCancel"),progress=el("datasetProgress"),local=el("datasetLocalFiles");
@@ -13,7 +13,7 @@ export function mountDatasetSettings({host=window,document=host.document,directo
   check.disabled=busy;local.disabled=busy;install.disabled=busy||!ready;rollback.disabled=busy||!ready||!active;
   cancel.hidden=!busy||!controller||phase==="install";cancel.disabled=phase==="install";
  }
- function display(next){active=next;ready=true;if(next?.datasetVersion)markDatasetRequired();paint();}
+ function display(next){active=next;ready=true;if(next?.datasetVersion)markDatasetRequired();paint();onStatus(next);}
  function resetProgress(){progress.hidden=true;progress.removeAttribute("value");}
  async function refresh(){
   if(busy)return;busy=true;paint();status.textContent="Sprawdzam lokalną bazę…";
