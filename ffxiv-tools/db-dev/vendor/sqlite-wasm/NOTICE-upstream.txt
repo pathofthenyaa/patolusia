@@ -1,0 +1,6 @@
+SQLite WASM npm wrapper: @sqlite.org/sqlite-wasm 3.54.1-build1
+License declared in package.json: Apache-2.0.
+Upstream release: https://github.com/sqlite/sqlite-wasm/commit/d720c07b87731b737fac4d6bab43d460d90b1fa2
+Full standard license text: SPDX license-list-data v3.26.0, text/Apache-2.0.txt (blob 137069b823873b8bcf42979bcf8e9371052d26a2).
+Underlying SQLite: https://www.sqlite.org/copyright.html
+Public distribution remains subject to project review.
