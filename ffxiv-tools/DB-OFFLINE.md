@@ -4,6 +4,8 @@ Status: required acceptance criteria; not yet implemented or accepted.
 
 ## Scope
 
+Deployment context (user clarification, 2026-12-15): FFXIV Tools is intended for private use by two people, not a public product. Prioritize a simple private installation and maximum offline functionality; no public distribution service or multi-user infrastructure is required. Private intended use is distinct from public access to a repository, Pages site or downloadable package. Where publication is not authorized, keep acquired assets and generated game-data packages local or in an appropriately restricted delivery channel, and consider import from each user's game installation. Existing publication safeguards remain in force.
+
 **User requirement (2026-12-15): everything technically possible must work offline after explicit installation of the relevant data and assets. Offline-first is a release requirement, not merely an optional catalogue feature.**
 
 After an explicit initial installation, the static catalogues, searches and relations must work without network access: Hunts, FATE catalogue, Gathering, Vistas, Treasure, Duty, Blue Magic, Armoury, Item Finder, Housing and Craft Planner. Market Board item discovery, static filters, item details, marketability snapshot and server topology must also work offline. Only genuinely live information (current prices, listings, recent market history, new official news, and any real-time external state), remote destinations and downloading updates require connectivity. Never present stale prices as current. Hunts/FATE catalogue data is not live spawn tracking. Alarm evaluation and Eorzea time/weather computations run locally while the app is active; OS/browser background execution is not guaranteed.
