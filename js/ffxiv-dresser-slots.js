@@ -79,6 +79,7 @@ function mount({panel,checkGLB,shapeMode=false}){
   host.replaceChildren();host.textContent="Wybierz lokalne pliki Miqo’te.";for(const id of ["slotLeft","slotRight","slotMinus","slotPlus"])$(id).disabled=true;
  }
  async function library(){
+  await root.ensureDresserRuntime();
   if(!libs){let timer;libs=Promise.race([Promise.all([import("three"),import("three/addons/loaders/GLTFLoader.js"),import("three/addons/controls/OrbitControls.js")]),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Przekroczono czas ładowania silnika 3D")),15000);})]).finally(()=>clearTimeout(timer)).catch(e=>{libs=null;throw e;});}
   return libs;
  }
