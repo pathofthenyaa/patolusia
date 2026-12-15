@@ -9,11 +9,12 @@ import assert from "node:assert/strict";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {normalizeCraftSource,createCraftSession} from "../../ffxiv-tools/db-dev/craft-adapter.mjs";
 import {createHousingSession} from "../../ffxiv-tools/db-dev/housing-adapter.mjs";
+import {createMarketSession} from "../../ffxiv-tools/db-dev/market-adapter.mjs";
 const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>resolve(p));
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -43,6 +44,9 @@ const expectedCraft={types:[...nativeSource.types],recipes:nativeSource.recipes,
 if(!expectedCraft.recipes.length)throw Error("Empty Craft browser fixture");
 const nativeHousing=await createHousingSession({status:async()=>({datasetVersion:manifest.datasetVersion}),query:async(name,p,v)=>{const {sql,bind}=buildQuery(name,p);return {datasetVersion:v,rows:updateDb.prepare(sql).all(...bind)};}});
 const expectedHousing=await nativeHousing.catalogue();
+const nativeMarket=await createMarketSession({status:async()=>({datasetVersion:manifest.datasetVersion}),query:async(name,p,v)=>{const {sql,bind}=buildQuery(name,p);return {datasetVersion:v,rows:updateDb.prepare(sql).all(...bind)};}});
+const expectedMarket={rows:await nativeMarket.search({category:"weapons",sub:"tank"}),topology:await nativeMarket.topology()};
+assert.ok(expectedMarket.rows.length);
 updateDb.close();
 const updateBytes=readFileSync(updatedPath);
 const hash=createHash("sha256").update(updateBytes).digest("hex");
@@ -141,11 +145,14 @@ try{
    const {createHousingSession}=await import("/db-dev/housing-adapter.mjs");
    const housing=await createHousingSession(c),housingRows=await housing.catalogue();
    const housingDigest=await digest(housingRows);
+   const {createMarketSession}=await import("/db-dev/market-adapter.mjs");
+   const market=await createMarketSession(c),marketData={rows:await market.search({category:"weapons",sub:"tank"}),topology:await market.topology()};
+   const marketDigest=await digest(marketData);
    if(JSON.stringify(await housing.item(housingRows[0].row_id))!==JSON.stringify(housingRows[0]))throw Error("Offline Housing item mismatch");
    const items=await c.query("itemSearch",{search:"Iron",limit:10},status.datasetVersion);
    return {version:status.datasetVersion,fates:fates.data.rows.length,items:items.rows.length,
      hunts:hunts.data.entries.length,huntPoints:hunts.data.entries.reduce((n,r)=>n+r.points.length,0),
-     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0),collections:Object.fromEntries(Object.entries(collections.catalogue).map(([k,v])=>[k,v.length])),marketable:collections.marketable.length,finderSources:finderExtract.sources.length,blue:blue.length,armoire:armoire.length,blueDigest,armoireDigest,craftData,housingCount:housingRows.length,housingDigest};
+     vistas:Object.values(vistas.data.groups).flat().length,gatheringNodes:gathering.data.nodes.length,gatheringItems:Object.keys(gathering.data.items).length,duties:duty.data.rows.length,dutyItems:Object.keys(duty.data.items).length,dutyDetails:Object.keys(duty.data.details).length,treasureSpots:treasure.index.spots.length,treasureMaps:treasure.index.maps.length,treasureItems:Object.keys(treasure.catalogue.items).length,treasureDungeons:treasure.dungeon.dungeons.length,gearSets:Object.keys(gear.data.sets).length,gearItems:Object.keys(gear.data.items).length,gearLinks:Object.values(gear.data.items).reduce((n,r)=>n+r.length,0),collections:Object.fromEntries(Object.entries(collections.catalogue).map(([k,v])=>[k,v.length])),marketable:collections.marketable.length,finderSources:finderExtract.sources.length,blue:blue.length,armoire:armoire.length,blueDigest,armoireDigest,craftData,housingCount:housingRows.length,housingDigest,marketDigest};
   }finally{c.close();}
  },craftId);
  assert.equal(offline.version,manifest.datasetVersion);
@@ -176,6 +183,7 @@ try{
  assert.equal(offline.armoireDigest,catalogueDigest(expectedCabinet));
  assert.equal(offline.housingCount,expectedHousing.length);
  assert.equal(offline.housingDigest,catalogueDigest(expectedHousing));
+ assert.equal(offline.marketDigest,catalogueDigest(expectedMarket));
  assert.deepEqual(JSON.parse(JSON.stringify(offline.craftData)),JSON.parse(JSON.stringify(expectedCraft)));
  const {craftData,...offlineSummary}=offline;
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offlineSummary,craft:{itemId:craftId,recipes:craftData.recipes.length,sourceTypes:craftData.types.length}});
