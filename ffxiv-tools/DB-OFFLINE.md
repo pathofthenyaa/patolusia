@@ -175,3 +175,8 @@ First graphic acceptance: install the existing three icons-full-set .ffpack file
 ### Direct graphic container storage
 
 The original per-image Cache Storage writer was too slow on the actual device. It is replaced by the `ffpack-opfs-v1` backend: keep each original .ffpack part byte-for-byte in OPFS and one derived URL-to-part/offset/length/MIME index in Cache Storage. Validate every individual image SHA-256 and signature in bounded batches (up to 32 concurrent hashes), stream contiguous bytes in blocks targeting 4 MiB (single large images may be larger), and activate only after all parts and index are saved. The service worker reads only the requested image byte range with Blob.slice. Existing exported packages require no conversion or re-export. Existing complete legacy per-image caches remain readable; a same-version already-installed package is not automatically migrated. Cancellation retains the active version and removes staging files. Actual import speed and iOS OPFS writable support require device acceptance; no estimated speedup is asserted. CI checks exact original container bytes, rollback, direct reads and no per-image cache entries.
+
+
+### Icon pack device acceptance — 2026-12-15
+
+PASS reported by the owner: existing full icon set imported in a few seconds using the intact .ffpack OPFS backend; icons work and overall module loading is very fast. CI 49652142190 also passed byte-for-byte container preservation, offline direct reads, multipart rollback, source diagnostics and all 13 metadata cold-start checks. Installation duration is an informal device observation, not a benchmark. Second-device/iOS acceptance is still unconfirmed. Keep original icon export; proceed with map assets using the same container backend.
