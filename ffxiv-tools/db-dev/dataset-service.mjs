@@ -1,7 +1,7 @@
 // One dataset client per shell, shared by same-origin module frames.
 // No automatic activation, network fallback, or modification of user preferences.
 import {createDatasetClient} from "./client.mjs";
-import {createPackageInstaller} from "./package-installer.mjs";
+import {createPackageInstaller,installLocalPackage} from "./package-installer.mjs";
 export function createDatasetService({clientFactory=()=>createDatasetClient({timeoutMs:180000}),installerFactory=createPackageInstaller}={}){
  let client=null,busy=false,closed=false;
  const listeners=new Set();
@@ -28,6 +28,7 @@ export function createDatasetService({clientFactory=()=>createDatasetClient({tim
  }
  return Object.freeze({reader,
   install:(directory,options)=>mutate(c=>installerFactory({client:c,directory}).install(options)),
+  installLocal:(files,options)=>mutate(c=>installLocalPackage({...options,client:c,files})),
   rollback:()=>mutate(c=>c.rollback()),
   subscribe(fn){if(closed||typeof fn!=="function")throw Error("Invalid dataset subscriber");listeners.add(fn);return ()=>listeners.delete(fn);},
   reset(){if(closed||busy)throw Error("Cannot reset dataset service");client?.close();client=null;},
