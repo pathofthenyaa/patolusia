@@ -295,3 +295,11 @@ const bossOutput=[];dutyBossRows({append:x=>bossOutput.push(x)},[{order:1,names:
 assert.deepEqual(bossOutput,["1. A / B","2. C"]);
 assert.equal(rewardRowsTest([1,1,1],{1:{name:"Test",icon:null,category:"Materia"}}).length,1);
 console.log("PASS — one common Duty reward list, deduplicated IDs, compact boss rows and copyright");
+
+assert.ok(!dutyMarkup.includes("Sprawdź w FFXIV Wiki")&&!dutyMarkup.includes("wiki(r)"));
+const dutyCategoryTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("const DUTY_REWARD_CATEGORIES="),dutyMarkup.indexOf("function localRewardRows("))+";return itemCategory;")();
+for(const [raw,expected] of Object.entries({"Head":"Gear","Body":"Gear","Outfits":"Gear","Ring":"Akcesoria","Necklace":"Akcesoria","Gladiator's Arm":"Broń","Two-handed Conjurer's Arm":"Broń","Arcanist's Grimoire":"Broń","Shield":"Broń","Orchestrion Roll":"Muzyczki","Minion":"Miniony","Triple Triad Card":"Karty","Furnishing":"Meble","Stone":"Materiały","Miscellany":"Inne"})){
+ assert.equal(dutyCategoryTest({fields:{ItemUICategory:{fields:{Name:raw}}}}),expected);
+}
+assert.equal(dutyCategoryTest({}),"Inne");
+console.log("PASS — broad Duty reward categories and no Wiki links");
