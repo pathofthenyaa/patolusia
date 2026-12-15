@@ -249,7 +249,7 @@ assert.ok(dutyMarkup.includes("localRewardRows(r.loot,rewardIndex)"));
 assert.ok(!dutyMarkup.includes('batch("Item"'));
 const rewardRowsTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("function localRewardRows("),dutyMarkup.indexOf("function renderRewardList("))+";return localRewardRows;")();
 const rewardSample=rewardRowsTest([1,2],{1:{name:"Test",icon:"/api/asset?path=ui/icon/020000/020001_hr1.tex&format=png",category:"Materia"},2:{name:null,icon:null,category:"Inne"}});
-assert.equal(rewardSample.length,1);assert.equal(rewardSample[0].row_id,1);assert.equal(rewardSample[0].fields.Icon.path_hr1,"ui/icon/020000/020001_hr1.tex");
+assert.equal(rewardSample.length,2);assert.equal(rewardSample[0].row_id,1);assert.equal(rewardSample[0].fields.Icon.path_hr1,"ui/icon/020000/020001_hr1.tex");
 console.log("PASS — local duty reward metadata");
 
 
@@ -276,3 +276,8 @@ assert.equal(dutyScopeTest([{id:999999,type:"Dungeon",expansion:null}])[0].expan
 assert.ok(visibleDuties.every(r=>r.expansion));
 assert.ok(visibleDuties.filter(r=>r.expansion==="Dawntrail").length>=73);
 console.log("PASS — Dawntrail expansion and patch corrections on old snapshots");
+
+assert.ok(dutySnapshot.details&&Object.keys(dutySnapshot.details).length>200);
+assert.ok(dutySnapshot.details[4].quests.length>0&&dutySnapshot.details[4].bosses.length>0);
+for(const r of dutySnapshot.rows){const detail=dutySnapshot.details[r.id];if(!detail)continue;for(const q of detail.quests){assert.ok(r.unlock.includes(q.id)&&q.name);}for(const b of detail.bosses){assert.ok(b.names.length&&b.order>0&&b.loot.every(id=>r.loot.includes(id)&&Object.hasOwn(dutySnapshot.items,id)));}}
+console.log("PASS — local duty quest and encounter data, loot references");
