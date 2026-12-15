@@ -268,3 +268,11 @@ console.log("PASS — Duty Finder scope for local and previously downloaded indi
 assert.match(dutyMarkup,/<div class="duty-filter-row"><label>Dodatek<select id="expansion">[\s\S]*?<\/select><\/label><label>Rodzaj instancji<select id="type">[\s\S]*?<\/select><\/label><\/div><div class="duty-levels">/);
 assert.ok(dutyMarkup.includes(".duty-filter-row,.duty-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))"));
 console.log("PASS — Duty expansion and instance type share a two-column filter row");
+
+assert.equal(dutyScopeTest([{id:94,type:"Dungeon",expansion:"Endwalker",patch:"6.0"}])[0].expansion,"Dawntrail");
+assert.equal(dutyScopeTest([{id:36004,type:"Variant / Criterion",level:90,expansion:"Endwalker",patch:"6.5"}])[0].patch,"7.45");
+assert.equal(dutyScopeTest([{id:30145,type:"Normal Raid",expansion:null,patch:null}])[0].patch,"7.2");
+assert.equal(dutyScopeTest([{id:999999,type:"Dungeon",expansion:null}])[0].expansion,null);
+assert.ok(visibleDuties.every(r=>r.expansion));
+assert.ok(visibleDuties.filter(r=>r.expansion==="Dawntrail").length>=73);
+console.log("PASS — Dawntrail expansion and patch corrections on old snapshots");

@@ -23,7 +23,10 @@ const questCache=new Map();let rewardIndex={};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function option(s,value,label){const n=el("option","",label);n.value=value;s.append(n);}
 const DUTY_FINDER_TYPES=new Set(["Dungeon","Trial","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid","Deep Dungeons","Variant / Criterion"]);
-function dutyFinderRows(data){return data.filter(r=>DUTY_FINDER_TYPES.has(r.type));}
+// Verified Dawntrail release patches by InstanceContent ID; also repairs older cached snapshots.
+const DAWNTRAIL_PATCHES={"7.0":[92,93,94,95,96,98,99,20093,20094,20095,20097],"7.01":[30135,30137,30139,30141],"7.05":[30136,30138,30140,30142],"7.1":[100,20099,30144],"7.11":[30143],"7.15":[20098],"7.2":[101,20100,20101,30145,30146,30147,30148,30149,30150,30151,30152],"7.3":[102,20104,20105,30153],"7.35":[60041,60042,60043,60044,60045,60046,60047,60048,60049,60050,20102,20103],"7.4":[103,20106,20107,30154,30155,30156,30157,30158,30159,30160,30161],"7.45":[36004,37007,38001],"7.5":[104,20108,20109,30163,64013],"7.51":[30162]};
+const dawntrailPatchById=new Map(Object.entries(DAWNTRAIL_PATCHES).flatMap(([patch,ids])=>ids.map(id=>[id,patch])));
+function dutyFinderRows(data){return data.filter(r=>DUTY_FINDER_TYPES.has(r.type)).map(r=>dawntrailPatchById.has(r.id)?{...r,expansion:"Dawntrail",patch:dawntrailPatchById.get(r.id)}:r);}
 function filterDuty(data,filter,match){return data.filter(r=>(!filter.query||match(r.name,filter.query))&&(!filter.expansion||(r.expansion||"__unknown__")===filter.expansion)&&(!filter.type||r.type===filter.type)&&r.level>=filter.min&&r.level<=filter.max);}
 function fillSelects(){for(const [key,all,values] of [["expansion","Wszystkie dodatki",[...new Set(rows.map(r=>r.expansion||"__unknown__"))]],["type","Wszystkie",[...new Set(rows.map(r=>r.type))].sort((a,b)=>a.localeCompare(b,"en"))]]){const s=$(key),old=s.value;s.replaceChildren();option(s,"",all);for(const v of values)option(s,v,v==="__unknown__"?"Nieustalony dodatek":v);if([...s.options].some(o=>o.value===old))s.value=old;}}
 function meta(r){return [r.expansion||"Nieustalony dodatek",r.type].join(" · ");}
