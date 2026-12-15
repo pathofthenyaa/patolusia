@@ -1,5 +1,5 @@
 // Resolve the installed snapshot once per operation; never hide an active database failure.
-import {runtimePrepared} from "./catalogue-loader.mjs";
+import {runtimePrepared,datasetRequired} from "./catalogue-loader.mjs";
 import {resolveDatasetAccess} from "./dataset-service.mjs";
 import {createFinderSession} from "./finder-adapter.mjs";
 import {createHousingSession} from "./housing-adapter.mjs";
@@ -11,7 +11,7 @@ export function createItemAccess({prepared=runtimePrepared,accessFactory=resolve
   if(!await prepared())return null;
   access??=accessFactory();
   const status=await access.reader.status();
-  if(!status?.datasetVersion)return null;
+  if(!status?.datasetVersion){if(datasetRequired())throw Error("Brak aktywnej bazy SQLite. Zainstaluj ją w ustawieniach.");return null;}
   if(session?.datasetVersion!==status.datasetVersion){
    session=await createFinderSession(access.reader);
    if(session.datasetVersion!==status.datasetVersion)throw Error("Dataset changed");
