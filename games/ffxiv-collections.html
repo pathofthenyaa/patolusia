@@ -16,7 +16,7 @@
 </style><script>try{if(window.parent!==window&&window.parent.FFXIVShell)document.documentElement.classList.add("ffxiv-embedded")}catch(e){}</script><link rel="stylesheet" href="../css/ffxiv-neko.css?v=13">
 <script src="../js/ffxiv-neko-sources.js?v=4"></script><script defer src="../js/ffxiv-neko-controls.js?v=7"></script></head>
 <body><header class="appbar"><div class="appbar-inner"><a class="back" href="../ffxiv-tools/#collections" id="toolsBack" aria-label="Wróć do FFXIV Tools">‹</a><button type="button" class="back" id="localBack" aria-label="Wstecz" hidden>‹</button><div class="app-title">Kolekcje</div><div class="spacer"></div><button class="iconbtn" data-theme-button aria-label="Zmień motyw">◐</button></div></header>
-<main><p class="status" id="catalogueStatus" role="status" aria-live="polite"></p><button class="action" id="retryCatalogue" type="button" hidden>Odśwież katalog</button><p class="status" id="status" role="status" aria-live="polite"></p>
+<main><p class="status" id="catalogueSource" aria-live="polite"></p><p class="status" id="catalogueStatus" role="status" aria-live="polite"></p><button class="action" id="retryCatalogue" type="button" hidden>Odśwież katalog</button><p class="status" id="status" role="status" aria-live="polite"></p>
 <section class="stack" id="home"><section class="card panel stack"><h2>Stan kolekcji</h2><div class="collection-overview"><div class="collection-ring" id="overallRing" role="img" aria-label="Stan kolekcji"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="48" stroke-width="16" fill="none"/><g id="ringSegments"></g></svg><div class="ring-label"><strong id="overallPercent">—</strong><small>ukończono</small></div></div><div class="collection-stats" id="ringLegend"></div></div><div class="collection-totals"><div class="stat-text">Posiadane<strong id="overallOwned">—</strong></div><div class="stat-text">Brakujące<strong id="overallMissing">—</strong></div><div class="stat-text">Łącznie<strong id="overallCount">—</strong></div></div></section><div class="category-grid" id="categoryList" aria-label="Kategorie kolekcji"></div><section class="card panel stack"><h2>Kopia stanu kolekcji</h2><div class="actions"><button type="button" class="action" id="export">Eksportuj</button><button type="button" class="action" id="import">Importuj</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></section></section>
 <section class="stack" id="list" hidden><section class="card panel stack"><div class="heading"><h2 id="categoryTitle"></h2><strong id="categoryCount" class="count"></strong></div><div class="filters" id="nekoSearchPanel" data-neko-search-panel><input id="query" type="search" placeholder="Szukaj…" aria-label="Szukaj w kolekcji"><div class="segments" id="segments"><button type="button" data-filter="all">Wszystkie</button><button type="button" data-filter="owned">Posiadane</button><button type="button" data-filter="missing">Brakujące</button></div><div class="filter-row"><select id="kind" aria-label="Sposób zdobycia"></select><select id="sort" aria-label="Sortowanie"><option value="asc">Nazwa A–Z</option><option value="desc">Nazwa Z–A</option></select></div></div></section><section class="card panel"><div id="items"></div><p id="empty" class="status" hidden>Brak wyników.</p><button class="action" id="moreItems" type="button" hidden>Wczytaj więcej</button></section></section>
 <section class="stack" id="detail" hidden><section class="card panel stack"><div class="heading"><h1 id="detailTitle"></h1><label class="check-wrap"><input id="detailCheck" type="checkbox" aria-label="Oznacz jako posiadane"></label></div><div class="detail-image" id="detailImage"></div><p id="detailDescription" class="detail-description"></p></section><section class="card panel stack"><h2>Sposoby zdobycia</h2><div id="detailSources"></div></section></section></main>
@@ -154,14 +154,32 @@ function paintCatalogueLoading(done,deadline,last){
  $("loadingDetail").textContent=last?"Zakończono: "+last:"Pobieram dane pięciu kategorii…";
  $("timeoutSeconds").textContent=String(p.seconds);$("timeoutRing").style.background="conic-gradient(var(--accent) "+p.degrees+"deg,var(--line) 0deg)";$("timeoutRing").setAttribute("aria-label","Pozostały czas odpowiedzi serwera: "+p.seconds+" sekund");
 }
-async function refreshCatalogue(){
+async function refreshLegacyCatalogue(){
  if(catalogueBusy)return;catalogueBusy=true;catalogueMessage();const overlay=$("loadingOverlay"),deadline=Date.now()+CATALOGUE_TIMEOUT;let done=0,last="";
  overlay.hidden=false;overlay.setAttribute("aria-hidden","false");$("timeoutRing").hidden=false;paintCatalogueLoading(done,deadline,last);
  const ticker=setInterval(()=>paintCatalogueLoading(done,deadline,last),100);
  try{const marketTask=refreshMarketable();await Promise.allSettled(categories.map(async cat=>{try{await fetchCatalogue(cat);if(view.screen==="home"||view.cat===cat.key){const scroll=window.scrollY||0;render();window.scrollTo(0,scroll);}}finally{done++;last=cat.name;paintCatalogueLoading(done,deadline,last);}}));await marketTask;if(view.screen!=="home"){const scroll=window.scrollY||0;render();window.scrollTo(0,scroll);}}
  finally{clearInterval(ticker);overlay.hidden=true;overlay.setAttribute("aria-hidden","true");$("timeoutRing").hidden=true;catalogueBusy=false;catalogueMessage();}
 }
-$("retryCatalogue").onclick=refreshCatalogue;
+let collectionLoader=null,collectionTask=null,collectionSource=null,collectionData=null;
+function refreshCatalogue(invalidate=false){
+ if(collectionTask)return collectionTask;
+ collectionTask=(async()=>{
+  try{
+   if(!collectionLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");collectionLoader=createCatalogueLoader("collections",{legacy:async()=>null});}
+   const result=await collectionLoader.load({invalidate:invalidate===true});
+   if(result.source==="sqlite"){
+    if(collectionData!==result.data){for(const cat of categories){catalogue[cat.key]=result.data.catalogue[cat.key];catalogueState[cat.key]="ready";}marketableIds=new Set(result.data.marketable);collectionData=result.data;}
+    collectionSource="sqlite";$("catalogueSource").textContent="Źródło: lokalna baza SQLite";catalogueMessage();render();
+   }else{
+    const first=collectionSource!=="legacy";collectionSource="legacy";collectionData=null;
+    $("catalogueSource").textContent="Źródło: dotychczasowy katalog";
+    if(first||invalidate===true)await refreshLegacyCatalogue();
+   }
+  }catch(e){$("catalogueSource").textContent="Nie udało się odczytać lokalnego katalogu."; $("catalogueStatus").textContent=String(e.message||e);$("retryCatalogue").hidden=false;}
+ })().finally(()=>{collectionTask=null;});return collectionTask;
+}
+$("retryCatalogue").onclick=()=>refreshCatalogue(true);
 readCatalogueCache();
 function persist(next){if(!writable){$("status").textContent="Zapis zablokowany: najpierw zaimportuj prawidłowy stan.";return false;}try{localStorage.setItem(STORE,JSON.stringify(next));state=next;$("status").textContent="";return true;}catch(e){$("status").textContent="Nie udało się zapisać zmiany.";return false;}}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
@@ -230,6 +248,6 @@ $("detailCheck").onchange=e=>{const check=e.target,row=currentItem();if(row&&!pe
 $("export").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="ffxiv-collections.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $("import").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;try{if(file.size>5*1024*1024)throw Error("Plik jest za duży.");const next=validateState(JSON.parse(await file.text()));if(!confirm("Zastąpić zapisany stan kolekcji danymi z pliku?"))return;const was=writable;writable=true;if(!persist(next)){writable=was;return;}render();$("status").textContent="Stan kolekcji został zaimportowany.";}catch(err){$("status").textContent=err.message||"Nie udało się zaimportować pliku.";}};
 window.addEventListener("storage",e=>{if(e.key===STORE||e.key===null){state=emptyState();writable=load();render();}});
-window.ffxivModule={home:()=>{restoreView(null);return true;},viewState,restoreView,canBack:()=>view.screen!=="home",back,sync:()=>{writable=load();render();},openRewardItem:(cat,id,itemId)=>{if(!categories.some(c=>c.key===cat)||!catalogue[cat].some(r=>r.id===id&&r.itemId===itemId))return false;restoreView({screen:"detail",cat,id,filter:"all",query:"",kind:"",sort:"asc",limit:80,scroll:0});return true;}};
-render();refreshCatalogue();
+window.ffxivModule={home:()=>{restoreView(null);return true;},viewState,restoreView,canBack:()=>view.screen!=="home",back,sync:()=>{writable=load();return refreshCatalogue();},openRewardItem:(cat,id,itemId)=>{if(!categories.some(c=>c.key===cat)||!catalogue[cat].some(r=>r.id===id&&r.itemId===itemId))return false;restoreView({screen:"detail",cat,id,filter:"all",query:"",kind:"",sort:"asc",limit:80,scroll:0});return true;}};
+render();refreshCatalogue();window.addEventListener("pagehide",e=>{if(!e.persisted)collectionLoader?.close();});
 </script></body></html>
