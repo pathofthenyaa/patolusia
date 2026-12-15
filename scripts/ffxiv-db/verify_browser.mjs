@@ -406,8 +406,17 @@ try{
  await panel.reload({waitUntil:"load"});
  await panel.locator("#datasetCheck").click();
  await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&document.querySelector("#datasetInstall").disabled===false,manifest.datasetVersion);
+ // Both package files are selected with the browser offline.
+ await panel.locator("#datasetLocalFiles").setInputFiles([
+  {name:"manifest.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(updated))},
+  {name:"game.sqlite3",mimeType:"application/octet-stream",buffer:Buffer.from(updateBytes)}
+ ]);
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&!document.querySelector("#datasetLocalFiles").disabled,updated.datasetVersion,{timeout:180000});
+ assert.equal(await panel.evaluate(()=>localStorage.getItem("patolusia.ffxivTools.sqliteActive.v1")),"1");
+ await panel.locator("#datasetRollback").click();
+ await panel.waitForFunction(v=>document.querySelector("#datasetVersion").textContent===v&&!document.querySelector("#datasetLocalFiles").disabled,manifest.datasetVersion);
  await panel.close();
- report.checks.push({name:"shell_database_panel_install_rollback_offline_status",status:"PASS"});
+ report.checks.push({name:"shell_database_panel_install_rollback_offline_status",status:"PASS"},{name:"private_dataset_file_import_offline",status:"PASS"});
  // Generated test PNG only: no game asset is published or transferred.
  const imagePack=await page.evaluate(async()=>{
   const {createAssetPackStore}=await import("/ffxiv-tools/db-dev/asset-pack.mjs");
