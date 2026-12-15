@@ -51,7 +51,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Verify named read queries and FATE parity
-        run: node scripts/ffxiv-db/verify_reads.mjs "$RUNNER_TEMP/ffxiv-core.sqlite" ffxiv-tools/data/fates.json "$RUNNER_TEMP/ffxiv-read-report.json"
+        run: node scripts/ffxiv-db/verify_reads.mjs "$RUNNER_TEMP/ffxiv-core.sqlite" ffxiv-tools/data/fates.json "$RUNNER_TEMP/ffxiv-read-report.json" data/ffxiv-hunts.json "$RUNNER_TEMP/ffxiv-source-snapshot"
       - name: Upload named read and parity report
         if: always()
         uses: actions/upload-artifact@v4
