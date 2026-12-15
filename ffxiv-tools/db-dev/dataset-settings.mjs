@@ -1,5 +1,6 @@
 // Transitional database settings: legacy indexes remain independent.
 import {attachDatasetService} from "./dataset-service.mjs";
+import {prepareRuntimeCache} from "./runtime-cache.mjs";
 export function mountDatasetSettings({host=window,document=host.document,directory=new URL("../dataset/",import.meta.url).href,options}={}){
  const owner=attachDatasetService(host,options),service=owner.service;
  const el=id=>{const n=document.getElementById(id);if(!n)throw Error("Missing database panel: "+id);return n;};
@@ -15,7 +16,7 @@ export function mountDatasetSettings({host=window,document=host.document,directo
  function resetProgress(){progress.hidden=true;progress.removeAttribute("value");}
  async function refresh(){
   if(busy)return;busy=true;paint();status.textContent="Sprawdzam lokalną bazę…";
-  try{display(await service.reader.status());status.textContent=active?"Baza gotowa do odczytu.":"Nie zainstalowano bazy.";}
+  try{await prepareRuntimeCache();display(await service.reader.status());status.textContent=active?"Baza gotowa do odczytu.":"Nie zainstalowano bazy.";}
   catch(e){ready=false;active=null;try{service.reset();}catch{}status.textContent="Lokalny runtime lub baza niedostępne. Dotychczasowe indeksy pozostają bez zmian. "+String(e.message||e);}
   finally{busy=false;paint();}
  }
