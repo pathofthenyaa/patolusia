@@ -44,3 +44,26 @@ test("Hunt adapter preserves source names, point order and route metadata",async
  actual.data.entries[0].points[0].x=5;
  assert.equal(compareHuntCatalogues(data,actual.data).status,"DIFF");
 });
+
+test("Vista and Gathering preserve timing, source order and item presentation",async()=>{
+ const {readVistaCatalogue,readGatheringCatalogue,compareStaticCatalogues}=await import("./static-adapters.mjs");
+ const v={id:1,n:1,name:"Vista",zone:"Zone",x:2,y:3,emote:"/lookout",weather:["Rain"],weatherRates:[["Rain",100]],start:800,end:1159,hint:"Hint"};
+ const g={id:2,kind:"normal",level:5,zone:"Zone",x:2,y:3,spawns:[1],items:[9,7],hiddenItems:[]};
+ const display={7:{name:"Seven",market:true,icon:"seven"},9:{name:"Nine",market:false,icon:"nine"}};
+ const {id,n,x,y,...vExtra}=v;
+ const {id:nodeId,kind,level,zone,x:gx,y:gy,items,hiddenItems,...gExtra}=g;
+ const fixtures={
+  vistaMetadata:[{payload:'{"schema":1}'}],
+  vistaCatalogue:[{vista_id:id,number:n,x,y,expansion:"arr",payload:JSON.stringify(vExtra)}],
+  gatheringMetadata:[{payload:'{"schema":1}'}],
+  gatheringDisplay:Object.entries(display).map(([k,r])=>({source_item_id:+k,...r,market:Number(r.market)})),
+  gatheringCatalogue:[{id:nodeId,kind,level,zone,x:gx,y:gy,items:JSON.stringify(items),hiddenItems:JSON.stringify(hiddenItems),payload:JSON.stringify({...gExtra,_sourceOrdinal:0})}]
+ };
+ const c={status:async()=>({datasetVersion:"v5"}),query:async(name,p,version)=>({datasetVersion:version,rows:fixtures[name]})};
+ assert.equal(compareStaticCatalogues({schema:1,groups:{arr:[v]}},(await readVistaCatalogue(c)).data,"vista").status,"PASS");
+ const result=await readGatheringCatalogue(c);
+ const legacy={schema:1,items:display,nodes:[g]};
+ assert.equal(compareStaticCatalogues(legacy,result.data,"gathering").status,"PASS");
+ result.data.nodes[0].items.reverse();
+ assert.equal(compareStaticCatalogues(legacy,result.data,"gathering").status,"DIFF");
+});
