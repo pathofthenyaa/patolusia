@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['scripts/ffxiv-db/**', 'ffxiv-tools/db-dev/**', '.github/workflows/ffxiv-source-acquisition.yml']
   workflow_dispatch:
+    inputs:
+      dresser_ui:
+        description: 'Include deferred Glamour Dresser UI acceptance'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -78,6 +83,8 @@ jobs:
           "$RUNNER_TEMP/ffxiv-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
       - name: Verify real WASM OPFS and offline reload in Chromium
         timeout-minutes: 15
+        env:
+          FFXIV_DRESSER_UI_TEST: ${{ inputs.dresser_ui && '1' || '0' }}
         run: node scripts/ffxiv-db/verify_browser.mjs "$RUNNER_TEMP/ffxiv-development-package" "$RUNNER_TEMP/ffxiv-browser-deps" "$RUNNER_TEMP/ffxiv-browser-test" "$RUNNER_TEMP/ffxiv-browser-report.json"
       - name: Upload browser test report only
         if: always()
