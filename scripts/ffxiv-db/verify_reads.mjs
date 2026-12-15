@@ -1,0 +1,44 @@
+// Run named SQL against the generated real SQLite database (native Node SQLite).
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync,writeFileSync} from "node:fs";
+import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
+import {readFateCatalogue,compareFateCatalogues} from "../../ffxiv-tools/db-dev/fate-adapter.mjs";
+const [database,legacy,output]=process.argv.slice(2);
+if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
+const db=new DatabaseSync(database,{readOnly:true});
+db.exec("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF");
+const first=(sql,key)=>{const r=db.prepare(sql).get();if(!r)throw Error("Missing query fixture: "+sql);return r[key];};
+const recipeId=first("SELECT recipe_id FROM recipe_ingredient WHERE item_id IS NOT NULL LIMIT 1","recipe_id");
+const itemId=first("SELECT result_item_id FROM recipe WHERE result_item_id IS NOT NULL LIMIT 1","result_item_id");
+const huntId=first("SELECT entry_id FROM hunt_point LIMIT 1","entry_id");
+const mapItem=first("SELECT item_id FROM treasure_spot WHERE item_id IS NOT NULL LIMIT 1","item_id");
+const trade=db.prepare("SELECT shop_type,shop_id,trade_ordinal,item_id FROM shop_trade_line WHERE role='items' AND item_id IS NOT NULL LIMIT 1").get();
+const npcShop=db.prepare("SELECT shop_type,shop_id FROM shop_npc WHERE npc_id IS NOT NULL LIMIT 1").get();
+const parameters={
+ itemSearch:{search:"Iron",limit:10},item:{id:itemId},recipes:{itemId},ingredients:{recipeId},categories:{},jobs:{},
+ hunts:{limit:10},huntPoints:{id:huntId},fates:{limit:10},fateCatalogue:{limit:10},fateZones:{},vistas:{limit:10},
+ gathering:{itemId:first("SELECT source_item_id FROM gathering_node_item LIMIT 1","source_item_id")},
+ treasure:{limit:10},treasureSpots:{itemId:mapItem},treasureRewards:{itemId:first("SELECT map_item_id FROM treasure_reward LIMIT 1","map_item_id")},
+ duty:{limit:10},dutyRewards:{id:first("SELECT catalogue_id FROM duty_reward LIMIT 1","catalogue_id")},dutyDetails:{id:first("SELECT catalogue_id FROM duty_details LIMIT 1","catalogue_id")},
+ itemSources:{itemId:first("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1","item_id")},
+ fishing:{itemId:first("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},
+ shops:{itemId:trade.item_id},trade:{type:trade.shop_type,id:trade.shop_id,ordinal:trade.trade_ordinal},shopNpcs:{type:npcShop.shop_type,id:npcShop.shop_id},
+ armoire:{limit:10},blue:{limit:10},gearSets:{itemId:first("SELECT item_id FROM gear_set_item WHERE item_id IS NOT NULL LIMIT 1","item_id")},map:{id:first("SELECT id FROM map LIMIT 1","id")}
+};
+function query(name,p){
+ const {sql,bind}=buildQuery(name,p);
+ return db.prepare(sql).all(...bind);
+}
+const report={status:"PASS",queries:{},fateParity:null};
+try{
+ for(const [name,p] of Object.entries(parameters)){
+  const result=query(name,p);
+  if(!result.length)throw Error("Empty named query: "+name);
+  report.queries[name]={rows:result.length};
+ }
+ const adapter=await readFateCatalogue({status:async()=>({datasetVersion:"ci"}),query:async(name,p,v)=>({datasetVersion:v,rows:query(name,p)})});
+ const legacyRows=JSON.parse(readFileSync(legacy,"utf8")).rows;
+ report.fateParity=compareFateCatalogues(legacyRows,adapter.data.rows);
+ if(report.fateParity.status!=="PASS")report.status="PARITY_DIFF";
+}catch(error){report.status="FAIL";report.error=String(error?.message||error);process.exitCode=1;}
+finally{db.close();writeFileSync(output,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
