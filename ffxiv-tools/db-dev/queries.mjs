@@ -50,7 +50,25 @@ const definitions={
  shopNpcs:p=>q("SELECT n.id,n.name,n.payload FROM shop_npc s JOIN source_npc n ON n.id=s.npc_id WHERE s.shop_type=? AND s.shop_id=? ORDER BY n.name,n.id",[str(p.type),int(p.id)]),
  armoire:p=>q("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id WHERE i.name LIKE ? ESCAPE '\\' ORDER BY i.name,a.id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
  blue:p=>q("SELECT * FROM blue_spell WHERE name LIKE ? ESCAPE '\\' ORDER BY number,id LIMIT ? OFFSET ?",[like(p.search),...page(p)]),
- finderItem:p=>q("SELECT i.*,c.name AS job_category_name,(SELECT json_group_array(abbreviation) FROM (SELECT j.abbreviation FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id ORDER BY j.id)) AS jobs,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM item i LEFT JOIN finder_reference c ON c.namespace='ClassJobCategory' AND c.id=i.job_category_id WHERE i.id=?",[int(p.id,1)]),
+ finderItem:p=>q("SELECT i.*,u.name AS category_name,c.name AS job_category_name,(SELECT json_group_array(abbreviation) FROM (SELECT j.abbreviation FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id ORDER BY j.id)) AS jobs,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM item i LEFT JOIN item_ui_category u ON u.id=i.category_id LEFT JOIN finder_reference c ON c.namespace='ClassJobCategory' AND c.id=i.job_category_id WHERE i.id=?",[int(p.id,1)]),
+ equipmentSearch:p=>{
+  const list=(v,fn)=>{if(!Array.isArray(v)||v.length>100)throw Error("Invalid filter list");return JSON.stringify(v.map(fn));};
+  const slots=list(p.slots??[],v=>int(v,1,23)),terms=list(p.terms??[],v=>str(v,200));
+  const min=int(p.minLevel??1,1,999),max=int(p.maxLevel??999,1,999),ilvlMin=int(p.minItemLevel??0,0,9999),ilvlMax=int(p.maxItemLevel??9999,0,9999);
+  if(min>max||ilvlMin>ilvlMax||!["","yes","no"].includes(p.dye??"")||!["","yes","no"].includes(p.trade??""))throw Error("Invalid equipment filters");
+  const job=str(p.job??"",8),dye=p.dye??"",trade=p.trade??"";
+  return q("SELECT i.*,u.name AS category_name,c.name AS job_category_name,(SELECT json_group_array(abbreviation) FROM (SELECT j.abbreviation FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id ORDER BY j.id)) AS jobs,EXISTS(SELECT 1 FROM marketable x WHERE x.item_id=i.id) AS marketable FROM item i JOIN market_item m ON m.item_id=i.id LEFT JOIN item_ui_category u ON u.id=i.category_id LEFT JOIN finder_reference c ON c.namespace='ClassJobCategory' AND c.id=i.job_category_id WHERE i.slot_id BETWEEN 1 AND 23 AND (json_array_length(?)=0 OR i.slot_id IN (SELECT value FROM json_each(?))) AND i.equip_level BETWEEN ? AND ? AND i.item_level BETWEEN ? AND ? AND (?='' OR EXISTS(SELECT 1 FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id AND j.abbreviation=?)) AND (?='' OR (i.dye_count>0)=(?='yes')) AND (?='' OR (i.untradable=0)=(?='yes')) AND (instr(m.folded_name,?)>0 OR NOT EXISTS(SELECT 1 FROM json_each(?) t WHERE instr(m.folded_name,t.value)=0)) ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",[slots,slots,min,max,ilvlMin,ilvlMax,job,job,dye,dye,trade,trade,str(p.folded??"",200),terms,...page(p)]);
+ },
+ finderSearch:p=>{
+  if(!Array.isArray(p.terms)||p.terms.length>100)throw Error("Invalid search terms");
+  const terms=JSON.stringify(p.terms.map(v=>str(v,200)));
+  return q("SELECT i.*,u.name AS category_name,c.name AS job_category_name,(SELECT json_group_array(abbreviation) FROM (SELECT j.abbreviation FROM item_job ij JOIN job j ON j.id=ij.job_id WHERE ij.item_id=i.id ORDER BY j.id)) AS jobs,EXISTS(SELECT 1 FROM marketable x WHERE x.item_id=i.id) AS marketable FROM item i JOIN market_item m ON m.item_id=i.id LEFT JOIN item_ui_category u ON u.id=i.category_id LEFT JOIN finder_reference c ON c.namespace='ClassJobCategory' AND c.id=i.job_category_id WHERE (instr(m.folded_name,?)>0 OR NOT EXISTS(SELECT 1 FROM json_each(?) t WHERE instr(m.folded_name,t.value)=0)) ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",[str(p.folded??"",200),terms,...page(p)]);
+ },
+ finderLocation:p=>{
+  if(!["maps","places"].includes(p.namespace))throw Error("Invalid location namespace");
+  if(!Array.isArray(p.ids)||p.ids.length>500)throw Error("Invalid location IDs");
+  return q("SELECT id,payload FROM finder_location WHERE namespace=? AND id IN (SELECT value FROM json_each(?))",[p.namespace,JSON.stringify(p.ids.map(v=>int(v,1)))]);
+ },
  finderExtract:p=>q("SELECT source_id,item_id,payload FROM finder_extract WHERE item_id=?",[int(p.id,1)]),
  finderSources:p=>q("SELECT s.ordinal,s.type,s.payload FROM finder_extract e JOIN finder_source s ON s.source_id=e.source_id WHERE e.item_id=? ORDER BY s.ordinal",[int(p.id,1)]),
  finderReference:p=>{
