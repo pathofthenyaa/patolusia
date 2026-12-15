@@ -89,7 +89,7 @@ class RelationalAdapterTests(unittest.TestCase):
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
                 self.assertEqual(gaps,[])
                 with self.assertRaises(sqlite3.IntegrityError):
-                    db.execute("INSERT INTO treasure_reward VALUES (1,999,999)")
+                    db.execute("INSERT INTO treasure_reward VALUES (1,999,999,99)")
 
 
     def test_acquisition_preserves_source_namespaces_and_trade_roles(self):
@@ -147,7 +147,7 @@ class PackageTests(unittest.TestCase):
             root=Path(t)
             path=root/"input.sqlite"
             with sqlite3.connect(path) as db:
-                db.execute("PRAGMA user_version=6")
+                db.execute("PRAGMA user_version=7")
                 for name in sorted(pkg.REQUIRED_TABLES-{"metadata","duty_catalogue"}):
                     db.execute("CREATE TABLE "+name+"(id INTEGER PRIMARY KEY)")
                 db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
