@@ -14,7 +14,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
 cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
@@ -194,6 +194,28 @@ try{
  assert.deepEqual(JSON.parse(JSON.stringify(offline.craftData)),JSON.parse(JSON.stringify(expectedCraft)));
  const {craftData,...offlineSummary}=offline;
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offlineSummary,craft:{itemId:craftId,recipes:craftData.recipes.length,sourceTypes:craftData.types.length}});
+ const shared=await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/db-dev/dataset-service.mjs");
+  const owner=attachDatasetService(window),frames=[];
+  try{
+   for(let i=0;i<2;i++){
+    const frame=document.createElement("iframe");frames.push(frame);
+    await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src="/index.html";document.body.append(frame);});
+   }
+   const access=await Promise.all(frames.map(f=>f.contentWindow.eval('(async()=>{const {resolveDatasetAccess}=await import("/db-dev/dataset-service.mjs");return resolveDatasetAccess(window);})()')));
+   if(access[0].reader!==access[1].reader||access[0].reader.install!==undefined)throw Error("Shared reader mismatch");
+   const status=await access[0].reader.status();
+   const fates=await access[0].reader.query("fateCatalogue",{limit:5},status.datasetVersion);
+   access[0].close();
+   const items=await access[1].reader.query("itemSearch",{search:"Iron",limit:5},status.datasetVersion);
+   let rejected=false;try{await access[1].reader.query("itemSearch",{},"obsolete");}catch(e){rejected=/Dataset changed/.test(e.message);}
+   if(!rejected)throw Error("Stale module query accepted");
+   return {version:status.datasetVersion,fates:fates.rows.length,items:items.rows.length};
+  }finally{for(const frame of frames)frame.remove();owner.detach();}
+ });
+ assert.equal(shared.version,manifest.datasetVersion);
+ assert.equal(shared.fates,5);assert.ok(shared.items>0);
+ report.checks.push({name:"shared_shell_reader_two_iframes_offline",status:"PASS",...shared});
  report.status="PASS";
 }catch(e){report.error=String(e?.stack||e);process.exitCode=1;}
 finally{if(browser)await browser.close();await new Promise(r=>server.close(r));writeFileSync(reportPath,JSON.stringify(report,null,2)+"\n");console.log(JSON.stringify(report,null,2));}
