@@ -22,7 +22,7 @@ let rows=[],byId=new Map(),applied={query:"",expansion:"",type:"",min:0,max:100}
 const questCache=new Map();let rewardIndex={};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 function option(s,value,label){const n=el("option","",label);n.value=value;s.append(n);}
-const DUTY_FINDER_TYPES=new Set(["Dungeon","Trial","Guildhests","PvP","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid"]);
+const DUTY_FINDER_TYPES=new Set(["Dungeon","Trial","Guildhests","PvP","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid","Deep Dungeons","Variant / Criterion"]);
 function dutyFinderRows(data){return data.filter(r=>DUTY_FINDER_TYPES.has(r.type));}
 function filterDuty(data,filter,match){return data.filter(r=>(!filter.query||match(r.name,filter.query))&&(!filter.expansion||(r.expansion||"__unknown__")===filter.expansion)&&(!filter.type||r.type===filter.type)&&r.level>=filter.min&&r.level<=filter.max);}
 function fillSelects(){for(const [key,all,values] of [["expansion","Wszystkie dodatki",[...new Set(rows.map(r=>r.expansion||"__unknown__"))]],["type","Wszystkie",[...new Set(rows.map(r=>r.type))].sort((a,b)=>a.localeCompare(b,"en"))]]){const s=$(key),old=s.value;s.replaceChildren();option(s,"",all);for(const v of values)option(s,v,v==="__unknown__"?"Nieustalony dodatek":v);if([...s.options].some(o=>o.value===old))s.value=old;}}

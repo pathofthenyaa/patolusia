@@ -254,8 +254,8 @@ console.log("PASS — local duty reward metadata");
 
 
 const dutyScopeTest=new Function(dutyMarkup.slice(dutyMarkup.indexOf("const DUTY_FINDER_TYPES="),dutyMarkup.indexOf("function filterDuty("))+";return dutyFinderRows;")();
-const dutyAllowed=["Dungeon","Trial","Guildhests","PvP","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid"];
-const dutyExcluded=["Quest Battles","Gold Saucer","Disciples of the Land","Disciples of the Hand","Treasure Hunt","Deep Dungeons","Variant / Criterion","The Masked Carnivale","Inne","●XBM","Future unknown"];
+const dutyAllowed=["Dungeon","Trial","Guildhests","PvP","Alliance Raid","Normal Raid","Extreme","Savage","Ultimate","Unreal","Chaotic Alliance Raid","Deep Dungeons","Variant / Criterion"];
+const dutyExcluded=["Quest Battles","Gold Saucer","Disciples of the Land","Disciples of the Hand","Treasure Hunt","The Masked Carnivale","Inne","●XBM","Future unknown"];
 assert.deepEqual(dutyScopeTest([...dutyAllowed,...dutyExcluded].map(type=>({type}))).map(r=>r.type),dutyAllowed);
 const dutySnapshot=JSON.parse(read("ffxiv-tools/data/duty-catalogue.json"));
 const visibleDuties=dutyScopeTest(dutySnapshot.rows);
