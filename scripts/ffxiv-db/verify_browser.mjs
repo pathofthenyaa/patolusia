@@ -15,7 +15,7 @@ const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>reso
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
 mkdirSync(join(root,"ffxiv-tools/db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs"]){
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs","item-access.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"ffxiv-tools/db-dev",f));
 }
 const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"ffxiv-tools/db-dev/vendor/sqlite-wasm"));
@@ -61,7 +61,7 @@ const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
 // Stage unmodified production FATE/Hunt pages with their real relative URLs.
-const moduleAssets=["games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+const moduleAssets=["games/ffxiv-finder.html","games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
 for(const url of moduleAssets){
  const path=url.split("?")[0],destination=join(root,path);
  mkdirSync(resolve(destination,".."),{recursive:true});
@@ -318,6 +318,28 @@ try{
  assert.deepEqual(await page.evaluate(()=>[localStorage.getItem("patolusia.ffxivCollections.state.v1"),localStorage.getItem("patolusia.treasure.favorites.v1")]),[savedCollection,savedTreasure]);
  await page.evaluate(()=>{for(const name of ["gear","collections","treasure"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
  report.checks.push({name:"production_gear_sets_collections_treasure_sqlite_offline",status:"PASS"});
+ // Actual Item Finder and Gear search, with the network disabled.
+ await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
+  window.testDatasetOwner=attachDatasetService(window);window.FFXIVShell={changed(){},gearView(){},searchChanged(){}};
+  for(const name of ["finder","gear"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}
+ });
+ const finderUI=page.frameLocator("#finder"),gearUI=page.frameLocator("#gear");
+ await finderUI.locator("#query").fill("Iron");
+ await finderUI.locator("#query").press("Enter");
+ await finderUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await finderUI.locator("#results .if-result").first().click();
+ await finderUI.locator("#itemDetails[open]").waitFor();
+ assert.ok((await finderUI.locator("#itemName").textContent()).toLowerCase().includes("iron"));
+ await gearUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await gearUI.locator("#category").selectOption("head");
+ await gearUI.locator("#dye").selectOption("yes");
+ await gearUI.locator("#searchBtn").click();
+ await gearUI.locator("#results .housing-item").first().waitFor();
+ const equipmentCards=await gearUI.locator("#results .housing-item").allTextContents();
+ assert.ok(equipmentCards.every(t=>/Barwienie: [1-9]/.test(t)));
+ await page.evaluate(()=>{for(const name of ["finder","gear"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
+ report.checks.push({name:"production_finder_and_gear_search_sqlite_offline",status:"PASS"});
  const panel=await context.newPage();
  await panel.goto(origin+"/panel.html");
  await panel.locator("#datasetCheck").click();
