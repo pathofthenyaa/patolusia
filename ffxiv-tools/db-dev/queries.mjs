@@ -75,6 +75,8 @@ const definitions={
  gearLinks:p=>q("SELECT source_item_id,set_id,ordinal FROM gear_set_item ORDER BY source_item_id,ordinal LIMIT ? OFFSET ?",page(p)),
  gearMetadata:()=>q("SELECT payload FROM local_source_metadata WHERE path='ffxiv-tools/data/gear-index.json'"),
  gearSets:p=>q("SELECT s.id,s.name,s.payload FROM gear_set_item i JOIN gear_set s ON s.id=i.set_id WHERE i.item_id=? ORDER BY i.ordinal",[int(p.itemId)]),
+ housingCatalogue:p=>q("SELECT i.id,i.name,i.description,i.icon,i.category_id,c.name AS category_name,h.search_category_id,h.dye_count,i.untradable,h.photo_hash,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM housing_item h JOIN item i ON i.id=h.item_id LEFT JOIN item_ui_category c ON c.id=i.category_id ORDER BY i.name COLLATE NOCASE,i.id LIMIT ? OFFSET ?",page(p)),
+ housingItem:p=>q("SELECT i.id,i.name,i.description,i.icon,i.category_id,c.name AS category_name,h.search_category_id,h.dye_count,i.untradable,h.photo_hash,EXISTS(SELECT 1 FROM marketable m WHERE m.item_id=i.id) AS marketable FROM housing_item h JOIN item i ON i.id=h.item_id LEFT JOIN item_ui_category c ON c.id=i.category_id WHERE i.id=?",[int(p.id,1)]),
  map:p=>q("SELECT * FROM map WHERE id=?",[int(p.id)])
 };
 export function buildQuery(name,params={}){
