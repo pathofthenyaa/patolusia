@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
-import {createPackageInstaller} from "./package-installer.mjs";
+import {createPackageInstaller,installLocalPackage} from "./package-installer.mjs";
 import {SCHEMA_VERSION,RUNTIME_VERSION} from "./dataset-manager.mjs";
 if(!globalThis.crypto)globalThis.crypto=webcrypto;
 async function fixture(){
@@ -41,4 +41,25 @@ test("rejects cross-origin and pre-aborted requests, concurrent installation",as
  const c=new AbortController();c.abort();
  await assert.rejects(x.installer.install({signal:c.signal}),/abort/i);assert.equal(x.calls.length,0);
  const pending=x.installer.install();await assert.rejects(x.installer.install(),/already running/);await pending;
+});
+
+test("local package verifies files without network; rejects corruption and cancellation",async()=>{
+ const f=await fixture();
+ let active={datasetVersion:"previous"},installs=0;
+ const client={status:async()=>active,install:async(m,b)=>{installs++;assert.deepEqual(b,f.bytes);return active={datasetVersion:m.datasetVersion};}};
+ const files=(payload=f.bytes,manifest=f.manifest)=>[new File([payload],"game.sqlite3"),new File([JSON.stringify(manifest)],"manifest.json")];
+ const progress=[];
+ const bad=f.bytes.slice();bad[30]=1;
+ await assert.rejects(installLocalPackage({client,files:files(bad)}),/checksum/);
+ await assert.rejects(installLocalPackage({client,files:files().slice(1)}),/Select/);
+ await assert.rejects(installLocalPackage({client,files:files(f.bytes.slice(1))}),/length/);
+ const controller=new AbortController();
+ await assert.rejects(installLocalPackage({client,files:files(),signal:controller.signal,onProgress:p=>{if(p.phase==="read")controller.abort();}}),/abort/i);
+ assert.equal(installs,0);assert.equal(active.datasetVersion,"previous");
+ const result=await installLocalPackage({client,files:files(),onProgress:p=>progress.push(p.phase)});
+ assert.equal(result.status,"installed");assert.equal(installs,1);
+ assert.deepEqual([...new Set(progress)],["manifest","read","verify","install","complete"]);
+ assert.equal((await installLocalPackage({client,files:files()})).status,"current");
+ await assert.rejects(installLocalPackage({client,files:files(bad)}),/checksum/);
+ assert.equal(installs,1);
 });
