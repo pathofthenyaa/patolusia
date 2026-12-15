@@ -6,6 +6,7 @@ import {readFileSync,writeFileSync,mkdirSync,cpSync,readdirSync,statSync} from "
 import {resolve,join,extname,sep,relative} from "node:path";
 import {DatabaseSync} from "node:sqlite";
 import assert from "node:assert/strict";
+import {stageRuntime} from "./stage_runtime.mjs";
 import {buildQuery} from "../../ffxiv-tools/db-dev/queries.mjs";
 import {normalizeCraftSource,createCraftSession} from "../../ffxiv-tools/db-dev/craft-adapter.mjs";
 import {createHousingSession} from "../../ffxiv-tools/db-dev/housing-adapter.mjs";
@@ -17,7 +18,7 @@ mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
 for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs"]){
  cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
 }
-cpSync(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"),{recursive:true});
+const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"));
 const manifest=JSON.parse(readFileSync(join(packageDir,"manifest.json"),"utf8"));
 mkdirSync(join(root,"dataset"));
 cpSync(join(packageDir,"game.sqlite3"),join(root,"dataset/game.sqlite3"));
@@ -71,7 +72,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const origin="http://127.0.0.1:"+server.address().port;
-const report={status:"FAIL",checks:[],browser:"Chromium",productionOffline:false};
+const report={status:"FAIL",checks:[],browser:"Chromium",productionOffline:false,runtime:{version:runtimeManifest.version,files:runtimeManifest.files.length,bytes:runtimeManifest.files.reduce((n,f)=>n+f.size,0)}};
 let browser;
 try{
  browser=await chromium.launch({headless:true});
