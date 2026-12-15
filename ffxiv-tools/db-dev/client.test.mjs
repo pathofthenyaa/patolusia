@@ -78,3 +78,16 @@ test("Duty adapter preserves original IDs, reward order, nullable display fields
  actual.rows[0].loot.reverse();
  assert.equal(compareStaticCatalogues(legacy,actual,"duty").status,"DIFF");
 });
+
+test("Gear catalogue preserves set preference, members and image references",async()=>{
+ const {readGearCatalogue,compareGearCatalogues}=await import("./static-adapters.mjs");
+ const legacy={schema:1,updatedAt:"test",sets:{a:{name:"A",members:[{id:7,lodestone:"abc",icon:"icon"}],shots:[{label:"set",url:"image"}],source:"a"},b:{name:"B",members:[],shots:[],source:"b"}},items:{7:["b","a"]}};
+ const fixtures={gearMetadata:[{payload:'{"schema":1,"updatedAt":"test"}'}],gearCatalogue:Object.entries(legacy.sets).map(([id,{name,...extra}])=>({id,name,payload:JSON.stringify(extra)})),gearLinks:[{source_item_id:7,set_id:"b",ordinal:0},{source_item_id:7,set_id:"a",ordinal:1}]};
+ const client={status:async()=>({datasetVersion:"v8"}),query:async(name,p,version)=>({datasetVersion:version,rows:fixtures[name]})};
+ const actual=(await readGearCatalogue(client)).data;
+ assert.equal(compareGearCatalogues(legacy,actual).status,"PASS");
+ actual.items[7].reverse();
+ assert.equal(compareGearCatalogues(legacy,actual).status,"DIFF");
+ fixtures.gearLinks[1].ordinal=2;
+ await assert.rejects(readGearCatalogue(client),/Invalid gear link order/);
+});
