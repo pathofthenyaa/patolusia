@@ -14,11 +14,11 @@ import {createMarketSession} from "../../ffxiv-tools/db-dev/market-adapter.mjs";
 const [packageDir,depsDir,testRoot,reportPath]=process.argv.slice(2).map(p=>resolve(p));
 const {chromium}=createRequire(join(depsDir,"package.json"))("playwright");
 const root=join(testRoot,"site");
-mkdirSync(join(root,"db-dev/vendor"),{recursive:true});
-for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs"]){
- cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"db-dev",f));
+mkdirSync(join(root,"ffxiv-tools/db-dev/vendor"),{recursive:true});
+for(const f of ["worker.mjs","client.mjs","dataset-manager.mjs","queries.mjs","fate-adapter.mjs","hunt-adapter.mjs","static-adapters.mjs","collections-adapter.mjs","finder-adapter.mjs","craft-adapter.mjs","housing-adapter.mjs","market-adapter.mjs","package-installer.mjs","dataset-service.mjs","dataset-settings.mjs","runtime-cache.mjs","catalogue-loader.mjs"]){
+ cpSync(new URL("../../ffxiv-tools/db-dev/"+f,import.meta.url),join(root,"ffxiv-tools/db-dev",f));
 }
-const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"db-dev/vendor/sqlite-wasm"));
+const runtimeManifest=stageRuntime(join(depsDir,"node_modules/@sqlite.org/sqlite-wasm"),join(root,"ffxiv-tools/db-dev/vendor/sqlite-wasm"));
 const manifest=JSON.parse(readFileSync(join(packageDir,"manifest.json"),"utf8"));
 mkdirSync(join(root,"dataset"));
 cpSync(join(packageDir,"game.sqlite3"),join(root,"dataset/game.sqlite3"));
@@ -59,15 +59,22 @@ const shellMarkup=readFileSync(new URL("../../ffxiv-tools/index.html",import.met
 const panelStart=shellMarkup.indexOf('<section class="index-card" id="datasetPanel">');
 const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
-writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
-const assets=["/index.html","/panel.html",...walk(join(root,"db-dev")).filter(p=>!p.startsWith(join(root,"db-dev/vendor")+sep)&&[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
+writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
+// Stage unmodified production FATE/Hunt pages with their real relative URLs.
+const moduleAssets=["games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+for(const url of moduleAssets){
+ const path=url.split("?")[0],destination=join(root,path);
+ mkdirSync(resolve(destination,".."),{recursive:true});
+ cpSync(new URL("../../"+path,import.meta.url),destination);
+}
+const assets=["/index.html","/panel.html",...moduleAssets.map(x=>"/"+x),...walk(join(root,"ffxiv-tools/db-dev")).filter(p=>!p.startsWith(join(root,"ffxiv-tools/db-dev/vendor")+sep)&&[".mjs",".js",".wasm"].includes(extname(p))).map(p=>"/"+relative(root,p).split(sep).join("/"))];
 const productionSW=readFileSync(new URL("../../service-worker.js",import.meta.url),"utf8");
 const runtimeCacheName=productionSW.match(/^const RUNTIME_CACHE=.*;$/m)?.[0];
 const routeStart=productionSW.indexOf("async function runtimeCachedResponse("),routeEnd=productionSW.indexOf('self.addEventListener("fetch"',routeStart);
 assert.ok(runtimeCacheName&&routeStart>=0&&routeEnd>routeStart);
 const runtimeRoute=productionSW.slice(routeStart,routeEnd);
-writeFileSync(join(root,"sw.js"),runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin&&!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
-const mime={".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
+writeFileSync(join(root,"service-worker.js"),runtimeCacheName+"\n"+runtimeRoute+"\nconst assets="+JSON.stringify(assets)+";self.addEventListener('install',e=>e.waitUntil(caches.open('private-db-browser-test').then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method==='GET'&&u.origin===location.origin&&!u.searchParams.has('refresh'))e.respondWith((async()=>await runtimeCachedResponse(e.request,new URL('ffxiv-tools/db-dev/vendor/sqlite-wasm/',self.registration.scope))||await caches.match(e.request)||await fetch(e.request))());});");
+const mime={".css":"text/css",".html":"text/html",".mjs":"text/javascript",".js":"text/javascript",".wasm":"application/wasm",".json":"application/json",".sqlite3":"application/octet-stream"};
 const server=createServer((req,res)=>{
  try{
   const path=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname));
@@ -86,20 +93,32 @@ try{
  page.setDefaultTimeout(180000);
  await page.goto(origin+"/index.html");
  await page.evaluate(async()=>{
-  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.register("/service-worker.js");
   await navigator.serviceWorker.ready;
   if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
  });
- const prepared=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
+ // Legacy path is still usable before a local runtime or dataset is installed.
+ await page.evaluate(()=>{window.FFXIVShell={};for(const name of ["fate","hunts"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}});
+ const fateFrame=page.frameLocator("#fate"),huntFrame=page.frameLocator("#hunts");
+ await fateFrame.locator("#catalogueSource").filter({hasText:"dotychczasowy indeks"}).waitFor();
+ await huntFrame.locator("#catalogueSource").filter({hasText:"dotychczasowy indeks"}).waitFor();
+ await fateFrame.locator("#groups summary").first().click();
+ await fateFrame.locator("#groups .ffxiv-fav-heart").first().click();
+ await huntFrame.locator("#list .h-track").first().click();
+ const savedUserData=await page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.includes("favorite")||k.includes("hunts.tracked")).map(k=>[k,localStorage.getItem(k)])));
+ assert.ok(Object.keys(savedUserData).some(k=>k.includes("favorite"))&&Object.keys(savedUserData).some(k=>k.includes("hunts.tracked")));
+ await page.evaluate(()=>{document.querySelector("#fate").remove();document.querySelector("#hunts").remove();});
+ report.checks.push({name:"production_fate_hunts_legacy_before_install",status:"PASS"});
+ const prepared=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/ffxiv-tools/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
  assert.equal(prepared.version,runtimeManifest.version);assert.equal(prepared.files,runtimeManifest.files.length);
  report.checks.push({name:"verified_runtime_cache",status:"PASS",...prepared});
  const initial=await page.evaluate(async()=>{
-  const {createDatasetClient}=await import("/db-dev/client.mjs");
-  const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
+  const {createDatasetClient}=await import("/ffxiv-tools/db-dev/client.mjs");
+  const {readFateCatalogue}=await import("/ffxiv-tools/db-dev/fate-adapter.mjs");
   const c=createDatasetClient({timeoutMs:180000});
   try{
    if(await c.status()!==null)throw Error("Expected clean storage");
-   const {createPackageInstaller}=await import("/db-dev/package-installer.mjs");
+   const {createPackageInstaller}=await import("/ffxiv-tools/db-dev/package-installer.mjs");
    const installer=createPackageInstaller({client:c,directory:"/dataset/"});
    const phases=[];
    const result=await installer.install({onProgress:p=>{if(phases.at(-1)!==p.phase)phases.push(p.phase);}});
@@ -123,11 +142,11 @@ try{
  const second=await context.newPage();
  await second.goto(origin+"/index.html");
  const update=await second.evaluate(async()=>{
-  const {createDatasetClient}=await import("/db-dev/client.mjs");
+  const {createDatasetClient}=await import("/ffxiv-tools/db-dev/client.mjs");
   const c=createDatasetClient({timeoutMs:180000});
   try{
    const before=await c.status();
-   const {createPackageInstaller}=await import("/db-dev/package-installer.mjs");
+   const {createPackageInstaller}=await import("/ffxiv-tools/db-dev/package-installer.mjs");
    const result=await createPackageInstaller({client:c,directory:"/update/"}).install();
    if(result.status!=="installed")throw Error("Expected dataset update");
    const after=result.dataset;
@@ -142,33 +161,33 @@ try{
  await second.close();
  await context.setOffline(true);
  await page.reload({waitUntil:"load"});
- const offlineRuntime=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
+ const offlineRuntime=await page.evaluate(async()=>{const {prepareRuntimeCache}=await import("/ffxiv-tools/db-dev/runtime-cache.mjs");return prepareRuntimeCache();});
  assert.deepEqual(offlineRuntime,prepared);
  const offline=await page.evaluate(async craftId=>{
-  const {createDatasetClient}=await import("/db-dev/client.mjs");
-  const {readFateCatalogue}=await import("/db-dev/fate-adapter.mjs");
+  const {createDatasetClient}=await import("/ffxiv-tools/db-dev/client.mjs");
+  const {readFateCatalogue}=await import("/ffxiv-tools/db-dev/fate-adapter.mjs");
   const c=createDatasetClient({timeoutMs:180000});
   try{
    const status=await c.status(),fates=await readFateCatalogue(c);
-   const {readHuntCatalogue}=await import("/db-dev/hunt-adapter.mjs");
-   const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,readTreasureCatalogues,readGearCatalogue,readBlueAndArmoire}=await import("/db-dev/static-adapters.mjs");
+   const {readHuntCatalogue}=await import("/ffxiv-tools/db-dev/hunt-adapter.mjs");
+   const {readVistaCatalogue,readGatheringCatalogue,readDutyCatalogue,readTreasureCatalogues,readGearCatalogue,readBlueAndArmoire}=await import("/ffxiv-tools/db-dev/static-adapters.mjs");
    const hunts=await readHuntCatalogue(c),vistas=await readVistaCatalogue(c),gathering=await readGatheringCatalogue(c),duty=await readDutyCatalogue(c),treasure=await readTreasureCatalogues(c),gear=await readGearCatalogue(c);
-   const {readCollections}=await import("/db-dev/collections-adapter.mjs");
+   const {readCollections}=await import("/ffxiv-tools/db-dev/collections-adapter.mjs");
    const collections=await readCollections(c);
-   const {createFinderSession}=await import("/db-dev/finder-adapter.mjs");
+   const {createFinderSession}=await import("/ffxiv-tools/db-dev/finder-adapter.mjs");
    const finder=await createFinderSession(c),finderItem=await finder.item(2),finderExtract=await finder.extracts(2);
    const finderName=await finder.reference("Item",2);
    if(finderItem.fields.Name!==finderName||!finderExtract.sources.length)throw Error("Offline Finder mismatch");
-   const {createCraftSession}=await import("/db-dev/craft-adapter.mjs");
+   const {createCraftSession}=await import("/ffxiv-tools/db-dev/craft-adapter.mjs");
    const craft=await createCraftSession(c),craftSource=await craft.source(craftId),craftMeta=await craft.metadata(craftId);
    const craftData={types:[...craftSource.types],recipes:craftSource.recipes,metadata:craftMeta};
    const {blue,armoire}=await readBlueAndArmoire(c);
    const digest=async rows=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(rows)))),b=>b.toString(16).padStart(2,"0")).join("");
    const blueDigest=await digest(blue),armoireDigest=await digest(armoire);
-   const {createHousingSession}=await import("/db-dev/housing-adapter.mjs");
+   const {createHousingSession}=await import("/ffxiv-tools/db-dev/housing-adapter.mjs");
    const housing=await createHousingSession(c),housingRows=await housing.catalogue();
    const housingDigest=await digest(housingRows);
-   const {createMarketSession}=await import("/db-dev/market-adapter.mjs");
+   const {createMarketSession}=await import("/ffxiv-tools/db-dev/market-adapter.mjs");
    const market=await createMarketSession(c),marketData={rows:await market.search({category:"weapons",sub:"tank"}),topology:await market.topology()};
    const marketDigest=await digest(marketData);
    if(JSON.stringify(await housing.item(housingRows[0].row_id))!==JSON.stringify(housingRows[0]))throw Error("Offline Housing item mismatch");
@@ -211,14 +230,14 @@ try{
  const {craftData,...offlineSummary}=offline;
  report.checks.push({name:"offline_reload_local_wasm_and_persistent_opfs",...offlineSummary,craft:{itemId:craftId,recipes:craftData.recipes.length,sourceTypes:craftData.types.length}});
  const shared=await page.evaluate(async()=>{
-  const {attachDatasetService}=await import("/db-dev/dataset-service.mjs");
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
   const owner=attachDatasetService(window),frames=[];
   try{
    for(let i=0;i<2;i++){
     const frame=document.createElement("iframe");frames.push(frame);
     await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject;frame.src="/index.html";document.body.append(frame);});
    }
-   const access=await Promise.all(frames.map(f=>f.contentWindow.eval('(async()=>{const {resolveDatasetAccess}=await import("/db-dev/dataset-service.mjs");return resolveDatasetAccess(window);})()')));
+   const access=await Promise.all(frames.map(f=>f.contentWindow.eval('(async()=>{const {resolveDatasetAccess}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");return resolveDatasetAccess(window);})()')));
    if(access[0].reader!==access[1].reader||access[0].reader.install!==undefined)throw Error("Shared reader mismatch");
    const status=await access[0].reader.status();
    const fates=await access[0].reader.query("fateCatalogue",{limit:5},status.datasetVersion);
@@ -232,6 +251,21 @@ try{
  assert.equal(shared.version,manifest.datasetVersion);
  assert.equal(shared.fates,5);assert.ok(shared.items>0);
  report.checks.push({name:"shared_shell_reader_two_iframes_offline",status:"PASS",...shared});
+ // Real module scripts and markup, using the same read facade as the live shell.
+ await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
+  window.testDatasetOwner=attachDatasetService(window);window.FFXIVShell={};
+  for(const name of ["fate","hunts"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}
+ });
+ await fateFrame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await huntFrame.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await huntFrame.locator("#list .h-title").first().waitFor();
+ await fateFrame.locator("#groups summary").first().waitFor();
+ assert.equal(await huntFrame.locator("#trackedCount").textContent(),"1");
+ const afterUserData=await page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),Object.keys(savedUserData));
+ assert.deepEqual(afterUserData,savedUserData);
+ await page.evaluate(()=>{document.querySelector("#fate").remove();document.querySelector("#hunts").remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
+ report.checks.push({name:"production_fate_hunts_sqlite_offline_preserve_user_data",status:"PASS"});
  const panel=await context.newPage();
  await panel.goto(origin+"/panel.html");
  await panel.locator("#datasetCheck").click();
