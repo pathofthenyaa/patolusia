@@ -1,0 +1,40 @@
+name: Stage FFXIV SQLite runtime
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ffxiv-stage-sqlite-runtime.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ffxiv-stage-sqlite-runtime
+  cancel-in-progress: false
+jobs:
+  stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Stage pinned redistributable runtime only
+        run: |
+          set -euo pipefail
+          target=ffxiv-tools/db-dev/vendor/sqlite-wasm
+          if test -f "$target/runtime-manifest.json"; then
+            echo "Runtime already staged; no automatic overwrite"
+            exit 0
+          fi
+          test ! -e "$target"
+          npm install --prefix "$RUNNER_TEMP/ffxiv-runtime" --ignore-scripts --no-audit --no-fund --save-exact @sqlite.org/sqlite-wasm@3.54.1-build1
+          node scripts/ffxiv-db/stage_runtime.mjs "$RUNNER_TEMP/ffxiv-runtime/node_modules/@sqlite.org/sqlite-wasm" "$target"
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {validateRuntimeManifest} from "./ffxiv-tools/db-dev/runtime-cache.mjs"; import {createHash} from "node:crypto"; const base="ffxiv-tools/db-dev/vendor/sqlite-wasm/"; const m=validateRuntimeManifest(JSON.parse(readFileSync(base+"runtime-manifest.json"))); for(const f of m.files){const b=readFileSync(base+f.path);if(b.length!==f.size||createHash("sha256").update(b).digest("hex")!==f.sha256)throw Error(f.path);}'
+          git add -f -- "$target"
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "FFXIV: vendor pinned SQLite WASM runtime and notices"
+          git push origin HEAD:main
