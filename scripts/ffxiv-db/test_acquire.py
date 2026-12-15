@@ -60,7 +60,7 @@ class RelationalAdapterTests(unittest.TestCase):
                 dest.write_text(json.dumps(data))
             tables={
                 "Map":{3:{"TerritoryType":"8","PlaceName":"1","SizeFactor":"100","OffsetX":"0","OffsetY":"0","Id":"zone/00"}},
-                "Fate":{7:{"Name":"Fate","Description":"","ClassJobLevel":"1"}},
+                "Fate":{7:{"Name":" Fate ","Description":"","ClassJobLevel":"1"}},
                 "Adventure":{12:{"Name":"Vista","PlaceName":"1","Description":"","Emote":"0","MinTime":"0","MaxTime":"0","Weather":"0"}},
                 "BNpcName":{4:{"Singular":"Monster"}},
                 "EventItem":{2000001:{"Name":"Quest item","Icon":"2","Quest":"0"}},
@@ -82,7 +82,7 @@ class RelationalAdapterTests(unittest.TestCase):
                     return None
                 with patch.object(core,"index",side_effect=lambda root,name:tables[name]):
                     core.import_supplemental(db,root,{1:{},2:{}},{8:{}},unresolved,ref)
-                self.assertEqual(db.execute("SELECT zone FROM fate_location WHERE fate_id=7").fetchone(),(None,))
+                self.assertEqual(db.execute("SELECT f.name,l.zone FROM fate_location l JOIN fate f ON f.id=l.fate_id WHERE f.id=7").fetchone(),("Fate",None))
                 self.assertEqual(db.execute("SELECT duty_id FROM duty_catalogue ORDER BY id").fetchall(),[(None,),(10,),(10,)])
                 self.assertEqual(db.execute("SELECT item_id,event_item_id,hidden FROM gathering_node_item ORDER BY source_item_id").fetchall(),[(1,None,0),(2,None,1),(None,2000001,0)])
                 self.assertEqual(db.execute("SELECT count(*) FROM local_source_metadata").fetchone(),(9,))
