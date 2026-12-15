@@ -272,6 +272,31 @@ def import_acquisition(db, root, items, unresolved, ref):
                     db.execute("INSERT INTO shop_trade_line VALUES (?,?,?,?,?,?,?,?,?)",(kind,k,ordinal,role,line_ordinal,v,canonical,int(line["amount"]),dump({key:value for key,value in line.items() if key not in {"id","amount"}})))
     return ("item_ui_category","item_acquisition","fishing_spot","fishing_spot_item","source_npc","shop","shop_npc","shop_trade","shop_trade_line")
 
+
+def benchmark_queries(db):
+    """Read-only smoke tests on actual imported data, not a mobile benchmark."""
+    import time
+    checks = [
+        ("item_search", "SELECT id,name FROM item WHERE name LIKE ? ORDER BY name COLLATE NOCASE LIMIT 50", ("Iron%",)),
+        ("recipe_ingredients", "SELECT r.id,i.name,g.amount FROM recipe r JOIN recipe_ingredient g ON g.recipe_id=r.id JOIN item i ON i.id=g.item_id WHERE r.id=?", (db.execute("SELECT id FROM recipe WHERE result_item_id IS NOT NULL AND EXISTS (SELECT 1 FROM recipe_ingredient g WHERE g.recipe_id=recipe.id AND g.item_id IS NOT NULL) LIMIT 1").fetchone()[0],)),
+        ("hunt_points", "SELECT h.id,m.name,p.x,p.y FROM hunt_entry h JOIN monster m ON m.id=h.monster_id JOIN hunt_point p ON p.entry_id=h.id WHERE h.id=?", (db.execute("SELECT id FROM hunt_entry WHERE monster_id IS NOT NULL AND EXISTS (SELECT 1 FROM hunt_point p WHERE p.entry_id=hunt_entry.id) LIMIT 1").fetchone()[0],)),
+        ("fate_catalogue", "SELECT f.id,f.name,l.zone FROM fate_location l JOIN fate f ON f.id=l.fate_id WHERE l.zone IS NOT NULL ORDER BY f.name LIMIT 100", ()),
+        ("duty_rewards", "SELECT i.id,i.name FROM duty_reward r JOIN item i ON i.id=r.item_id WHERE r.catalogue_id=?", (db.execute("SELECT catalogue_id FROM duty_reward WHERE item_id IS NOT NULL LIMIT 1").fetchone()[0],)),
+        ("item_sources", "SELECT source,source_target_id,payload FROM item_acquisition WHERE item_id=?", (db.execute("SELECT item_id FROM item_acquisition WHERE item_id IS NOT NULL LIMIT 1").fetchone()[0],)),
+        ("shop_lookup", "SELECT s.shop_id,s.amount,n.name FROM shop_trade_line s JOIN shop_npc sn ON sn.shop_type=s.shop_type AND sn.shop_id=s.shop_id JOIN source_npc n ON n.id=sn.npc_id WHERE s.role='items' AND s.item_id=? LIMIT 100", (db.execute("SELECT s.item_id FROM shop_trade_line s JOIN shop_npc sn ON sn.shop_type=s.shop_type AND sn.shop_id=s.shop_id WHERE s.role='items' AND s.item_id IS NOT NULL AND sn.npc_id IS NOT NULL LIMIT 1").fetchone()[0],)),
+        ("fishing_spots", "SELECT s.id,s.x,s.y FROM fishing_spot_item i JOIN fishing_spot s ON s.id=i.spot_id WHERE i.item_id=?", (db.execute("SELECT item_id FROM fishing_spot_item WHERE item_id IS NOT NULL LIMIT 1").fetchone()[0],)),
+    ]
+    report={}
+    for name,sql,args in checks:
+        durations=[]
+        for _ in range(5):
+            start=time.perf_counter()
+            result=db.execute(sql,args).fetchall()
+            durations.append((time.perf_counter()-start)*1000)
+            if not result: raise ValueError("empty smoke query: "+name)
+        report[name]={"rows":len(result),"median_ms":round(sorted(durations)[2],3)}
+    return report
+
 def build(root, output):
     manifest=verify(root)
     if manifest["status"]!="PASS":
@@ -369,7 +394,7 @@ def build(root, output):
             raise ValueError("database integrity failed")
         db.commit()
         gaps=db.execute("SELECT source,field,target,count(*) FROM unresolved GROUP BY source,field,target ORDER BY source,field,target").fetchall()
-        report={"acquisition_counts":dict(db.execute("SELECT source,count(*) FROM item_acquisition GROUP BY source ORDER BY source")),"unknown_shop_currency_lines":db.execute("SELECT count(*) FROM shop_trade_line WHERE role=\'currencies\' AND item_id IS NULL").fetchone()[0],"unknown_fate_zones":db.execute("SELECT count(*) FROM fate_location WHERE zone IS NULL").fetchone()[0],"unlinked_duty_catalogue":db.execute("SELECT count(*) FROM duty_catalogue WHERE duty_id IS NULL").fetchone()[0],"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core, curated module adapters and Teamcraft acquisition; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
+        report={"read_query_smoke":benchmark_queries(db),"acquisition_counts":dict(db.execute("SELECT source,count(*) FROM item_acquisition GROUP BY source ORDER BY source")),"unknown_shop_currency_lines":db.execute("SELECT count(*) FROM shop_trade_line WHERE role=\'currencies\' AND item_id IS NULL").fetchone()[0],"unknown_fate_zones":db.execute("SELECT count(*) FROM fate_location WHERE zone IS NULL").fetchone()[0],"unlinked_duty_catalogue":db.execute("SELECT count(*) FROM duty_catalogue WHERE duty_id IS NULL").fetchone()[0],"status":"CORE_BUILT_WITH_GAPS" if counts["unresolved"] else "CORE_BUILT","coverage":"core, curated module adapters and Teamcraft acquisition; full upstream normalization and migration pending","counts":counts,"unresolved_groups":gaps,"foreign_keys":"PASS","integrity":"PASS"}
     finally:
         db.close()
     return report
