@@ -14,5 +14,13 @@
  const pointers=prefix+"-pointers";
  const marker=(origin,kind)=>new URL("/__ffxiv_offline_pack__/"+kind,origin).href;
  const cacheName=(kind,version)=>prefix+"-"+kind+"-"+version;
- globalThis.FFXIVOfflineAssets=Object.freeze({key,pointers,marker,cacheName});
+ async function readInstalledAsset(value,{storage=globalThis.caches,origin=globalThis.location?.origin}={}){
+  const k=key(value);if(!k||!storage||!origin)return null;
+  try{
+   const r=await (await storage.open(pointers)).match(marker(origin,k.kind)),p=r?await r.json():null;
+   if(p?.active&&/^[a-f0-9]{64}$/.test(p.active.version))return await (await storage.open(cacheName(k.kind,p.active.version))).match(k.url)||null;
+  }catch{}
+  return null;
+ }
+ globalThis.FFXIVOfflineAssets=Object.freeze({key,pointers,marker,cacheName,readInstalledAsset});
 })();
