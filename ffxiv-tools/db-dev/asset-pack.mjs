@@ -6,7 +6,7 @@ const hashRE=/^[a-f0-9]{64}$/;
 const check=(ok,message)=>{if(!ok)throw Error(message);};
 async function digest(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");}
 export function validateAssetManifest(doc){
- check(doc?.schema===1&&["icons","maps"].includes(doc.kind)&&Array.isArray(doc.entries)&&doc.entries.length>0&&doc.entries.length<=100000,"Invalid asset manifest");
+ check(doc?.schema===1&&C.kinds.includes(doc.kind)&&Array.isArray(doc.entries)&&doc.entries.length>0&&doc.entries.length<=100000,"Invalid asset manifest");
  let total=0;const seen=new Set(),entries=[];
  for(const e of doc.entries){
   const k=C.key(e?.url);
@@ -34,7 +34,7 @@ export async function inspectAssetPack(file){
 }
 export function createAssetPackStore({storage=globalThis.caches,locks=globalThis.navigator?.locks,origin=globalThis.location?.origin}={}){
  check(storage&&typeof locks?.request==="function"&&origin,"Local pack storage unavailable");
- const kindCheck=kind=>check(["icons","maps"].includes(kind),"Unknown pack");
+ const kindCheck=kind=>check(C.kinds.includes(kind),"Unknown pack");
  async function pointer(kind){kindCheck(kind);const c=await storage.open(C.pointers),r=await c.match(C.marker(origin,kind));return r?await r.json():null;}
  const putPointer=async(kind,value)=>(await storage.open(C.pointers)).put(C.marker(origin,kind),new Response(JSON.stringify(value),{headers:{"Content-Type":"application/json"}}));
  async function status(kind){const p=await pointer(kind);if(!p?.active)return null;const c=await storage.open(C.cacheName(kind,p.active.version));const count=(await c.keys()).length;return {...p.active,complete:count===p.active.count,previous:!!p.previous};}
