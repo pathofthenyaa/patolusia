@@ -40,3 +40,15 @@ test("runtime staging rejects version mismatch, missing components and symlinks"
  assert.throws(()=>stageRuntime(source,out),/Incomplete/);
  assert.equal(existsSync(out),false);
 }));
+
+test("missing npm notice uses full Apache text only for the declared license",()=>fixture((source,out)=>{
+ const pkg=join(source,"package.json");
+ rmSync(join(source,"LICENSE"));
+ assert.throws(()=>stageRuntime(source,out),/license notice missing/);
+ writeFileSync(pkg,JSON.stringify({name:"@sqlite.org/sqlite-wasm",version:RUNTIME_VERSION,license:"Apache-2.0"}));
+ const m=stageRuntime(source,out);
+ assert.ok(m.files.some(f=>f.path==="LICENSE-Apache-2.0.txt"));
+ assert.ok(m.files.some(f=>f.path==="NOTICE-upstream.txt"));
+ assert.match(readFileSync(join(out,"LICENSE-Apache-2.0.txt"),"utf8"),/END OF TERMS AND CONDITIONS/);
+ assert.match(readFileSync(join(out,"NOTICE-upstream.txt"),"utf8"),/d720c07b87731b737fac4d6bab43d460d90b1fa2/);
+}));
