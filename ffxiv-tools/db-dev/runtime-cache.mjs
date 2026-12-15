@@ -16,17 +16,17 @@ export function validateRuntimeManifest(doc){
 }
 async function sha256(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");}
 const mime=path=>path.endsWith(".wasm")?"application/wasm":/\.(?:mjs|js)$/.test(path)?"text/javascript":path.endsWith(".json")?"application/json":"application/octet-stream";
-export async function prepareRuntimeCache({directory=new URL("./vendor/sqlite-wasm/",import.meta.url),origin=globalThis.location?.origin,cacheStorage=globalThis.caches,locks=globalThis.navigator?.locks,fetcher=globalThis.fetch,timeoutMs=120000}={}){
+export async function prepareRuntimeCache({directory=new URL("./vendor/sqlite-wasm/",import.meta.url),origin=globalThis.location?.origin,cacheStorage=globalThis.caches,locks=globalThis.navigator?.locks,fetcher=globalThis.fetch,timeoutMs=120000,cacheName=RUNTIME_CACHE,validateManifest=validateRuntimeManifest}={}){
  const root=new URL(directory,origin);
  if(root.origin!==origin||root.search||root.hash||root.username||root.password||!root.pathname.endsWith("/"))throw Error("Invalid runtime directory");
  if(!cacheStorage||typeof locks?.request!=="function")throw Error("Local runtime cache unavailable");
  const marker=new URL("runtime-manifest.json",root).href;
  const url=path=>new URL(path,root).href;
- return locks.request(RUNTIME_CACHE,{mode:"exclusive"},async()=>{
-  const cache=await cacheStorage.open(RUNTIME_CACHE);
+ return locks.request(cacheName,{mode:"exclusive"},async()=>{
+  const cache=await cacheStorage.open(cacheName);
   const old=await cache.match(marker);
   let previous=null;
-  if(old){previous=validateRuntimeManifest(await old.json());if((await Promise.all(previous.files.map(f=>cache.match(url(f.path))))).every(Boolean))return {version:RUNTIME_VERSION,files:previous.files.length,cached:true};}
+  if(old){previous=validateManifest(await old.json());if((await Promise.all(previous.files.map(f=>cache.match(url(f.path))))).every(Boolean))return {version:previous.version,files:previous.files.length,cached:true};}
   const signal=AbortSignal.timeout(timeoutMs);
   async function get(path,max,exact=false){
    const u=new URL(path,root);u.searchParams.set("refresh","runtime");
@@ -37,7 +37,7 @@ export async function prepareRuntimeCache({directory=new URL("./vendor/sqlite-wa
    finally{try{await reader.cancel();}catch{}reader.releaseLock();}
    const out=new Uint8Array(size);let offset=0;for(const c of chunks){out.set(c,offset);offset+=c.length;}return out;
   }
-  const manifest=validateRuntimeManifest(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await get("runtime-manifest.json",256*1024))));
+  const manifest=validateManifest(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await get("runtime-manifest.json",256*1024))));
   if(previous&&JSON.stringify(previous)!==JSON.stringify(manifest))throw Error("Runtime content changed without version change");
   for(const f of manifest.files){
    if(previous&&await cache.match(url(f.path)))continue;
@@ -46,6 +46,6 @@ export async function prepareRuntimeCache({directory=new URL("./vendor/sqlite-wa
    await cache.put(url(f.path),new Response(bytes,{headers:{"Content-Type":mime(f.path)}}));
   }
   await cache.put(marker,new Response(JSON.stringify(manifest),{headers:{"Content-Type":"application/json"}}));
-  return {version:RUNTIME_VERSION,files:manifest.files.length,cached:true};
+  return {version:manifest.version,files:manifest.files.length,cached:true};
  });
 }
