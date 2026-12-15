@@ -40,6 +40,16 @@ jobs:
           path: ${{ runner.temp }}/ffxiv-core-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Count candidate static image assets without downloading them
+        run: python3 scripts/ffxiv-db/build_asset_pack.py summary "$RUNNER_TEMP/ffxiv-core.sqlite" "$RUNNER_TEMP/ffxiv-asset-inventory-report.json"
+      - name: Upload asset inventory counts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-asset-inventory-report
+          path: ${{ runner.temp }}/ffxiv-asset-inventory-report.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Stage and verify development package (runner only)
         run: python3 scripts/ffxiv-db/package_db.py --database "$RUNNER_TEMP/ffxiv-core.sqlite" --build-report "$RUNNER_TEMP/ffxiv-core-report.json" --output "$RUNNER_TEMP/ffxiv-development-package"
       - name: Upload development manifest only
