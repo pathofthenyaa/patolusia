@@ -69,7 +69,7 @@ class RelationalAdapterTests(unittest.TestCase):
             with sqlite3.connect(":memory:") as db:
                 db.executescript(core.SCHEMA)
                 for k in (1,2):
-                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
+                    db.execute("INSERT INTO item(id,name,description,icon,equip_level,item_level,category_id,job_category_id,slot_id,untradable) VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
                 db.execute("INSERT INTO territory VALUES (?,?,?,?,?)",(8,"Zone",1,3,0))
                 for k in (9,10):
                     db.execute("INSERT INTO duty VALUES (?,?,?,?,?,?,?)",(k,"Test Duty",8,1,1,1,0))
@@ -118,7 +118,7 @@ class RelationalAdapterTests(unittest.TestCase):
             with sqlite3.connect(":memory:") as db:
                 db.executescript(core.SCHEMA)
                 for k in (1,2):
-                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
+                    db.execute("INSERT INTO item(id,name,description,icon,equip_level,item_level,category_id,job_category_id,slot_id,untradable) VALUES (?,?,?,?,?,?,?,?,?,?)",(k,"Item","",0,1,1,1,1,1,0))
                 db.executescript("CREATE TABLE map(id INTEGER PRIMARY KEY); INSERT INTO map VALUES(4);")
                 gaps=[]
                 def unresolved(*args): gaps.append(args)
@@ -151,9 +151,11 @@ class RelationalAdapterTests(unittest.TestCase):
             (base/"json").mkdir()
             (base/"extracts/extracts.json").write_text(json.dumps({"1":{"id":1,"sources":[{"type":3,"data":[{"npcId":7}]},{"type":1,"data":[{"id":"2"}]}]},"-10000":{"id":-10000,"contentType":2,"sources":[{"type":-1,"data":True}]},"8":{"id":8,"sources":[{"type":6,"data":[7]}]}}))
             (base/"json/instances.json").write_text(json.dumps({"7":{"en":"Duty"}}))
+            (base/"json/maps.json").write_text(json.dumps({"4":{"placename_id":5}}))
+            (base/"json/places.json").write_text(json.dumps({"5":{"en":"Zone"}}))
             with sqlite3.connect(":memory:") as db:
                 db.executescript(core.SCHEMA)
-                db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(1,"Item","",0,1,1,1,1,1,0))
+                db.execute("INSERT INTO item(id,name,description,icon,equip_level,item_level,category_id,job_category_id,slot_id,untradable) VALUES (?,?,?,?,?,?,?,?,?,?)",(1,"Item","",0,1,1,1,1,1,0))
                 gaps=[]
                 with patch.object(core,"index",return_value={}):
                     core.import_finder(db,root,{1:{}},lambda *args:gaps.append(args))
@@ -182,7 +184,7 @@ class HousingTests(unittest.TestCase):
             with sqlite3.connect(":memory:") as db:
                 db.executescript(core.SCHEMA)
                 for k,r in items.items():
-                    db.execute("INSERT INTO item VALUES (?,?,?,?,?,?,?,?,?,?)",(k,r["Name"],"",1,0,0,int(r["ItemUICategory"]),0,0,0))
+                    db.execute("INSERT INTO item(id,name,description,icon,equip_level,item_level,category_id,job_category_id,slot_id,untradable) VALUES (?,?,?,?,?,?,?,?,?,?)",(k,r["Name"],"",1,0,0,int(r["ItemUICategory"]),0,0,0))
                 core.import_housing(db,root,items)
                 self.assertEqual(db.execute("SELECT * FROM housing_item ORDER BY item_id").fetchall(),[(8,1,1,None),(6518,68,2,"cd1496f3220"),(41833,68,0,"b24a70595b2")])
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
@@ -198,7 +200,7 @@ class PackageTests(unittest.TestCase):
             root=Path(t)
             path=root/"input.sqlite"
             with sqlite3.connect(path) as db:
-                db.execute("PRAGMA user_version=11")
+                db.execute("PRAGMA user_version=12")
                 for name in sorted(pkg.REQUIRED_TABLES-{"metadata","duty_catalogue"}):
                     db.execute("CREATE TABLE "+name+"(id INTEGER PRIMARY KEY)")
                 db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
