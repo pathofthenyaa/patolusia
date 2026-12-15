@@ -2,7 +2,7 @@ name: FFXIV source acquisition
 on:
   push:
     branches: [main]
-    paths: ['scripts/ffxiv-db/**', '.github/workflows/ffxiv-source-acquisition.yml']
+    paths: ['scripts/ffxiv-db/**', 'ffxiv-tools/db-dev/**', '.github/workflows/ffxiv-source-acquisition.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/ffxiv-db/test_acquire.py
+      - run: node --test ffxiv-tools/db-dev/dataset-manager.test.mjs
       - name: Fetch and verify raw snapshot
         run: python3 scripts/ffxiv-db/acquire.py --output "$RUNNER_TEMP/ffxiv-source-snapshot" --report "$RUNNER_TEMP/ffxiv-source-report.json"
       - name: Upload source inventory and checksum report only
