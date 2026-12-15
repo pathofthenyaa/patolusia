@@ -190,3 +190,8 @@ CI 49652142190 passed intact container storage, direct reads, atomic multipart i
 ### Local map export sample — 2026-12-15
 
 PASS: owner visually accepted all eight composed high-resolution maps. Local exporter report: 1,133 inventoried map URLs, 8 unique maps selected, 8 ready, zero issues, 50,204,898 payload bytes, one sample part; game version 2026.11.25.0000.0000. Full local export can run with `python3 scripts/ffxiv-db/export_maps.py --full`; reuse successful PNG exports, keep native resolution and use original-container OPFS storage. The sample average implies roughly 6.6 GiB if representative, not a measured full size. Allow adequate temporary disk space. Full coverage, package import, offline map decoding and Treasure recognition remain to be accepted.
+
+
+### Full local map export — 2026-12-15
+
+Owner report confirms 1,126 of 1,133 inventoried map URLs exported (6,424,610,373 image bytes), packaged into 25 original-container parts in `maps-full-partial-set`. Seven textures were missing locally and the targeted XIVAPI recovery returned HTTP 404 for each: c1w1/00, c1w2/00, c1w3/01, c1w4/01, n4fd/00, x6d9/04, x6d9/05. Coverage 99.38%; explicitly partial, not complete. Do not retry unchanged URLs or replace the missing textures with unrelated maps. This accepts the available export, not device installation or module coverage. Next: install all 25 parts together and verify actual map display offline and Treasure recognition separately. Device storage quota and file-picker behavior for the ~5.98 GiB payload remain unverified. Keep icon pack and SQLite active.
