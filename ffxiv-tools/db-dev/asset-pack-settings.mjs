@@ -1,5 +1,5 @@
 import {createAssetPackStore,inspectAssetPack} from "./asset-pack.mjs";
-const names={icons:"Ikony",maps:"Tekstury map"};
+const names={icons:"Ikony",maps:"Tekstury map",housing:"Zdjęcia Housing",gear:"Zdjęcia Gear",collections:"Grafiki kolekcji"};
 export function mountAssetPackSettings({document=globalThis.document,store=createAssetPackStore()}={}){
  const el=id=>document.getElementById(id);
  const input=el("assetPackFile"),message=el("assetPackStatus"),progress=el("assetPackProgress"),cancel=el("assetPackCancel");
