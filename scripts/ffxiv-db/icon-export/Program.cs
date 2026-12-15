@@ -14,8 +14,8 @@ if (args.Length != 3) {
 var paths = JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[1])) ?? [];
 if (paths.Length == 0 || paths.Length > 100000 ||
     paths.Distinct(StringComparer.Ordinal).Count() != paths.Length ||
-    paths.Any(p => !Regex.IsMatch(p, @"\Aui/icon/[0-9]{6}/[0-9]{6}(?:_hr1)?\.tex\z")))
-    throw new InvalidDataException("Invalid icon texture plan");
+    paths.Any(p => !Regex.IsMatch(p, @"\Aui/icon/[0-9]{6}/[0-9]{6}(?:_hr1)?\.tex\z") && !Regex.IsMatch(p, @"\Amaps/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+\z")))
+    throw new InvalidDataException("Invalid icon/map texture plan");
 var sqpack = Path.GetFullPath(args[0]);
 var root = Path.GetFullPath(args[2]);
 if (!Directory.Exists(sqpack) || !Directory.Exists(root)) throw new DirectoryNotFoundException();
@@ -25,6 +25,7 @@ using var game = new GameData(sqpack, new LuminaOptions { CacheFileResources = f
 var failures = new List<object>();
 int exported = 0, missing = 0, reused = 0;
 foreach (var p in paths) {
+    bool map = p.StartsWith("maps/", StringComparison.Ordinal);
     var target = Path.Combine(root, Path.ChangeExtension(p, ".png"));
     try {
         if (File.Exists(target)) {
@@ -32,7 +33,9 @@ foreach (var p in paths) {
             reused++;
             continue;
         }
-        var tex = game.GetFile<TexFile>(p);
+        var segments = p.Split('/');
+        string mapPrefix = map ? $"ui/map/{segments[1]}/{segments[2]}/{segments[1]}{segments[2]}" : "";
+        var tex = game.GetFile<TexFile>(map ? mapPrefix + "_m.tex" : p);
         if (tex == null) {
             missing++;
             failures.Add(new { texture = p, status = "missing" });
@@ -44,6 +47,23 @@ foreach (var p in paths) {
         var data = tex.ImageData;
         if (data.Length != checked(width * height * 4))
             throw new InvalidDataException("Unexpected BGRA byte length");
+        if (map) {
+            // Same composition as the public XIVAPI asset service:
+            // multiply channels by the optional background, unless its center is zero.
+            // Reference: ackwell/boilmaster 48c1413, bm_asset/src/service.rs.
+            var background = game.GetFile<TexFile>(mapPrefix + "m_m.tex");
+            if (background != null) {
+                int bw = background.Header.Width, bh = background.Header.Height;
+                var pixels = background.ImageData;
+                if (bw < 1 || bh < 1 || pixels.Length != checked(bw * bh * 4))
+                    throw new InvalidDataException("Invalid map background");
+                int center = ((bh / 2) * bw + bw / 2) * 4;
+                if (pixels[center] != 0 || pixels[center+1] != 0 || pixels[center+2] != 0 || pixels[center+3] != 0) {
+                    if (bw != width || bh != height) throw new InvalidDataException("Map background dimensions differ");
+                    for (int i = 0; i < data.Length; i++) data[i] = (byte)(data[i] * pixels[i] / 255);
+                }
+            }
+        }
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         string temporary = target + ".partial";
         try {
@@ -55,8 +75,8 @@ foreach (var p in paths) {
         failures.Add(new { texture = p, status = "failed", error = ex.GetType().Name + ": " + ex.Message });
     } finally {
         int done = exported + reused + failures.Count;
-        if (done % 250 == 0 || done == paths.Length)
-            Console.WriteLine($"ICONS {done}/{paths.Length} exported={exported} reused={reused} missing={missing} failed={failures.Count - missing}");
+        if (done % 25 == 0 || done == paths.Length)
+            Console.WriteLine($"ASSETS {done}/{paths.Length} exported={exported} reused={reused} missing={missing} failed={failures.Count - missing}");
     }
 }
 File.WriteAllText(Path.Combine(root, "icon-export-report.json"),
