@@ -42,7 +42,8 @@ test("manifest and bytes reject corruption and unsafe names",async()=>{
  const corrupted=bytes.slice();corrupted[20]++;
  await assert.rejects(verifyBytes(manifest,corrupted),/checksum/);
  assert.throws(()=>validateManifest({...manifest,database:{...manifest.database,file:"../bad"}}),/size/);
- assert.throws(()=>validateManifest({...manifest,schemaVersion:9}),/Incompatible/);
+ assert.throws(()=>validateManifest({...manifest,schemaVersion:manifest.schemaVersion-1}),/Incompatible/);
+ assert.throws(()=>validateManifest({...manifest,schemaVersion:manifest.schemaVersion+1}),/Incompatible/);
 });
 test("atomic promotion, rollback and import failure leave active version",async()=>{
  const f=fake(),a=await fixture(1),b=await fixture(2),c=await fixture(3);
