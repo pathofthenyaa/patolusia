@@ -61,7 +61,7 @@ const panelEnd=shellMarkup.indexOf("</section>",panelStart);
 assert.ok(panelStart>=0&&panelEnd>panelStart);
 writeFileSync(join(root,"panel.html"),"<!doctype html><meta charset=utf-8>"+shellMarkup.slice(panelStart,panelEnd+10)+'<script type="module">import {mountDatasetSettings} from "/ffxiv-tools/db-dev/dataset-settings.mjs";mountDatasetSettings({directory:"/update/"});</script>');
 // Stage unmodified production FATE/Hunt pages with their real relative URLs.
-const moduleAssets=["games/ffxiv-finder.html","games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
+const moduleAssets=["games/ffxiv-housing.html","games/ffxiv-market.html","games/ffxiv-craft.html","games/ffxiv-finder.html","games/ffxiv-gear.html","games/ffxiv-collections.html","games/ffxiv-treasure.html","js/ffxiv-treasure-geometry.js","js/ffxiv-treasure-templates.js","js/ffxiv-treasure-matcher.js","js/ffxiv-treasure-live-baseline.js","js/ffxiv-treasure-title.js","js/ffxiv-treasure-diagnostic.js","js/ffxiv-treasure-rewards.js","js/ffxiv-treasure-links.js","js/ffxiv-treasure-trip.js","js/ffxiv-treasure.js","js/ffxiv-treasure-worker.js","games/ffxiv-vistas.html","games/ffxiv-gathering.html","games/ffxiv-duty.html","js/ffxiv-alarms.js","js/ffxiv-neko-sources.js?v=4","data/ffxiv-vistas.json","data/ffxiv-gathering.json","ffxiv-tools/data/duty-catalogue.json","games/ffxiv-fate.html","games/ffxiv-hunts.html","css/app.css","css/ffxiv-neko.css?v=13","js/ffxiv-neko-controls.js?v=7","js/app.js","js/ffxiv-search.js","js/ffxiv-indices.js","js/ffxiv-favorites.js","js/ffxiv-hunts-route.js","ffxiv-tools/data/fates.json","data/ffxiv-hunts.json"];
 for(const url of moduleAssets){
  const path=url.split("?")[0],destination=join(root,path);
  mkdirSync(resolve(destination,".."),{recursive:true});
@@ -340,6 +340,36 @@ try{
  assert.ok(equipmentCards.every(t=>/Barwienie: [1-9]/.test(t)));
  await page.evaluate(()=>{for(const name of ["finder","gear"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
  report.checks.push({name:"production_finder_and_gear_search_sqlite_offline",status:"PASS"});
+ // Actual Housing, Craft and Market pages with external requests disabled.
+ await page.evaluate(async()=>{
+  const {attachDatasetService}=await import("/ffxiv-tools/db-dev/dataset-service.mjs");
+  window.testDatasetOwner=attachDatasetService(window);window.FFXIVShell={changed(){},housingView(){},gearView(){},searchChanged(){}};
+  for(const name of ["housing","market","craft"]){const f=document.createElement("iframe");f.id=name;f.src="/games/ffxiv-"+name+".html";document.body.append(f);}
+ });
+ const housingUI=page.frameLocator("#housing"),marketUI=page.frameLocator("#market"),craftUI=page.frameLocator("#craft");
+ await housingUI.locator("#query").fill("chair");
+ await housingUI.locator("#searchBtn").click();
+ await housingUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await housingUI.locator("#results .housing-item").first().waitFor();
+ await marketUI.locator("#query").fill("Iron Ore");
+ await marketUI.locator("#searchBtn").click();
+ await marketUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await marketUI.locator("#matches .pick").filter({hasText:/^Iron Ore$/}).first().click();
+ await marketUI.locator("#priceStatus").filter({hasText:"niedostępne offline"}).waitFor();
+ await craftUI.locator("#query").fill("Iron");
+ await craftUI.locator("#searchBtn").click();
+ await craftUI.locator("#catalogueSource").filter({hasText:"lokalna baza SQLite"}).waitFor();
+ await craftUI.locator("#matches .pick").first().waitFor();
+ await page.evaluate(async id=>{
+  const w=document.querySelector("#craft").contentWindow;
+  const {createFinderSession}=await import("/ffxiv-tools/db-dev/finder-adapter.mjs");
+  const session=await createFinderSession(window.FFXIVDataset.reader);
+  await w.ffxivModule.openItem(await session.item(id));
+ },craftId);
+ await craftUI.locator("#priceStatus").filter({hasText:"Ceny niedostępne offline"}).waitFor();
+ await craftUI.locator("#listRows .planner-row").first().waitFor();
+ await page.evaluate(()=>{for(const name of ["housing","market","craft"])document.getElementById(name).remove();window.testDatasetOwner.detach();delete window.testDatasetOwner;});
+ report.checks.push({name:"production_housing_craft_market_sqlite_offline",status:"PASS"});
  const panel=await context.newPage();
  await panel.goto(origin+"/panel.html");
  await panel.locator("#datasetCheck").click();
