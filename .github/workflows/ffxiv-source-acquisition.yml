@@ -36,3 +36,13 @@ jobs:
           path: ${{ runner.temp }}/ffxiv-core-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Stage and verify development package (runner only)
+        run: python3 scripts/ffxiv-db/package_db.py --database "$RUNNER_TEMP/ffxiv-core.sqlite" --build-report "$RUNNER_TEMP/ffxiv-core-report.json" --output "$RUNNER_TEMP/ffxiv-development-package"
+      - name: Upload development manifest only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-development-manifest
+          path: ${{ runner.temp }}/ffxiv-development-package/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
