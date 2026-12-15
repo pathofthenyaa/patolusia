@@ -185,3 +185,8 @@ PASS reported by the owner: existing full icon set imported in a few seconds usi
 ### Icons — device PASS, 2026-12-15
 
 CI 49652142190 passed intact container storage, direct reads, atomic multipart installation, rollback, diagnostics and production metadata regression. Owner reports that installing the existing full icon set now takes only a few seconds and that the application loads extremely quickly; subsequent functional check confirmed working icons. Timing is a user observation, not an instrumented benchmark. No separate iOS acceptance was reported. Next category: maps, using the same intact-container backend. Local extraction must reproduce the composed map images used by the modules, rather than blindly treating raw map textures as equivalent to XIVAPI output.
+
+
+### Local map export sample — 2026-12-15
+
+PASS: owner visually accepted all eight composed high-resolution maps. Local exporter report: 1,133 inventoried map URLs, 8 unique maps selected, 8 ready, zero issues, 50,204,898 payload bytes, one sample part; game version 2026.11.25.0000.0000. Full local export can run with `python3 scripts/ffxiv-db/export_maps.py --full`; reuse successful PNG exports, keep native resolution and use original-container OPFS storage. The sample average implies roughly 6.6 GiB if representative, not a measured full size. Allow adequate temporary disk space. Full coverage, package import, offline map decoding and Treasure recognition remain to be accepted.
