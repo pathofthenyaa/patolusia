@@ -117,3 +117,22 @@ export async function readTreasureCatalogues(client){
 export function compareTreasureCatalogues(old,next){
  return {status:["catalogue","index","dungeon"].every(k=>equal(old[k],next[k]))?"PASS":"DIFF",catalogueMatches:equal(old.catalogue,next.catalogue),indexMatches:equal(old.index,next.index),dungeonMatches:equal(old.dungeon,next.dungeon),spots:next.index.spots.length,maps:next.index.maps.length,dungeons:next.dungeon.dungeons.length};
 }
+
+export async function readGearCatalogue(client){
+ const s=await session(client),meta=await s.metadata("gearMetadata"),sets=Object.create(null),items=Object.create(null);
+ for(const row of await s.pages("gearCatalogue")){
+  const extra=JSON.parse(row.payload);
+  if(typeof row.id!=="string"||!row.id||Object.hasOwn(sets,row.id)||typeof row.name!=="string"||!Array.isArray(extra.members)||!Array.isArray(extra.shots))throw Error("Invalid gear set");
+  sets[row.id]={...extra,name:row.name};
+ }
+ for(const row of await s.pages("gearLinks")){
+  if(!Number.isSafeInteger(row.source_item_id)||row.source_item_id<=0||!Object.hasOwn(sets,row.set_id))throw Error("Invalid gear link");
+  const links=items[row.source_item_id]??(items[row.source_item_id]=[]);
+  if(row.ordinal!==links.length||links.includes(row.set_id))throw Error("Invalid gear link order");
+  links.push(row.set_id);
+ }
+ return {datasetVersion:s.version,data:{...meta,sets,items}};
+}
+export function compareGearCatalogues(old,next){
+ return {status:equal(old,next)?"PASS":"DIFF",legacySets:Object.keys(old.sets).length,relationalSets:Object.keys(next.sets).length,legacyItems:Object.keys(old.items).length,relationalItems:Object.keys(next.items).length,legacyLinks:Object.values(old.items).reduce((n,r)=>n+r.length,0),relationalLinks:Object.values(next.items).reduce((n,r)=>n+r.length,0)};
+}
