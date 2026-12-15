@@ -39,6 +39,7 @@ export async function createFinderSession(client){
    if(rows.length>1)throw Error("Ambiguous Finder reference");
    return rows[0]?.name||null;
   },
+  async marketableIds(){const ids=new Set();for(let offset=0;offset<=100000;offset+=500){const rows=await read("marketableIds",{limit:500,offset});for(const r of rows)ids.add(r.item_id);if(rows.length<500)return ids;}throw Error("Marketable list too large");},
   async catalogueSearch(params){return (await read("finderSearch",params)).map(row);},
   async equipmentSearch(params){return (await read("equipmentSearch",params)).map(row);},
   async locations(namespace,ids){return Object.fromEntries((await read("finderLocation",{namespace,ids})).map(r=>[r.id,JSON.parse(r.payload)]));},
