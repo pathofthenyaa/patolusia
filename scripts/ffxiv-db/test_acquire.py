@@ -327,5 +327,34 @@ class AssetPackTests(unittest.TestCase):
             self.assertEqual((kind,url),("icons","https://v2.xivapi.com/api/asset?format=webp&path=ui%2Ficon%2F068000%2F068352_hr1.tex"))
             self.assertEqual(pack.key("https://v2.xivapi.com/api/asset/map/s1d1/00?format=jpg")[0],"maps")
 
+    def test_prepare_private_local_images_and_coverage(self):
+        import base64
+        import prepare_local_assets as local
+        from build_asset_pack import KINDS
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);source=root/"source";source.mkdir()
+            png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")
+            def url(n,suffix="",fmt="png"):
+                return f"https://v2.xivapi.com/api/asset?format={fmt}&path=ui/icon/000000/{n:06d}{suffix}.tex"
+            inv={k:[] for k in KINDS}
+            inv["unsupported"]=[]
+            inv["icons"]=[{"url":url(58),"file":"icons/a.png"},{"url":url(58,fmt="webp"),"file":"icons/a.webp"},{"url":url(58,"_hr1"),"file":"icons/hr.png"},{"url":url(59),"file":"icons/b.png"}]
+            tex=source/"ui/icon/000000/000058.png";tex.parent.mkdir(parents=True);tex.write_bytes(png)
+            bad=source/"icons/b.png";bad.parent.mkdir();bad.write_text("invalid")
+            report=local.prepare(inv,source,root/"out")
+            self.assertEqual(report["categories"]["icons"],{"expected":4,"ready":2,"missing":1,"invalid":1,"bytes":len(png)*2})
+            self.assertFalse(report["complete"])
+            self.assertEqual((root/"out/icons/a.webp").read_bytes(),png)
+            self.assertFalse((root/"out/icons/hr.png").exists())
+            self.assertFalse((root/"out/icons/b.png").exists())
+            with self.assertRaises(FileExistsError): local.prepare(inv,source,root/"out")
+            with self.assertRaises(ValueError): local.prepare(inv,source,root/"invalid",mapping=[{"url":url(58),"file":"../outside.png"}])
+            bad.write_bytes(png)
+            (tex.parent/"000058_hr1.png").write_bytes(png)
+            full=local.prepare(inv,source,root/"full")
+            self.assertTrue(full["complete"])
+            self.assertEqual(full["categories"]["icons"]["ready"],4)
+            self.assertEqual(json.loads((root/"full/coverage-report.json").read_text()),full)
+
 if __name__=="__main__":
     unittest.main()
