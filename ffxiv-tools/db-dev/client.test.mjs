@@ -105,3 +105,19 @@ test("Collections adapter preserves category-local IDs and existing presentation
  fixtures.mounts[0].source_key="2";
  await assert.rejects(readCollections(c),/Collection ID mismatch/);
 });
+
+test("Finder keeps typed source data and rejects mixed dataset versions",async()=>{
+ const {createFinderSession}=await import("./finder-adapter.mjs");
+ let version="v9";
+ const records={finderItem:[{id:2,name:"Shard",description:"",icon:20001,untradable:0,slot_id:0,equip_level:1,item_level:1,job_category_name:"All Classes",jobs:'["CRP"]',marketable:1}],finderExtract:[{source_id:2,item_id:2,payload:"{}"}],finderSources:[{ordinal:0,type:3,payload:'{"data":[{"npcId":7}]}'},{ordinal:1,type:1,payload:'{"data":[{"id":"7"}]}'}],finderReference:[{name:"Shard"}]};
+ const client={status:async()=>({datasetVersion:"v9"}),query:async name=>({datasetVersion:version,rows:records[name]})};
+ const finder=await createFinderSession(client);
+ const item=await finder.item(2);
+ assert.equal(item.row_id,2);
+ assert.equal(item.fields.Icon.path,"ui/icon/020000/020001.tex");
+ assert.equal(item.fields.ClassJobCategory.fields.CRP,true);
+ assert.deepEqual((await finder.extracts(2)).sources,[{type:3,data:[{npcId:7}]},{type:1,data:[{id:"7"}]}]);
+ assert.equal(await finder.reference("Item",2),"Shard");
+ version="v10";
+ await assert.rejects(finder.item(2),/Invalid Finder response/);
+});
