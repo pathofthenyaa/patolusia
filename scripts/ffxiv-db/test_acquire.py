@@ -356,5 +356,25 @@ class AssetPackTests(unittest.TestCase):
             self.assertEqual(full["categories"]["icons"]["ready"],4)
             self.assertEqual(json.loads((root/"full/coverage-report.json").read_text()),full)
 
+    def test_icon_export_plan_and_game_directory(self):
+        import export_assets as export
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            sqpack=root/"game"/"sqpack"
+            (sqpack/"ffxiv").mkdir(parents=True)
+            self.assertEqual(export.sqpack_path(root),sqpack.resolve())
+            self.assertEqual(export.sqpack_path(sqpack),sqpack.resolve())
+            rows=[]
+            for n in range(50,56):
+                for fmt in ("png","webp"):
+                    rows.append({"url":f"https://v2.xivapi.com/api/asset?format={fmt}&path=ui%2Ficon%2F000000%2F{n:06d}.tex","file":f"icons/{n}.{fmt}"})
+            paths,selected=export.icon_plan(rows,3)
+            self.assertEqual(len(paths),3)
+            self.assertEqual(len(selected),6)
+            self.assertEqual(paths[0],"ui/icon/000000/000050.tex")
+            self.assertEqual(paths[-1],"ui/icon/000000/000055.tex")
+            self.assertEqual(len(export.icon_plan(rows,0)[0]),6)
+            with self.assertRaises(SystemExit): export.sqpack_path(root/"missing")
+
 if __name__=="__main__":
     unittest.main()
