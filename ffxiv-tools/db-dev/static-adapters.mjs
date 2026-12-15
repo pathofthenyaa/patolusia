@@ -136,3 +136,23 @@ export async function readGearCatalogue(client){
 export function compareGearCatalogues(old,next){
  return {status:equal(old,next)?"PASS":"DIFF",legacySets:Object.keys(old.sets).length,relationalSets:Object.keys(next.sets).length,legacyItems:Object.keys(old.items).length,relationalItems:Object.keys(next.items).length,legacyLinks:Object.values(old.items).reduce((n,r)=>n+r.length,0),relationalLinks:Object.values(next.items).reduce((n,r)=>n+r.length,0)};
 }
+
+// Game Cabinet membership is distinct from the existing Armoury gallery catalogue.
+export async function readBlueAndArmoire(client){
+ const s=await session(client);
+ const blue=await s.pages("blue"),armoire=await s.pages("armoire");
+ const ids=new Set(),numbers=new Set();
+ const positive=v=>Number.isSafeInteger(v)&&v>0;
+ const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
+ for(const r of blue){
+  if(!nonnegative(r.id)||ids.has(r.id)||!positive(r.action_id)||!nonnegative(r.number)||!nonnegative(r.rank)||typeof r.name!=="string"||typeof r.description!=="string")throw Error("Invalid Blue spell");
+  if(r.number>0&&numbers.has(r.number))throw Error("Duplicate Blue spell number");
+  ids.add(r.id);if(r.number>0)numbers.add(r.number);
+ }
+ ids.clear();
+ for(const r of armoire){
+  if(!nonnegative(r.id)||ids.has(r.id)||!positive(r.item_id)||!nonnegative(r.category_id)||!nonnegative(r.subcategory_id)||!nonnegative(r.icon)||typeof r.name!=="string")throw Error("Invalid Cabinet item");
+  ids.add(r.id);
+ }
+ return {datasetVersion:s.version,blue,armoire};
+}
