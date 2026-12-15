@@ -26,3 +26,13 @@ jobs:
           path: ${{ runner.temp }}/ffxiv-source-report.json
           if-no-files-found: warn
           retention-days: 30
+      - name: Build and verify relational SQLite core
+        run: python3 scripts/ffxiv-db/build_core.py --snapshot "$RUNNER_TEMP/ffxiv-source-snapshot" --output "$RUNNER_TEMP/ffxiv-core.sqlite" --report "$RUNNER_TEMP/ffxiv-core-report.json"
+      - name: Upload relational build report only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffxiv-core-report
+          path: ${{ runner.temp }}/ffxiv-core-report.json
+          if-no-files-found: warn
+          retention-days: 30
