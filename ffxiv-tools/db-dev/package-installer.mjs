@@ -71,3 +71,36 @@ export function createPackageInstaller({client,directory,origin=globalThis.locat
  }
  return {install};
 }
+
+/** Import a private package made by package_db.py, without fetching either file. */
+export async function installLocalPackage({client,files,signal,onProgress=()=>{}}){
+ const selected=Array.from(files??[]);
+ const check=()=>signal?.throwIfAborted();
+ const progress=(phase,received=0,total=null)=>onProgress({phase,received,total});
+ check();
+ if(selected.length!==2||selected.some(f=>!(f instanceof Blob)))throw Error("Select manifest.json and game.sqlite3 together");
+ const manifestFile=selected.find(f=>f.name==="manifest.json"),database=selected.find(f=>f.name==="game.sqlite3");
+ if(!manifestFile||!database||manifestFile.size<1||manifestFile.size>MAX_MANIFEST)throw Error("Invalid local package files");
+ progress("manifest");
+ const manifest=validateManifest(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await manifestFile.arrayBuffer())));
+ if(database.size!==manifest.database.size)throw Error("Database length mismatch");
+ check();
+ const before=await client.status();check();
+ progress("read",0,database.size);
+ const payload=new Uint8Array(database.size);
+ for(let offset=0;offset<database.size;){
+  check();
+  const chunk=new Uint8Array(await database.slice(offset,offset+4*1024*1024).arrayBuffer());
+  if(!chunk.length||offset+chunk.length>payload.length)throw Error("Database length mismatch");
+  payload.set(chunk,offset);offset+=chunk.length;
+  progress("read",offset,database.size);
+ }
+ check();progress("verify",payload.length,payload.length);
+ await verifyBytes(manifest,payload);check();
+ if(before?.datasetVersion===manifest.datasetVersion){progress("current");return {status:"current",dataset:before};}
+ progress("install",payload.length,payload.length);
+ const dataset=await client.install(manifest,payload);
+ if(dataset.datasetVersion!==manifest.datasetVersion)throw Error("Unexpected installed dataset version");
+ progress("complete",payload.length,payload.length);
+ return {status:"installed",dataset};
+}
