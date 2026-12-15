@@ -10,6 +10,7 @@ import {join} from "node:path";
 import {readCollections,compareCollections,COLLECTION_CATEGORIES} from "../../ffxiv-tools/db-dev/collections-adapter.mjs";
 import {isDeepStrictEqual} from "node:util";
 import {createFinderSession} from "../../ffxiv-tools/db-dev/finder-adapter.mjs";
+import {readBlueAndArmoire} from "../../ffxiv-tools/db-dev/static-adapters.mjs";
 const [database,legacy,output,hunts="data/ffxiv-hunts.json",snapshot]=process.argv.slice(2);
 if(!snapshot)throw Error("Missing source snapshot for Collections parity");
 if(!database||!legacy||!output)throw Error("Usage: verify_reads.mjs DATABASE LEGACY_FATES REPORT");
@@ -84,6 +85,11 @@ try{
   else if(e.item_id!==e.source_id)throw Error("Unmapped Finder item");
   matched++;
  }
+ const catalogues=await readBlueAndArmoire(client);
+ const expectedBlue=db.prepare("SELECT * FROM blue_spell ORDER BY number,id").all();
+ const expectedCabinet=db.prepare("SELECT a.id,a.item_id,a.category_id,a.subcategory_id,i.name,i.icon FROM armoire a JOIN item i ON i.id=a.item_id ORDER BY i.name,a.id").all();
+ if(!isDeepStrictEqual(catalogues.blue,expectedBlue)||!isDeepStrictEqual(catalogues.armoire,expectedCabinet)||expectedCabinet.length!==first("SELECT count(*) AS n FROM armoire","n"))throw Error("Blue/Cabinet catalogue parity mismatch");
+ report.blueCabinetParity={status:"PASS",blue:expectedBlue.length,armoire:expectedCabinet.length};
  const finder=await createFinderSession(client);
  const sample=await finder.item(itemId);
  if(sample.row_id!==itemId||!sample.fields.Name)throw Error("Finder item adapter mismatch");
