@@ -205,3 +205,8 @@ Owner confirmed that maps display after installing the 25-part, 1,126-map packag
 ### Map pack offline restart acceptance
 
 Owner confirmed that maps remain visible after restarting the application with internet disconnected. PASS for the installed 25-part map set on the tested device, with seven previously documented unavailable textures. Treasure camera/gallery recognition and second-device acceptance remain separate gates. Next graphic category: Housing photographs (5,970 inventoried image URLs). Unlike game icons and maps, these are external website photographs; obtain them only through an authorized local export or permitted source, not a bulk crawl assumed to be authorized.
+
+
+### Housing photo export — 2026-12-16
+
+Owner report confirms all 5,970 inventoried URLs processed: 3,367 ready, 2,603 HTTP 404, zero remaining, 246,092,180 payload bytes, one part in `housing-full-partial-set`. Across 2,985 unique photo hashes, 1,550 have both images, 267 only img1, and 1,168 neither. Coverage is 56.4% of URLs and 60.9% of inventoried photo hashes with at least one photo. These counts describe the existing URLs, not all furniture or proof that no alternative photo exists. Do not retry unchanged 404 URLs in bulk. Package built successfully with explicit partial coverage; device import and offline display remain unverified. Next: device acceptance and separately investigate the underlying Housing photo references before any recovery attempt.
