@@ -210,3 +210,10 @@ Owner confirmed that maps remain visible after restarting the application with i
 ### Housing photo export — 2026-12-16
 
 Owner report confirms all 5,970 inventoried URLs processed: 3,367 ready, 2,603 HTTP 404, zero remaining, 246,092,180 payload bytes, one part in `housing-full-partial-set`. Across 2,985 unique photo hashes, 1,550 have both images, 267 only img1, and 1,168 neither. Coverage is 56.4% of URLs and 60.9% of inventoried photo hashes with at least one photo. These counts describe the existing URLs, not all furniture or proof that no alternative photo exists. Do not retry unchanged 404 URLs in bulk. Package built successfully with explicit partial coverage; device import and offline display remain unverified. Next: device acceptance and separately investigate the underlying Housing photo references before any recovery attempt.
+
+
+### Housing source check and Gear export
+
+Owner manually confirmed two missing Housing photos return 404 and observed that the Lodestone item has its ordinary icon while the Housing catalogue does not list the item. Existing Housing gallery already filters failed images and uses the item icon when no photos load; no UI change necessary for this behavior. Do not retry the 2,603 unchanged missing URLs. This is a spot check, not proof of the reason for every 404. Housing device import/offline display still pending.
+
+Gear inventory previously reported 18,908 candidate URLs. `export_gear.py` uses the existing SQLite inventory, serial requests, 2 s minimum spacing, robots policy checks, same-host restrictions, resume, permanent HTTP 404/410 records, stop on other errors, and the same original-container pack builder. Default sample 40 evenly spaced URLs; `--plan --full` performs no network access; `--full` is explicit. At 2 s per new URL, full export has a minimum 10 h 30 min plus transfers and any source limits. Size and availability unknown until sample. Source privacy policy does not grant bulk-copy permission; use only with authorization and keep photos private. No live Gear export or device acceptance claimed.
