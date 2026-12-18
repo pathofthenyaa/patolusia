@@ -1,6 +1,6 @@
 # FFXIV Tools — final release 2.0 backlog
 
-Status: queued; do not implement until the current database migration, production integration, offline/regression acceptance and legacy cleanup are complete.
+Status: active. Owner revised the implementation order on 2026-12-18.
 
 ## User requirements (2026-12-15)
 
@@ -9,7 +9,7 @@ Status: queued; do not implement until the current database migration, productio
 - Add a News ("Newsy") section on the home screen, fetching news from the official FINAL FANTASY XIV website. News must always be the first section at the top of the home screen, above Favorites.
 - Settings: provide two left-navigation display modes: the existing behavior, and an always-visible collapsed icon-only rail.
 - Refresh the color palette across FFXIV Tools so the interface feels livelier and less gloomy.
-- At the end, reset FFXIV Tools and all its module-facing versions to 2.0 as a coordinated release.
+- At stage 1, set FFXIV Tools and all module-facing versions to 2.0; final acceptance follows stage 3.
 
 ## Proposed acceptance details (implementation decisions, not additional user requirements)
 
@@ -20,4 +20,10 @@ Status: queued; do not implement until the current database migration, productio
 - No changes to unrelated Patolusia tools.
 - Final release requires regression tests, offline acceptance and consistent 2.0 user-facing version labels.
 
-This file records the queue only; no implementation or release is authorized by its creation ahead of the preceding acceptance gates.
+## Revised implementation order (2026-12-18)
+
+1. Transition to 2.0. Make SQLite authoritative for static data and disconnect unnecessary external catalogue sources. Retain genuinely live services and explicit update/import paths. Preserve installed packs and user state. Implement the home/navigation/theme requirements above.
+2. Add new functionality directly on SQLite: Achievements, Emotes, Chocobo Bardings, Titles, Facewear and Triple Triad Cards in Collections; Blue Mage as a separate new module. Existing five Collections categories remain. No transitional legacy implementation.
+3. Audit graphics across the complete 2.0 scope, reuse installed assets and exact local game icons, fill missing graphics, verify offline pack reads and Treasure recognition. Dresser models remain deferred as previously agreed.
+
+Version 2.0 is the development baseline, not a claim of final acceptance. Verify static offline reads, update behavior, regression tests and device acceptance before irreversible legacy cleanup. Record coverage gaps and retain source attribution. Do not publish private game asset packs.
