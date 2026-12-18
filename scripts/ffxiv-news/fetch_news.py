@@ -19,9 +19,12 @@ def main():
         raise ValueError("News feed exceeds size limit")
     root = ET.fromstring(xml)
     items = []
-    for entry in root.findall(".//item"):
-        title = (entry.findtext("title") or "").strip()
-        link = (entry.findtext("link") or "").strip()
+    entries = root.findall(".//item") + root.findall(".//{http://www.w3.org/2005/Atom}entry")
+    for entry in entries:
+        atom = entry.tag.endswith("}entry")
+        title = ((entry.findtext("{http://www.w3.org/2005/Atom}title") if atom else entry.findtext("title")) or "").strip()
+        links = entry.findall("{http://www.w3.org/2005/Atom}link") if atom else []
+        link = (next((node.get("href", "") for node in links if node.get("rel", "alternate") == "alternate"), "") if atom else entry.findtext("link") or "").strip()
         url = urlparse(link)
         if not title or not link or url.scheme != "https" or url.hostname != "na.finalfantasyxiv.com" or not url.path.startswith("/lodestone/"):
             continue
@@ -31,7 +34,7 @@ def main():
         if len(items) == 8:
             break
     if not items:
-        raise ValueError(f"Official news feed has no valid entries; root={root.tag}, children={[x.tag for x in root][:5]}")
+        raise ValueError("Official news feed has no valid entries")
     now = datetime.now(timezone.utc)
     if OUTPUT.exists():
         old = json.loads(OUTPUT.read_text(encoding="utf-8"))
