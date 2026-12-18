@@ -1,5 +1,9 @@
 name: FFXIV official news snapshot
 on:
+  push:
+    paths:
+      - ".github/workflows/ffxiv-news.yml"
+      - "scripts/ffxiv-news/fetch_news.py"
   schedule:
     - cron: "11 */6 * * *"
   workflow_dispatch:
