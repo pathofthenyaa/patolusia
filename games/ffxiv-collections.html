@@ -38,9 +38,8 @@ const categories=[
  {key:"hairstyles",name:"Fryzury",icon:"hair"},
  {key:"accessories",name:"Akcesoria",icon:"umbrella"}
 ];
-const endpoints={mounts:"mounts",minions:"minions",orchestrions:"orchestrions",hairstyles:"hairstyles",accessories:"fashions"};
 const catalogue=Object.fromEntries(categories.map(c=>[c.key,[]]));
-const STORE="patolusia.ffxivCollections.state.v1",dataset="live",CACHE_PREFIX="patolusia.ffxivCollections.catalogue.v1.",API="https://ffxivcollect.com/api/";
+const STORE="patolusia.ffxivCollections.state.v1",dataset="live";
 const sourceTypes={Achievement:"Osiągnięcia",Quest:"Zadania",Crafting:"Craft",Craft:"Craft",Purchase:"Zakup",NPC:"Sprzedawcy NPC",Vendor:"Sprzedawcy NPC",Dungeon:"Instancje",Trial:"Instancje",Raid:"Instancje",Treasure:"Skarby",Retainer:"Retainer",Event:"Wydarzenia",Exchange:"Wymiana","Online Store":"Online Store",Premium:"Online Store",Market:"Market","Market Board":"Market",Marketboard:"Market","Market board":"Market"};
 function collectionKind(kind){return Object.hasOwn(sourceTypes,kind)?sourceTypes[kind]:kind||"Inne źródła";}
 const cleanText=v=>typeof v==="string"?v.trim():"";
@@ -79,11 +78,8 @@ function ownedSet(state,cat){return new Set(state.profiles.default[dataset][cat]
 function withOwned(state,cat,id,checked){const next=validateState(state),set=ownedSet(next,cat);if(checked)set.add(id);else set.delete(id);next.profiles.default[dataset][cat]=[...set];return next;}
 function counts(state,cat){const rows=catalogue[cat]||[],set=ownedSet(state,cat);return {owned:rows.filter(r=>set.has(r.id)).length,total:rows.length};}
 function overall(state){return categories.map(c=>counts(state,c.key)).reduce((a,b)=>({owned:a.owned+b.owned,total:a.total+b.total}),{owned:0,total:0});}
-// Old cached catalogues remain readable without altering ownership data.
 let marketableIds=null;
 function marketAvailable(row){return Number.isSafeInteger(row?.itemId)&&row.itemId>0&&(marketableIds!==null?marketableIds.has(row.itemId):row.tradeable===true);}
-function parseMarketable(payload){if(!Array.isArray(payload)||!payload.length||!payload.every(x=>Number.isSafeInteger(x)&&x>0))throw Error("Nieprawidłowa lista Market Board");return new Set(payload);}
-async function refreshMarketable(){try{marketableIds=parseMarketable(await marketJSON("https://universalis.app/api/v2/marketable"));}catch(e){/* Keep last confirmed list, otherwise use Collect tradeability. */}}
 function collectionKinds(row){return [...new Set([...row.kinds.map(collectionKind).filter(k=>k!=="Market"),...(marketAvailable(row)?["Market"]:[])])];}
 function collectionSourceGroups(row){
  const entries=Array.isArray(row.sourceDetails)&&row.sourceDetails.every(s=>s&&typeof s.kind==="string"&&typeof s.text==="string")?row.sourceDetails:row.sources.map(label=>{
@@ -113,7 +109,7 @@ function sourceTextParts(text,kind=""){
 const marketItemCache=new Map();
 async function marketJSON(url){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);try{const r=await fetch(url,{cache:"no-store",signal:ctrl.signal,credentials:"omit",headers:{Accept:"application/json"}});if(!r.ok)throw Error("HTTP "+r.status);return await r.json();}finally{clearTimeout(timer);}}
 function marketPriceInfo(payload,prefs){if(!Array.isArray(payload?.listings))throw Error("Nieprawidłowe oferty");const valid=payload.listings.filter(x=>Number.isFinite(x?.quantity)&&x.quantity>0);const p=FFXIVTreasureLinks.lowest(valid,prefs.tax);return p?{price:p.price,world:p.world||prefs.scope,tax:prefs.tax}:null;}
-async function collectionMarketItem(id){if(collectionSource==="sqlite"){const {createFinderSession}=await import("../ffxiv-tools/db-dev/finder-adapter.mjs");const finder=await createFinderSession(collectionLoader.localReader());if(finder.datasetVersion!==collectionVersion)throw Error("Baza zmieniona; odśwież katalog");return finder.item(id);}if(marketItemCache.has(id))return marketItemCache.get(id);const item=await marketJSON("https://v2.xivapi.com/api/sheet/Item/"+id+"?fields=Name,Icon,IsUntradable&language=en");if(Number(item.row_id)!==id||typeof item.fields?.Name!=="string"||!item.fields.Name.trim())throw Error("Nieprawidłowy przedmiot");marketItemCache.set(id,item);return item;}
+async function collectionMarketItem(id){const {createFinderSession}=await import("../ffxiv-tools/db-dev/finder-adapter.mjs");const finder=await createFinderSession(collectionLoader.localReader());if(finder.datasetVersion!==collectionVersion)throw Error("Baza zmieniona; odśwież katalog");return finder.item(id);}
 function renderMarketSource(row){const {box,body}=FFXIVSourceUI.card("market"),fields=FFXIVSourceUI.marketFields(body),link=el("a","action","Sprawdź ceny");const meta=fields.server;const id=row.itemId,cat=view.cat;const current=()=>view.screen==="detail"&&view.cat===cat&&view.id===row.id&&box.isConnected;
  FFXIVSourceUI.action(body,link);link.href="ffxiv-market.html?item="+id;
  link.onclick=async e=>{if(!embedded||!window.parent.FFXIVShell?.openFromCollections||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(link.getAttribute("aria-disabled")==="true")return;link.setAttribute("aria-disabled","true");link.textContent="Otwieram Market…";try{const item=await collectionMarketItem(id);if(current())await window.parent.FFXIVShell.openFromCollections(item);}catch(e){if(current())meta.textContent="Nie udało się otworzyć przedmiotu. Spróbuj ponownie.";}finally{link.removeAttribute("aria-disabled");link.textContent="Sprawdź ceny";}};
@@ -145,21 +141,10 @@ function load(){try{const raw=localStorage.getItem(STORE);if(raw)state=validateS
 let writable=load();
 const catalogueState=Object.fromEntries(categories.map(c=>[c.key,"loading"]));let catalogueBusy=false;
 const CATALOGUE_TIMEOUT=12000;
-function readCatalogueCache(){for(const cat of categories){try{const cached=JSON.parse(localStorage.getItem(CACHE_PREFIX+cat.key)||"null");if(cached?.schema===1){catalogue[cat.key]=validateCachedRows(cached.rows);catalogueState[cat.key]="cached";}}catch(e){}}}
-function catalogueMessage(){const failed=categories.filter(c=>catalogueState[c.key]==="error"),cached=categories.filter(c=>catalogueState[c.key]==="cached");$("catalogueStatus").textContent=catalogueBusy?"":failed.length?"Nie udało się pobrać: "+failed.map(c=>c.name).join(", ")+(cached.length?". Pozostałe dostępne dane zachowano.":""):cached.length?"Brak połączenia dla części kategorii. Wyświetlam ostatnie zapisane dane.":"";$("retryCatalogue").hidden=catalogueBusy||(!failed.length&&!cached.length);}
-async function fetchCatalogue(cat){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),CATALOGUE_TIMEOUT);try{const response=await fetch(API+endpoints[cat.key]+"?language=en",{signal:controller.signal,cache:"no-store",credentials:"omit"});if(!response.ok)throw Error("HTTP "+response.status);const rows=normalizeCatalogue(await response.json());catalogue[cat.key]=rows;catalogueState[cat.key]="ready";try{localStorage.setItem(CACHE_PREFIX+cat.key,JSON.stringify({schema:1,rows}));}catch(e){/* Catalogue is usable in memory; ownership stays in its own key. */}}catch(e){catalogueState[cat.key]=catalogue[cat.key].length?"cached":"error";}finally{clearTimeout(timer);}}
-function catalogueProgress(done,total,remaining){return {completed:done,total,seconds:Math.ceil(Math.max(0,remaining)/1000),degrees:Math.max(0,Math.min(1,remaining/CATALOGUE_TIMEOUT))*360};}
-function paintCatalogueLoading(done,deadline,last){
- const p=catalogueProgress(done,categories.length,deadline-Date.now());$("loadingProgress").max=p.total;$("loadingProgress").value=p.completed;$("loadingCount").textContent=p.completed+" / "+p.total;
- $("loadingDetail").textContent=last?"Zakończono: "+last:"Pobieram dane pięciu kategorii…";
- $("timeoutSeconds").textContent=String(p.seconds);$("timeoutRing").style.background="conic-gradient(var(--accent) "+p.degrees+"deg,var(--line) 0deg)";$("timeoutRing").setAttribute("aria-label","Pozostały czas odpowiedzi serwera: "+p.seconds+" sekund");
-}
-async function refreshLegacyCatalogue(){
- if(catalogueBusy)return;catalogueBusy=true;catalogueMessage();const overlay=$("loadingOverlay"),deadline=Date.now()+CATALOGUE_TIMEOUT;let done=0,last="";
- overlay.hidden=false;overlay.setAttribute("aria-hidden","false");$("timeoutRing").hidden=false;paintCatalogueLoading(done,deadline,last);
- const ticker=setInterval(()=>paintCatalogueLoading(done,deadline,last),100);
- try{const marketTask=refreshMarketable();await Promise.allSettled(categories.map(async cat=>{try{await fetchCatalogue(cat);if(view.screen==="home"||view.cat===cat.key){const scroll=window.scrollY||0;render();window.scrollTo(0,scroll);}}finally{done++;last=cat.name;paintCatalogueLoading(done,deadline,last);}}));await marketTask;if(view.screen!=="home"){const scroll=window.scrollY||0;render();window.scrollTo(0,scroll);}}
- finally{clearInterval(ticker);overlay.hidden=true;overlay.setAttribute("aria-hidden","true");$("timeoutRing").hidden=true;catalogueBusy=false;catalogueMessage();}
+function catalogueMessage(){
+ const failed=categories.filter(cat=>catalogueState[cat.key]==="error");
+ $("catalogueStatus").textContent=failed.length?"Brak katalogu w lokalnej bazie SQLite. Zainstaluj lub sprawdź bazę w ustawieniach.":"";
+ $("retryCatalogue").hidden=!failed.length;
 }
 let collectionLoader=null,collectionTask=null,collectionSource=null,collectionData=null,collectionVersion=null;
 function refreshCatalogue(invalidate=false){
@@ -168,15 +153,9 @@ function refreshCatalogue(invalidate=false){
   try{
    if(!collectionLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");collectionLoader=createCatalogueLoader("collections",{legacy:async()=>null});}
    const result=await collectionLoader.load({invalidate:invalidate===true});
-   if(result.source==="sqlite"){
-    if(collectionData!==result.data){for(const cat of categories){catalogue[cat.key]=result.data.catalogue[cat.key];catalogueState[cat.key]="ready";}marketableIds=new Set(result.data.marketable);collectionData=result.data;}
+   if(collectionData!==result.data){for(const cat of categories){catalogue[cat.key]=result.data.catalogue[cat.key];catalogueState[cat.key]="ready";}marketableIds=new Set(result.data.marketable);collectionData=result.data;}
     collectionSource="sqlite";collectionVersion=result.datasetVersion;marketItemCache.clear();$("catalogueSource").textContent="Źródło: lokalna baza SQLite";catalogueMessage();render();
-   }else{
-    const first=collectionSource!=="legacy";collectionSource="legacy";collectionData=null;collectionVersion=null;
-    $("catalogueSource").textContent="Źródło: dotychczasowy katalog";
-    if(first||invalidate===true)await refreshLegacyCatalogue();
-   }
-  }catch(e){$("catalogueSource").textContent="Nie udało się odczytać lokalnego katalogu."; $("catalogueStatus").textContent=String(e.message||e);$("retryCatalogue").hidden=false;}
+   }catch(e){$("catalogueSource").textContent="Nie udało się odczytać lokalnego katalogu."; $("catalogueStatus").textContent=String(e.message||e);$("retryCatalogue").hidden=false;}
  })().finally(()=>{collectionTask=null;});return collectionTask;
 }
 $("retryCatalogue").onclick=()=>refreshCatalogue(true);
