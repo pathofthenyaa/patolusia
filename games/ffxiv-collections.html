@@ -165,7 +165,7 @@ function refreshCatalogue(invalidate=false){
  })().finally(()=>{collectionTask=null;});return collectionTask;
 }
 $("retryCatalogue").onclick=()=>refreshCatalogue(true);
-readCatalogueCache();
+
 function persist(next){if(!writable){$("status").textContent="Zapis zablokowany: najpierw zaimportuj prawidłowy stan.";return false;}try{localStorage.setItem(STORE,JSON.stringify(next));state=next;$("status").textContent="";return true;}catch(e){$("status").textContent="Nie udało się zapisać zmiany.";return false;}}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function icon(key){const node=document.createElementNS("http://www.w3.org/2000/svg","svg");node.setAttribute("viewBox","0 0 24 24");node.setAttribute("fill","none");node.setAttribute("stroke","currentColor");node.setAttribute("stroke-width","1.7");node.setAttribute("stroke-linecap","round");node.setAttribute("stroke-linejoin","round");node.setAttribute("aria-hidden","true");node.innerHTML=shapes[key]||shapes.collection;return node;}
