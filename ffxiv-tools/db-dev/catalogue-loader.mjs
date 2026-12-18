@@ -1,4 +1,4 @@
-// Transitional catalogue selection. Never mask an active SQLite query failure.
+// FFXIV Tools 2.0: static catalogues require the installed SQLite snapshot.
 import {resolveDatasetAccess} from "./dataset-service.mjs";
 import {RUNTIME_CACHE} from "./runtime-cache.mjs";
 import {readFateCatalogue} from "./fate-adapter.mjs";
@@ -9,7 +9,7 @@ const readers=Object.freeze({fate:readFateCatalogue,hunts:readHuntCatalogue,vist
  collections:async client=>{const {datasetVersion,...data}=await readCollections(client);return {datasetVersion,data};},
  treasure:async client=>{const {datasetVersion,...data}=await readTreasureCatalogues(client);return {datasetVersion,data};}});
 export const DATASET_REQUIRED_KEY="patolusia.ffxivTools.sqliteActive.v1";
-export function datasetRequired(){try{return globalThis.localStorage?.getItem(DATASET_REQUIRED_KEY)==="1";}catch{return false;}}
+export function datasetRequired(){return true;}
 export function markDatasetRequired(){globalThis.localStorage?.setItem(DATASET_REQUIRED_KEY,"1");}
 export async function runtimePrepared(storage=globalThis.caches){
  const ready=!!storage&&!!await (await storage.open(RUNTIME_CACHE)).match(new URL("./vendor/sqlite-wasm/runtime-manifest.json",import.meta.url).href);
@@ -33,10 +33,7 @@ export function createCatalogueLoader(kind,{legacy,accessFactory=resolveDatasetA
     return last;
    }
   }
-  if(datasetRequired())throw Error("Brak aktywnej bazy SQLite. Zainstaluj ją w ustawieniach.");
-  if(!invalidate&&last?.source==="legacy")return last;
-  last={source:"legacy",datasetVersion:null,data:await legacy(invalidate)};
-  return last;
+  throw Error("Brak aktywnej bazy SQLite. Zainstaluj ją w ustawieniach.");
  }
  return {load,localReader(){return last?.source==="sqlite"?access.reader:null;},close(){if(!closed){closed=true;access?.close();last=null;}}};
 }
