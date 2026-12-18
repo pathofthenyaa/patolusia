@@ -4,7 +4,7 @@ function collectionKind(kind){return Object.hasOwn(sourceTypes,kind)?sourceTypes
 const cleanText=v=>typeof v==="string"?v.trim():"";
 function assetURL(v){const s=cleanText(v);if(s.startsWith("https://"))return s;if(s.startsWith("/")&&!s.startsWith("//"))return "https://ffxivcollect.com"+s;return "";}
 export function normalizeCatalogue(payload){
- if(!payload||!Array.isArray(payload.results)||!payload.results.length||payload.count!==payload.results.length)throw Error("Niepełny katalog.");
+ if(!payload||!Array.isArray(payload.results)||payload.count!==payload.results.length)throw Error("Niepełny katalog.");
  const seen=new Set(),rows=[];
  for(const raw of payload.results){
   const id=String(raw?.id??""),name=cleanText(raw?.name);
@@ -18,24 +18,25 @@ export function normalizeCatalogue(payload){
  return rows;
 }
 
-export const COLLECTION_CATEGORIES=Object.freeze({mounts:"mounts",minions:"minions",orchestrions:"orchestrions",hairstyles:"hairstyles",accessories:"fashions"});
+export const COLLECTION_CATEGORIES=Object.freeze({mounts:"mounts",minions:"minions",orchestrions:"orchestrions",hairstyles:"hairstyles",accessories:"fashions",achievements:"achievements",emotes:"emotes",bardings:"bardings",titles:"titles",facewear:"facewear",triadCards:"triad-cards"});
+const REQUIRED_CATEGORIES=new Set(["mounts","minions","orchestrions","hairstyles","fashions"]);
 export async function readCollections(client){
  const status=await client.status();
  if(!status?.datasetVersion)throw Error("No installed dataset");
  const version=status.datasetVersion;
- async function pages(name,params={}){
+ async function pages(name,params={},required=true){
   const limit=500,rows=[];
   for(let offset=0;offset<=100000;offset+=limit){
    const r=await client.query(name,{...params,limit,offset},version);
    if(r.datasetVersion!==version||!Array.isArray(r.rows)||r.rows.length>limit)throw Error("Invalid collection page");
    rows.push(...r.rows);
-   if(r.rows.length<limit){if(!rows.length)throw Error("Empty "+name);return rows;}
+   if(r.rows.length<limit){if(required&&!rows.length)throw Error("Empty "+name);return rows;}
   }
   throw Error("Collection too large");
  }
  const catalogue={};
  for(const [key,category] of Object.entries(COLLECTION_CATEGORIES)){
-  const records=await pages("collectionRecords",{category});
+  const records=await pages("collectionRecords",{category},REQUIRED_CATEGORIES.has(category));
   const raw=records.map(r=>{
    const v=JSON.parse(r.payload);
    if(String(v.id)!==r.source_key)throw Error("Collection ID mismatch");
@@ -48,7 +49,7 @@ export async function readCollections(client){
  return {datasetVersion:version,catalogue,marketable};
 }
 export function compareCollections(old,next){
- const counts=Object.fromEntries(Object.keys(COLLECTION_CATEGORIES).map(k=>[k,{legacy:old.catalogue[k].length,relational:next.catalogue[k].length,match:JSON.stringify(old.catalogue[k])===JSON.stringify(next.catalogue[k])}]));
+ const counts=Object.fromEntries(Object.keys(COLLECTION_CATEGORIES).map(k=>[k,{legacy:(old.catalogue?.[k]||[]).length,relational:next.catalogue[k].length,match:JSON.stringify(old.catalogue?.[k]||[])===JSON.stringify(next.catalogue[k])}]));
  const marketableMatches=JSON.stringify([...old.marketable].sort((a,b)=>a-b))===JSON.stringify([...next.marketable].sort((a,b)=>a-b));
  return {status:Object.values(counts).every(r=>r.match)&&marketableMatches?"PASS":"DIFF",counts,marketableMatches,marketable:next.marketable.length};
 }
