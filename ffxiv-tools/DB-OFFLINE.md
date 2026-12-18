@@ -227,3 +227,7 @@ Owner report: 40/40 selected images ready, zero unavailable/remaining, 1,180,610
 ### Gear full export — 2026-12-18
 
 Owner report confirms all 18,908 inventoried URLs processed: 18,903 ready, five HTTP 404, zero remaining, no stop error, 564,814,213 image bytes (~538.65 MiB), three parts in gear-full-partial-set. Coverage 99.97%; this is a successful available-image export with explicit partial coverage, not a complete pack or proof of authorization. Do not retry the five unchanged 404 URLs in bulk. Next: select all three Gear .ffpack parts together in the existing offline graphics settings and verify Gear photo rendering after an offline restart. Housing import/display, Collections images, Treasure recognition and separate iOS acceptance remain outstanding. No graphic payload is committed or published by this documentation update.
+
+### Gear device display acceptance
+
+Owner confirmed Gear graphics display. Removed external image navigation on tap and obsolete zoom cursor; gallery swipe and numbered navigation retained. Offline restart not explicitly confirmed; second-device acceptance remains open.
