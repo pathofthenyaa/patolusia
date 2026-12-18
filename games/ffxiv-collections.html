@@ -36,7 +36,13 @@ const categories=[
  {key:"minions",name:"Miniony",icon:"paw"},
  {key:"orchestrions",name:"Muzyka",icon:"music"},
  {key:"hairstyles",name:"Fryzury",icon:"hair"},
- {key:"accessories",name:"Akcesoria",icon:"umbrella"}
+ {key:"accessories",name:"Akcesoria",icon:"umbrella"},
+ {key:"achievements",name:"Osiągnięcia",icon:"collection"},
+ {key:"emotes",name:"Emotki",icon:"collection"},
+ {key:"bardings",name:"Stroje Chocobo",icon:"collection"},
+ {key:"titles",name:"Tytuły",icon:"collection"},
+ {key:"facewear",name:"Facewear",icon:"collection"},
+ {key:"triadCards",name:"Karty Triple Triad",icon:"collection"}
 ];
 const catalogue=Object.fromEntries(categories.map(c=>[c.key,[]]));
 const STORE="patolusia.ffxivCollections.state.v1",dataset="live";
@@ -142,8 +148,8 @@ let writable=load();
 const catalogueState=Object.fromEntries(categories.map(c=>[c.key,"loading"]));let catalogueBusy=false;
 const CATALOGUE_TIMEOUT=12000;
 function catalogueMessage(){
- const failed=categories.filter(cat=>catalogueState[cat.key]==="error");
- $("catalogueStatus").textContent=failed.length?"Brak katalogu w lokalnej bazie SQLite. Zainstaluj lub sprawdź bazę w ustawieniach.":"";
+ const failed=categories.filter(cat=>catalogueState[cat.key]==="error"),unavailable=categories.filter(cat=>catalogueState[cat.key]==="unavailable");
+ $("catalogueStatus").textContent=failed.length?"Brak katalogu w lokalnej bazie SQLite. Zainstaluj lub sprawdź bazę w ustawieniach.":unavailable.length?"Brak w tej paczce: "+unavailable.map(cat=>cat.name).join(", ")+". Zainstaluj nowszą bazę.":"";
  $("retryCatalogue").hidden=!failed.length;
 }
 let collectionLoader=null,collectionTask=null,collectionSource=null,collectionData=null,collectionVersion=null;
@@ -153,7 +159,7 @@ function refreshCatalogue(invalidate=false){
   try{
    if(!collectionLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");collectionLoader=createCatalogueLoader("collections",{legacy:async()=>null});}
    const result=await collectionLoader.load({invalidate:invalidate===true});
-   if(collectionData!==result.data){for(const cat of categories){catalogue[cat.key]=result.data.catalogue[cat.key];catalogueState[cat.key]="ready";}marketableIds=new Set(result.data.marketable);collectionData=result.data;}
+   if(collectionData!==result.data){for(const cat of categories){catalogue[cat.key]=result.data.catalogue[cat.key];catalogueState[cat.key]=result.data.catalogue[cat.key].length?"ready":"unavailable";}marketableIds=new Set(result.data.marketable);collectionData=result.data;}
     collectionSource="sqlite";collectionVersion=result.datasetVersion;marketItemCache.clear();$("catalogueSource").textContent="Źródło: lokalna baza SQLite";catalogueMessage();render();
    }catch(e){$("catalogueSource").textContent="Nie udało się odczytać lokalnego katalogu."; $("catalogueStatus").textContent=String(e.message||e);$("retryCatalogue").hidden=false;}
  })().finally(()=>{collectionTask=null;});return collectionTask;
@@ -177,7 +183,7 @@ function bar(node,n){const pct=n.total?n.owned/n.total*100:0;node.setAttribute("
 function currentCategory(){return categories.find(c=>c.key===view.cat);}
 function currentItem(){return (catalogue[view.cat]||[]).find(x=>x.id===view.id);}
 function overviewValues(total,complete){const valid=complete&&total.total>0,pct=valid?Math.max(0,Math.min(100,total.owned/total.total*100)):0;return {pct,percent:valid?Math.round(pct)+"%":"—",owned:valid?String(total.owned):"—",missing:valid?String(total.total-total.owned):"—",total:valid?String(total.total):"—",valid};}
-const collectionColors={mounts:"#688bd9",minions:"#40a38e",orchestrions:"#aa78ce",hairstyles:"#d39746",accessories:"#d56d89"};
+const collectionColors={mounts:"#688bd9",minions:"#40a38e",orchestrions:"#aa78ce",hairstyles:"#d39746",accessories:"#d56d89",achievements:"#bf7847",emotes:"#7a81d7",bardings:"#579e92",titles:"#ca689b",facewear:"#799c43",triadCards:"#9670c2"};
 function ringSlices(stats,complete){
  const total=stats.reduce((n,r)=>n+r.total,0);if(!complete||!total)return [];
  let offset=0;
@@ -197,9 +203,9 @@ function renderHome(){
  $("overallPercent").textContent=summary.percent;$("overallOwned").textContent=summary.owned;$("overallMissing").textContent=summary.missing;$("overallCount").textContent=summary.total;
  renderCollectionRing(categories.map(c=>({...c,...counts(state,c.key)})),summary.valid);
  $("overallRing").setAttribute("aria-label",summary.valid?"Ukończono "+summary.percent+", posiadane "+summary.owned+" z "+summary.total:"Stan kolekcji niedostępny do czasu wczytania wszystkich kategorii");
- const list=$("categoryList");list.replaceChildren();for(const c of categories){const n=counts(state,c.key),b=el("button","category"),body=el("div","category-body"),p=el("div","progress");b.type="button";const caption=el("span","count",n.total?countText(n):catalogueState[c.key]==="error"?"Niedostępny":"…");bar(p,n);p.hidden=!n.total;body.append(el("strong","",c.name),caption,p);const thumb=categoryThumbnail(c);thumb.style.color=collectionColors[c.key];if(p.firstElementChild)p.firstElementChild.style.background=collectionColors[c.key];b.append(thumb,el("span","chevron","›"),body);b.onclick=()=>openCategory(c.key);list.append(b);}
+ const list=$("categoryList");list.replaceChildren();for(const c of categories){const n=counts(state,c.key),b=el("button","category"),body=el("div","category-body"),p=el("div","progress");b.type="button";const caption=el("span","count",n.total?countText(n):catalogueState[c.key]==="unavailable"?"Brak danych":catalogueState[c.key]==="error"?"Niedostępny":"…");bar(p,n);p.hidden=!n.total;body.append(el("strong","",c.name),caption,p);const thumb=categoryThumbnail(c);thumb.style.color=collectionColors[c.key];if(p.firstElementChild)p.firstElementChild.style.background=collectionColors[c.key];b.append(thumb,el("span","chevron","›"),body);b.onclick=()=>openCategory(c.key);list.append(b);}
 }
-function renderList(){const c=currentCategory();if(!c)return;const n=counts(state,c.key);$("categoryTitle").textContent=c.name;$("categoryCount").textContent=countText(n);$("query").value=draftCollection.query;$("sort").value=draftCollection.sort;for(const b of $("segments").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.filter===draftCollection.filter));const select=$("kind");select.replaceChildren();for(const k of ["",...new Set(catalogue[c.key].flatMap(collectionKinds))]){const opt=el("option","",k||"Sposób zdobycia");opt.value=k;select.append(opt);}select.value=draftCollection.kind;const rows=filteredRows(state,c.key,filter,query,kind,sort),set=ownedSet(state,c.key),list=$("items");list.replaceChildren();for(const row of rows.slice(0,limit)){const line=el("div","item"),open=el("button","item-open"),copy=el("div","item-copy"),label=el("label","check-wrap"),check=el("input");open.type="button";copy.append(el("strong","",row.name));open.append(thumbnail(row,c,"item-icon"),copy);open.onclick=()=>openDetail(row.id);check.type="checkbox";check.checked=set.has(row.id);check.setAttribute("aria-label","Oznacz: "+row.name);check.onchange=()=>{if(!persist(withOwned(state,c.key,row.id,check.checked)))check.checked=!check.checked;else renderList();};label.append(check);line.append(open,label);list.append(line);}$("empty").hidden=rows.length!==0;$("empty").textContent=!catalogue[c.key].length?(catalogueState[c.key]==="error"?"Katalog niedostępny. Odśwież dane.":"…"):"Brak wyników.";$("moreItems").hidden=rows.length<=limit;$("moreItems").textContent="Pokaż więcej ("+Math.min(limit,rows.length)+" / "+rows.length+")";}
+function renderList(){const c=currentCategory();if(!c)return;const n=counts(state,c.key);$("categoryTitle").textContent=c.name;$("categoryCount").textContent=countText(n);$("query").value=draftCollection.query;$("sort").value=draftCollection.sort;for(const b of $("segments").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.filter===draftCollection.filter));const select=$("kind");select.replaceChildren();for(const k of ["",...new Set(catalogue[c.key].flatMap(collectionKinds))]){const opt=el("option","",k||"Sposób zdobycia");opt.value=k;select.append(opt);}select.value=draftCollection.kind;const rows=filteredRows(state,c.key,filter,query,kind,sort),set=ownedSet(state,c.key),list=$("items");list.replaceChildren();for(const row of rows.slice(0,limit)){const line=el("div","item"),open=el("button","item-open"),copy=el("div","item-copy"),label=el("label","check-wrap"),check=el("input");open.type="button";copy.append(el("strong","",row.name));open.append(thumbnail(row,c,"item-icon"),copy);open.onclick=()=>openDetail(row.id);check.type="checkbox";check.checked=set.has(row.id);check.setAttribute("aria-label","Oznacz: "+row.name);check.onchange=()=>{if(!persist(withOwned(state,c.key,row.id,check.checked)))check.checked=!check.checked;else renderList();};label.append(check);line.append(open,label);list.append(line);}$("empty").hidden=rows.length!==0;$("empty").textContent=!catalogue[c.key].length?(catalogueState[c.key]==="unavailable"?"Brak danych w tej paczce. Zainstaluj nowszą bazę.":catalogueState[c.key]==="error"?"Katalog niedostępny. Odśwież dane.":"…"):"Brak wyników.";$("moreItems").hidden=rows.length<=limit;$("moreItems").textContent="Pokaż więcej ("+Math.min(limit,rows.length)+" / "+rows.length+")";}
 const PHOTO_TIMEOUT=12000;let photoLoadingSeq=0,photoLoadingActive=null;
 function photoLoadingPaint(){const p=photoLoadingActive;if(!p)return;const ms=Math.max(0,p.deadline-Date.now()),seconds=Math.ceil(ms/1000);$("photoSeconds").textContent=String(seconds);$("photoTimeoutRing").style.background="conic-gradient(var(--accent) "+Math.min(360,ms/PHOTO_TIMEOUT*360)+"deg,var(--line) 0deg)";$("photoTimeoutRing").setAttribute("aria-label","Pozostały czas: "+seconds+" s");$("photoLoadingDetail").textContent=p.label;const progress=$("photoProgress");if(p.total>0){progress.max=p.total;progress.value=p.done;$("photoCount").textContent=p.done+" / "+p.total;}else{progress.removeAttribute("value");$("photoCount").textContent="Oczekiwanie na odpowiedź";}}
 function endPhotoLoading(run){if(!photoLoadingActive||(run!==undefined&&run!==photoLoadingActive.run))return;clearInterval(photoLoadingActive.ticker);photoLoadingActive=null;$("photoLoading").hidden=true;$("photoLoading").setAttribute("aria-hidden","true");}
