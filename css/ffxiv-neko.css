@@ -1,25 +1,25 @@
-/* FFXIV Tools — compact Neko UI adapter, revision 13.
+/* FFXIV Tools — compact Neko UI adapter, revision 14.
  * Source: ui-kit/neko.css (Neko Style v1.1, Build 020; base components).
  * Load AFTER a module's layout CSS. The gallery and demo JS are not production dependencies.
  * Keep geometry and semantic states local (maps, 3D, alarms, status colors).
  */
 html.ffxiv-neko{
  color-scheme:light;
- --bg:#f7f9ff;--card:#fff;--text:#12213f;--muted:#53617b;--line:#dce5f2;--neko-line-strong:#cad7e8;
- --accent:#1687f8;--accent2:#079adb;--neko-accent-strong:#0870dd;--soft:#e5f3ff;--neko-surface-soft:#f0f5fd;--neko-pressed:#e7f1ff;
+ --bg:#f9f7ff;--card:#fff;--text:#211b37;--muted:#5e5671;--line:#e4def0;--neko-line-strong:#cfc5e4;
+ --accent:#5740b5;--accent2:#006d79;--neko-accent-strong:#4933a3;--soft:#eee9ff;--neko-surface-soft:#f5f0ff;--neko-pressed:#e9e1fc;
  --danger:#e9485e;--ok:#2ba56d;--shadow:0 12px 38px rgba(45,72,112,.14);--neko-shadow-sm:0 4px 16px rgba(51,78,118,.08);
  --neko-card-radius:18px;--neko-row-radius:12px;--neko-field-radius:12px;--neko-button-radius:12px;--neko-tab-radius:11px;--neko-dialog-radius:18px;
  --neko-font:Inter,ui-rounded,"SF Pro Text","Segoe UI",Roboto,sans-serif;
  --neko-control-height:40px;--neko-action-height:38px;--neko-gap:8px;
 }
 html.ffxiv-neko[data-theme=dark]{
- color-scheme:dark;--bg:#111827;--card:#1b273b;--text:#f3f7ff;--muted:#b2c0d5;--line:#34435a;--neko-line-strong:#465a77;
- --soft:#173a63;--neko-surface-soft:#223149;--neko-pressed:#293c59;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
+ color-scheme:dark;--bg:#181724;--card:#252239;--text:#f7f4ff;--muted:#c5bdd7;--line:#49415f;--neko-line-strong:#665b7e;--accent:#b9a7ff;--accent2:#77d1d1;
+ --soft:#332c57;--neko-surface-soft:#2c2947;--neko-pressed:#3c345f;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
 }
 @media(prefers-color-scheme:dark){
  html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]){
-  color-scheme:dark;--bg:#111827;--card:#1b273b;--text:#f3f7ff;--muted:#b2c0d5;--line:#34435a;--neko-line-strong:#465a77;
-  --soft:#173a63;--neko-surface-soft:#223149;--neko-pressed:#293c59;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
+  color-scheme:dark;--bg:#181724;--card:#252239;--text:#f7f4ff;--muted:#c5bdd7;--line:#49415f;--neko-line-strong:#665b7e;--accent:#b9a7ff;--accent2:#77d1d1;
+  --soft:#332c57;--neko-surface-soft:#2c2947;--neko-pressed:#3c345f;--shadow:0 18px 46px rgba(0,0,0,.32);--neko-shadow-sm:0 5px 18px rgba(0,0,0,.2);
  }
 }
 html.ffxiv-neko body{font-family:var(--neko-font)}
@@ -33,9 +33,11 @@ html.ffxiv-neko :is(.pick,.if-result,.housing-item,.gear-set-item,.home-favorite
 }
 html.ffxiv-neko :is(button.pick,button.if-result,button.housing-item,button.gear-set-item):active{background:var(--neko-pressed)}
 /* Neko Style v1.1 — standard primary, outline and text actions. */
-html.ffxiv-neko{--neko-primary-shadow:rgba(22,135,248,.18);--neko-button-radius:13px;--neko-action-height:43px}
-html.ffxiv-neko[data-theme=dark]{--neko-primary-shadow:rgba(22,135,248,.24)}
-@media(prefers-color-scheme:dark){html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]){--neko-primary-shadow:rgba(22,135,248,.24)}}
+html.ffxiv-neko{--neko-primary-shadow:rgba(87,64,181,.18);--neko-button-radius:13px;--neko-action-height:43px}
+html.ffxiv-neko[data-theme=dark]{--neko-primary-shadow:rgba(87,64,181,.24)}
+@media(prefers-color-scheme:dark){html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]){--neko-primary-shadow:rgba(87,64,181,.24)}}
+html.ffxiv-neko[data-theme=dark] body :is(button.btn.primary,button.neko-primary-button,button.control.primary,button.action.primary):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) *){border-color:#5740b5;background:linear-gradient(145deg,#5740b5,#006d79);color:#fff}
+@media(prefers-color-scheme:dark){html.ffxiv-neko:not([data-theme=light]):not([data-theme=dark]) body :is(button.btn.primary,button.neko-primary-button,button.control.primary,button.action.primary):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs) *){border-color:#5740b5;background:linear-gradient(145deg,#5740b5,#006d79);color:#fff}}
 html.ffxiv-neko body :is(button.btn,button.neko-outline-button,button.neko-primary-button,button.action,a.action,button.control:not([aria-pressed]):not([aria-label]),button.execution-map-trigger):not(:is(.tabs,.execution-tabs,.segments,.fate-grouping,.h-tabs,.alarm-categories,.treasure-tabs,.catalog-item) *){
  box-sizing:border-box;min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--muted);font-size:13px;font-weight:750;line-height:1.35;box-shadow:none;text-decoration:none;cursor:pointer;overflow-wrap:anywhere
 }
