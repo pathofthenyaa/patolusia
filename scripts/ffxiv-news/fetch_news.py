@@ -31,7 +31,7 @@ def main():
         if len(items) == 8:
             break
     if not items:
-        raise ValueError("Official news feed has no valid entries")
+        raise ValueError(f"Official news feed has no valid entries; root={root.tag}, children={[x.tag for x in root][:5]}")
     now = datetime.now(timezone.utc)
     if OUTPUT.exists():
         old = json.loads(OUTPUT.read_text(encoding="utf-8"))
