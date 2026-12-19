@@ -157,7 +157,7 @@ async function loadCatalogue(invalidate=false){
   if(!catalogueLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");catalogueLoader=createCatalogueLoader("gathering",{legacy:async()=>{const v=new URLSearchParams(location.search).get("v"),res=await fetch("../data/ffxiv-gathering.json"+(v?"?v="+encodeURIComponent(v):""));if(!res.ok)throw Error("HTTP "+res.status);return res.json();}});}
   const {data:d,source}=await catalogueLoader.load({invalidate});
   if(d.schema!==1||!d.items||!Array.isArray(d.nodes)||!d.nodes.length||!d.nodes.every(n=>[...n.items,...n.hiddenItems].every(id=>d.items[id])))throw Error("Nieprawidłowy indeks");const next=d;
-  $("catalogueSource").textContent=source==="sqlite"?"Źródło: lokalna baza SQLite":"Źródło: dotychczasowy indeks";
+  $("catalogueSource").textContent=source==="sqlite"?"":"Źródło: dotychczasowy indeks";
   if(data===next){marketLabel();cancelRank();render();return true;}
   closeMarket();closeCalendar();cancelRank();data=next;marketLabel();render();return true;
  }catch(e){$("status").textContent="Nie udało się wczytać złóż: "+e.message;return false;}

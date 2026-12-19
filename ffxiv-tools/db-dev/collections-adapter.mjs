@@ -3,6 +3,16 @@ const sourceTypes={Achievement:"Osiągnięcia",Quest:"Zadania",Crafting:"Craft",
 function collectionKind(kind){return Object.hasOwn(sourceTypes,kind)?sourceTypes[kind]:kind||"Inne źródła";}
 const cleanText=v=>typeof v==="string"?v.trim():"";
 function assetURL(v){const s=cleanText(v);if(s.startsWith("https://"))return s;if(s.startsWith("/")&&!s.startsWith("//"))return "https://ffxivcollect.com"+s;return "";}
+function sourceEntries(raw){
+ const explicit=Array.isArray(raw.sources)?raw.sources:[];
+ if(explicit.length)return explicit;
+ const description=cleanText(raw.description),achievement=raw.achievement;
+ if(achievement&&typeof achievement==="object"){
+  const name=cleanText(achievement.name),condition=cleanText(achievement.description);
+  return name||condition?[{type:"Achievement",text:[name,condition].filter(Boolean).join(" · ")}]:[];
+ }
+ return description&&raw.category&&raw.type?[{type:"Achievement",text:description}]:[];
+}
 export function normalizeCatalogue(payload){
  if(!payload||!Array.isArray(payload.results)||payload.count!==payload.results.length)throw Error("Niepełny katalog.");
  const seen=new Set(),rows=[];
@@ -11,7 +21,7 @@ export function normalizeCatalogue(payload){
   if(!/^[1-9][0-9]*$/.test(id)||!name||seen.has(id))throw Error("Nieprawidłowy wpis katalogu.");
   seen.add(id);
   const sources=[],kinds=[],sourceDetails=[];
-  for(const s of Array.isArray(raw.sources)?raw.sources:[]){const type=cleanText(s?.type),text=cleanText(s?.text),kind=Object.hasOwn(sourceTypes,type)?sourceTypes[type]:type;if(kind)kinds.push(kind);const label=[kind,text&&text!==kind?text:""].filter(Boolean).join(" · ");if(label){sources.push(label);sourceDetails.push({kind:kind||"Inne źródła",text:text===kind?"":text});}}
+  for(const s of sourceEntries(raw)){const type=cleanText(s?.type),text=cleanText(s?.text),kind=Object.hasOwn(sourceTypes,type)?sourceTypes[type]:type;if(kind)kinds.push(kind);const label=[kind,text&&text!==kind?text:""].filter(Boolean).join(" · ");if(label){sources.push(label);sourceDetails.push({kind:kind||"Inne źródła",text:text===kind?"":text});}}
   const icon=assetURL(raw.icon),image=assetURL(raw.image)||icon;
   rows.push({id,name,sources:[...new Set(sources)],kinds:[...new Set(kinds)],sourceDetails:[...new Map(sourceDetails.map(s=>[JSON.stringify(s),s])).values()],icon,image,description:cleanText(raw.description),itemId:Number.isSafeInteger(raw.item_id)&&raw.item_id>0?raw.item_id:null,tradeable:raw.tradeable===true});
  }
