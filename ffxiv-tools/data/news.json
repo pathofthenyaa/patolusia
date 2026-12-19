@@ -1,14 +1,34 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-19T10:20:55.677657Z",
+  "generatedAt": "2026-12-19T15:04:04.977864Z",
   "items": [
+    {
+      "id": "575d3817adcc7cc00e99cb20caf4c937b4a8b935",
+      "title": "[Maintenance]Companion App Emergency Maintenance (Dec. 18)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/575d3817adcc7cc00e99cb20caf4c937b4a8b935",
+      "category": "maintenance",
+      "tag": "[Maintenance]",
+      "date": "12/18/2026",
+      "image": "",
+      "body": "We will be performing emergency maintenance on the FINAL FANTASY XIV Companion App at the time below, during which the app will be inaccessible.\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 18, 2026 12:00 a.m. to 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nBug fixes\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App"
+    },
+    {
+      "id": "e136efd7d402e9ffaf9b6965c217bfed2cde6b2b",
+      "title": "Companion App Updated (Dec. 18)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/e136efd7d402e9ffaf9b6965c217bfed2cde6b2b",
+      "category": "updates",
+      "tag": "",
+      "date": "12/18/2026",
+      "image": "",
+      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nDec. 18, 2026 2:00 a.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: None\n\n・Android Version: None\n\n*Since this is only a server update, there is no app release.\n\n[Update Details]\n\n■Addressed the following issue:\n\n- In the “Party Recruitment” section, if you entered a text string containing hiragana or kanji in the “Contains this text” search setting, turned push notifications ON, and marked the listing as a favorite, notifications were received for recruitment posts even if they contained just one of the hiragana or kanji characters from the string you entered, and not the entire string."
+    },
     {
       "id": "a6679b8ce441624e57421a2f6ddcc1b8b22acf5d",
       "title": "Save 60% on the Complete Edition and Dawntrail for a Limited Time!",
       "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/a6679b8ce441624e57421a2f6ddcc1b8b22acf5d",
       "category": "topics",
       "tag": "",
-      "date": "-",
+      "date": "12/17/2026",
       "image": "https://img.finalfantasyxiv.com/t/a6679b8ce441624e57421a2f6ddcc1b8b22acf5d.jpg?1797531533",
       "body": "Are you ready to hit the Road to Evercold? Now's your chance to pick up the Complete Edition or Dawntrail at 60% off for a limited time. Begin your journey through the Hydaelyn and Zodiark Saga with the Complete Edition or set sail for the Godless Realms Saga with Dawntrail!"
     },
@@ -18,7 +38,7 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/e7bcf025860a60696723d28b74f6de2f0bbf4a22",
       "category": "topics",
       "tag": "",
-      "date": "-",
+      "date": "12/17/2026",
       "image": "https://img.finalfantasyxiv.com/t/e7bcf025860a60696723d28b74f6de2f0bbf4a22.png?1797494384",
       "body": "The latest episode of the North American Community team's Duty Commenced live show has been archived and is now available to view! Couldn't join the team live this time? No problem! The episode is available to watch on YouTube!\n\nIn this episode, the Community team wrapped up their final stream of the year with some Starlight Celebration cheer!"
     },
@@ -28,99 +48,9 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/662d519124b3bfeba526bedaf6c2a4919a762aa1",
       "category": "topics",
       "tag": "",
-      "date": "-",
+      "date": "12/17/2026",
       "image": "https://img.finalfantasyxiv.com/t/662d519124b3bfeba526bedaf6c2a4919a762aa1.png?1797490929",
       "body": "New optional items will be added to the FINAL FANTASY XIV Online Store starting Thursday, December 17, 2026 at around 12:00 a.m. (PST).\n\nWe’re also hosting a limited-time sale on a selection of attire, mounts, and Fantasia, so don’t miss out!"
-    },
-    {
-      "id": "97533ece4125f0194f18ce2692541f808a461f73",
-      "title": "FINAL FANTASY XIV: Dawntrail | The Art of Succession -Relics of Eternity- Now Available!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/97533ece4125f0194f18ce2692541f808a461f73",
-      "category": "topics",
-      "tag": "",
-      "date": "-",
-      "image": "https://img.finalfantasyxiv.com/t/97533ece4125f0194f18ce2692541f808a461f73.png?1797321951",
-      "body": "We are pleased to announce the release of the second Dawntrail art book, FINAL FANTASY XIV: DAWNTRAIL | The Art of Succession -Relics of Eternity-!\n\nThis collector's quality art book offers a wealth of illustrations depicting characters, environments, equipment, and more. The Art of Succession -Relics of Eternity- primarily covers content from Patch 7.1 through Patch 7.5, including The Arcadion, Echoes of Vana’diel, and Cosmic Exploration. \n\nRelive your journey across Tural with these exquisite visuals!"
-    },
-    {
-      "id": "0ad7c02a9d727161c52ac6ebe5de2008fbca0099",
-      "title": "Evercold 7-inch Vinyl Single Pre-orders Available from Square Enix Store Plus!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/0ad7c02a9d727161c52ac6ebe5de2008fbca0099",
-      "category": "topics",
-      "tag": "",
-      "date": "-",
-      "image": "https://img.finalfantasyxiv.com/t/0ad7c02a9d727161c52ac6ebe5de2008fbca0099.jpg?1796972285",
-      "body": "Pre-orders for the Evercold 7-inch Vinyl Single are now available for Asia and Oceania from Square Enix Store Plus!\n\nProduced by FFXIV's very own THE PRIMALS and featuring guest vocals by Jason Charles Miller and Amanda Achen, the record features two tracks: the full opening trailer version of “Evercold”, and “Evercold -1.0”, an edited version centered around new themes. A download code for the MP3 tracks is included, so you can enjoy the music even without a record player.\n\nThe cover art is also a completely new illustration created exclusively by the FFXIV art team!\n\nVisit the Square Enix Store Plus website."
-    },
-    {
-      "id": "d92fc76755400f37d9c955a40711231c3bd208b5",
-      "title": "Additional Eorzean Symphony World Tour Performances Announced!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/d92fc76755400f37d9c955a40711231c3bd208b5",
-      "category": "topics",
-      "tag": "",
-      "date": "-",
-      "image": "https://img.finalfantasyxiv.com/t/d92fc76755400f37d9c955a40711231c3bd208b5.png?1796923173",
-      "body": "Due to overwhelming demand, additional performances have been added to the FINAL FANTASY XIV ORCHESTRA CONCERT -Eorzean Symphony- world tour! Tickets for these new performances will go live on Thursday, December 17!"
-    },
-    {
-      "id": "e49cb16993867b4bea7624e0ffe3a94a7fd3aca8",
-      "title": "Starlight Celebration Begins December 17!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/e49cb16993867b4bea7624e0ffe3a94a7fd3aca8",
-      "category": "topics",
-      "tag": "",
-      "date": "-",
-      "image": "https://img.finalfantasyxiv.com/t/e49cb16993867b4bea7624e0ffe3a94a7fd3aca8.jpg?1796889520",
-      "body": "Wintry weather has settled in across the realm, and it's time once more for the Starlight Celebration! With the Starlight Stalls opening their doors and cities and neighborhoods sparkling with merry illuminations, come revel in this season of festive cheer!"
-    },
-    {
-      "id": "ed0c790ccc9a9d3118bd2f7edb9752152249e2c6",
-      "title": "Join us for Duty Commenced on December 16!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/ed0c790ccc9a9d3118bd2f7edb9752152249e2c6",
-      "category": "topics",
-      "tag": "",
-      "date": "-",
-      "image": "https://img.finalfantasyxiv.com/t/ed0c790ccc9a9d3118bd2f7edb9752152249e2c6.png?1796802876",
-      "body": "The next episode of Duty Commenced, the North American Community team's live show, is set for Wednesday, December 16. Join the Community team as they hold their final show of the year and celebrate the upcoming Starlight Celebration! As always, there will be a showcase of the latest entries for Community Commendations and giveaways!\n\nRead on for details."
-    },
-    {
-      "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
-      "title": "Ceremony of Eternal Bonding Reservation Restrictions",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/d969ac04b0e575d8099775da448c8d4b1d07e380",
-      "category": "notices",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "Maintenance may cause your reserved Ceremony of Eternal Bonding to be cancelled, requiring a reservation for another date.\n\nWe ask that you please consider the information below before making your Ceremony of Eternal Bonding reservation.\n\n[Possible Maintenance]\n\n・Sometime between Dec. 14, 2026 8:00 p.m. and Dec. 15, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 15, 2026 8:00 p.m. and Dec. 16, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 16, 2026 8:00 p.m. and Dec. 17, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 21, 2026 8:00 p.m. and Dec. 22, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 22, 2026 8:00 p.m. and Dec. 23, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 23, 2026 8:00 p.m. and Dec. 24, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 28, 2026 8:00 p.m. and Dec. 29, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 29, 2026 8:00 p.m. and Dec. 30, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 30, 2026 8:00 p.m. and Dec. 31, 2026 3:00 a.m. (PST)\n\n*Subject to change.\n\n*Emergency maintenance may occur outside of the times listed above.\n\n[Confirmed Maintenance]\n\n・None\n\n*Please reschedule if your reserved Ceremony of Eternal Bonding overlaps with confirmed maintenance.\n\n[Reservations Affected by Maintenance and Server Outages]\n\n*As of February 2018, reservations scheduled to be held post maintenance or server outages will remain valid and no longer need to be rescheduled."
-    },
-    {
-      "id": "a9a69ce0a631fade329d628fc92e047712617b25",
-      "title": "[Important]Precautions for Guarding Against Unauthorized Account Access",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/a9a69ce0a631fade329d628fc92e047712617b25",
-      "category": "notices",
-      "tag": "[Important]",
-      "date": "-",
-      "image": "",
-      "body": "We have confirmed instances of unauthorized access to Square Enix accounts by third parties using a combination of email addresses/account IDs and passwords that appear to have been obtained from other online services of other companies.\n\nUsing the same email address/account ID and password combination for your Square Enix account as you do for other online services increases the possibility of a third party gaining unauthorized access to your Square Enix account. Furthermore, even if your email address/account ID and password combination is not identical to those used for other services, there is still a high risk of your account being compromised if your password contains easily discernible patterns of characters or numbers or your date of birth.\n\nShould you happen to be using the same email address/account ID and password combination on your Square Enix account as you do for another service, or if you are using a password that can be easily guessed, we strongly recommend changing your password immediately.\n\n■ Resetting your Square Enix Password\n\nhttps://sqex.to/hpxjY\n\nWe are mitigating the effect of the attack by restricting access to accounts that we believe may have been compromised by unauthorized users. If your Square Enix account login has been restricted, an email will be sent to the email address registered to your Square Enix account with instructions on resetting your password.\n\n* Learn more about login restrictions: https://sqex.to/v7ekB\n\n■ One-Time Passwords\n\nOne-Time Passwords are temporary verifications which authenticate a user for a single login, making them highly effective against unauthorized access. We strongly recommend the use of One-Time Passwords in conjunction with your login ID and password for increased security against unauthorized access.\n\n* Learn more about One-Time Passwords: https://sqex.to/Wic4d\n\nShould we continue to experience rising numbers of unauthorized access attempts, a password reset for all Square Enix accounts may be initiated. We would like to remind all users to be mindful of their account security in order to protect personal information and data."
-    },
-    {
-      "id": "f8be2a5d6092fdc550f7f4fb7c2618d81f23a641",
-      "title": "[Important]Important Notice about Software Tokens and Software Authenticators (Sep. 15)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/f8be2a5d6092fdc550f7f4fb7c2618d81f23a641",
-      "category": "notices",
-      "tag": "[Important]",
-      "date": "-",
-      "image": "",
-      "body": "This is a notice to all customers who use a Software Token or Software Authenticator.\n\nIf you are using a Software Token or Software Authenticator (Google Authenticator, Microsoft Authenticator, etc.) on your smartphone and decide to switch to a new phone or delete the app, you will need to use an Emergency Removal Password to remove your Software Token/Software Authenticator from the old device, after which you must re-register the app to your new device. If you are planning on switching phones or deleting the application, please be sure you have your Emergency Removal Password at hand first.\n\n*In the case you cannot perform an emergency removal of the Software Token/Software Authenticator, you will no longer be able to log in to or use the various services related to your applicable Square Enix account.\n\n*New registrations for Software Tokens have closed as of November 21, 2023, so please use Software Authenticator Apps or Square Enix Security Tokens (Key Ring Type) after performing the Emergency Removal.\n\nHow to confirm your Emergency Removal Password\n\n(1) Log in to the Square Enix Account Management System.\n\nSquare Enix Account Management System:\n\nhttps://sqex.to/fHa\n\n(2) After you have logged into the Square Enix Account Management System, your Emergency Removal Password will be displayed under “Token Usage Status” below the “Square Enix Account Information” section.\n\n*The Emergency Removal Password is a one-time password that changes after each use. After you have used it, you must log into the Square Enix Account Management System again to obtain your new one-time Emergency Removal Password.\n\nBefore you switch phones or delete the application, please be sure to follow the above steps to confirm and store your Emergency Removal Password in a safe place. After you have switched phones or deleted your application, this password will be necessary to perform the Emergency Removal of the Software Token/Software Authenticator registered to your old device.\n\nHow to perform an emergency removal of your Software Token/Software Authenticator\n\n(1) Go to the Software Token/Software Authenticator Emergency Removal page and enter your Square Enix ID and password and your Emergency Removal Password.\n\nSoftware Token Emergency Removal page:\n\nhttps://sqex.to/GPE\n\n(2) An email containing the Software Token/Software Authenticator removal URL will be sent to the email address registered to your Square Enix account.\n\n(3) Click on the URL to remove your Software Token/Software Authenticator\n\n* Note that the URL will expire after 60 minutes. Please be sure to click on it and complete the removal of your Software Token/Software Authenticator before it expires.\n\nHow to Re-register your Software Token/Software Authenticator\n\nPlease visit the links below for step-by-step instructions on re-registering your app and purchasing a Square Enix Security Token.\n\n*New registrations for Software Tokens have closed as of November 21, 2023, so they may no longer be used after an Emergency Removal.\n\nPlease use Software Authenticator Apps or Square Enix Security Tokens (Key Ring Type).\n\n[Software Authenticator] https://sqex.to/2HJDL\n\n[Purchase Square Enix Security Tokens (Key Ring Type)] https://sqex.to/451zR\n\nIf you have lost your Emergency Removal Password or are unable to perform the emergency removal of the Software Token or Software Authenticator yourself, the Support Center will be able to remove it for you once account ownership is verified. Please review the FAQ below for further details.\n\nHow do I remove the Square Enix Security Token from my account?\n\nhttps://sqex.to/mVZ\n\nIf you have any questions or concerns regarding the steps described in this announcement, please contact the Square Enix Support Center.\n\nSquare Enix Support Center\n\nhttps://sqex.to/s5G9O"
-    },
-    {
-      "id": "3086e92af4c4b8322d4725dbf51dc1b33478ad24",
-      "title": "[Important]Be Wary of Phishing Attempts via In-game Messages",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/3086e92af4c4b8322d4725dbf51dc1b33478ad24",
-      "category": "notices",
-      "tag": "[Important]",
-      "date": "-",
-      "image": "",
-      "body": "As we have mentioned in the past, we have confirmed that certain individuals are attempting to direct players to fake login websites imitating the Square Enix Account Management System or FINAL FANTASY XIV-related websites in an effort to steal (also known as “phishing”) information such as Square Enix Account ID and password, as well as date of birth.\n\nThe following are some recent examples of Tell messages which direct random players to scamming websites by pretending to invite them to a campaign on the official forums.\n\n-----------------------------------------------------------------------------\n\nExample 1: \n\n300M raffle giveaway starting in 15mins, post a number 1-30 on the FFXIV forum thread to enter: https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nExample 2: \n\nNext mount update https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nExample 3: \n\n2 free mounts https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nThe fake URL is pretending to link to the official forum, but has an unusual string of characters in the ■. The URL for our official forums is [https://forum.square-enix.com/ffxiv/].\n\nExample 4: \n\n300M raffle giveaway starting in 15mins: twitch.tv/■■■■■\n\nSome phishing methods direct users to external websites such as Twitch, then redirect them to a fake forum link from there.\n\n -----------------------------------------------------------------------------\n\nWe have confirmed that even accounts using one-time passwords are susceptible to these scams. Since these fake websites require you to enter your one-time password as well, this allows scammers to gain access to your Square Enix account, password, and one-time password. Although one-time passwords are meant to be used only once, entering a one-time password into a fake website merely exposes it to the scammers and does not count as having been used. Scammers can then use the stolen one-time password to log in to your account.\n\nThe examples above are just some of the characteristics of scams we have confirmed. However, it is highly likely that scammers will continuously change their phishing methods. Whenever a website asks for your account information, please exercise caution and verify that you are not entering sensitive account information into a fake website.\n\nPlease  review the following “Be Wary of Suspicious URLs and Websites” page for additional information:\n\nhttps://sqex.to/zraqE \n\n* Please review the following \"Warning Concerning the Security of Your Account\" page below:\n\nhttps://sqex.to/kWj2b \n\nIn order to protect your data and personal information, we urge everyone to be cautious when handling account information such as their Square Enix ID and password."
     },
     {
       "id": "880f72d47b3e39768a16d5458d4b140073e8a49b",
@@ -128,199 +58,9 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/880f72d47b3e39768a16d5458d4b140073e8a49b",
       "category": "notices",
       "tag": "",
-      "date": "-",
+      "date": "12/17/2026",
       "image": "",
       "body": "Real money trading (RMT) and other illicit activities upset the balance of the game and, as such, are prohibited under the Terms of Service.\n\nBecause we have confirmed the existence of players who are engaging in these illicit activities, we have taken the actions listed below.\n\nTime Period: Dec. 10, 2026 to Dec. 16, 2026\n\n・Participation in RMT/prohibited activities\n\n　・Accounts terminated: 174\n\n　・Accounts temporarily suspended: 14\n\n・Botting activity (excluding RMT vendors)\n\n　・Accounts terminated: 3\n\n　・Accounts temporarily suspended: 47\n\n*Botting activity by RMT vendors has been included under \"Participation in RMT/prohibited activities.\"\n\n・RMT advertising\n\n　・Accounts terminated: 1,913\n\nPlayers who discover any confirmed cheats should, under no circumstances, exploit or disseminate such information. Instead, we ask that players file a report by using the in-game command [System Menu] -> [Support Desk] -> [Contact Us] -> [Report Cheating].\n\nIn addition, any witnessed RMT advertisement can be reported by right clicking the character name in the chat log and selecting the menu [Report] -> [Report RMT Activity]. \n\nThe report will be processed automatically, and if determined to fall under RMT advertising, the reported character's comments will be restricted.\n\nWe will continue to take stringent disciplinary action against any accounts with confirmed involvement in RMT/illicit activity; players should take care to steer clear of any activity that violates the Terms of Service."
-    },
-    {
-      "id": "7936c7f5553fee8c822bc269e1c1e5c06e492207",
-      "title": "Actions Taken Against In-Game RMT & Other Illicit Activities (Dec. 10)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/7936c7f5553fee8c822bc269e1c1e5c06e492207",
-      "category": "notices",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "Real money trading (RMT) and other illicit activities upset the balance of the game and, as such, are prohibited under the Terms of Service.\n\nBecause we have confirmed the existence of players who are engaging in these illicit activities, we have taken the actions listed below.\n\nTime Period: Dec. 3, 2026 to Dec. 9, 2026\n\n・Participation in RMT/prohibited activities\n\n　・Accounts terminated: 176\n\n　・Accounts temporarily suspended: 14\n\n・Botting activity (excluding RMT vendors)\n\n　・Accounts terminated: 5\n\n　・Accounts temporarily suspended: 48\n\n*Botting activity by RMT vendors has been included under \"Participation in RMT/prohibited activities.\"\n\n・RMT advertising\n\n　・Accounts terminated: 1,305\n\nPlayers who discover any confirmed cheats should, under no circumstances, exploit or disseminate such information. Instead, we ask that players file a report by using the in-game command [System Menu] -> [Support Desk] -> [Contact Us] -> [Report Cheating].\n\nIn addition, any witnessed RMT advertisement can be reported by right clicking the character name in the chat log and selecting the menu [Report] -> [Report RMT Activity]. \n\nThe report will be processed automatically, and if determined to fall under RMT advertising, the reported character's comments will be restricted.\n\nWe will continue to take stringent disciplinary action against any accounts with confirmed involvement in RMT/illicit activity; players should take care to steer clear of any activity that violates the Terms of Service."
-    },
-    {
-      "id": "6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
-      "title": "Regarding Changes in Congested/Preferred Worlds (Dec. 7)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
-      "category": "notices",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "We thank you for your consideration and understanding as we continue our World population balancing incentives.\n\nThe status of the following Worlds has been changed today.\n\n■Japanese Data Center\n\n▼Changed to Congested World\n\nAnima\n\nChocobo\n\nHades\n\nMasamune\n\n▼Changed to Standard World\n\nCarbuncle\n\nKujata\n\nRamuh\n\nShinryu\n\nTiamat\n\nUltima\n\nYojimbo\n\n▼Changed to Preferred World\n\nAtomos\n\nDurandal\n\nGaruda\n\nGungnir\n\nIfrit\n\n■North American Data Center\n\n▼Changed to Congested World\n\nAdamantoise\n\nBalmung\n\nBehemoth\n\nBrynhildr\n\nFaerie\n\nFamfrit\n\nJenova\n\nMalboro\n\nMateus\n\nMidgardsormr\n\n▼Changed to Standard World\n\nMaduin\n\nMarilith\n\nRafflesia\n\nSeraph\n\n▼Changed to Preferred World\n\nGolem\n\nHalicarnassus\n\nKraken\n\n■European Data Center\n\n▼Changed to Standard World\n\nLich\n\nLouisoix\n\nPhantom\n\nSagittarius\n\nZodiark\n\n▼Changed to Preferred World\n\nAlpha\n\nCerberus\n\nOmega\n\nSpriggan\n\nTwintania\n\nFor the current status of character creation restrictions and congested/preferred Worlds, please check the link below.\n\nhttps://sqex.to/8NpKp\n\nWe will continue to observe the number of players logged in and change the status of Worlds periodically in order to balance the population among Worlds. Please check the following link for more information regarding our population balancing incentives\n\nhttps://sqex.to/Sn9"
-    },
-    {
-      "id": "5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
-      "title": "End of macOS Sonoma Support (Dec. 7)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
-      "category": "notices",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "Thank you for your continued support of FINAL FANTASY XIV.\n\nFINAL FANTASY XIV will end support for macOS Sonoma on Thursday, February 18, 2027. It will be possible to launch and continue playing FINAL FANTASY XIV on macOS Sonoma following the end of support, but as a rule, any issues that occur on this OS cannot be resolved through the FINAL FANTASY XIV client. Assistance generally cannot be given for issues that are caused by macOS Sonoma as functionality will no longer be guaranteed.\n\nThank you for your understanding and cooperation."
-    },
-    {
-      "id": "575d3817adcc7cc00e99cb20caf4c937b4a8b935",
-      "title": "[Maintenance]Companion App Emergency Maintenance (Dec. 18)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/575d3817adcc7cc00e99cb20caf4c937b4a8b935",
-      "category": "maintenance",
-      "tag": "[Maintenance]",
-      "date": "-",
-      "image": "",
-      "body": "We will be performing emergency maintenance on the FINAL FANTASY XIV Companion App at the time below, during which the app will be inaccessible.\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 18, 2026 12:00 a.m. to 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nBug fixes\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App"
-    },
-    {
-      "id": "b91aee555c59ca6274eee22e3275f1135d936cd1",
-      "title": "[Follow-up]COMPANION App Maintenance (Dec. 14): Follow-up",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b91aee555c59ca6274eee22e3275f1135d936cd1",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "-",
-      "image": "",
-      "body": "The ongoing maintenance on the FINAL FANTASY XIV COMPANION app is now scheduled to end at Dec. 15, 2026 12:30 a.m. (PST).\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 14, 2026 8:00 p.m. to Dec. 15, 2026 12:30 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
-    },
-    {
-      "id": "0e1a292353cd47cdbeac4f9ef26b06d10ca45fdd",
-      "title": "[Maintenance]Online Store / Mog Station Maintenance (Dec. 16)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/0e1a292353cd47cdbeac4f9ef26b06d10ca45fdd",
-      "category": "maintenance",
-      "tag": "[Maintenance]",
-      "date": "-",
-      "image": "",
-      "body": "Maintenance on the Online Store and Mog Station will take place at the following time, during which users may be unable to use the services listed below.\n\n・Online Store\n\n・The following Mog Station services:\n\n   - Character Renaming Service\n\n   - Item code/Gift code entry\n\n   - Upgrading from the Free Trial to the full version of the game\n\n   - Adding a new service account\n\n   - Adding expansion packages\n\n   - Adding other platforms\n\nWe apologize for any inconvenience this may cause, and we thank you for your understanding.\n\n[Date & Time]\n\nDec. 16, 2026 11:00 p.m. to Dec. 17, 2026 12:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Services]\n\n- Online Store\n\n- Mog Station"
-    },
-    {
-      "id": "0fbf294ef964b39ad28fdcecbe89a79e89ea5a4e",
-      "title": "[Maintenance]COMPANION App Maintenance (Dec. 14)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/0fbf294ef964b39ad28fdcecbe89a79e89ea5a4e",
-      "category": "maintenance",
-      "tag": "[Maintenance]",
-      "date": "-",
-      "image": "",
-      "body": "FINAL FANTASY XIV COMPANION app maintenance will take place at the time below, during which the app will be inaccessible.\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 14, 2026 8:00 p.m. to Dec. 15, 2026 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
-    },
-    {
-      "id": "b883eb06be80ed1fec998a633b1aa0d9db4f0af2",
-      "title": "[Follow-up]COMPANION App Maintenance (Dec. 7-8): Follow-up",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b883eb06be80ed1fec998a633b1aa0d9db4f0af2",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "-",
-      "image": "",
-      "body": "The ongoing maintenance on the FINAL FANTASY XIV COMPANION app is now scheduled to end at Dec. 8, 2026 12:40 a.m. (PST).\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n■ Characters Belonging to worlds on the Oceania Data Center\n\n[Date & Time]\n\nDec. 7, 2026 2:00 a.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n■Characters belonging to worlds on the Japan, North America, and Europe Data Centers\n\n[Date & Time]\n\nDec. 7, 2026 8:00 p.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n*Completion times are subject to change.\n\n[Details]\n\nSystem Maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
-    },
-    {
-      "id": "168aac285753bd371ac56d7605649b5db20391a9",
-      "title": "[Follow-up]All Worlds Maintenance for the Oceanian Data Center Relocation (Dec. 7-8): Follow-up",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/168aac285753bd371ac56d7605649b5db20391a9",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "-",
-      "image": "",
-      "body": "The maintenance that is currently underway on all Worlds is now scheduled to end at approximately 12:40 a.m. on Dec. 8, 2026.\n\nWe apologize for any inconvenience this may cause, and we thank you for your understanding.\n\n■Worlds on the Oceania Data Center\n\n[Date & Time]\n\nDec. 7, 2026 2:00 a.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n■Worlds on the Japan, North America, and Europe Data Centers\n\n[Date & Time]\n\nDec. 7, 2026 8:00 p.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- FINAL FANTASY XIV"
-    },
-    {
-      "id": "dd8c17f081f23b26472396b7628161a936ba9447",
-      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Follow-up",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/dd8c17f081f23b26472396b7628161a936ba9447",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "-",
-      "image": "",
-      "body": "The ongoing maintenance is now scheduled to end earlier than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause and thank you for your patience.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to 10:30 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- The Lodestone"
-    },
-    {
-      "id": "fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
-      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Late Completion Time",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "-",
-      "image": "",
-      "body": "The ongoing maintenance is now scheduled to end later than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to Dec. 8, 2026 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nThe Lodestone maintenance in conjunction with the Oceania data center relocation\n\n[Affected Service]\n\n- The Lodestone"
-    },
-    {
-      "id": "e136efd7d402e9ffaf9b6965c217bfed2cde6b2b",
-      "title": "Companion App Updated (Dec. 18)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/e136efd7d402e9ffaf9b6965c217bfed2cde6b2b",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nDec. 18, 2026 2:00 a.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: None\n\n・Android Version: None\n\n*Since this is only a server update, there is no app release.\n\n[Update Details]\n\n■Addressed the following issue:\n\n- In the “Party Recruitment” section, if you entered a text string containing hiragana or kanji in the “Contains this text” search setting, turned push notifications ON, and marked the listing as a favorite, notifications were received for recruitment posts even if they contained just one of the hiragana or kanji characters from the string you entered, and not the entire string."
-    },
-    {
-      "id": "a355ca071d6a7faaa52a1d35decd306b7c427494",
-      "title": "Companion App Updated (Dec. 14)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/a355ca071d6a7faaa52a1d35decd306b7c427494",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nDec. 14, 2026 11:00 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: 2.6.0\n\n・Android Version: 2.6.0\n\n[Update Details]\n\n■Party Finder listings can now be viewed in the companion app.\n\nYou can view current Party Finder listings even when you are not logged in to the game.\n\nTo use this feature, select the customize button in the upper-left corner of the home screen and add Party Finder to the menu.\n\n*Only Party Finder listings from the physical data center (Japan/North America/Europe/Oceania) containing the selected character's Home World will be displayed.\n\nYou can also register search criteria as favorites and enable notifications to receive push notifications when a Party Finder listing matching those criteria is posted."
-    },
-    {
-      "id": "37232703311af5890f1101cf4f7e83637681d211",
-      "title": "FINAL FANTASY XIV Updated (Nov. 30)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/37232703311af5890f1101cf4f7e83637681d211",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nNov. 30, 2026 11:13 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV \n\n[Update Details]\n\nFINAL FANTASY XIV Hotfixes (Nov. 30, 2026)\n\n■ The following issues have been addressed:\n\n・In certain cutscenes, the NPC Visna would blink unnaturally.\n\n・In the FINAL FANTASY XVI crossover event \"The Path Infernal,\" the mark on the NPC Clive’s cheek was the incorrect color.\n\n・In the battle content \"Crucible of the Unbroken\", the “Board Layout\" window failed to appear upon entering an enemy space, preventing progression.\n\n・In the battle content \"Crucible of the Unbroken,\" after Temporal Sand was activated during an enemy move, a familiar revived immediately beforehand using blessed horn would revert to being incapacitated.\n\n・In \"Keybound Brawler,\" the party list was displayed when it should not have been.\n\n・In the Duty Finder, selecting \"View Party Finder\" for \"Triple Triad: Battlehall\" while in an alliance would cause the client to crash."
-    },
-    {
-      "id": "ced4dc7698b0dd47b8508c34b9e671f2737055e6",
-      "title": "Online Store / Mog Station Updated (Nov. 23)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/ced4dc7698b0dd47b8508c34b9e671f2737055e6",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "The Online Store and Mog Station were updated at the time below.\n\n[Date & Time]\n\nNov. 23, 2026 10:00 p.m. (PST)\n\n[Affected Services]\n\n- Online Store\n\n- Mog Station\n\n[Details]\n\n■ The following updates have been implemented.\n\nMog Station\n\n- Amazon Pay can now be used for recurring payments, including the purchase of additional subscription time.\n\n- When multiple platform versions, including the Xbox Series X|S and Nintendo Switch™ 2 versions, are registered to a single service account, the platform selection menu will now be displayed on the left side of the page by default. \n\nOnline Store\n\n- When selecting the recipient for all items, the process can now be completed simply by selecting the intended character from the pulldown menu."
-    },
-    {
-      "id": "b75c192921b9689afee5d1f1eaa0105d086a9fac",
-      "title": "Companion App Updated (Nov. 12)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b75c192921b9689afee5d1f1eaa0105d086a9fac",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nNov. 12, 2026 8:00 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: 2.5.8\n\n・Android Version: None\n\n[Update Details]\n\n■Security update (iOS version only)"
-    },
-    {
-      "id": "f81312e08e25d84e294689be058b88f976723f07",
-      "title": "The Lodestone Updated (Nov. 10)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/f81312e08e25d84e294689be058b88f976723f07",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "The Lodestone was updated at the time below.\n\n[Date & Time]\n\nNov. 10, 2026 1:45 a.m. (PST)\n\n[Affected Service]\n\n- The Lodestone\n\n[Update Details]\n\nPlease follow the link below for update details:\n\nhttps://sqex.to/6rW"
-    },
-    {
-      "id": "18ea9b5e8dba3105d89aa629aa6d09684e001706",
-      "title": "FINAL FANTASY XIV Updated (Nov. 9)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/18ea9b5e8dba3105d89aa629aa6d09684e001706",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nNov. 9, 2026 8:12 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV\n\n[Update Details]\n\nPlease follow the link below for update details.\n\nhttps://sqex.to/PBcLn"
-    },
-    {
-      "id": "303bb0ba6de283bd88772bd93b3db36a74053a4d",
-      "title": "FINAL FANTASY XIV Updated (Oct. 19)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/303bb0ba6de283bd88772bd93b3db36a74053a4d",
-      "category": "updates",
-      "tag": "",
-      "date": "-",
-      "image": "",
-      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nOct. 19, 2026 11:47 p.m. (PDT)\n\n[Affected Service]\n\n- FINAL FANTASY XIV \n\n[Update Details]\n\nFINAL FANTASY XIV Hotfixes (Oct. 20, 2026)\n\n■The following issues have been addressed:\n\n・In Crystalline Conflict, players were unable to register for a ranked match on the Japan Data Center unless they were on a World within the Elemental Data Center.\n\n・On the Japan Data Center, the detection of missing roles for the \"Adventurer in Need\" bonus in Duty Roulettes was incorrect.\n\n*Regarding “Duty Roulette: Mentor,” since it will take some time to fix and verify this issue, we plan to address it in a future patch."
     },
     {
       "id": "9d471bda21fe76c378cdc760953e4eea0481f638",
@@ -328,7 +68,7 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/9d471bda21fe76c378cdc760953e4eea0481f638",
       "category": "status",
       "tag": "[Recovery]",
-      "date": "-",
+      "date": "12/16/2026",
       "image": "",
       "body": "We are pleased to announce that the technical difficulties with the World listed below have been resolved. \n\nWe apologize for any inconvenience this may have caused and thank you for your patience while the matter was being addressed.\n\n[Date & Time]\n\nDec. 15, 2026 6:21 p.m. to 7:07 p.m. (PST)\n\n[Details]\n\n- Unable to access affected World.\n\n- World Visits and Data Center Travel will be unavailable for characters on the affected World. World Visits and Data Center Travel to the affected World will also be unavailable.\n\n- The Home World Transfer Service will be unavailable for characters whose Home World is the affected World. Transfers to the affected World will also be unavailable.\n\n- Players who are mid-duty on an affected World will be disconnected from the server upon exiting the duty, and will be unable to log back in until World recovery.\n\n- Unable to use free company chat when visiting another World while Home World is affected.\n\n- Unable to use some FINAL FANTASY XIV COMPANION app features while Home World is affected. Additionally, characters visiting or data center traveling to the affected World will be unable to purchase from the markets using FINAL FANTASY XIV COMPANION app.\n\n[Cause]\n\nServer equipment issue\n\n[Affected World]\n\nGaia Data Center\n\n- Ridill World"
     },
@@ -338,9 +78,169 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/7d5f48285cb06d7ad9efef0f3f32d63ac575d7a0",
       "category": "status",
       "tag": "",
-      "date": "-",
+      "date": "12/16/2026",
       "image": "",
       "body": "We are currently experiencing technical difficulties with the World below.\n\nThe issues are currently being investigated and addressed, and new updates will follow as additional information becomes available.\n\nWe apologize for any inconvenience this may be causing and thank you for your understanding.\n\n[Date & Time]\n\nFrom Dec. 15, 2026 6:21 p.m. (PST)\n\n[Details]\n\n- Unable to access affected World.\n\n- World Visits and Data Center Travel will be unavailable for characters on the affected World. World Visits and Data Center Travel to the affected World will also be unavailable.\n\n- The Home World Transfer Service will be unavailable for characters whose Home World is the affected World. Transfers to the affected World will also be unavailable.\n\n- Players who are mid-duty on an affected World will be disconnected from the server upon exiting the duty, and will be unable to log back in until World recovery.\n\n- Unable to use free company chat when visiting another World while Home World is affected.\n\n- Unable to use some FINAL FANTASY XIV COMPANION app features while Home World is affected. Additionally, characters visiting or data center traveling to the affected World will be unable to purchase from the markets using FINAL FANTASY XIV COMPANION app.\n\n[Cause]\n\nUnder investigation\n\n[Affected World]\n\nGaia Data Center\n\n- Ridill World"
+    },
+    {
+      "id": "97533ece4125f0194f18ce2692541f808a461f73",
+      "title": "FINAL FANTASY XIV: Dawntrail | The Art of Succession -Relics of Eternity- Now Available!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/97533ece4125f0194f18ce2692541f808a461f73",
+      "category": "topics",
+      "tag": "",
+      "date": "12/15/2026",
+      "image": "https://img.finalfantasyxiv.com/t/97533ece4125f0194f18ce2692541f808a461f73.png?1797321951",
+      "body": "We are pleased to announce the release of the second Dawntrail art book, FINAL FANTASY XIV: DAWNTRAIL | The Art of Succession -Relics of Eternity-!\n\nThis collector's quality art book offers a wealth of illustrations depicting characters, environments, equipment, and more. The Art of Succession -Relics of Eternity- primarily covers content from Patch 7.1 through Patch 7.5, including The Arcadion, Echoes of Vana’diel, and Cosmic Exploration. \n\nRelive your journey across Tural with these exquisite visuals!"
+    },
+    {
+      "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
+      "title": "Ceremony of Eternal Bonding Reservation Restrictions",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/d969ac04b0e575d8099775da448c8d4b1d07e380",
+      "category": "notices",
+      "tag": "",
+      "date": "12/15/2026",
+      "image": "",
+      "body": "Maintenance may cause your reserved Ceremony of Eternal Bonding to be cancelled, requiring a reservation for another date.\n\nWe ask that you please consider the information below before making your Ceremony of Eternal Bonding reservation.\n\n[Possible Maintenance]\n\n・Sometime between Dec. 14, 2026 8:00 p.m. and Dec. 15, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 15, 2026 8:00 p.m. and Dec. 16, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 16, 2026 8:00 p.m. and Dec. 17, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 21, 2026 8:00 p.m. and Dec. 22, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 22, 2026 8:00 p.m. and Dec. 23, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 23, 2026 8:00 p.m. and Dec. 24, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 28, 2026 8:00 p.m. and Dec. 29, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 29, 2026 8:00 p.m. and Dec. 30, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 30, 2026 8:00 p.m. and Dec. 31, 2026 3:00 a.m. (PST)\n\n*Subject to change.\n\n*Emergency maintenance may occur outside of the times listed above.\n\n[Confirmed Maintenance]\n\n・None\n\n*Please reschedule if your reserved Ceremony of Eternal Bonding overlaps with confirmed maintenance.\n\n[Reservations Affected by Maintenance and Server Outages]\n\n*As of February 2018, reservations scheduled to be held post maintenance or server outages will remain valid and no longer need to be rescheduled."
+    },
+    {
+      "id": "b91aee555c59ca6274eee22e3275f1135d936cd1",
+      "title": "[Follow-up]COMPANION App Maintenance (Dec. 14): Follow-up",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b91aee555c59ca6274eee22e3275f1135d936cd1",
+      "category": "maintenance",
+      "tag": "[Follow-up]",
+      "date": "12/15/2026",
+      "image": "",
+      "body": "The ongoing maintenance on the FINAL FANTASY XIV COMPANION app is now scheduled to end at Dec. 15, 2026 12:30 a.m. (PST).\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 14, 2026 8:00 p.m. to Dec. 15, 2026 12:30 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
+    },
+    {
+      "id": "0e1a292353cd47cdbeac4f9ef26b06d10ca45fdd",
+      "title": "[Maintenance]Online Store / Mog Station Maintenance (Dec. 16)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/0e1a292353cd47cdbeac4f9ef26b06d10ca45fdd",
+      "category": "maintenance",
+      "tag": "[Maintenance]",
+      "date": "12/15/2026",
+      "image": "",
+      "body": "Maintenance on the Online Store and Mog Station will take place at the following time, during which users may be unable to use the services listed below.\n\n・Online Store\n\n・The following Mog Station services:\n\n   - Character Renaming Service\n\n   - Item code/Gift code entry\n\n   - Upgrading from the Free Trial to the full version of the game\n\n   - Adding a new service account\n\n   - Adding expansion packages\n\n   - Adding other platforms\n\nWe apologize for any inconvenience this may cause, and we thank you for your understanding.\n\n[Date & Time]\n\nDec. 16, 2026 11:00 p.m. to Dec. 17, 2026 12:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Services]\n\n- Online Store\n\n- Mog Station"
+    },
+    {
+      "id": "a355ca071d6a7faaa52a1d35decd306b7c427494",
+      "title": "Companion App Updated (Dec. 14)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/a355ca071d6a7faaa52a1d35decd306b7c427494",
+      "category": "updates",
+      "tag": "",
+      "date": "12/15/2026",
+      "image": "",
+      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nDec. 14, 2026 11:00 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: 2.6.0\n\n・Android Version: 2.6.0\n\n[Update Details]\n\n■Party Finder listings can now be viewed in the companion app.\n\nYou can view current Party Finder listings even when you are not logged in to the game.\n\nTo use this feature, select the customize button in the upper-left corner of the home screen and add Party Finder to the menu.\n\n*Only Party Finder listings from the physical data center (Japan/North America/Europe/Oceania) containing the selected character's Home World will be displayed.\n\nYou can also register search criteria as favorites and enable notifications to receive push notifications when a Party Finder listing matching those criteria is posted."
+    },
+    {
+      "id": "0fbf294ef964b39ad28fdcecbe89a79e89ea5a4e",
+      "title": "[Maintenance]COMPANION App Maintenance (Dec. 14)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/0fbf294ef964b39ad28fdcecbe89a79e89ea5a4e",
+      "category": "maintenance",
+      "tag": "[Maintenance]",
+      "date": "12/13/2026",
+      "image": "",
+      "body": "FINAL FANTASY XIV COMPANION app maintenance will take place at the time below, during which the app will be inaccessible.\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 14, 2026 8:00 p.m. to Dec. 15, 2026 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nSystem maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
+    },
+    {
+      "id": "0ad7c02a9d727161c52ac6ebe5de2008fbca0099",
+      "title": "Evercold 7-inch Vinyl Single Pre-orders Available from Square Enix Store Plus!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/0ad7c02a9d727161c52ac6ebe5de2008fbca0099",
+      "category": "topics",
+      "tag": "",
+      "date": "12/11/2026",
+      "image": "https://img.finalfantasyxiv.com/t/0ad7c02a9d727161c52ac6ebe5de2008fbca0099.jpg?1796972285",
+      "body": "Pre-orders for the Evercold 7-inch Vinyl Single are now available for Asia and Oceania from Square Enix Store Plus!\n\nProduced by FFXIV's very own THE PRIMALS and featuring guest vocals by Jason Charles Miller and Amanda Achen, the record features two tracks: the full opening trailer version of “Evercold”, and “Evercold -1.0”, an edited version centered around new themes. A download code for the MP3 tracks is included, so you can enjoy the music even without a record player.\n\nThe cover art is also a completely new illustration created exclusively by the FFXIV art team!\n\nVisit the Square Enix Store Plus website."
+    },
+    {
+      "id": "d92fc76755400f37d9c955a40711231c3bd208b5",
+      "title": "Additional Eorzean Symphony World Tour Performances Announced!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/d92fc76755400f37d9c955a40711231c3bd208b5",
+      "category": "topics",
+      "tag": "",
+      "date": "12/10/2026",
+      "image": "https://img.finalfantasyxiv.com/t/d92fc76755400f37d9c955a40711231c3bd208b5.png?1796923173",
+      "body": "Due to overwhelming demand, additional performances have been added to the FINAL FANTASY XIV ORCHESTRA CONCERT -Eorzean Symphony- world tour! Tickets for these new performances will go live on Thursday, December 17!"
+    },
+    {
+      "id": "e49cb16993867b4bea7624e0ffe3a94a7fd3aca8",
+      "title": "Starlight Celebration Begins December 17!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/e49cb16993867b4bea7624e0ffe3a94a7fd3aca8",
+      "category": "topics",
+      "tag": "",
+      "date": "12/10/2026",
+      "image": "https://img.finalfantasyxiv.com/t/e49cb16993867b4bea7624e0ffe3a94a7fd3aca8.jpg?1796889520",
+      "body": "Wintry weather has settled in across the realm, and it's time once more for the Starlight Celebration! With the Starlight Stalls opening their doors and cities and neighborhoods sparkling with merry illuminations, come revel in this season of festive cheer!"
+    },
+    {
+      "id": "7936c7f5553fee8c822bc269e1c1e5c06e492207",
+      "title": "Actions Taken Against In-Game RMT & Other Illicit Activities (Dec. 10)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/7936c7f5553fee8c822bc269e1c1e5c06e492207",
+      "category": "notices",
+      "tag": "",
+      "date": "12/10/2026",
+      "image": "",
+      "body": "Real money trading (RMT) and other illicit activities upset the balance of the game and, as such, are prohibited under the Terms of Service.\n\nBecause we have confirmed the existence of players who are engaging in these illicit activities, we have taken the actions listed below.\n\nTime Period: Dec. 3, 2026 to Dec. 9, 2026\n\n・Participation in RMT/prohibited activities\n\n　・Accounts terminated: 176\n\n　・Accounts temporarily suspended: 14\n\n・Botting activity (excluding RMT vendors)\n\n　・Accounts terminated: 5\n\n　・Accounts temporarily suspended: 48\n\n*Botting activity by RMT vendors has been included under \"Participation in RMT/prohibited activities.\"\n\n・RMT advertising\n\n　・Accounts terminated: 1,305\n\nPlayers who discover any confirmed cheats should, under no circumstances, exploit or disseminate such information. Instead, we ask that players file a report by using the in-game command [System Menu] -> [Support Desk] -> [Contact Us] -> [Report Cheating].\n\nIn addition, any witnessed RMT advertisement can be reported by right clicking the character name in the chat log and selecting the menu [Report] -> [Report RMT Activity]. \n\nThe report will be processed automatically, and if determined to fall under RMT advertising, the reported character's comments will be restricted.\n\nWe will continue to take stringent disciplinary action against any accounts with confirmed involvement in RMT/illicit activity; players should take care to steer clear of any activity that violates the Terms of Service."
+    },
+    {
+      "id": "ed0c790ccc9a9d3118bd2f7edb9752152249e2c6",
+      "title": "Join us for Duty Commenced on December 16!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/ed0c790ccc9a9d3118bd2f7edb9752152249e2c6",
+      "category": "topics",
+      "tag": "",
+      "date": "12/09/2026",
+      "image": "https://img.finalfantasyxiv.com/t/ed0c790ccc9a9d3118bd2f7edb9752152249e2c6.png?1796802876",
+      "body": "The next episode of Duty Commenced, the North American Community team's live show, is set for Wednesday, December 16. Join the Community team as they hold their final show of the year and celebrate the upcoming Starlight Celebration! As always, there will be a showcase of the latest entries for Community Commendations and giveaways!\n\nRead on for details."
+    },
+    {
+      "id": "6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
+      "title": "Regarding Changes in Congested/Preferred Worlds (Dec. 7)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
+      "category": "notices",
+      "tag": "",
+      "date": "12/08/2026",
+      "image": "",
+      "body": "We thank you for your consideration and understanding as we continue our World population balancing incentives.\n\nThe status of the following Worlds has been changed today.\n\n■Japanese Data Center\n\n▼Changed to Congested World\n\nAnima\n\nChocobo\n\nHades\n\nMasamune\n\n▼Changed to Standard World\n\nCarbuncle\n\nKujata\n\nRamuh\n\nShinryu\n\nTiamat\n\nUltima\n\nYojimbo\n\n▼Changed to Preferred World\n\nAtomos\n\nDurandal\n\nGaruda\n\nGungnir\n\nIfrit\n\n■North American Data Center\n\n▼Changed to Congested World\n\nAdamantoise\n\nBalmung\n\nBehemoth\n\nBrynhildr\n\nFaerie\n\nFamfrit\n\nJenova\n\nMalboro\n\nMateus\n\nMidgardsormr\n\n▼Changed to Standard World\n\nMaduin\n\nMarilith\n\nRafflesia\n\nSeraph\n\n▼Changed to Preferred World\n\nGolem\n\nHalicarnassus\n\nKraken\n\n■European Data Center\n\n▼Changed to Standard World\n\nLich\n\nLouisoix\n\nPhantom\n\nSagittarius\n\nZodiark\n\n▼Changed to Preferred World\n\nAlpha\n\nCerberus\n\nOmega\n\nSpriggan\n\nTwintania\n\nFor the current status of character creation restrictions and congested/preferred Worlds, please check the link below.\n\nhttps://sqex.to/8NpKp\n\nWe will continue to observe the number of players logged in and change the status of Worlds periodically in order to balance the population among Worlds. Please check the following link for more information regarding our population balancing incentives\n\nhttps://sqex.to/Sn9"
+    },
+    {
+      "id": "b883eb06be80ed1fec998a633b1aa0d9db4f0af2",
+      "title": "[Follow-up]COMPANION App Maintenance (Dec. 7-8): Follow-up",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b883eb06be80ed1fec998a633b1aa0d9db4f0af2",
+      "category": "maintenance",
+      "tag": "[Follow-up]",
+      "date": "12/08/2026",
+      "image": "",
+      "body": "The ongoing maintenance on the FINAL FANTASY XIV COMPANION app is now scheduled to end at Dec. 8, 2026 12:40 a.m. (PST).\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n■ Characters Belonging to worlds on the Oceania Data Center\n\n[Date & Time]\n\nDec. 7, 2026 2:00 a.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n■Characters belonging to worlds on the Japan, North America, and Europe Data Centers\n\n[Date & Time]\n\nDec. 7, 2026 8:00 p.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n*Completion times are subject to change.\n\n[Details]\n\nSystem Maintenance\n\n[Affected Service]\n\n- FINAL FANTASY XIV COMPANION app"
+    },
+    {
+      "id": "168aac285753bd371ac56d7605649b5db20391a9",
+      "title": "[Follow-up]All Worlds Maintenance for the Oceanian Data Center Relocation (Dec. 7-8): Follow-up",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/168aac285753bd371ac56d7605649b5db20391a9",
+      "category": "maintenance",
+      "tag": "[Follow-up]",
+      "date": "12/08/2026",
+      "image": "",
+      "body": "The maintenance that is currently underway on all Worlds is now scheduled to end at approximately 12:40 a.m. on Dec. 8, 2026.\n\nWe apologize for any inconvenience this may cause, and we thank you for your understanding.\n\n■Worlds on the Oceania Data Center\n\n[Date & Time]\n\nDec. 7, 2026 2:00 a.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n■Worlds on the Japan, North America, and Europe Data Centers\n\n[Date & Time]\n\nDec. 7, 2026 8:00 p.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- FINAL FANTASY XIV"
+    },
+    {
+      "id": "dd8c17f081f23b26472396b7628161a936ba9447",
+      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Follow-up",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/dd8c17f081f23b26472396b7628161a936ba9447",
+      "category": "maintenance",
+      "tag": "[Follow-up]",
+      "date": "12/08/2026",
+      "image": "",
+      "body": "The ongoing maintenance is now scheduled to end earlier than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause and thank you for your patience.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to 10:30 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- The Lodestone"
+    },
+    {
+      "id": "fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
+      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Late Completion Time",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
+      "category": "maintenance",
+      "tag": "[Follow-up]",
+      "date": "12/08/2026",
+      "image": "",
+      "body": "The ongoing maintenance is now scheduled to end later than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to Dec. 8, 2026 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nThe Lodestone maintenance in conjunction with the Oceania data center relocation\n\n[Affected Service]\n\n- The Lodestone"
     },
     {
       "id": "7e9a51f4311b5db923c2755d9a145e4bbc369b50",
@@ -348,9 +248,19 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/7e9a51f4311b5db923c2755d9a145e4bbc369b50",
       "category": "status",
       "tag": "[Recovery]",
-      "date": "-",
+      "date": "12/08/2026",
       "image": "",
       "body": "We are pleased to announce that the Online Store technical difficulties listed below have been resolved.\n\nWe apologize for any inconvenience caused, and we thank you for your understanding.\n\n[Date & Time]\n\nFrom Dec. 7, 2026 3:00 a.m. (PST) to Dec. 8, 2026 12:40 a.m. (PST)\n\n[Details]\n\nAn error occurs during the checkout process on the online store, preventing customers from completing their purchases.\n\n[Cause]\n\nImpact of maintenance work associated with the relocation of the Oceania data center.\n\n[Affected Service]\n\n- Online Store"
+    },
+    {
+      "id": "5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
+      "title": "End of macOS Sonoma Support (Dec. 7)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
+      "category": "notices",
+      "tag": "",
+      "date": "12/07/2026",
+      "image": "",
+      "body": "Thank you for your continued support of FINAL FANTASY XIV.\n\nFINAL FANTASY XIV will end support for macOS Sonoma on Thursday, February 18, 2027. It will be possible to launch and continue playing FINAL FANTASY XIV on macOS Sonoma following the end of support, but as a rule, any issues that occur on this OS cannot be resolved through the FINAL FANTASY XIV client. Assistance generally cannot be given for issues that are caused by macOS Sonoma as functionality will no longer be guaranteed.\n\nThank you for your understanding and cooperation."
     },
     {
       "id": "29fe4dd28b1cc253c6993952f6a4611a400ab0f9",
@@ -358,7 +268,7 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/29fe4dd28b1cc253c6993952f6a4611a400ab0f9",
       "category": "status",
       "tag": "",
-      "date": "-",
+      "date": "12/07/2026",
       "image": "",
       "body": "We are currently experiencing an issue with our online store where an error occurs during the checkout process, preventing customers from completing their purchases. We are investigating the issue and working to resolve it, so we ask for your patience as we work to restore service.\n\nAs a temporary measure to address this issue, the online store has been placed in maintenance mode since approximately Dec. 7, 2026 2:13 p.m. (PST).\n\nWe apologize for any inconvenience this may cause.\n\n[Date & Time]\n\nFrom Dec. 7, 2026 3:00 a.m. (PST)\n\n[Details]\n\nAn error occurs during the checkout process on the online store, preventing customers from completing their purchases.\n\n[Cause]\n\nImpact of maintenance work associated with the relocation of the Oceania data center.\n\n[Affected Service]\n\nOnline Store customers"
     },
@@ -368,9 +278,29 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/6ae5c5c6c81fe89a5df9cbb37fe3db141da4e1d6",
       "category": "status",
       "tag": "[Recovery]",
-      "date": "-",
+      "date": "12/04/2026",
       "image": "",
       "body": "We are pleased to announce that the technical difficulties with the Worlds listed below have been resolved.\n\nWe apologize for any inconvenience these may have caused and  thank you for your patience while the matter was being addressed.\n\n[Date & Time]\n\nDec. 3, 2026 5:13 p.m. to 5:35 p.m. (PST)\n\n[Details]\n\n- Disconnections from some instanced content\n\n- Inability to log in\n\n[Cause]\n\nServer Failure\n\n[Affected Worlds]\n\nAll Oceania Data Center Worlds"
+    },
+    {
+      "id": "37232703311af5890f1101cf4f7e83637681d211",
+      "title": "FINAL FANTASY XIV Updated (Nov. 30)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/37232703311af5890f1101cf4f7e83637681d211",
+      "category": "updates",
+      "tag": "",
+      "date": "12/01/2026",
+      "image": "",
+      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nNov. 30, 2026 11:13 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV \n\n[Update Details]\n\nFINAL FANTASY XIV Hotfixes (Nov. 30, 2026)\n\n■ The following issues have been addressed:\n\n・In certain cutscenes, the NPC Visna would blink unnaturally.\n\n・In the FINAL FANTASY XVI crossover event \"The Path Infernal,\" the mark on the NPC Clive’s cheek was the incorrect color.\n\n・In the battle content \"Crucible of the Unbroken\", the “Board Layout\" window failed to appear upon entering an enemy space, preventing progression.\n\n・In the battle content \"Crucible of the Unbroken,\" after Temporal Sand was activated during an enemy move, a familiar revived immediately beforehand using blessed horn would revert to being incapacitated.\n\n・In \"Keybound Brawler,\" the party list was displayed when it should not have been.\n\n・In the Duty Finder, selecting \"View Party Finder\" for \"Triple Triad: Battlehall\" while in an alliance would cause the client to crash."
+    },
+    {
+      "id": "ced4dc7698b0dd47b8508c34b9e671f2737055e6",
+      "title": "Online Store / Mog Station Updated (Nov. 23)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/ced4dc7698b0dd47b8508c34b9e671f2737055e6",
+      "category": "updates",
+      "tag": "",
+      "date": "11/24/2026",
+      "image": "",
+      "body": "The Online Store and Mog Station were updated at the time below.\n\n[Date & Time]\n\nNov. 23, 2026 10:00 p.m. (PST)\n\n[Affected Services]\n\n- Online Store\n\n- Mog Station\n\n[Details]\n\n■ The following updates have been implemented.\n\nMog Station\n\n- Amazon Pay can now be used for recurring payments, including the purchase of additional subscription time.\n\n- When multiple platform versions, including the Xbox Series X|S and Nintendo Switch™ 2 versions, are registered to a single service account, the platform selection menu will now be displayed on the left side of the page by default. \n\nOnline Store\n\n- When selecting the recipient for all items, the process can now be completed simply by selecting the intended character from the pulldown menu."
     },
     {
       "id": "06070c9dcaff42462adfa7422f22d5aa3bfbad56",
@@ -378,7 +308,7 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/06070c9dcaff42462adfa7422f22d5aa3bfbad56",
       "category": "status",
       "tag": "[Recovery]",
-      "date": "-",
+      "date": "11/19/2026",
       "image": "",
       "body": "During the time below, we experienced technical difficulties that may have prevented users from using the Lodestone. We are pleased to announce that the technical difficulties have been resolved.\n\nAs a temporary measure in response to this issue, the login function for characters on European Data Centers on the Lodestone was placed under maintenance from Nov. 18, 2026 4:21 p.m. to 4:33 p.m. (PST). The service is now available as normal.\n\nWe apologize for any inconvenience this may have caused and thank you for your patience while the matter was being addressed.\n\n[Date & Time]\n\nNov. 18, 2026 2:02 p.m. to 4:21 p.m. (PST)\n\n[Issue Details]\n\n・Users were unable to log in when accessing the Lodestone for the first time.\n\n・The character selection screen on the Lodestone was not displaying correctly.\n\n・Character information for the European Data Centers was not updating on the Lodestone.\n\n[Cause]\n\nNetwork Technical Difficulties\n\n[Affected Service]\n\n・The Lodestone\n\n*Updated Nov. 24, 2026 11:30 p.m. (PST)\n\nAdded information regarding the cause of the issue"
     },
@@ -388,9 +318,39 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/cdca6dae1fdc2304925b713d1c05b2fd7fa478ac",
       "category": "status",
       "tag": "[Recovery]",
-      "date": "-",
+      "date": "11/15/2026",
       "image": "",
       "body": "We are pleased to announce that the technical difficulties with the JP Data Center Worlds listed below have been resolved.\n\nWe apologize for any inconvenience these may have caused and  thank you for your patience while the matter was being addressed.\n\n[Date & Time]\n\nNov. 15, 2026 5:45 to 6:20 a.m. (PST)\n\n[Details]\n\n- Disconnections from some instanced content\n\n[Cause]\n\nServer Failure\n\n[Affected Worlds]\n\nAll JP Data Center Worlds"
+    },
+    {
+      "id": "b75c192921b9689afee5d1f1eaa0105d086a9fac",
+      "title": "Companion App Updated (Nov. 12)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/b75c192921b9689afee5d1f1eaa0105d086a9fac",
+      "category": "updates",
+      "tag": "",
+      "date": "11/13/2026",
+      "image": "",
+      "body": "The FINAL FANTASY XIV Companion app was updated at the time below.\n\n[Date & Time]\n\nNov. 12, 2026 8:00 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV Companion App\n\n[Versions]\n\n・iOS Version: 2.5.8\n\n・Android Version: None\n\n[Update Details]\n\n■Security update (iOS version only)"
+    },
+    {
+      "id": "f81312e08e25d84e294689be058b88f976723f07",
+      "title": "The Lodestone Updated (Nov. 10)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/f81312e08e25d84e294689be058b88f976723f07",
+      "category": "updates",
+      "tag": "",
+      "date": "11/10/2026",
+      "image": "",
+      "body": "The Lodestone was updated at the time below.\n\n[Date & Time]\n\nNov. 10, 2026 1:45 a.m. (PST)\n\n[Affected Service]\n\n- The Lodestone\n\n[Update Details]\n\nPlease follow the link below for update details:\n\nhttps://sqex.to/6rW"
+    },
+    {
+      "id": "18ea9b5e8dba3105d89aa629aa6d09684e001706",
+      "title": "FINAL FANTASY XIV Updated (Nov. 9)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/18ea9b5e8dba3105d89aa629aa6d09684e001706",
+      "category": "updates",
+      "tag": "",
+      "date": "11/10/2026",
+      "image": "",
+      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nNov. 9, 2026 8:12 p.m. (PST)\n\n[Affected Service]\n\n- FINAL FANTASY XIV\n\n[Update Details]\n\nPlease follow the link below for update details.\n\nhttps://sqex.to/PBcLn"
     },
     {
       "id": "49900cc3c196306347c01d8408ed7564fd74642c",
@@ -398,9 +358,49 @@
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/49900cc3c196306347c01d8408ed7564fd74642c",
       "category": "status",
       "tag": "",
-      "date": "-",
+      "date": "11/09/2026",
       "image": "",
       "body": "We are currently experiencing technical difficulties causing the Home World Transfer and Data Center Travel services to be unavailable. The issue is currently under investigation, and additional information will follow as the situation develops.\n\nWe apologize for any inconvenience this may cause for our customers.\n\n[Date & Time]\n\nFrom Nov. 8, 2026 8:57 p.m. (PST)\n\n[Details]\n\n- Players are unable to use the Home World Transfer and Data Center Travel systems\n\n[Cause]\n\nUnder investigation\n\n[Affected Services]\n\n- Home World Transfer\n\n- Data Center Travel\n\n*Updated Nov. 10, 2026 2:10 a.m. (PST)\n\nThis issue was resolved during scheduled maintenance."
+    },
+    {
+      "id": "303bb0ba6de283bd88772bd93b3db36a74053a4d",
+      "title": "FINAL FANTASY XIV Updated (Oct. 19)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/303bb0ba6de283bd88772bd93b3db36a74053a4d",
+      "category": "updates",
+      "tag": "",
+      "date": "10/20/2026",
+      "image": "",
+      "body": "FINAL FANTASY XIV has been updated.\n\n*Game clients will update automatically upon launch.\n\n[Date & Time]\n\nOct. 19, 2026 11:47 p.m. (PDT)\n\n[Affected Service]\n\n- FINAL FANTASY XIV \n\n[Update Details]\n\nFINAL FANTASY XIV Hotfixes (Oct. 20, 2026)\n\n■The following issues have been addressed:\n\n・In Crystalline Conflict, players were unable to register for a ranked match on the Japan Data Center unless they were on a World within the Elemental Data Center.\n\n・On the Japan Data Center, the detection of missing roles for the \"Adventurer in Need\" bonus in Duty Roulettes was incorrect.\n\n*Regarding “Duty Roulette: Mentor,” since it will take some time to fix and verify this issue, we plan to address it in a future patch."
+    },
+    {
+      "id": "a9a69ce0a631fade329d628fc92e047712617b25",
+      "title": "[Important]Precautions for Guarding Against Unauthorized Account Access",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/a9a69ce0a631fade329d628fc92e047712617b25",
+      "category": "notices",
+      "tag": "[Important]",
+      "date": "10/19/2026",
+      "image": "",
+      "body": "We have confirmed instances of unauthorized access to Square Enix accounts by third parties using a combination of email addresses/account IDs and passwords that appear to have been obtained from other online services of other companies.\n\nUsing the same email address/account ID and password combination for your Square Enix account as you do for other online services increases the possibility of a third party gaining unauthorized access to your Square Enix account. Furthermore, even if your email address/account ID and password combination is not identical to those used for other services, there is still a high risk of your account being compromised if your password contains easily discernible patterns of characters or numbers or your date of birth.\n\nShould you happen to be using the same email address/account ID and password combination on your Square Enix account as you do for another service, or if you are using a password that can be easily guessed, we strongly recommend changing your password immediately.\n\n■ Resetting your Square Enix Password\n\nhttps://sqex.to/hpxjY\n\nWe are mitigating the effect of the attack by restricting access to accounts that we believe may have been compromised by unauthorized users. If your Square Enix account login has been restricted, an email will be sent to the email address registered to your Square Enix account with instructions on resetting your password.\n\n* Learn more about login restrictions: https://sqex.to/v7ekB\n\n■ One-Time Passwords\n\nOne-Time Passwords are temporary verifications which authenticate a user for a single login, making them highly effective against unauthorized access. We strongly recommend the use of One-Time Passwords in conjunction with your login ID and password for increased security against unauthorized access.\n\n* Learn more about One-Time Passwords: https://sqex.to/Wic4d\n\nShould we continue to experience rising numbers of unauthorized access attempts, a password reset for all Square Enix accounts may be initiated. We would like to remind all users to be mindful of their account security in order to protect personal information and data."
+    },
+    {
+      "id": "f8be2a5d6092fdc550f7f4fb7c2618d81f23a641",
+      "title": "[Important]Important Notice about Software Tokens and Software Authenticators (Sep. 15)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/f8be2a5d6092fdc550f7f4fb7c2618d81f23a641",
+      "category": "notices",
+      "tag": "[Important]",
+      "date": "09/16/2026",
+      "image": "",
+      "body": "This is a notice to all customers who use a Software Token or Software Authenticator.\n\nIf you are using a Software Token or Software Authenticator (Google Authenticator, Microsoft Authenticator, etc.) on your smartphone and decide to switch to a new phone or delete the app, you will need to use an Emergency Removal Password to remove your Software Token/Software Authenticator from the old device, after which you must re-register the app to your new device. If you are planning on switching phones or deleting the application, please be sure you have your Emergency Removal Password at hand first.\n\n*In the case you cannot perform an emergency removal of the Software Token/Software Authenticator, you will no longer be able to log in to or use the various services related to your applicable Square Enix account.\n\n*New registrations for Software Tokens have closed as of November 21, 2023, so please use Software Authenticator Apps or Square Enix Security Tokens (Key Ring Type) after performing the Emergency Removal.\n\nHow to confirm your Emergency Removal Password\n\n(1) Log in to the Square Enix Account Management System.\n\nSquare Enix Account Management System:\n\nhttps://sqex.to/fHa\n\n(2) After you have logged into the Square Enix Account Management System, your Emergency Removal Password will be displayed under “Token Usage Status” below the “Square Enix Account Information” section.\n\n*The Emergency Removal Password is a one-time password that changes after each use. After you have used it, you must log into the Square Enix Account Management System again to obtain your new one-time Emergency Removal Password.\n\nBefore you switch phones or delete the application, please be sure to follow the above steps to confirm and store your Emergency Removal Password in a safe place. After you have switched phones or deleted your application, this password will be necessary to perform the Emergency Removal of the Software Token/Software Authenticator registered to your old device.\n\nHow to perform an emergency removal of your Software Token/Software Authenticator\n\n(1) Go to the Software Token/Software Authenticator Emergency Removal page and enter your Square Enix ID and password and your Emergency Removal Password.\n\nSoftware Token Emergency Removal page:\n\nhttps://sqex.to/GPE\n\n(2) An email containing the Software Token/Software Authenticator removal URL will be sent to the email address registered to your Square Enix account.\n\n(3) Click on the URL to remove your Software Token/Software Authenticator\n\n* Note that the URL will expire after 60 minutes. Please be sure to click on it and complete the removal of your Software Token/Software Authenticator before it expires.\n\nHow to Re-register your Software Token/Software Authenticator\n\nPlease visit the links below for step-by-step instructions on re-registering your app and purchasing a Square Enix Security Token.\n\n*New registrations for Software Tokens have closed as of November 21, 2023, so they may no longer be used after an Emergency Removal.\n\nPlease use Software Authenticator Apps or Square Enix Security Tokens (Key Ring Type).\n\n[Software Authenticator] https://sqex.to/2HJDL\n\n[Purchase Square Enix Security Tokens (Key Ring Type)] https://sqex.to/451zR\n\nIf you have lost your Emergency Removal Password or are unable to perform the emergency removal of the Software Token or Software Authenticator yourself, the Support Center will be able to remove it for you once account ownership is verified. Please review the FAQ below for further details.\n\nHow do I remove the Square Enix Security Token from my account?\n\nhttps://sqex.to/mVZ\n\nIf you have any questions or concerns regarding the steps described in this announcement, please contact the Square Enix Support Center.\n\nSquare Enix Support Center\n\nhttps://sqex.to/s5G9O"
+    },
+    {
+      "id": "3086e92af4c4b8322d4725dbf51dc1b33478ad24",
+      "title": "[Important]Be Wary of Phishing Attempts via In-game Messages",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/3086e92af4c4b8322d4725dbf51dc1b33478ad24",
+      "category": "notices",
+      "tag": "[Important]",
+      "date": "06/06/2024",
+      "image": "",
+      "body": "As we have mentioned in the past, we have confirmed that certain individuals are attempting to direct players to fake login websites imitating the Square Enix Account Management System or FINAL FANTASY XIV-related websites in an effort to steal (also known as “phishing”) information such as Square Enix Account ID and password, as well as date of birth.\n\nThe following are some recent examples of Tell messages which direct random players to scamming websites by pretending to invite them to a campaign on the official forums.\n\n-----------------------------------------------------------------------------\n\nExample 1: \n\n300M raffle giveaway starting in 15mins, post a number 1-30 on the FFXIV forum thread to enter: https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nExample 2: \n\nNext mount update https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nExample 3: \n\n2 free mounts https://■■.square-enix■■.com.■■/ffxiv/forums/\n\nThe fake URL is pretending to link to the official forum, but has an unusual string of characters in the ■. The URL for our official forums is [https://forum.square-enix.com/ffxiv/].\n\nExample 4: \n\n300M raffle giveaway starting in 15mins: twitch.tv/■■■■■\n\nSome phishing methods direct users to external websites such as Twitch, then redirect them to a fake forum link from there.\n\n -----------------------------------------------------------------------------\n\nWe have confirmed that even accounts using one-time passwords are susceptible to these scams. Since these fake websites require you to enter your one-time password as well, this allows scammers to gain access to your Square Enix account, password, and one-time password. Although one-time passwords are meant to be used only once, entering a one-time password into a fake website merely exposes it to the scammers and does not count as having been used. Scammers can then use the stolen one-time password to log in to your account.\n\nThe examples above are just some of the characteristics of scams we have confirmed. However, it is highly likely that scammers will continuously change their phishing methods. Whenever a website asks for your account information, please exercise caution and verify that you are not entering sensitive account information into a fake website.\n\nPlease  review the following “Be Wary of Suspicious URLs and Websites” page for additional information:\n\nhttps://sqex.to/zraqE \n\n* Please review the following \"Warning Concerning the Security of Your Account\" page below:\n\nhttps://sqex.to/kWj2b \n\nIn order to protect your data and personal information, we urge everyone to be cautious when handling account information such as their Square Enix ID and password."
     }
   ]
 }
