@@ -56,7 +56,9 @@ def extract(page, category):
         cls = re.search(r'ic__(info|maintenance|update|obstacle)--list', block[:500])
         actual = ICONS.get(cls.group(1), category) if cls else category
         tag_match = re.search(r'<span class="news__list--tag"[^>]*>(.*?)</span>', title_match.group(1), re.S)
+        epoch = re.search(r"ldst_strftime\((\d{10}),", block[:1600])
         date_match = re.search(r'<time\b[^>]*>.*?<span[^>]*>([^<]+)</span>', block[:1000], re.S)
+        date = datetime.fromtimestamp(int(epoch.group(1)), timezone.utc).strftime("%m/%d/%Y") if epoch else (clean(date_match.group(1)) if date_match else "")
         banner = re.search(r'<div class="news__list--banner"[^>]*>.*?<p[^>]*>(.*?)</p>', block, re.S)
         image = re.search(r'<img\b[^>]*src="([^"]+)"', block[:1800]) if category == "topics" else None
         image_url = html.unescape(image.group(1)) if image else ""
@@ -64,7 +66,7 @@ def extract(page, category):
             image_url = ""
         yield {"id": parsed.path.rstrip("/").split("/")[-1], "title": title, "url": url,
                "category": actual, "tag": clean(tag_match.group(1))[:40] if tag_match else "",
-               "date": clean(date_match.group(1)) if date_match else "",
+               "date": date,
                "image": image_url, "body": clean(banner.group(1))[:4000] if banner else ""}
 
 
