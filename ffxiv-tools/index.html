@@ -119,19 +119,20 @@ function favoriteIcon(row){const path=row.fields.Icon?.path_hr1||row.fields.Icon
 const NEWS_CATEGORIES=[["all","Najnowsze","◈"],["topics","Tematy","✦"],["notices","Ogłoszenia","ⓘ"],["maintenance","Konserwacja","⚙"],["updates","Aktualizacje","↻"],["status","Status","●"]];
 let newsTask=null,newsLoadedAt=0,newsItems=[],newsCategory="all",newsSelected=null;
 function newsCategoryInfo(value){return NEWS_CATEGORIES.find(row=>row[0]===value)||NEWS_CATEGORIES[2];}
+function newsTitle(item){return item.tag&&item.title.startsWith(item.tag)?item.title.slice(item.tag.length).trim():item.title;}
 function validNewsItem(item){try{const u=new URL(item.url);return u.protocol==="https:"&&u.hostname==="na.finalfantasyxiv.com"&&/^\/lodestone\/(news|topics)\/detail\/[a-f0-9]{40}\/?$/.test(u.pathname)&&typeof item.title==="string";}catch{return false;}}
 function renderNewsList(){
  const tabs=$("homeNewsTabs"),list=$("homeNews");tabs.replaceChildren();list.replaceChildren();
  for(const [key,label] of NEWS_CATEGORIES){const tab=homeEl("button",null,label);tab.type="button";tab.setAttribute("role","tab");tab.setAttribute("aria-selected",String(newsCategory===key));tab.onclick=()=>{newsCategory=key;renderNewsList();};tabs.append(tab);}
  const rows=(newsCategory==="all"?newsItems:newsItems.filter(item=>item.category===newsCategory)).slice(0,8);
- for(const item of rows){const [,label,icon]=newsCategoryInfo(item.category),link=homeEl("button","home-news-item");link.type="button";link.append(homeEl("span","news-icon",icon));const copy=homeEl("span","news-copy");copy.append(homeEl("strong",null,item.title),homeEl("small","news-meta",label+(item.tag?" · "+item.tag:"")+(item.date?" · "+item.date:"")));link.append(copy);link.onclick=()=>{newsSelected=item.id||new URL(item.url).pathname.split("/").pop();show("news");};list.append(link);}
+ for(const item of rows){const [,label,icon]=newsCategoryInfo(item.category),link=homeEl("button","home-news-item");link.type="button";link.append(homeEl("span","news-icon",icon));const copy=homeEl("span","news-copy");copy.append(homeEl("strong",null,newsTitle(item)),homeEl("small","news-meta",label+(item.tag?" · "+item.tag:"")+(item.date?" · "+item.date:"")));link.append(copy);link.onclick=()=>{newsSelected=item.id||new URL(item.url).pathname.split("/").pop();show("news");};list.append(link);}
  if(!rows.length&&newsItems.length)list.append(homeEl("p","home-status","Brak wiadomości w tej kategorii."));
 }
 function renderNewsArticle(){
  const item=newsItems.find(row=>(row.id||new URL(row.url).pathname.split("/").pop())===newsSelected),target=$("newsArticle");target.replaceChildren();
  if(!item){target.append(homeEl("p",null,"Nie znaleziono wiadomości. Wróć do listy."));return;}
  const [,label,icon]=newsCategoryInfo(item.category);
- target.append(homeEl("p","news-meta",icon+" "+label+(item.tag?" · "+item.tag:"")+(item.date?" · "+item.date:"")),homeEl("h2",null,item.title));
+ target.append(homeEl("p","news-meta",icon+" "+label+(item.tag?" · "+item.tag:"")+(item.date?" · "+item.date:"")),homeEl("h2",null,newsTitle(item)));
  if(item.image){const img=homeEl("img","news-article-image");img.src=item.image;img.alt="";img.loading="lazy";target.append(img);}
  target.append(homeEl("p","news-article-body",item.body||"Pełna treść będzie dostępna po następnej aktualizacji wiadomości."));
  const source=homeEl("a","news-source","Otwórz oryginał na Lodestone");source.href=item.url;source.target="_blank";source.rel="noopener noreferrer";target.append(source);
