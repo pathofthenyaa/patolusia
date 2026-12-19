@@ -16,3 +16,10 @@ test("Blue Mage uses canonical game spell IDs and joins Collect sources by name"
 test("Blue Mage rejects duplicate spell numbers",async()=>{
  await assert.rejects(readBlueSpells(client([spell(10,1,"First"),spell(11,1,"Second")])),/Powtórzony numer/);
 });
+test("Blue Mage keeps the XIVAPI icon URL from Collect records",async()=>{
+ const icon="https://v2.xivapi.com/api/asset?format=webp&path=ui%2Ficon%2F072000%2F072203_hr1.tex";
+ const collect={id:99,name:"Water Cannon",icon,sources:[]};
+ const rows=[{source_key:"99",payload:JSON.stringify(collect)}];
+ const result=await readBlueSpells(client([spell(10,1,"Water Cannon")],rows));
+ assert.equal(result.spells[0].icon,icon);
+});
