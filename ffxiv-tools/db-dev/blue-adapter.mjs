@@ -33,7 +33,13 @@ export async function readBlueSpells(client){
   const external=collected.get(folded(row.name));
   const sources=Array.isArray(external?.sources)?external.sources.filter(s=>typeof s?.type==="string"||typeof s?.text==="string").map(s=>[s.type,s.text].filter(x=>typeof x==="string"&&x.trim()).join(" · ")).filter(Boolean):[];
   const url=external?.icon||external?.image||"";
-  let icon="";try{const u=new URL(url);if(u.protocol==="https:"&&u.hostname==="ffxivcollect.com")icon=u.href;}catch{}
+  let icon="";try{
+   const u=new URL(url);
+   if(u.protocol==="https:"&&(
+    (u.hostname==="ffxivcollect.com"&&u.pathname.startsWith("/images/"))||
+    (u.hostname==="v2.xivapi.com"&&u.pathname==="/api/asset"&&["webp","png"].includes(u.searchParams.get("format"))&&/^ui\/icon\/\d{6}\/\d{6}(?:_hr1)?\.tex$/.test(u.searchParams.get("path")||""))
+   ))icon=u.href;
+  }catch{}
   return {id:row.id,actionId:row.action_id,number:row.number,name:row.name,rank:row.rank,description:row.description,sources:[...new Set(sources)],icon};
  });
  spells.sort((a,b)=>(a.number||Infinity)-(b.number||Infinity)||a.id-b.id);
