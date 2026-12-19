@@ -267,7 +267,7 @@ function refreshGearIndex(invalidate=false){
  try{
   if(!gearCatalogueLoader){const {createCatalogueLoader}=await import("../ffxiv-tools/db-dev/catalogue-loader.mjs");gearCatalogueLoader=createCatalogueLoader("gear",{legacy:async invalidate=>{if(invalidate)FFXIVIndices.invalidate("gear");return (await FFXIVIndices.load("gear")).data;}});}
   const next=await gearCatalogueLoader.load({invalidate});if(run!==indexRun)return;
-  publishedGearIndex=next.data;indexState="ready";$("catalogueSource").textContent=next.source==="sqlite"?"Źródło: lokalna baza SQLite":"Zestawy: dotychczasowy indeks";
+  publishedGearIndex=next.data;indexState="ready";$("catalogueSource").textContent=next.source==="sqlite"?"":"Zestawy: dotychczasowy indeks";
  }catch(e){if(run!==indexRun)return;indexState="error";$("catalogueSource").textContent="Nie udało się odczytać zestawów wyposażenia.";}
  if(detailRow)renderGearIndex(detailRow);
  })().finally(()=>{gearIndexTask=null;});return gearIndexTask;

@@ -171,7 +171,7 @@ async function load(reset){
  let http="brak",raw="";
  try{
   let data;const local=await localHousing();if(!reset&&housingVersion!==(local?.datasetVersion??null))throw Error("Baza zmieniona; rozpocznij wyszukiwanie ponownie");
- housingVersion=local?.datasetVersion??null;$("catalogueSource").textContent=local?"Źródło: lokalna baza SQLite":"Źródło: XIVAPI";
+ housingVersion=local?.datasetVersion??null;$("catalogueSource").textContent=local?"":"Źródło: XIVAPI";
  if(local){if(reset){const {filterHousing}=await import("../ffxiv-tools/db-dev/housing-adapter.mjs");if(housingRowsVersion!==local.datasetVersion){housingRows=await local.catalogue();housingRowsVersion=local.datasetVersion;}housingMatches=filterHousing(housingRows,{category:$("category").value,name:$("query").value,dye:$("dye").value,trade:$("trade").value});}const offset=reset?0:Number(cursor);if(!housingMatches||!Number.isSafeInteger(offset))throw Error("Rozpocznij wyszukiwanie ponownie");data={results:housingMatches.slice(offset,offset+40),next:offset+40<housingMatches.length?String(offset+40):null};}
  else{const response=await fetch(url,{headers:{Accept:"application/json"},signal:abort.signal});http=response.status;raw=await response.text();if(!response.ok)throw Error("HTTP "+http+" · "+raw.slice(0,300));data=JSON.parse(raw);}if(!Array.isArray(data.results))throw Error("Nieprawidłowa odpowiedź API");
   for(const row of data.results){if(!Number.isSafeInteger(row.row_id)||!row.fields?.Name||seen.has(row.row_id))continue;seen.add(row.row_id);catalogRows.set(row.row_id,row);$("results").append(itemCard(row));}
