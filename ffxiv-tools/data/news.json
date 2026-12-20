@@ -1,7 +1,17 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-20T04:50:14.561741Z",
+  "generatedAt": "2026-12-20T12:00:41.051958Z",
   "items": [
+    {
+      "id": "2ef0fba41f8caf096c41076364ea37e060fb1266",
+      "title": "[Maintenance]Account Management System Maintenance (Dec. 21)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/2ef0fba41f8caf096c41076364ea37e060fb1266",
+      "category": "maintenance",
+      "tag": "[Maintenance]",
+      "date": "12/20/2026",
+      "image": "",
+      "body": "We will be performing maintenance on the Square Enix Account Management System at the time below.\n\nDuring this maintenance, an error may be displayed when: \n\n- Logging in to FINAL FANTASY XIV\n\n- Logging in to The Lodestone\n\n- Logging in to and/or performing various operations or procedures on the Online Store\n\n- Logging in to and/or performing various operations or procedures on the Mog Station\n\n- Logging in to the FINAL FANTASY XIV Companion App\n\n- Logging in to the FINAL FANTASY XIV forums\n\n- Logging in to and/or performing various operations or procedures on the Square Enix Account Management System\n\nWe apologize for any inconvenience this may cause and thank you for your understanding.\n\n[Date & Time]\n\nDec. 21, 2026 9:00 p.m. to 11:00 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\n- System maintenance of the Square Enix Account Management System\n\n[Affected Services]\n\n- FINAL FANTASY XIV\n\n- The Lodestone\n\n- Online Store\n\n- Mog Station\n\n- FINAL FANTASY XIV Companion App\n\n- FINAL FANTASY XIV forums\n\n- Square Enix Account Management System"
+    },
     {
       "id": "575d3817adcc7cc00e99cb20caf4c937b4a8b935",
       "title": "[Maintenance]Companion App Emergency Maintenance (Dec. 18)",
@@ -231,16 +241,6 @@
       "date": "12/08/2026",
       "image": "",
       "body": "The ongoing maintenance is now scheduled to end earlier than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause and thank you for your patience.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to 10:30 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- The Lodestone"
-    },
-    {
-      "id": "fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
-      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Late Completion Time",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/fbc88a6a82ea4e8bf53d7e18e2fce927e8fd07e8",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "12/08/2026",
-      "image": "",
-      "body": "The ongoing maintenance is now scheduled to end later than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause, and we thank you for your patience and understanding.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to Dec. 8, 2026 2:00 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Details]\n\nThe Lodestone maintenance in conjunction with the Oceania data center relocation\n\n[Affected Service]\n\n- The Lodestone"
     },
     {
       "id": "7e9a51f4311b5db923c2755d9a145e4bbc369b50",
