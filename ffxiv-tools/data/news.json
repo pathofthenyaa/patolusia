@@ -1,7 +1,27 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-23T05:51:49.695889Z",
+  "generatedAt": "2026-12-23T13:37:27.763543Z",
   "items": [
+    {
+      "id": "ee0cb14d661f45ee70f9ef511246a7a8323189b1",
+      "title": "Sanctuary's Heart Vol. 2: FINAL FANTASY XIV Chill Arrangement Album Available Now!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/ee0cb14d661f45ee70f9ef511246a7a8323189b1",
+      "category": "topics",
+      "tag": "",
+      "date": "12/23/2026",
+      "image": "https://img.finalfantasyxiv.com/t/ee0cb14d661f45ee70f9ef511246a7a8323189b1.jpg?1798009870",
+      "body": "Digital downloads are now available for Sanctuary's Heart Vol. 2: FINAL FANTASY XIV Chill Arrangement Album!"
+    },
+    {
+      "id": "4e8f3d2ce00b2fb94196682fe08873e3a54b0549",
+      "title": "FINAL FANTASY XIV Materials Usage Guidelines Revised",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/4e8f3d2ce00b2fb94196682fe08873e3a54b0549",
+      "category": "notices",
+      "tag": "",
+      "date": "12/23/2026",
+      "image": "",
+      "body": "A revision has been made to the FINAL FANTASY XIV Materials Usage Guidelines to include the \"Sanctuary's Heart Vol. 2: FINAL FANTASY XIV Chill Arrangement Album\" (to be released December 23, 2026) as material that may be utilized.\n\nThe FINAL FANTASY XIV Materials Usage Guidelines can be found on the Square Enix Support Center, at the link below. Please make sure to consult it carefully before making use of any licensed materials.\n\nhttps://sqex.to/Nhu"
+    },
     {
       "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
       "title": "Ceremony of Eternal Bonding Reservation Restrictions",
@@ -183,16 +203,6 @@
       "body": "Pre-orders for the Evercold 7-inch Vinyl Single are now available for Asia and Oceania from Square Enix Store Plus!\n\nProduced by FFXIV's very own THE PRIMALS and featuring guest vocals by Jason Charles Miller and Amanda Achen, the record features two tracks: the full opening trailer version of “Evercold”, and “Evercold -1.0”, an edited version centered around new themes. A download code for the MP3 tracks is included, so you can enjoy the music even without a record player.\n\nThe cover art is also a completely new illustration created exclusively by the FFXIV art team!\n\nVisit the Square Enix Store Plus website."
     },
     {
-      "id": "d92fc76755400f37d9c955a40711231c3bd208b5",
-      "title": "Additional Eorzean Symphony World Tour Performances Announced!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/d92fc76755400f37d9c955a40711231c3bd208b5",
-      "category": "topics",
-      "tag": "",
-      "date": "12/10/2026",
-      "image": "https://img.finalfantasyxiv.com/t/d92fc76755400f37d9c955a40711231c3bd208b5.png?1796923173",
-      "body": "Due to overwhelming demand, additional performances have been added to the FINAL FANTASY XIV ORCHESTRA CONCERT -Eorzean Symphony- world tour! Tickets for these new performances will go live on Thursday, December 17!"
-    },
-    {
       "id": "7936c7f5553fee8c822bc269e1c1e5c06e492207",
       "title": "Actions Taken Against In-Game RMT & Other Illicit Activities (Dec. 10)",
       "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/7936c7f5553fee8c822bc269e1c1e5c06e492207",
@@ -251,16 +261,6 @@
       "date": "12/08/2026",
       "image": "",
       "body": "We are pleased to announce that the Online Store technical difficulties listed below have been resolved.\n\nWe apologize for any inconvenience caused, and we thank you for your understanding.\n\n[Date & Time]\n\nFrom Dec. 7, 2026 3:00 a.m. (PST) to Dec. 8, 2026 12:40 a.m. (PST)\n\n[Details]\n\nAn error occurs during the checkout process on the online store, preventing customers from completing their purchases.\n\n[Cause]\n\nImpact of maintenance work associated with the relocation of the Oceania data center.\n\n[Affected Service]\n\n- Online Store"
-    },
-    {
-      "id": "5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
-      "title": "End of macOS Sonoma Support (Dec. 7)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/5ec35217dc1fdfea4e4c12df1fa6d7a27de9691f",
-      "category": "notices",
-      "tag": "",
-      "date": "12/07/2026",
-      "image": "",
-      "body": "Thank you for your continued support of FINAL FANTASY XIV.\n\nFINAL FANTASY XIV will end support for macOS Sonoma on Thursday, February 18, 2027. It will be possible to launch and continue playing FINAL FANTASY XIV on macOS Sonoma following the end of support, but as a rule, any issues that occur on this OS cannot be resolved through the FINAL FANTASY XIV client. Assistance generally cannot be given for issues that are caused by macOS Sonoma as functionality will no longer be guaranteed.\n\nThank you for your understanding and cooperation."
     },
     {
       "id": "29fe4dd28b1cc253c6993952f6a4611a400ab0f9",
