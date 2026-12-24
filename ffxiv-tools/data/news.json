@@ -1,7 +1,17 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-24T05:56:21.800737Z",
+  "generatedAt": "2026-12-24T13:42:30.953439Z",
   "items": [
+    {
+      "id": "f01b28ebee3c2eac7b405e45b2eb66ffa842cd50",
+      "title": "Actions Taken Against In-Game RMT & Other Illicit Activities (Dec. 24)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/f01b28ebee3c2eac7b405e45b2eb66ffa842cd50",
+      "category": "notices",
+      "tag": "",
+      "date": "12/24/2026",
+      "image": "",
+      "body": "Real money trading (RMT) and other illicit activities upset the balance of the game and, as such, are prohibited under the Terms of Service.\n\nBecause we have confirmed the existence of players who are engaging in these illicit activities, we have taken the actions listed below.\n\nTime Period: Dec. 17, 2026 to Dec. 23, 2026\n\n・Participation in RMT/prohibited activities\n\n　・Accounts terminated: 301\n\n　・Accounts temporarily suspended: 11\n\n・Botting activity (excluding RMT vendors)\n\n　・Accounts terminated: 14\n\n　・Accounts temporarily suspended: 60\n\n*Botting activity by RMT vendors has been included under \"Participation in RMT/prohibited activities.\"\n\n・RMT advertising\n\n　・Accounts terminated: 1,744\n\nPlayers who discover any confirmed cheats should, under no circumstances, exploit or disseminate such information. Instead, we ask that players file a report by using the in-game command [System Menu] -> [Support Desk] -> [Contact Us] -> [Report Cheating].\n\nIn addition, any witnessed RMT advertisement can be reported by right clicking the character name in the chat log and selecting the menu [Report] -> [Report RMT Activity]. \n\nThe report will be processed automatically, and if determined to fall under RMT advertising, the reported character's comments will be restricted.\n\nWe will continue to take stringent disciplinary action against any accounts with confirmed involvement in RMT/illicit activity; players should take care to steer clear of any activity that violates the Terms of Service."
+    },
     {
       "id": "ee0cb14d661f45ee70f9ef511246a7a8323189b1",
       "title": "Sanctuary's Heart Vol. 2: FINAL FANTASY XIV Chill Arrangement Album Available Now!",
@@ -211,16 +221,6 @@
       "date": "12/10/2026",
       "image": "",
       "body": "Real money trading (RMT) and other illicit activities upset the balance of the game and, as such, are prohibited under the Terms of Service.\n\nBecause we have confirmed the existence of players who are engaging in these illicit activities, we have taken the actions listed below.\n\nTime Period: Dec. 3, 2026 to Dec. 9, 2026\n\n・Participation in RMT/prohibited activities\n\n　・Accounts terminated: 176\n\n　・Accounts temporarily suspended: 14\n\n・Botting activity (excluding RMT vendors)\n\n　・Accounts terminated: 5\n\n　・Accounts temporarily suspended: 48\n\n*Botting activity by RMT vendors has been included under \"Participation in RMT/prohibited activities.\"\n\n・RMT advertising\n\n　・Accounts terminated: 1,305\n\nPlayers who discover any confirmed cheats should, under no circumstances, exploit or disseminate such information. Instead, we ask that players file a report by using the in-game command [System Menu] -> [Support Desk] -> [Contact Us] -> [Report Cheating].\n\nIn addition, any witnessed RMT advertisement can be reported by right clicking the character name in the chat log and selecting the menu [Report] -> [Report RMT Activity]. \n\nThe report will be processed automatically, and if determined to fall under RMT advertising, the reported character's comments will be restricted.\n\nWe will continue to take stringent disciplinary action against any accounts with confirmed involvement in RMT/illicit activity; players should take care to steer clear of any activity that violates the Terms of Service."
-    },
-    {
-      "id": "6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
-      "title": "Regarding Changes in Congested/Preferred Worlds (Dec. 7)",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/6f91f8ef3107a505cefc0ebcf94f43e8681a60f8",
-      "category": "notices",
-      "tag": "",
-      "date": "12/08/2026",
-      "image": "",
-      "body": "We thank you for your consideration and understanding as we continue our World population balancing incentives.\n\nThe status of the following Worlds has been changed today.\n\n■Japanese Data Center\n\n▼Changed to Congested World\n\nAnima\n\nChocobo\n\nHades\n\nMasamune\n\n▼Changed to Standard World\n\nCarbuncle\n\nKujata\n\nRamuh\n\nShinryu\n\nTiamat\n\nUltima\n\nYojimbo\n\n▼Changed to Preferred World\n\nAtomos\n\nDurandal\n\nGaruda\n\nGungnir\n\nIfrit\n\n■North American Data Center\n\n▼Changed to Congested World\n\nAdamantoise\n\nBalmung\n\nBehemoth\n\nBrynhildr\n\nFaerie\n\nFamfrit\n\nJenova\n\nMalboro\n\nMateus\n\nMidgardsormr\n\n▼Changed to Standard World\n\nMaduin\n\nMarilith\n\nRafflesia\n\nSeraph\n\n▼Changed to Preferred World\n\nGolem\n\nHalicarnassus\n\nKraken\n\n■European Data Center\n\n▼Changed to Standard World\n\nLich\n\nLouisoix\n\nPhantom\n\nSagittarius\n\nZodiark\n\n▼Changed to Preferred World\n\nAlpha\n\nCerberus\n\nOmega\n\nSpriggan\n\nTwintania\n\nFor the current status of character creation restrictions and congested/preferred Worlds, please check the link below.\n\nhttps://sqex.to/8NpKp\n\nWe will continue to observe the number of players logged in and change the status of Worlds periodically in order to balance the population among Worlds. Please check the following link for more information regarding our population balancing incentives\n\nhttps://sqex.to/Sn9"
     },
     {
       "id": "b883eb06be80ed1fec998a633b1aa0d9db4f0af2",
