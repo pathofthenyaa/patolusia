@@ -1,7 +1,27 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-24T13:42:30.953439Z",
+  "generatedAt": "2026-12-25T05:50:14.537331Z",
   "items": [
+    {
+      "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
+      "title": "Ceremony of Eternal Bonding Reservation Restrictions",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/d969ac04b0e575d8099775da448c8d4b1d07e380",
+      "category": "notices",
+      "tag": "",
+      "date": "12/25/2026",
+      "image": "",
+      "body": "Maintenance may cause your reserved Ceremony of Eternal Bonding to be cancelled, requiring a reservation for another date.\n\nWe ask that you please consider the information below before making your Ceremony of Eternal Bonding reservation.\n\n[Possible Maintenance]\n\n・Sometime between Dec. 28, 2026 8:00 p.m. and Dec. 29, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 29, 2026 8:00 p.m. and Dec. 30, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 30, 2026 8:00 p.m. and Dec. 31, 2026 3:00 a.m. (PST)\n\n・Sometime between Jan. 4, 2027 8:00 p.m. and Jan. 5, 2027 3:00 a.m. (PST)\n\n・Sometime between Jan. 5, 2027 8:00 p.m. and Jan. 6, 2027 3:00 a.m. (PST)\n\n・Sometime between Jan. 6, 2027 8:00 p.m. and Jan. 7, 2027 3:00 a.m. (PST)\n\n*Subject to change.\n\n*Emergency maintenance may occur outside of the times listed above.\n\n[Confirmed Maintenance]\n\n・Dec. 24, 2026 11:00 p.m. to 11:30 p.m. (PST)\n\nPlease follow the link below for details:\n\nhttps://sqex.to/Au6Ci\n\n*Please reschedule if your reserved Ceremony of Eternal Bonding overlaps with confirmed maintenance.\n\n[Reservations Affected by Maintenance and Server Outages]\n\n*As of February 2018, reservations scheduled to be held post maintenance or server outages will remain valid and no longer need to be rescheduled."
+    },
+    {
+      "id": "6831870c294b7616a60ffbf5da6f969986255108",
+      "title": "[Maintenance][Primal] Hyperion Emergency World Maintenance (Dec. 24)",
+      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/6831870c294b7616a60ffbf5da6f969986255108",
+      "category": "maintenance",
+      "tag": "[Maintenance]",
+      "date": "12/25/2026",
+      "image": "",
+      "body": "In order to address issues, emergency maintenance will take place on the Hyperion World at the time below. See below for further maintenance details.\n\nWe apologize for any inconvenience this may cause and thank you for your understanding.\n\n[Date & Time]\n\nDec. 24, 2026 from 11:00 p.m. to 11:30 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Data Center]\n\nPrimal\n\n[Affected World]\n\nHyperion\n\n[Details]\n\n- Affected Worlds will be unavailable until emergency maintenance has ended.\n\n- World Visits and Data Center Travel will be unavailable for characters on the affected World. World Visits and Data Center Travel to the affected World will also be unavailable.\n\n*Data Center Travel to the affected World will be suspended 30 minutes before emergency maintenance begins.\n\n- The Home World Transfer Service will be unavailable for characters whose Home World is the affected World. Transfers to the affected World will also be unavailable.\n\n*The Home World Transfer Service to the affected World will be suspended 30 minutes before emergency maintenance begins.\n\n- Players from an affected World that are in an Instanced Area will be disconnected from the server, and will not be able to log back in until the emergency maintenance has ended.\n\n- If a character belonging to an affected World is visiting another World, the Free Company chat will be unavailable until the emergency maintenance has ended.\n\n- Some FINAL FANTASY XIV Companion app features will be unavailable when using characters on these Worlds until emergency maintenance has ended. In addition, if your character is visiting or data center traveling to the affected World, you will not be able to purchase from the markets using FINAL FANTASY XIV Companion app."
+    },
     {
       "id": "f01b28ebee3c2eac7b405e45b2eb66ffa842cd50",
       "title": "Actions Taken Against In-Game RMT & Other Illicit Activities (Dec. 24)",
@@ -31,16 +51,6 @@
       "date": "12/23/2026",
       "image": "",
       "body": "A revision has been made to the FINAL FANTASY XIV Materials Usage Guidelines to include the \"Sanctuary's Heart Vol. 2: FINAL FANTASY XIV Chill Arrangement Album\" (to be released December 23, 2026) as material that may be utilized.\n\nThe FINAL FANTASY XIV Materials Usage Guidelines can be found on the Square Enix Support Center, at the link below. Please make sure to consult it carefully before making use of any licensed materials.\n\nhttps://sqex.to/Nhu"
-    },
-    {
-      "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
-      "title": "Ceremony of Eternal Bonding Reservation Restrictions",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/d969ac04b0e575d8099775da448c8d4b1d07e380",
-      "category": "notices",
-      "tag": "",
-      "date": "12/22/2026",
-      "image": "",
-      "body": "Maintenance may cause your reserved Ceremony of Eternal Bonding to be cancelled, requiring a reservation for another date.\n\nWe ask that you please consider the information below before making your Ceremony of Eternal Bonding reservation.\n\n[Possible Maintenance]\n\n・Sometime between Dec. 21, 2026 8:00 p.m. and Dec. 22, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 22, 2026 8:00 p.m. and Dec. 23, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 23, 2026 8:00 p.m. and Dec. 24, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 28, 2026 8:00 p.m. and Dec. 29, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 29, 2026 8:00 p.m. and Dec. 30, 2026 3:00 a.m. (PST)\n\n・Sometime between Dec. 30, 2026 8:00 p.m. and Dec. 31, 2026 3:00 a.m. (PST)\n\n・Sometime between Jan. 4, 2027 8:00 p.m. and Jan. 5, 2027 3:00 a.m. (PST)\n\n・Sometime between Jan. 5, 2027 8:00 p.m. and Jan. 6, 2027 3:00 a.m. (PST)\n\n・Sometime between Jan. 6, 2027 8:00 p.m. and Jan. 7, 2027 3:00 a.m. (PST)\n\n*Subject to change.\n\n*Emergency maintenance may occur outside of the times listed above.\n\n[Confirmed Maintenance]\n\n・None\n\n*Please reschedule if your reserved Ceremony of Eternal Bonding overlaps with confirmed maintenance.\n\n[Reservations Affected by Maintenance and Server Outages]\n\n*As of February 2018, reservations scheduled to be held post maintenance or server outages will remain valid and no longer need to be rescheduled."
     },
     {
       "id": "b73c579428236720ec6b5ef6ce4014c735fdc170",
@@ -241,16 +251,6 @@
       "date": "12/08/2026",
       "image": "",
       "body": "The maintenance that is currently underway on all Worlds is now scheduled to end at approximately 12:40 a.m. on Dec. 8, 2026.\n\nWe apologize for any inconvenience this may cause, and we thank you for your understanding.\n\n■Worlds on the Oceania Data Center\n\n[Date & Time]\n\nDec. 7, 2026 2:00 a.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n■Worlds on the Japan, North America, and Europe Data Centers\n\n[Date & Time]\n\nDec. 7, 2026 8:00 p.m. to Dec. 8, 2026 12:40 a.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- FINAL FANTASY XIV"
-    },
-    {
-      "id": "dd8c17f081f23b26472396b7628161a936ba9447",
-      "title": "[Follow-up]The Lodestone Maintenance (Dec. 7): Follow-up",
-      "url": "https://na.finalfantasyxiv.com/lodestone/news/detail/dd8c17f081f23b26472396b7628161a936ba9447",
-      "category": "maintenance",
-      "tag": "[Follow-up]",
-      "date": "12/08/2026",
-      "image": "",
-      "body": "The ongoing maintenance is now scheduled to end earlier than anticipated.\n\nThe following restrictions will be in effect during the maintenance:\n\n- Users who have not logged into The Lodestone for a certain period of time, or users logging in for the first time, will not be able to log into The Lodestone\n\n- Any character information that was changed immediately prior to this maintenance will not be updated until maintenance is complete\n\n- Unable to view World status during certain time periods\n\nWe apologize for any inconvenience this may cause and thank you for your patience.\n\n[Date & Time]\n\nDec. 7, 2026 3:00 a.m. to 10:30 p.m. (PST)\n\n*Completion time is subject to change.\n\n[Affected Service]\n\n- The Lodestone"
     },
     {
       "id": "7e9a51f4311b5db923c2755d9a145e4bbc369b50",
