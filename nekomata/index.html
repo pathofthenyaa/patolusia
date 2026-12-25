@@ -17,20 +17,21 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 <body>
 <div id="nm">
 <style>
-#nm{--bg:#14151b;--surface:#20222b;--input:#292c37;--fg:#e8e9f0;--muted:#9699ac;--accent:#9aabff;--line:#323540;background:var(--bg);color:var(--fg);font:13px/1.5 system-ui,sans-serif;width:100%;max-width:460px;margin:auto;position:relative;height:790px;overflow:hidden;color-scheme:dark;text-align:left}
+#nm{--bg:#14151b;--surface:#20222b;--input:#292c37;--fg:#e8e9f0;--muted:#9699ac;--accent:#9aabff;--line:#323540;background:var(--bg);color:var(--fg);font:13px/1.5 system-ui,sans-serif;width:100%;max-width:460px;margin:auto;position:relative;height:790px;height:min(790px,100dvh);overflow:hidden;color-scheme:dark;text-align:left}
 #nm.light{--bg:#f3f4f9;--surface:#fff;--input:#e9ebf3;--fg:#292b39;--muted:#666b80;--accent:#5268c7;--line:#d7dbe6;color-scheme:light}
 #nm *{box-sizing:border-box;scrollbar-width:none}
 #nm *::-webkit-scrollbar{display:none}
 #nm button,#nm input,#nm select{font:inherit}
 #nm button{cursor:pointer;color:inherit;border:0;background:none}
 #nm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-#nm .scroll{height:100%;overflow-y:auto;overflow-x:hidden;scroll-padding-top:69px}
-#nm .nav{position:sticky;top:10px;z-index:10;display:flex;gap:3px;padding:7px 10px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);height:51px;margin:10px 12px 0;border-radius:14px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
-#nm .nav button{border-radius:7px;display:grid;place-items:center;color:var(--muted);position:relative;flex:1 0 34px;min-width:34px;padding:0}
+#nm .scroll{height:100%;overflow-y:auto;overflow-x:hidden;scroll-padding-top:10px}
+#nm .nav{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);width:34px;max-height:calc(100% - 16px);border-radius:14px;overflow-x:hidden;overflow-y:auto;touch-action:none}
+@media(max-height:390px){#nm .nav{touch-action:pan-y}}
+#nm .nav button{border-radius:7px;display:grid;place-items:center;color:var(--muted);position:relative;flex:0 0 32px;width:28px;min-height:32px;padding:0;touch-action:inherit}
 #nm .nav button.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
-#nm .nav button.active:after{content:'';position:absolute;bottom:0;width:14px;height:2px;background:var(--accent);border-radius:2px}
+#nm .nav button.active:after{content:'';position:absolute;right:0;width:2px;height:14px;background:var(--accent);border-radius:2px}
 #nm .dot{position:absolute;top:3px;right:5px;width:5px;height:5px;background:var(--accent);border-radius:50%}
-#nm main{padding:8px 16px 0}
+#nm main{padding:10px 43px 0 12px}
 #nm section{background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 65%,transparent);border-radius:12px;padding:13px;margin-bottom:12px;min-width:0}
 #nm .sectionhead{display:flex;align-items:center;gap:10px;min-height:30px;margin-bottom:12px}
 #nm .sectionhead>svg{color:var(--accent);flex-shrink:0}
@@ -211,7 +212,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm .toast[hidden]{display:none}
 #nm button:disabled,#nm select:disabled,#nm input:disabled{cursor:default}
 </style>
-<div class="scroll" id="nmscroll"><nav class="nav" id="nmnav"></nav><main id="nmmain"></main></div>
+<nav class="nav" id="nmnav" aria-label="Indeks sekcji"></nav><div class="scroll" id="nmscroll"><main id="nmmain"></main></div>
 <div class="modal" id="nmmodal" hidden></div>
 <div class="toast" hidden></div>
 <script>
@@ -309,14 +310,19 @@ applyTheme();updateNav();
 function isOn(k){if(k==='wall')return state.global;if(!state.global)return false;if(k==='schedule')return state.autoEnabled||state.schedule;if(k==='transition')return state.transitionEnabled;if(k==='weather')return weatherConfigured();return ['parallax','overlay','day'].includes(k)&&state[k]}
 nav.innerHTML=sections.map(([k,label])=>`<button data-nav="${k}" title="${label}" aria-label="${label}">${icon(k)}</button>`).join('');
 function updateNav(){nav.querySelectorAll('button').forEach(b=>{let k=b.dataset.nav;b.classList.toggle('active',k===active);b.setAttribute('aria-current',k===active?'true':'false');let dot=b.querySelector('.dot');if(isOn(k)&&!dot)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!isOn(k)&&dot)dot.remove()})}
-function revealActive(){let b=nav.querySelector(`[data-nav="${active}"]`);if(!b)return;const r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left+7)nav.scrollLeft+=r.left-n.left-7;else if(r.right>n.right-7)nav.scrollLeft+=r.right-n.right+7}
+function revealActive(){if(nav.scrollHeight<=nav.clientHeight+1)return;let b=nav.querySelector(`[data-nav="${active}"]`);if(!b)return;const r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top+4)nav.scrollTop+=r.top-n.top-4;else if(r.bottom>n.bottom-4)nav.scrollTop+=r.bottom-n.bottom+4}
 function setActive(k){if(active!==k){active=k;updateNav()}revealActive()}
-function boundary(){return Math.max(nav.getBoundingClientRect().bottom,sc.getBoundingClientRect().top+61)+8}
+function boundary(){return sc.getBoundingClientRect().top+10}
 function spy(){if(scrollLock)return;if(sc.scrollHeight-sc.clientHeight-sc.scrollTop<2){setActive('cat');return}let current='wall',edge=boundary();for(const [k] of sections){const h=main.querySelector(`#nm-${k} .sectionhead`);if(h&&h.getBoundingClientRect().top<=edge+15)current=k}setActive(current)}
 function unlock(token,runSpy=false){if(!scrollLock||scrollLock.token!==token)return;scrollLock=null;clearTimeout(settleTimer);if(runSpy)spy()}
 function settle(token){clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(scrollLock?.token!==token)return;const pos=sc.scrollTop;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(scrollLock?.token!==token)return;if(Math.abs(sc.scrollTop-pos)<.5)unlock(token);else settle(token)}))},160)}
-function navigate(k){const el=main.querySelector('#nm-'+k);if(!el)return;const token=++sequence;clearTimeout(settleTimer);scrollLock={token,target:k,top:0};setActive(k);const target=k==='wall'?0:Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+el.getBoundingClientRect().top-boundary()));scrollLock.top=target;sc.scrollTo({top:target,behavior:'smooth'});settle(token)}
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)navigate(b.dataset.nav)});
+function navigate(k,instant=false){const el=main.querySelector('#nm-'+k);if(!el)return;const token=++sequence;clearTimeout(settleTimer);scrollLock={token,target:k,top:0};setActive(k);const target=k==='wall'?0:Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+el.getBoundingClientRect().top-boundary()));scrollLock.top=target;sc.scrollTo({top:target,behavior:instant?'instant':'smooth'});settle(token)}
+let indexGesture=null,indexSuppressClick=false;
+nav.addEventListener('click',e=>{if(indexSuppressClick){indexSuppressClick=false;return}const b=e.target.closest('[data-nav]');if(b)navigate(b.dataset.nav)});
+nav.addEventListener('pointerdown',e=>{if(e.button!==0||nav.scrollHeight>nav.clientHeight+1)return;const b=e.target.closest('[data-nav]');if(b)indexGesture={id:e.pointerId,startY:e.clientY,last:b.dataset.nav,dragging:false}});
+nav.addEventListener('pointermove',e=>{const g=indexGesture;if(!g||g.id!==e.pointerId)return;if(!g.dragging&&Math.abs(e.clientY-g.startY)<6)return;if(!g.dragging){g.dragging=true;nav.setPointerCapture(e.pointerId)}const buttons=[...nav.querySelectorAll('[data-nav]')];let nearest=null,dist=Infinity;for(const b of buttons){const r=b.getBoundingClientRect(),d=Math.abs(e.clientY-(r.top+r.bottom)/2);if(d<dist){dist=d;nearest=b}}if(nearest&&nearest.dataset.nav!==g.last){g.last=nearest.dataset.nav;navigate(g.last,true)}});
+function finishIndex(e){if(!indexGesture||indexGesture.id!==e.pointerId)return;if(indexGesture.dragging){indexSuppressClick=true;setTimeout(()=>indexSuppressClick=false,250)}indexGesture=null}
+nav.addEventListener('pointerup',finishIndex);nav.addEventListener('pointercancel',finishIndex);nav.addEventListener('lostpointercapture',finishIndex);
 sc.addEventListener('scroll',()=>{if(scrollLock)settle(scrollLock.token);else spy()},{passive:true});
 sc.addEventListener('scrollend',()=>{if(scrollLock&&Math.abs(sc.scrollTop-scrollLock.top)<2)unlock(scrollLock.token)});
 function manual(e){if(e.target.closest('.nav'))return;if(scrollLock){const token=scrollLock.token;sc.scrollTo({top:sc.scrollTop,behavior:'instant'});unlock(token,true)}}
