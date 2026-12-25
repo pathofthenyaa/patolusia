@@ -25,9 +25,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm button{cursor:pointer;color:inherit;border:0;background:none}
 #nm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #nm .scroll{height:100%;overflow-y:auto;overflow-x:hidden;scroll-padding-top:10px}
-#nm .nav{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);width:34px;max-height:calc(100% - 16px);border-radius:14px;overflow-x:hidden;overflow-y:auto;touch-action:none}
+#nm .nav{position:absolute;right:4px;top:8px;bottom:8px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);width:34px;max-height:calc(100% - 16px);border-radius:14px;overflow-x:hidden;overflow-y:auto;touch-action:none}
 @media(max-height:390px){#nm .nav{touch-action:pan-y}}
 #nm .nav button{border-radius:7px;display:grid;place-items:center;color:var(--muted);position:relative;flex:0 0 32px;width:28px;min-height:32px;padding:0;touch-action:inherit}
+#nm .nav .index-gap{flex:1 0 5px;min-height:5px;width:100%;display:grid;place-items:center;pointer-events:none}
+#nm .nav .index-gap:after{content:'';width:5px;height:5px;border:1px solid var(--muted);border-radius:50%;opacity:.48}
 #nm .nav button.active{background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent)}
 #nm .nav button.active:after{content:'';position:absolute;right:0;width:2px;height:14px;background:var(--accent);border-radius:2px}
 #nm .dot{position:absolute;top:3px;right:5px;width:5px;height:5px;background:var(--accent);border-radius:50%}
@@ -308,7 +310,7 @@ main.querySelectorAll('.thumbstrip').forEach((e,i)=>e.scrollLeft=strips[i]||0);
 applyTheme();updateNav();
 }
 function isOn(k){if(k==='wall')return state.global;if(!state.global)return false;if(k==='schedule')return state.autoEnabled||state.schedule;if(k==='transition')return state.transitionEnabled;if(k==='weather')return weatherConfigured();return ['parallax','overlay','day'].includes(k)&&state[k]}
-nav.innerHTML=sections.map(([k,label])=>`<button data-nav="${k}" title="${label}" aria-label="${label}">${icon(k)}</button>`).join('');
+nav.innerHTML=sections.map(([k,label])=>`<button data-nav="${k}" title="${label}" aria-label="${label}">${icon(k)}</button>`).join('<i class="index-gap" aria-hidden="true"></i>');
 function updateNav(){nav.querySelectorAll('button').forEach(b=>{let k=b.dataset.nav;b.classList.toggle('active',k===active);b.setAttribute('aria-current',k===active?'true':'false');let dot=b.querySelector('.dot');if(isOn(k)&&!dot)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!isOn(k)&&dot)dot.remove()})}
 function revealActive(){if(nav.scrollHeight<=nav.clientHeight+1)return;let b=nav.querySelector(`[data-nav="${active}"]`);if(!b)return;const r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top+4)nav.scrollTop+=r.top-n.top-4;else if(r.bottom>n.bottom-4)nav.scrollTop+=r.bottom-n.bottom+4}
 function setActive(k){if(active!==k){active=k;updateNav()}revealActive()}
