@@ -256,7 +256,7 @@ function accentValue(){return state.accent||(themeIsLight()?'#5268c7':'#9aabff')
 function applyTheme(){root.classList.toggle('light',themeIsLight());if(state.accent)root.style.setProperty('--accent',state.accent);else root.style.removeProperty('--accent');const button=main.querySelector('[data-accent-open]'),label=main.querySelector('[data-accentvalue]');if(button)button.style.setProperty('--swatch',accentValue());if(label)label.textContent=accentValue().toUpperCase()}
 media.addEventListener?.('change',applyTheme);
 function weatherDependency(){if(!state.weather&&state.dayMode!=='Ręczne'){state.dayMode='Ręczne';toast('Pogoda na żywo wyłączona. Przywrócono ręczne godziny.');}}
-function toggle(k){if(k==='global'&&state.global){confirmOff();return}state[k]=!state[k];if(k==='overlay'&&state.overlay)state.weather=false;if(k==='weather'&&state.weather)state.overlay=false;weatherDependency();render()}
+function toggle(k){if(k==='global'&&state.global){confirmOff();return}if(state.global&&((k==='home'&&state.home&&!state.lock)||(k==='lock'&&state.lock&&!state.home))){toast('Co najmniej jeden ekran musi pozostać włączony.');return}state[k]=!state[k];if(k==='overlay'&&state.overlay)state.weather=false;if(k==='weather'&&state.weather)state.overlay=false;weatherDependency();render()}
 function close(){clearTimeout(previewTimer);if(dropdownAnchor){dropdownAnchor.setAttribute('aria-expanded','false');dropdownAnchor=null}modal.hidden=true;modal.innerHTML='';modal.style.background=''}
 function open(content){clearTimeout(previewTimer);modal.innerHTML=content;modal.hidden=false}
 let colorDraft=null;
