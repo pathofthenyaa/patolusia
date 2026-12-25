@@ -132,8 +132,8 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm .color-hexrow input[aria-invalid=true]{border-color:#e88e8e}
 #nm .color-dialog .actions button[data-accent-ok]{background:var(--accent);color:#171b2b;border-radius:8px;font-weight:600}
 #nm .color-dialog .actions button:disabled{opacity:.42}
-#nm .chips{display:flex;gap:4px;flex-wrap:wrap}
-#nm .chips button{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11px}
+#nm .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#nm .chips button{border:1px solid var(--line);border-radius:6px;padding:5px 0;font-size:11px;min-width:0;text-align:center}
 #nm .chips button.selected{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:var(--accent)}
 #nm .modal{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
 #nm .modal[hidden]{display:none}
