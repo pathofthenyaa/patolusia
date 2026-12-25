@@ -133,9 +133,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm .cityrow{display:flex;gap:7px;align-items:center;width:200px;max-width:57%;min-width:0}
 #nm .cityrow input{flex:1;width:0}
 #nm button.location{flex:none;width:32px;height:33px;padding:0;display:grid;place-items:center;border:1px solid var(--line);background:var(--input);border-radius:6px;color:var(--accent)}
-#nm .citycheck{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-top:-5px}
-#nm button.citycheckbtn{border:1px solid var(--line);color:var(--accent);border-radius:7px;background:var(--input);padding:6px 12px;font-size:12px}
-#nm .cityresult{font-size:11px;color:var(--muted);text-align:right}
+#nm .citycheck{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:-5px;min-width:0}
+#nm button.citycheckbtn{border:1px solid var(--line);color:var(--accent);border-radius:7px;background:var(--input);padding:6px 12px;font-size:12px;flex:none;margin-left:auto}
+#nm .cityresult{font-size:11px;color:var(--muted);text-align:left;line-height:1.35;min-width:0;flex:1;overflow-wrap:anywhere}
 #nm button.place-option{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;text-align:left;border-bottom:1px solid var(--line);border-radius:7px}
 #nm .place-option.selected{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 #nm .place-option>span{display:grid;gap:2px;flex:1;min-width:0}
@@ -253,7 +253,7 @@ const normalizeCity=v=>v.trim().toLocaleLowerCase('pl').normalize('NFD').replace
 const weatherLocationKey=()=>normalizeCity(state.city).replace(/\s*,\s*/g,',');
 const weatherReady=()=>!!state.weatherPlace&&!!state.weatherVerified&&state.weatherVerified===weatherLocationKey();
 const weatherConfigured=()=>state.weather&&weatherReady();
-const weatherStatus=()=>state.cityCheck;
+const weatherStatus=()=>weatherReady()?state.weatherPlace.name+' · '+placeDetail(state.weatherPlace):state.cityCheck;
 let placeResults=[],placeDraft=-1;
 const placeDetail=p=>[p.region,p.district,p.country].filter(Boolean).join(' · ');
 function findPlaces(input){const [search,qualifier='']=input.split(',',2).map(normalizeCity);if(!search||search.length<2)return [];return demoPlaces.filter(p=>{const names=[p.name,...p.aliases].map(normalizeCity),qualifiers=[p.country,p.region,p.district,...(demoCountryAliases[p.country]||[])].filter(Boolean).map(normalizeCity);return names.some(n=>search.length===2?n===search:n.startsWith(search))&&(!qualifier||qualifiers.includes(qualifier))})}
@@ -299,7 +299,7 @@ main.innerHTML=`<div class="folder folder-setup">${icon('folder')}<span>${esc(st
 +section('transition',line('Efekt',select('transition',['Przenikanie','Przesunięcie','Powiększenie','Odsłonięcie']))+line('Czas trwania',select('duration',['250 ms','500 ms','750 ms','1000 ms','1500 ms'])),'transitionEnabled',!state.global||!state.transitionEnabled)
 +section('parallax',range('strength','Siła efektu'),'parallax',!state.global||!state.parallax)
 +section('overlay',line('Efekt',select('particle',['Deszcz','Śnieg','Mgła','Liście','Iskry']))+range('intensity','Intensywność'),'overlay',!state.global||!state.overlay)
-+section('location',line('Miejscowość',`<div class="cityrow"><input type="text" data-field="city" aria-label="Miejscowość" value="${esc(state.city)}"><button class="location" data-location title="Użyj lokalizacji">${icon('target')}</button></div>`)+`<div class="citycheck"><button class="citycheckbtn" data-checkcity>Sprawdź</button><span class="cityresult" role="status" ${weatherStatus()?'':'hidden'}>${esc(weatherStatus())}</span></div>`)
++section('location',line('Miejscowość',`<div class="cityrow"><input type="text" data-field="city" aria-label="Miejscowość" value="${esc(state.city)}"><button class="location" data-location title="Użyj lokalizacji">${icon('target')}</button></div>`)+`<div class="citycheck"><span class="cityresult" role="status" ${weatherStatus()?'':'hidden'}>${esc(weatherStatus())}</span><button class="citycheckbtn" data-checkcity>Sprawdź</button></div>`)
 +section('weather',line('Odświeżaj co',select('weatherRefresh',['30 minut','1 godzinę','2 godziny','3 godziny','6 godzin','12 godzin'])),'weather',!state.global||!state.weather)
 +section('day',line('Pory',select('dayMode',['Ręczne','Wschód / zachód słońca'],weatherReady()?[]:['Wschód / zachód słońca']))+(state.dayMode==='Ręczne'?time('end','Wschód')+time('start','Zachód'):line('Wschód',`<span class="field" style="width:200px;max-width:57%">${sun.rise}</span>`)+line('Zachód',`<span class="field" style="width:200px;max-width:57%">${sun.set}</span>`))+line('Odcień',select('tint',['Chłodny błękit','Neutralny','Ciepły bursztyn']))+range('darkness','Siła przyciemnienia'),'day',!state.global||!state.day)
 +section('settings',`<div class="settings-group"><h3 class="settings-group-title">Interfejs</h3><div class="settings-group-body">${line('Kolor akcentu',`<div class="accentfield"><span class="muted" data-accentvalue></span><button class="accentswatch" data-accent-open aria-label="Kolor akcentu" style="--swatch:${accentValue()}"><i></i></button></div>`)+line('Wygląd',select('theme',['Jasny','Ciemny']))+line('Język',select('language',['Polski','English','Русский']))}</div></div><div class="settings-group"><h3 class="settings-group-title">Zasilanie</h3><div class="settings-group-body">${line('Wyłącz system tapet, gdy bateria jest poniżej',select('batteryThreshold',batteryThresholds))}</div></div>`)
@@ -309,7 +309,7 @@ sc.scrollTop=old;
 main.querySelectorAll('.thumbstrip').forEach((e,i)=>e.scrollLeft=strips[i]||0);
 applyTheme();updateNav();
 }
-function isOn(k){if(k==='wall')return state.global;if(!state.global)return false;if(k==='schedule')return state.autoEnabled||state.schedule;if(k==='transition')return state.transitionEnabled;if(k==='weather')return weatherConfigured();return ['parallax','overlay','day'].includes(k)&&state[k]}
+function isOn(k){if(k==='wall')return state.global;if(k==='location')return weatherReady();if(!state.global)return false;if(k==='schedule')return state.autoEnabled||state.schedule;if(k==='transition')return state.transitionEnabled;if(k==='weather')return weatherConfigured();return ['parallax','overlay','day'].includes(k)&&state[k]}
 nav.innerHTML=sections.map(([k,label])=>`<button data-nav="${k}" title="${label}" aria-label="${label}">${icon(k)}</button>`).join('<i class="index-gap" aria-hidden="true"></i>');
 function updateNav(){nav.querySelectorAll('button').forEach(b=>{let k=b.dataset.nav;b.classList.toggle('active',k===active);b.setAttribute('aria-current',k===active?'true':'false');let dot=b.querySelector('.dot');if(isOn(k)&&!dot)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!isOn(k)&&dot)dot.remove()})}
 function revealActive(){if(nav.scrollHeight<=nav.clientHeight+1)return;let b=nav.querySelector(`[data-nav="${active}"]`);if(!b)return;const r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top+4)nav.scrollTop+=r.top-n.top-4;else if(r.bottom>n.bottom-4)nav.scrollTop+=r.bottom-n.bottom+4}
