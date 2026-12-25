@@ -237,7 +237,7 @@ const normalizeCity=v=>v.trim().toLocaleLowerCase('pl').normalize('NFD').replace
 const weatherLocationKey=()=>normalizeCity(state.city).replace(/\s*,\s*/g,',');
 const weatherReady=()=>!!state.weatherPlace&&!!state.weatherVerified&&state.weatherVerified===weatherLocationKey();
 const weatherConfigured=()=>state.weather&&weatherReady();
-const weatherStatus=()=>state.cityCheck||(state.weather&&!weatherReady()?'Sprawdź miejscowość, aby uruchomić pogodę.':'');
+const weatherStatus=()=>state.cityCheck;
 let placeResults=[],placeDraft=-1;
 const placeDetail=p=>[p.region,p.district,p.country].filter(Boolean).join(' · ');
 function findPlaces(input){const [search,qualifier='']=input.split(',',2).map(normalizeCity);if(!search||search.length<2)return [];return demoPlaces.filter(p=>{const names=[p.name,...p.aliases].map(normalizeCity),qualifiers=[p.country,p.region,p.district,...(demoCountryAliases[p.country]||[])].filter(Boolean).map(normalizeCity);return names.some(n=>search.length===2?n===search:n.startsWith(search))&&(!qualifier||qualifiers.includes(qualifier))})}
