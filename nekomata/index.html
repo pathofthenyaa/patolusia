@@ -91,6 +91,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm .folder-current{color:var(--accent);font-size:11px;margin-top:8px}
 #nm .folder-empty{padding:12px 4px;color:var(--muted);font-size:12px}
 #nm input[type=range]{accent-color:var(--accent);width:100%;height:15px;margin:5px 0}
+#nm .range-inline{display:flex;align-items:center;gap:7px;width:200px;max-width:57%;min-width:0;flex-shrink:1}
+#nm .range-inline input[type=range]{flex:1;min-width:0;width:0;margin:0}
+#nm .range-inline [data-value]{flex:none;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 #nm .folder{display:flex;align-items:center;gap:8px;background:var(--input);border-radius:7px;padding:9px;margin-bottom:13px;min-width:0}
 #nm .folder svg{color:var(--accent);flex:none}
 #nm .folder span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -225,7 +228,7 @@ const line=(label,body)=>`<div class="line"><span>${label}</span>${body}</div>`;
 const dropdownOptions={};
 const fieldNames={target:'Ekran',mode:'Tryb',interval:'Co ile',transition:'Efekt',duration:'Czas trwania',particle:'Efekt',country:'Kraj',dayMode:'Pory',tint:'Odcień',theme:'Wygląd',language:'Język',batteryThreshold:'Wyłącz system przy baterii poniżej'};
 const select=(k,opts,disabled=[])=>{dropdownOptions[k]={opts,disabled};return `<button class="selectbtn" data-select="${k}" aria-label="${esc(fieldNames[k]||k)}" aria-haspopup="listbox" aria-expanded="false"><span>${esc(state[k])}</span>${icon('chevron')}</button>`};
-const range=(k,label)=>`<div><div class="line"><span>${label}</span><span class="muted" data-value="${k}">${state[k]}%</span></div><input aria-label="${label}" type="range" min="0" max="100" value="${state[k]}" data-field="${k}"></div>`;
+const range=(k,label)=>line(label,`<div class="range-inline"><input aria-label="${label}" type="range" min="0" max="100" value="${state[k]}" data-field="${k}"><span class="muted" data-value="${k}">${state[k]}%</span></div>`);
 const time=(k,label)=>line(label,`<button class="timebtn" data-timefield="${k}" aria-label="${esc(label)}" data-timelabel="${esc(label)}"><span>${esc(state[k])}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></button>`);
 const preview=(k,disabled=false)=>`<button class="previewbtn" data-preview="${k}" ${disabled?'disabled':''}>${icon('eye')} Podgląd</button>`;
 function section(k,content,toggle,disabled=false){return `<section id="nm-${k}"><div class="sectionhead">${icon(k)}<h2>${sections.find(s=>s[0]===k)[1]}</h2>${['transition','parallax','overlay','weather','day'].includes(k)?preview(k,disabled):''}${toggle?sw(toggle,sections.find(s=>s[0]===k)[1]):''}</div><div class="branch"><div class="fields ${disabled?'disabled':''}" ${disabled?'inert':''}>${content}</div></div></section>`}
