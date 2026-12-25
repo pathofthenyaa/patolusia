@@ -109,7 +109,6 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm .dialog p{color:var(--muted);line-height:1.6}
 #nm .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
 #nm .actions button{padding:10px 15px;color:var(--accent)}
-#nm .endspace{height:680px}
 #nm .fog{position:absolute;inset:-20%;background:radial-gradient(ellipse at 20% 60%,#d8e5f766,transparent 55%),radial-gradient(ellipse at 70% 80%,#cbd4e777,transparent 50%);filter:blur(22px);animation:nmfloat 7s ease-in-out infinite}
 #nm .shade{position:absolute;inset:0;pointer-events:none;transition:background 1s}
 #nm .toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:var(--input);border:1px solid var(--line);border-radius:8px;padding:10px 15px;z-index:40;font-size:12px;max-width:90%;width:max-content}
@@ -160,7 +159,7 @@ main.innerHTML=section('wall',`<div class="folder">${icon('folder')}<span>${esc(
 +section('weather',line('Kraj',select('country',['Polska','Wielka Brytania','Niemcy','Francja','USA']))+line('Miasto',`<div class="cityrow"><input type="text" data-field="city" aria-label="Miasto" value="${esc(state.city)}"><button class="location" data-location title="Użyj lokalizacji">${icon('target')}</button></div>`),'weather',!state.global||!state.weather)
 +section('day',line('Pory',select('dayMode',['Ręczne','Wschód / zachód słońca'],state.weather?[]:['Wschód / zachód słońca']))+(!state.weather?'<div class="smallnote" style="margin-top:-6px">Włącz Pogodę na żywo, aby użyć wschodu i zachodu słońca.</div>':'')+(state.dayMode==='Ręczne'?time('start','Początek')+time('end','Koniec'):line('Zachód · początek','<span class="field" style="width:200px;max-width:57%">15:27</span>')+line('Wschód · koniec','<span class="field" style="width:200px;max-width:57%">07:43</span>')+`<div class="smallnote">${esc(state.city||'Nie wybrano miasta')} · godziny przykładowe</div>`)+line('Odcień',select('tint',['Chłodny błękit','Neutralny','Ciepły bursztyn']))+range('darkness','Siła przyciemnienia'),'day',!state.global||!state.day)
 +section('settings',line('Wygląd',select('theme',['Systemowy','Jasny','Ciemny']))+line('Język',select('language',['Polski','English','Русский'])))
-+section('cat',`<div style="display:flex;align-items:center;gap:13px;padding:5px 0"><div style="color:var(--accent);background:var(--input);border-radius:12px;width:48px;height:48px;display:grid;place-items:center">${icon('cat')}</div><div><strong>NekoMata</strong><div class="muted">Wersja 2.2 · Makieta</div></div></div><div class="muted">The Path of the Nyaa</div>`)+`<div class="endspace"></div>`;
++section('cat',`<div style="display:flex;align-items:center;gap:13px;padding:5px 0"><div style="color:var(--accent);background:var(--input);border-radius:12px;width:48px;height:48px;display:grid;place-items:center">${icon('cat')}</div><div><strong>NekoMata</strong><div class="muted">Wersja 2.2 · Makieta</div></div></div><div class="muted">The Path of the Nyaa</div>`);
 if(!state.global)main.querySelectorAll('section:not(#nm-wall):not(#nm-settings):not(#nm-cat) .sectionhead .switch').forEach(b=>b.disabled=true);
 sc.scrollTop=old;
 main.querySelectorAll('.thumbstrip').forEach((e,i)=>e.scrollLeft=strips[i]||0);
@@ -172,7 +171,7 @@ function updateNav(){nav.querySelectorAll('button').forEach(b=>{let k=b.dataset.
 function revealActive(){let b=nav.querySelector(`[data-nav="${active}"]`);if(!b)return;const r=b.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.left<n.left+7)nav.scrollLeft+=r.left-n.left-7;else if(r.right>n.right-7)nav.scrollLeft+=r.right-n.right+7}
 function setActive(k){if(active!==k){active=k;updateNav()}revealActive()}
 function boundary(){return Math.max(nav.getBoundingClientRect().bottom,sc.getBoundingClientRect().top+61)+8}
-function spy(){if(scrollLock)return;let current='wall',edge=boundary();for(const [k] of sections){const h=main.querySelector(`#nm-${k} .sectionhead`);if(h&&h.getBoundingClientRect().top<=edge+15)current=k}setActive(current)}
+function spy(){if(scrollLock)return;if(sc.scrollHeight-sc.clientHeight-sc.scrollTop<2){setActive('cat');return}let current='wall',edge=boundary();for(const [k] of sections){const h=main.querySelector(`#nm-${k} .sectionhead`);if(h&&h.getBoundingClientRect().top<=edge+15)current=k}setActive(current)}
 function unlock(token,runSpy=false){if(!scrollLock||scrollLock.token!==token)return;scrollLock=null;clearTimeout(settleTimer);if(runSpy)spy()}
 function settle(token){clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(scrollLock?.token!==token)return;const pos=sc.scrollTop;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(scrollLock?.token!==token)return;if(Math.abs(sc.scrollTop-pos)<.5)unlock(token);else settle(token)}))},160)}
 function navigate(k){const el=main.querySelector('#nm-'+k);if(!el)return;const token=++sequence;clearTimeout(settleTimer);scrollLock={token,target:k,top:0};setActive(k);const target=Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+el.getBoundingClientRect().top-boundary()));scrollLock.top=target;sc.scrollTo({top:target,behavior:'smooth'});settle(token)}
