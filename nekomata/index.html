@@ -25,7 +25,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 #nm button{cursor:pointer;color:inherit;border:0;background:none}
 #nm svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 #nm .scroll{height:100%;overflow-y:auto;overflow-x:hidden;scroll-padding-top:10px}
-#nm .nav{position:absolute;right:4px;top:8px;bottom:8px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);width:34px;max-height:calc(100% - 16px);border-radius:14px;overflow-x:hidden;overflow-y:auto;touch-action:none}
+#nm .nav{position:absolute;right:4px;top:8px;bottom:8px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 2px;background:color-mix(in srgb,var(--bg) 68%,transparent);backdrop-filter:blur(16px);border:1px solid var(--line);width:34px;max-height:calc(100% - 16px);border-radius:14px;overflow-x:hidden;overflow-y:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 @media(max-height:390px){#nm .nav{touch-action:pan-y}}
 #nm .nav button{border-radius:7px;display:grid;place-items:center;color:var(--muted);position:relative;flex:0 0 32px;width:28px;min-height:32px;padding:0;touch-action:inherit}
 #nm .nav .index-gap{flex:1 0 5px;min-height:5px;width:100%;display:grid;place-items:center;pointer-events:none}
@@ -321,12 +321,13 @@ function settle(token){clearTimeout(settleTimer);settleTimer=setTimeout(()=>{if(
 function sectionTop(k){const el=main.querySelector('#nm-'+k);return !el||k==='wall'?0:Math.max(0,Math.min(sc.scrollHeight-sc.clientHeight,sc.scrollTop+el.getBoundingClientRect().top-boundary()))}
 function navigate(k){if(!main.querySelector('#nm-'+k))return;const token=++sequence;clearTimeout(settleTimer);scrollLock={token,target:k,top:0};setActive(k);const target=sectionTop(k);scrollLock.top=target;sc.scrollTo({top:target,behavior:'smooth'});settle(token)}
 let indexGesture=null,indexSuppressClick=false;
-nav.addEventListener('click',e=>{if(indexSuppressClick){indexSuppressClick=false;return}const b=e.target.closest('[data-nav]');if(b)navigate(b.dataset.nav)});
-nav.addEventListener('pointerdown',e=>{if(e.button!==0||nav.scrollHeight>nav.clientHeight+1)return;indexGesture={id:e.pointerId,startY:e.clientY,dragging:false}});
+nav.addEventListener('contextmenu',e=>e.preventDefault());
+nav.addEventListener('click',e=>{if(indexSuppressClick&&e.detail!==0){indexSuppressClick=false;return}const b=e.target.closest('[data-nav]');if(b)navigate(b.dataset.nav)});
+nav.addEventListener('pointerdown',e=>{if(e.button!==0||nav.scrollHeight>nav.clientHeight+1)return;indexSuppressClick=false;e.preventDefault();const button=e.target.closest('[data-nav]');indexGesture={id:e.pointerId,startY:e.clientY,key:button?.dataset.nav||null,dragging:false};nav.setPointerCapture(e.pointerId)});
 function scrubIndex(y){const points=[...nav.querySelectorAll('[data-nav]')].map(b=>{const r=b.getBoundingClientRect();return {y:(r.top+r.bottom)/2,top:sectionTop(b.dataset.nav)}});if(!points.length)return;let top=points[0].top;if(y>=points[points.length-1].y)top=points[points.length-1].top;else if(y>points[0].y){for(let i=1;i<points.length;i++){if(y<=points[i].y){const a=points[i-1],b=points[i],f=(y-a.y)/(b.y-a.y||1);top=a.top+(b.top-a.top)*f;break}}}sc.scrollTo({top,behavior:'instant'});spy()}
-nav.addEventListener('pointermove',e=>{const g=indexGesture;if(!g||g.id!==e.pointerId)return;if(!g.dragging&&Math.abs(e.clientY-g.startY)<6)return;if(!g.dragging){g.dragging=true;nav.setPointerCapture(e.pointerId);if(scrollLock){sc.scrollTo({top:sc.scrollTop,behavior:'instant'});unlock(scrollLock.token,true)}}scrubIndex(e.clientY)});
-function finishIndex(e){if(!indexGesture||indexGesture.id!==e.pointerId)return;if(indexGesture.dragging){if(e.type==='pointerup')scrubIndex(e.clientY);indexSuppressClick=true;setTimeout(()=>indexSuppressClick=false,250)}indexGesture=null}
-nav.addEventListener('pointerup',finishIndex);nav.addEventListener('pointercancel',finishIndex);nav.addEventListener('lostpointercapture',finishIndex);
+nav.addEventListener('pointermove',e=>{const g=indexGesture;if(!g||g.id!==e.pointerId)return;if(!g.dragging&&Math.abs(e.clientY-g.startY)<6)return;if(!g.dragging){g.dragging=true;if(scrollLock){sc.scrollTo({top:sc.scrollTop,behavior:'instant'});unlock(scrollLock.token,true)}}scrubIndex(e.clientY)});
+function finishIndex(e){const g=indexGesture;if(!g||g.id!==e.pointerId)return;indexGesture=null;if(e.type==='pointerup'){if(g.dragging)scrubIndex(e.clientY);else if(g.key)navigate(g.key);indexSuppressClick=true;setTimeout(()=>indexSuppressClick=false,250)}}
+nav.addEventListener('pointerup',finishIndex);nav.addEventListener('pointercancel',finishIndex);nav.addEventListener('lostpointercapture',e=>{if(e.target===nav)finishIndex(e)});
 sc.addEventListener('scroll',()=>{if(scrollLock)settle(scrollLock.token);else spy()},{passive:true});
 sc.addEventListener('scrollend',()=>{if(scrollLock&&Math.abs(sc.scrollTop-scrollLock.top)<2)unlock(scrollLock.token)});
 function manual(e){if(e.target.closest('.nav'))return;if(scrollLock){const token=scrollLock.token;sc.scrollTo({top:sc.scrollTop,behavior:'instant'});unlock(token,true)}}
