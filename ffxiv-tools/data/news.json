@@ -1,7 +1,17 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-28T06:08:47.280462Z",
+  "generatedAt": "2026-12-28T16:27:29.026054Z",
   "items": [
+    {
+      "id": "f234a8ac2092cf174499c631a6adbf645ec07b6b",
+      "title": "New Optional Items Available!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/f234a8ac2092cf174499c631a6adbf645ec07b6b",
+      "category": "topics",
+      "tag": "",
+      "date": "12/28/2026",
+      "image": "https://img.finalfantasyxiv.com/t/f234a8ac2092cf174499c631a6adbf645ec07b6b.png?1798445052",
+      "body": "New optional items will be added to the FINAL FANTASY XIV Online Store starting Monday, December 28, 2026 at around 12:00 a.m. (PST).\n\nVisit the FINAL FANTASY XIV Online Store.\n\n* Please note that there may be a delay in the delivery of items directly after sales commence due to congestion of the delivery system."
+    },
     {
       "id": "cb2c0f8483fb2935ae3e13e2504e74c2e4bfd778",
       "title": "Letter from the Producer LIVE Part XCV Set for January 8 & 9",
@@ -141,16 +151,6 @@
       "date": "12/17/2026",
       "image": "https://img.finalfantasyxiv.com/t/e7bcf025860a60696723d28b74f6de2f0bbf4a22.png?1797494384",
       "body": "The latest episode of the North American Community team's Duty Commenced live show has been archived and is now available to view! Couldn't join the team live this time? No problem! The episode is available to watch on YouTube!\n\nIn this episode, the Community team wrapped up their final stream of the year with some Starlight Celebration cheer!"
-    },
-    {
-      "id": "662d519124b3bfeba526bedaf6c2a4919a762aa1",
-      "title": "New Optional Items & Limited-time Sale!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/662d519124b3bfeba526bedaf6c2a4919a762aa1",
-      "category": "topics",
-      "tag": "",
-      "date": "12/17/2026",
-      "image": "https://img.finalfantasyxiv.com/t/662d519124b3bfeba526bedaf6c2a4919a762aa1.png?1797490929",
-      "body": "New optional items will be added to the FINAL FANTASY XIV Online Store starting Thursday, December 17, 2026 at around 12:00 a.m. (PST).\n\nWe’re also hosting a limited-time sale on a selection of attire, mounts, and Fantasia, so don’t miss out!"
     },
     {
       "id": "880f72d47b3e39768a16d5458d4b140073e8a49b",
