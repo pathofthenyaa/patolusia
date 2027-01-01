@@ -1,7 +1,17 @@
 {
   "schema": 2,
-  "generatedAt": "2027-01-01T06:41:00.745300Z",
+  "generatedAt": "2027-01-01T19:45:43.696154Z",
   "items": [
+    {
+      "id": "1caca454ba93d08790b768fddfdd6e84c4ff6ec4",
+      "title": "New Year's Greetings!",
+      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/1caca454ba93d08790b768fddfdd6e84c4ff6ec4",
+      "category": "topics",
+      "tag": "",
+      "date": "01/01/2027",
+      "image": "https://img.finalfantasyxiv.com/t/1caca454ba93d08790b768fddfdd6e84c4ff6ec4.png?1798176269",
+      "body": "Happy new year to all our FFXIVers!\n\nThis is Producer & Director Naoki Yoshida.\n\nI feel like I say this every year, but time flies way too fast... Some of you might read that and think, “Hey, we’re supposed to be celebrating, not complaining!” Though, in my defense, last year really did zoom by. We held three Fan Festivals across the world, starting with the North American outing from April 24 to April 25. It’s difficult to believe eight whole months have already passed since then. In Japan, we were told to expect a summer of record-breaking heat, but to me it felt cool and rainy. As it happens, we’re still getting plenty of rainfall, but perhaps because of Godzilla El Niño, the temperatures aren’t dropping enough for snow on the ski slopes... Not that I’d have time to go snowboarding to begin with! (More grumbling!?)\n\nAs I’ve mentioned at our Fan Festivals, the theme of evolution has been at the heart of Evercold development. As a result, change and progression will be felt in every aspect of FFXIV. Given the nature of the theme, we couldn’t always rely on past experience, which is why we’ve been playtesting things so rigorously, making sure the feel is right, and deliberating changes over and over again. For us, it was a year spent in pursuit of an even more enjoyable, even more engaging game experience.\n\nThat was possible thanks to you Warriors of Light who have continued your adventures over all these years, providing constant encouragement. Last year, we had the privilege of hearing from so many of you through our Fan Festivals, events, and other initiatives around the world. It’s those memories and your enthusiasm that give us the energy to strive onward. Thank you for always being there!\n\nAh, what could this be? As I sit here writing this, thinking about the next playtesting session, a curious note has appeared on my monitor..."
+    },
     {
       "id": "d969ac04b0e575d8099775da448c8d4b1d07e380",
       "title": "Ceremony of Eternal Bonding Reservation Restrictions",
@@ -141,16 +151,6 @@
       "date": "12/17/2026",
       "image": "https://img.finalfantasyxiv.com/t/a6679b8ce441624e57421a2f6ddcc1b8b22acf5d.jpg?1797531533",
       "body": "Are you ready to hit the Road to Evercold? Now's your chance to pick up the Complete Edition or Dawntrail at 60% off for a limited time. Begin your journey through the Hydaelyn and Zodiark Saga with the Complete Edition or set sail for the Godless Realms Saga with Dawntrail!"
-    },
-    {
-      "id": "e7bcf025860a60696723d28b74f6de2f0bbf4a22",
-      "title": "Watch the Latest Episode of Duty Commenced!",
-      "url": "https://na.finalfantasyxiv.com/lodestone/topics/detail/e7bcf025860a60696723d28b74f6de2f0bbf4a22",
-      "category": "topics",
-      "tag": "",
-      "date": "12/17/2026",
-      "image": "https://img.finalfantasyxiv.com/t/e7bcf025860a60696723d28b74f6de2f0bbf4a22.png?1797494384",
-      "body": "The latest episode of the North American Community team's Duty Commenced live show has been archived and is now available to view! Couldn't join the team live this time? No problem! The episode is available to watch on YouTube!\n\nIn this episode, the Community team wrapped up their final stream of the year with some Starlight Celebration cheer!"
     },
     {
       "id": "880f72d47b3e39768a16d5458d4b140073e8a49b",
