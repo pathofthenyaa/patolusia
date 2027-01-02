@@ -180,10 +180,12 @@ function persist(next){if(!writable){$("status").textContent="Zapis zablokowany:
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function icon(key){const node=document.createElementNS("http://www.w3.org/2000/svg","svg");node.setAttribute("viewBox","0 0 24 24");node.setAttribute("fill","none");node.setAttribute("stroke","currentColor");node.setAttribute("stroke-width","1.7");node.setAttribute("stroke-linecap","round");node.setAttribute("stroke-linejoin","round");node.setAttribute("aria-hidden","true");node.innerHTML=shapes[key]||shapes.collection;return node;}
 function thumbnail(row,cat,cls){const node=el("div",cls);if(row?.icon){const img=el("img");img.src=row.icon;img.alt="";img.loading="lazy";img.onerror=()=>node.replaceChildren(icon(cat.icon));node.append(img);}else node.append(icon(cat.icon));return node;}
-// MainCommand icon IDs from xivapi/ffxiv-datamining csv/en/MainCommand.csv.
-const categoryMenuIcons={mounts:58,minions:59,orchestrions:67,accessories:86};
+// MainCommand icon IDs: https://github.com/xivapi/ffxiv-datamining/blob/master/csv/en/MainCommand.csv
+// Bardings use Companion (49), titles use Display Name Settings (43).
+// Triple Triad uses the actual Dodo Card item icon (Item row 9772, Icon 27662).
+const categoryIconIds={mounts:58,minions:59,orchestrions:67,accessories:86,achievements:6,emotes:9,bardings:49,titles:43,facewear:92,triadCards:27662};
 function categoryIconURL(cat,rows){
- const id=categoryMenuIcons[cat.key];if(id){const file=String(id).padStart(6,"0");return "https://v2.xivapi.com/api/asset?path=ui%2Ficon%2F000000%2F"+file+".tex&format=png";}
+ const id=categoryIconIds[cat.key];if(id){const file=String(id).padStart(6,"0"),folder=String(Math.floor(id/1000)*1000).padStart(6,"0");return "https://v2.xivapi.com/api/asset?path=ui%2Ficon%2F"+folder+"%2F"+file+".tex&format=png";}
  if(cat.key==="hairstyles"){const preferred=["Rainmaker","Both Ways","Form and Function"];for(const name of preferred){const match=rows.find(r=>r.name===name&&r.icon);if(match)return match.icon;}return rows.find(r=>r.icon)?.icon||"";}
  return "";
 }
